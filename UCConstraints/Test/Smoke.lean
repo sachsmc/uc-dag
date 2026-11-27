@@ -1,0 +1,7 @@
+import UCConstraints
+
+#print axioms UCConstraints.inUCModel_to_inUCBilinear
+#print axioms UCConstraints.inUCBilinear_to_inUCModel
+#print axioms UCConstraints.inUCModel_iff_inUCBilinear
+#print axioms UCConstraints.transport_exists_iff_cuts
+#print axioms UCConstraints.binary_UC_iff_cuts
