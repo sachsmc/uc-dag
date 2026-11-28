@@ -1,0 +1,61 @@
+# Configuration for the Verso literate-programming website
+# (built with `lake query :literateHtml`; see build-web.sh and scripts/build-web.mjs).
+
+# The smoke test is build plumbing, not part of the exposition.
+exclude = ["UCConstraints.Test"]
+
+# The reading guide is the book's landing page.
+landing_page = "UCConstraints.Guide"
+
+# Declaration docstrings state the results in words; render them as prose
+# between the code boxes rather than inside them.
+docstrings_as_text = true
+hide_commands = ["import", "open", "set_option"]
+extra_css = ["site-assets/navigation.css"]
+extra_js = ["site-assets/navigation.js"]
+
+[metadata]
+title = "The Unrelated Confounding Model"
+description = "A Lean 4 characterization of the distributions compatible with the unrelated confounding graph of Evans (2012): response types, cut inequalities, the cross-ratio law, non-convexity and the average treatment effect."
+
+[order_children]
+"UCConstraints" = [
+  "UCConstraints.Guide",
+  "UCConstraints.FiniteProb",
+  "UCConstraints.BilinearReduction",
+  "UCConstraints.BinaryCuts",
+  "UCConstraints.BinaryCube",
+  "UCConstraints.BinaryCubeAlgebraic",
+  "UCConstraints.BinaryCubeElimination",
+  "UCConstraints.BinaryCubeATE",
+  "UCConstraints.Scope",
+]
+
+[modules."UCConstraints.Guide"]
+title = "Reading guide"
+url = "guide"
+
+[modules."UCConstraints.FiniteProb"]
+title = "1. Finite probability"
+
+[modules."UCConstraints.BilinearReduction"]
+title = "2. From structural models to response types"
+
+[modules."UCConstraints.BinaryCuts"]
+title = "3. Piles and bins: the cut inequalities"
+
+[modules."UCConstraints.BinaryCube"]
+title = "4. The binary cube: Evans's bounds, the cross-ratio law, non-convexity"
+
+[modules."UCConstraints.BinaryCubeAlgebraic"]
+title = "5. Interventional coordinates and the Orbit-7 cuts"
+
+[modules."UCConstraints.BinaryCubeElimination"]
+title = "6. Eliminating a coupling: Fourier–Motzkin"
+
+[modules."UCConstraints.BinaryCubeATE"]
+title = "7. The average treatment effect"
+
+[modules."UCConstraints.Scope"]
+title = "Scope: proved in Lean, computed in R"
+url = "scope"
