@@ -5,3 +5,9 @@ import UCConstraints
 #print axioms UCConstraints.inUCModel_iff_inUCBilinear
 #print axioms UCConstraints.transport_exists_iff_cuts
 #print axioms UCConstraints.binary_UC_iff_cuts
+#print axioms UCConstraints.evansTheorem42_iff_evansSingleCell
+#print axioms UCConstraints.inUCModel_implies_evansTheorem42
+#print axioms UCConstraints.uc_orbit24_diag_le
+#print axioms UCConstraints.antidiag_face_cross_ratio
+#print axioms UCConstraints.evansTheorem42_incomplete_for_UC
+#print axioms UCConstraints.ucModel_not_convex

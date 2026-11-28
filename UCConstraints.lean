@@ -1,3 +1,4 @@
 import UCConstraints.FiniteProb
 import UCConstraints.BilinearReduction
 import UCConstraints.BinaryCuts
+import UCConstraints.BinaryCube
