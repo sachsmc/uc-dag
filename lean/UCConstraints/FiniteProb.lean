@@ -7,19 +7,27 @@ import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Data.Real.Basic
 
 /-!
-# Finite probability preliminaries for the UC model
+# Finite probability preliminaries
 
-Probability distributions on finite types `α` are represented as vectors
-`q : α → ℝ` in Mathlib's `stdSimplex ℝ α` (nonnegative entries summing to `1`).
+All the distributions in this development live on finite sets: the eight cells of the
+binary cube, the four response types of a binary variable, and so on. A distribution on a
+finite type `α` is a vector `q : α → ℝ` in Mathlib's `stdSimplex ℝ α`, the probability
+simplex: its entries are nonnegative and sum to `1`. Nothing else is needed. Measure theory
+appears only in the next chapter, where it is used for the unobserved variables and then
+eliminated.
 
-This module provides:
-* `UCConstraints.pushforward`
-* `UCConstraints.prodDist`
-* `UCConstraints.condProdDist`
-* `UCConstraints.piProdDist` — independent product distribution on `ι → β`,
-  used to construct a finite deterministic UC-SCM witnessing any bilinear
-  parameterization.
-* `UCConstraints.uniformDist`
+This chapter collects four ways of building new distributions from old ones, each with a
+proof that the result is again in the simplex.
+
+* `UCConstraints.pushforward`: the distribution of `f(A)` when `A` has distribution `q`.
+* `UCConstraints.prodDist`: two independent coordinates.
+* `UCConstraints.condProdDist`: a first coordinate, and then a second drawn from a kernel
+  that depends on the first.
+* `UCConstraints.piProdDist`: a whole function `g : ι → β` whose values `g i` are drawn
+  independently, `g i` from `q i`. The completeness half of the reduction to response types
+  uses it to turn a family of conditional distributions of `X` into a single random variable.
+* `UCConstraints.uniformDist`: the uniform distribution, used as a harmless default where
+  a conditional distribution is not determined.
 -/
 
 namespace UCConstraints
@@ -29,6 +37,7 @@ section Pushforward
 variable {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β]
   (f : α → β) (q : α → ℝ)
 
+/-- The pushforward of `q` along `f`: the probability that `f` takes the value `b`. -/
 def pushforward : β → ℝ :=
   fun b => ∑ a ∈ Finset.univ.filter (fun a => f a = b), q a
 
@@ -56,6 +65,7 @@ section ProdDist
 
 variable {α β : Type*} (μ : α → ℝ) (ν : β → ℝ)
 
+/-- The product of `μ` and `ν`: the joint distribution of two independent coordinates. -/
 def prodDist : α × β → ℝ :=
   fun x => μ x.1 * ν x.2
 
@@ -80,6 +90,8 @@ section CondProdDist
 
 variable {α β : Type*} (μ : α → ℝ) (q : α → β → ℝ)
 
+/-- The joint distribution of `(a, b)` when `a` is drawn from `μ` and then `b` from the
+kernel `q a`. -/
 def condProdDist : α × β → ℝ :=
   fun x => μ x.1 * q x.1 x.2
 
@@ -106,6 +118,8 @@ section PiProdDist
 
 variable {ι β : Type*} [Fintype ι] [DecidableEq ι] (q : ι → β → ℝ)
 
+/-- The distribution of a random function `g : ι → β` whose values are independent, with
+`g i` drawn from `q i`. -/
 def piProdDist : (ι → β) → ℝ :=
   fun g => ∏ i, q i (g i)
 
@@ -124,6 +138,8 @@ theorem piProdDist_mem_stdSimplex [Fintype β] (hq : ∀ i, q i ∈ stdSimplex �
   rw [sum_piProdDist]
   exact Finset.prod_eq_one fun i _ => (hq i).2
 
+/-- Under `piProdDist q`, the value `g i₀` has distribution `q i₀`: summing over all
+functions with `g i₀ = x₀` gives `q i₀ x₀`. -/
 theorem sum_piProdDist_eval_eq [Fintype β] [DecidableEq β]
     (hq_sum : ∀ i, ∑ x : β, q i x = 1) (i₀ : ι) (x₀ : β) :
     ∑ g ∈ Finset.univ.filter (fun g : (ι → β) => g i₀ = x₀), piProdDist q g = q i₀ x₀ := by
@@ -159,6 +175,7 @@ section Uniform
 
 variable (α : Type*) [Fintype α] [Nonempty α]
 
+/-- The uniform distribution on a nonempty finite type. -/
 noncomputable def uniformDist : α → ℝ :=
   fun _ => (Fintype.card α : ℝ)⁻¹
 

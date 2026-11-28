@@ -5,23 +5,49 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import UCConstraints.BinaryCubeAlgebraic
 
 /-!
-# Step 4A: Exact 1D Fourier–Motzkin Elimination & Decoupled `(s, t)` Reduction
+# Eliminating a coupling: Fourier–Motzkin
 
-This module formalizes exact 1D quantifier elimination for finite linear systems of bounds
-(`exists_Icc_bounds_iff`, `exists_Icc_linear_cuts_iff`) and uses it for the division-free
-elimination of `t` from all 256 cuts (`binary_UC_iff_5d_t_eliminated`). It also provides
-general lemmas for `(s, t)` systems whose bounds separate into `s`-only and `t`-only parts
-(`exists_decoupled_st_iff`, `exists_decoupled_st_eliminated_iff`). These lemmas are not
-instantiated on the 104 decoupled cuts here; that those cuts separate is computed in R
-(`r-pkg/R/uc_binary_exact.R`). `uc_orbit1_orbit7_4d_necessary` eliminates `(s, t)` from four
-Orbit-7 cuts directly.
+In the coordinates of the previous chapter, a distribution `p` is UC exactly when there are
+six numbers `(a₀, a₁, s, b₀, b₁, t)` satisfying the 256 cut inequalities. This chapter
+removes one of the six, the coupling `t`, exactly.
+
+The key observation is that `β = betaOf b₀ b₁ t` is affine in `t`, so once
+`(a₀, a₁, b₀, b₁, s)` are fixed, every cut is a *linear* inequality in `t`:
+`w · t ≤ r`, with `w = cutW a₀ a₁ s U` and `r = cutR p a₀ a₁ b₀ b₁ s U`. A real number `t`
+in an interval satisfying finitely many such inequalities exists exactly when every lower
+bound is below every upper bound. This is one step of Fourier–Motzkin elimination. Here it
+is done without dividing by `w`: a lower bound `r_j / w_j ≤ t` (from `w_j < 0`) and an upper
+bound `t ≤ r_i / w_i` (from `w_i > 0`) are compared by cross-multiplying, so no case
+analysis on signs leaks into the final statement.
+
+## Results
+
+1. `exists_Icc_bounds_iff` and `exists_Icc_linear_cuts_iff`: one-variable elimination for
+   finitely many bounds, and for finitely many linear inequalities.
+2. `exists_decoupled_st_iff` and `exists_decoupled_st_eliminated_iff`: when every bound
+   involves only `s` or only `t`, the two can be eliminated separately. In R, the 104 cuts
+   of 9 orbits have this form; that fact is computed in `r-pkg/R/uc_binary_exact.R`, not
+   proved here, and the lemmas are not applied to those cuts in Lean.
+3. `binary_UC_iff_5d_t_eliminated`: `p` is UC exactly when some `(a₀, a₁, b₀, b₁, s)` satisfy
+   the cross-multiplied inequalities obtained from all 256 cuts. This leaves a question in
+   five real unknowns.
+4. `uc_singleton_cut`, cuts 9 and 10 of Orbit 7, and `uc_orbit1_orbit7_4d_necessary`, which
+   eliminates both `s` and `t` from four Orbit-7 cuts and gives a necessary condition in
+   `(a₀, a₁, b₀, b₁)` alone.
+
+The remaining existential questions, over `s` and then over `(a₀, a₁, b₀, b₁)`, have no
+closed form here. The R package decides them numerically.
 -/
 
 namespace UCConstraints
 
 section BinaryCubeElimination
 
-/-- **1D Fourier–Motzkin Elimination on `[lo₀, hi₀]`**:
+/-!
+## One-variable elimination
+-/
+
+/-- **One-variable elimination for bounds.**
 For nonempty finite index sets `ι` and `κ` (or simply including `lo₀ ≤ s` and `s ≤ hi₀`),
 a real number `s ∈ [lo₀, hi₀]` satisfies all lower bounds `L i ≤ s` (`i ∈ I`) and all
 upper bounds `s ≤ U j` (`j ∈ J`) if and only if `lo₀ ≤ hi₀`, every `lo₀ ≤ U j`,
@@ -55,12 +81,19 @@ theorem exists_Icc_bounds_iff {ι κ : Type*} [Fintype ι] [Fintype κ]
       | none => exact h0U j
       | some i => exact hLU i j
 
-/-- **Exact Linear `(s, t)` Separation Theorem for Decoupled Cuts**:
-Whenever a collection of inequalities on `(s, t)` has `s`-only bounds `s_lo i ≤ s ≤ s_hi j`
-and `t`-only bounds `t_lo k ≤ t ≤ t_hi l` (in R, each of the `104` cuts in the `9` decoupled
-orbits `{1, 5, 7, 9, 10, 11, 15, 16, 23}` has this form; that is not formalized here),
-existential quantification over `(s, t)` in
-`stdSimplex × stdSimplex` reduces **equivalently** to explicit pairwise bounds in `(a₀, a₁, b₀, b₁, p)`. -/
+/-!
+## Decoupled bounds
+
+If every inequality bounds only `s` or only `t`, the two couplings can be chosen separately.
+This is the situation, computed in R, for the 104 cuts in the 9 orbits
+`{1, 5, 7, 9, 10, 11, 15, 16, 23}`. The lemmas here are stated for arbitrary families of
+bounds and are not applied to those cuts.
+-/
+
+/-- **Separating `s` and `t`.** If the bounds on `(s, t)` split into bounds on `s` alone and
+bounds on `t` alone, then admissible `(s, t)` satisfying them exist exactly when an
+admissible `s` satisfying its bounds exists and an admissible `t` satisfying its bounds
+exists. -/
 theorem exists_decoupled_st_iff
     {ιS κS ιT κT : Type*} [Fintype ιS] [Fintype κS] [Fintype ιT] [Fintype κT]
     (a₀ a₁ b₀ b₁ : ℝ)
@@ -83,10 +116,9 @@ theorem exists_decoupled_st_iff
             ⟨t, ht0, hsum_b, htb0, htb1, hLt, hUt⟩⟩
     exact ⟨s, t, ⟨hs0, hsa0, hsa1, hsum_a⟩, ⟨ht0, htb0, htb1, hsum_b⟩, hLs, hUs, hLt, hUt⟩
 
-/-- **Exact 1D Elimination of `s` and `t` on Decoupled Bounds** (combining `exists_decoupled_st_iff`
-and `exists_Icc_bounds_iff` with the two lower bounds `max 0 (a₀ + a₁ - 1)` and two upper bounds
-`min a₀ a₁`): completely eliminates both counterfactual couplings `s` and `t` into finite
-pairwise inequalities in `(a₀, a₁, b₀, b₁, p)`. -/
+/-- **Eliminating both couplings from decoupled bounds.** Combining `exists_decoupled_st_iff`
+with `exists_Icc_bounds_iff` and the Fréchet intervals of `s` and `t` turns the existence of
+`(s, t)` into finitely many pairwise comparisons of bounds. -/
 theorem exists_decoupled_st_eliminated_iff
     {ιS κS ιT κT : Type*} [Fintype ιS] [Fintype κS] [Fintype ιT] [Fintype κT]
     (a₀ a₁ b₀ b₁ : ℝ)
@@ -169,10 +201,11 @@ theorem exists_decoupled_st_eliminated_iff
       | inl _ => cases y with | inl _ => dsimp [L_T, U_T]; linarith | inr l => exact (hUl l).2
       | inr k => cases y with | inl _ => exact (hLk k).2 | inr l => exact hLkl k l
 
-/-- **Exact 1D Linear-Fraction / Cut Elimination on `[lo₀, hi₀]` (Division-Free)**:
-Eliminates `t ∈ [lo₀, hi₀]` from any finite system of linear inequalities `w i * t ≤ r i`
-by partitioning `i` according to the sign of `w i` (`0 < w i`, `w i < 0`, `w i = 0`)
-and cross-multiplying pairs `(i, j)` without any division. -/
+/-- **One-variable elimination for linear inequalities, without division.** There is a `t`
+in `[lo₀, hi₀]` with `w i * t ≤ r i` for all `i` exactly when: the interval is nonempty;
+each inequality with `w i > 0` holds at `lo₀`; each with `w i < 0` holds at `hi₀`; each with
+`w i = 0` has `r i ≥ 0`; and each lower bound is below each upper bound, compared by
+cross-multiplying. -/
 theorem exists_Icc_linear_cuts_iff {ι : Type*} [Fintype ι]
     (lo₀ hi₀ : ℝ) (w r : ι → ℝ) :
     (∃ t : ℝ, lo₀ ≤ t ∧ t ≤ hi₀ ∧ ∀ i : ι, w i * t ≤ r i) ↔
@@ -245,11 +278,18 @@ theorem exists_Icc_linear_cuts_iff {ι : Type*} [Fintype ι]
         _ = w i * r j := by rw [mul_div_cancel₀ _ hj0]
       linarith [hpair i j hi hj]
 
-/-- Cut RHS in `p` for `(U₀, U₁) : Finset (Bool × Bool) × Finset (Bool × Bool)`. -/
+/-!
+## Eliminating `t` from all 256 cuts
+
+For a pair `U = (U₀, U₁)`, the cut inequality is rewritten as `cutW · t ≤ cutR`, where
+`cutW` collects the coefficient of `t` and `cutR` everything else.
+-/
+
+/-- The right-hand side of the cut `U`: what `p` puts in `U₀` at `X = 0` and `U₁` at `X = 1`. -/
 def cutRHS (p : BinCubeDist) (U : Finset (Bool × Bool) × Finset (Bool × Bool)) : ℝ :=
   ∑ yz ∈ U.1, p (false, yz.1, yz.2) + ∑ yz ∈ U.2, p (true, yz.1, yz.2)
 
-/-- Coefficient of `t` in `cutBilinear a₀ a₁ s b₀ b₁ t U₀ U₁`. -/
+/-- The coefficient of `t` in the trapped mass of the cut `U`. -/
 def cutW (a₀ a₁ s : ℝ) (U : Finset (Bool × Bool) × Finset (Bool × Bool)) : ℝ :=
   ∑ yz₀ ∈ U.1, ∑ yz₁ ∈ U.2,
     alphaOf a₀ a₁ s (mkRespZ yz₀.2 yz₁.2) *
@@ -259,8 +299,8 @@ def cutW (a₀ a₁ s : ℝ) (U : Finset (Bool × Bool) × Finset (Bool × Bool)
        | false, true => -1
        | true, true => 1)
 
-/-- Constant + `s`-part of `cutRHS p U - cutBilinear ...`, so the cut inequality is
-`cutW a₀ a₁ s U * t ≤ cutR p a₀ a₁ b₀ b₁ s U`. -/
+/-- The right-hand side minus the part of the trapped mass that does not involve `t`, so that
+the cut inequality reads `cutW a₀ a₁ s U * t ≤ cutR p a₀ a₁ b₀ b₁ s U`. -/
 def cutR (p : BinCubeDist) (a₀ a₁ b₀ b₁ s : ℝ)
     (U : Finset (Bool × Bool) × Finset (Bool × Bool)) : ℝ :=
   cutRHS p U -
@@ -286,6 +326,7 @@ private lemma betaOf_decomp (b₀ b₁ t : ℝ) (y₀ y₁ : Bool) :
        | true, true => 1) * t := by
   cases y₀ <;> cases y₁ <;> simp [betaOf_mk] <;> ring
 
+/-- The cut inequality for `U`, in the coordinates, is `cutW * t ≤ cutR`. -/
 lemma cutBilinear_le_iff_cutW_cutR (p : BinCubeDist) (a₀ a₁ b₀ b₁ s t : ℝ)
     (U : Finset (Bool × Bool) × Finset (Bool × Bool)) :
     (∑ yz₀ ∈ U.1, ∑ yz₁ ∈ U.2,
@@ -310,11 +351,12 @@ lemma cutBilinear_le_iff_cutW_cutR (p : BinCubeDist) (a₀ a₁ b₀ b₁ s t : 
   dsimp [cutR]
   constructor <;> intro h <;> linarith
 
-/-- **Exact `5`-Variable (`t`-Eliminated, Division-Free) Characterization of Binary UC**:
-For every `p ∈ stdSimplex ℝ (Bool × Bool × Bool)`, `InUCModel p` holds if and only if
-there exist `(a₀, a₁, b₀, b₁, s)` in the simplex domain satisfying the exact
-division-free Fourier–Motzkin cross-multiplied inequalities over all `256` cuts
-`(U₀, U₁)`. This eliminates `t` with **zero divisions** and **zero approximation**. -/
+/-- **The UC model in five unknowns.** A distribution `p` on the binary cube is UC if and only
+if there are `(a₀, a₁, b₀, b₁, s)`, with `s` in its Fréchet interval and the interval of `t`
+nonempty, satisfying the inequalities that eliminate `t` from all 256 cuts: each cut with
+positive `t`-coefficient holds at the smallest admissible `t`, each with negative coefficient
+at the largest, each with zero coefficient outright, and every pair of a lower and an upper
+bound on `t` is consistent. -/
 theorem binary_UC_iff_5d_t_eliminated (p : BinCubeDist)
     (hp : p ∈ stdSimplex ℝ (Bool × Bool × Bool)) :
     InUCModel p ↔
@@ -359,9 +401,16 @@ theorem binary_UC_iff_5d_t_eliminated (p : BinCubeDist)
     refine ⟨alphaOf a₀ a₁ s, hα, betaOf b₀ b₁ t, hβ, fun U₀ U₁ => ?_⟩
     exact (cutBilinear_le_iff_cutW_cutR p a₀ a₁ b₀ b₁ s t (U₀, U₁)).2 (htcuts (U₀, U₁))
 
-/-- **All `16` Singleton (`1 × 1`) Bilinear Cuts** (including all `8` Orbit-14 cuts such as
-`cut 22`, `cut 44`, `cut 118`, `cut 125`): for every `(y₀, z₀, y₁, z₁) : Bool × Bool × Bool × Bool`,
-`alphaOf a₀ a₁ s (mkRespZ z₀ z₁) * betaOf b₀ b₁ t (mkRespY y₀ y₁) ≤ p (false, y₀, z₀) + p (true, y₁, z₁)`. -/
+/-!
+## Single cuts and a necessary condition in four unknowns
+
+A *singleton* cut takes one bin in each arm. The only pile trapped is the one whose two bins
+these are, so its mass is at most the two cells together. The Orbit-14 cuts, such as cuts
+22, 44, 118 and 125, are of this form.
+-/
+
+/-- **The 16 singleton cuts.** One pile, the one whose bins are `(0, y₀, z₀)` and
+`(1, y₁, z₁)`, weighs at most `p(0, y₀, z₀) + p(1, y₁, z₁)`. -/
 theorem uc_singleton_cut {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
     (hcuts : ∀ (U₀ U₁ : Finset (Bool × Bool)),
       ∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁,
@@ -373,8 +422,8 @@ theorem uc_singleton_cut {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
   have h := hcuts {(y₀, z₀)} {(y₁, z₁)}
   simpa only [Finset.sum_singleton] using h
 
-/-- **Orbit 7 (`cut 9`)**: `U₀ = {(0, 0), (1, 1)}`? Specifically `Z(0) = false` (`U₀ = {(0,0),(1,0)}`)
-and `Y(1) ≠ Z(1)` (`U₁ = {(1, 0), (0, 1)}`). Independent of `t`. -/
+/-- **Cut 9 (Orbit 7).** `U₀ = {(0, 0), (1, 0)}` (`Z(0) = 0`) and `U₁ = {(1, 0), (0, 1)}`
+(`Y(1) ≠ Z(1)`). The trapped mass does not involve `t`. -/
 theorem uc_orbit7_cut9 {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
     (hcuts : ∀ (U₀ U₁ : Finset (Bool × Bool)),
       ∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁,
@@ -395,8 +444,8 @@ theorem uc_orbit7_cut9 {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
   simp only [alphaOf_mk, betaOf_mk] at h
   linarith
 
-/-- **Orbit 7 (`cut 10`)**: `U₀ = {(false, false), (false, true)}` and `U₁ = {(true, false), (false, true)}`.
-Independent of `s`. -/
+/-- **Cut 10 (Orbit 7).** `U₀ = {(0, 0), (0, 1)}` (`Y(0) = 0`) and `U₁ = {(1, 0), (0, 1)}`
+(`Y(1) ≠ Z(1)`). The trapped mass does not involve `s`. -/
 theorem uc_orbit7_cut10 {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
     (hcuts : ∀ (U₀ U₁ : Finset (Bool × Bool)),
       ∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁,
@@ -417,11 +466,11 @@ theorem uc_orbit7_cut10 {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
   simp only [alphaOf_mk, betaOf_mk] at h
   linarith
 
-/-- **`4`-Variable (`(s, t)`-Eliminated) Necessary Condition from `{Orbit 1, Orbit 7}`**:
-eliminates both counterfactual couplings `s` and `t` directly (by linear arithmetic on the
-simplex bounds of `s` and `t`) from the `4` decoupled Orbit-7 cuts `{141, 9, 143, 10}`,
-together with the Evans single-cell constraints, giving a purely `4`-variable
-`(a₀, a₁, b₀, b₁)` necessary condition for `InUCModel p`. -/
+/-- **A necessary condition in four unknowns.** For every UC distribution there are
+interventional marginals `(a₀, a₁, b₀, b₁)` in `[0, 1]` satisfying the eight single-cell
+bounds and the four Orbit-7 cuts 141, 9, 143 and 10 with `s` and `t` eliminated. Each of
+these cuts is linear in one coupling, so eliminating it means evaluating the cut at the end
+of the Fréchet interval that the sign of its coefficient picks out. -/
 theorem uc_orbit1_orbit7_4d_necessary {p : BinCubeDist}
     (hp : p ∈ stdSimplex ℝ (Bool × Bool × Bool)) (huc : InUCModel p) :
     ∃ a₀ a₁ b₀ b₁ : ℝ,

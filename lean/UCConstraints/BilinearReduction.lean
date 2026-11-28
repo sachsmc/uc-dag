@@ -7,25 +7,41 @@ import Mathlib.MeasureTheory.Measure.Prod
 import Mathlib.MeasureTheory.Measure.Real
 
 /-!
-# Exact discretization & bilinear reduction for the UC model
+# From structural models to response types
 
-In the unrelated confounding (UC) model (Evans 2012, Figure 3):
-  `U₁ → X`, `U₁ → Z`, `U₂ → X`, `U₂ → Y`, `X → Z`, `X → Y`, with `U₁ ⊥⊥ U₂`.
+The UC model is stated in terms of structural equations with unobserved variables
+`U₁`, `U₂` that may be anything at all: real numbers, infinite sequences, points of any
+probability space. This chapter replaces them, without loss, by finitely many numbers.
 
-Although `X` has two independent latent parents (`U₁` and `U₂`, giving c-degree 2),
-`Z` and `Y` each depend on only a single latent variable. Applying canonical
-partitioning to `Z` and `Y` discretises `(U₁, U₂)` to finite response functions
-`rZ : ValX → ValZ` and `rY : ValX → ValY` with `R_Z ⊥⊥ R_Y`, while any remaining
-latent variation affecting `X` integrates into a conditional distribution
-`q (rZ, rY) ∈ stdSimplex ℝ ValX`.
+The idea is the *response type* (also called a response function). A value `u₁` of `U₁`
+determines how `Z` responds to `X`, namely the function `rZ : x ↦ fZ(x, u₁)`. Likewise a
+value `u₂` determines `rY : x ↦ fY(x, u₂)`. When `X`, `Y`, `Z` are finite there are only
+finitely many such functions, whatever `U₁` and `U₂` are. Only three things about the
+unobserved variables then matter for the observed distribution:
 
-This module proves the **exact equivalence** (`inUCModel_iff_inUCBilinear`):
-a distribution `p : ValX × ValY × ValZ → ℝ` arises from *some* measurable UC
-structural causal model with arbitrary (possibly continuous/uncountable)
-independent latent spaces `(U₁, μ₁)` and `(U₂, μ₂)` if and only if there exist
-`α ∈ stdSimplex ℝ (ValX → ValZ)`, `β ∈ stdSimplex ℝ (ValX → ValY)`, and
-`q : (ValX → ValZ) × (ValX → ValY) → (ValX → ℝ)` with `∀ r, q r ∈ stdSimplex ℝ ValX`
-such that `p = ucForward α β q`.
+* the distribution `α` of `rZ`;
+* the distribution `β` of `rY`, independent of `rZ` because `U₁ ⊥⊥ U₂`;
+* for each pair `(rZ, rY)`, the conditional distribution `q (rZ, rY)` of `X`. Since `X` may
+  depend on `U₁` and `U₂` in any way, these conditional distributions are unrestricted.
+
+In the language of the reading guide, `(rZ, rY)` is a pile of mass `α(rZ) · β(rY)`, and
+`q (rZ, rY) x` is the fraction of it that treatment `x` pours into the bin
+`(x, rY(x), rZ(x))`. Adding up gives the forward map `ucForward`:
+
+`p(x, y, z) = ∑ over (rZ, rY) with rZ(x) = z and rY(x) = y of α(rZ) · β(rY) · q (rZ, rY) x`.
+
+The main theorem, `inUCModel_iff_inUCBilinear`, says that this finite description is exact.
+A distribution `p` comes from some measurable UC structural model if and only if
+`p = ucForward α β q` for some distributions `α`, `β` and conditional distributions `q`.
+The model is *bilinear*, rather than linear, because `α` and `β` multiply: this product is
+how the independence of `U₁` and `U₂` enters, and it is the source of everything nonlinear
+in the later chapters. In a model of c-degree 1 the response types would have an
+unrestricted joint distribution, and the observed distribution would be linear in it. Here
+`X` has two independent unobserved parents (c-degree 2), the response types of `Z` and `Y`
+must be independent, and their joint distribution is a product.
+
+The chapter works for arbitrary finite types `ValX`, `ValY`, `ValZ`. Later chapters
+specialize to binary `X`, and then to binary `Y` and `Z`.
 -/
 
 open MeasureTheory
@@ -43,7 +59,12 @@ abbrev RespZ (ValX ValZ : Type) := ValX → ValZ
 /-- Response functions for `Y` given `X`. -/
 abbrev RespY (ValX ValY : Type) := ValX → ValY
 
-/-- The forward map from `(α, β, q)` to the observed marginal distribution `p(x, y, z)`. -/
+/-- The forward map from `(α, β, q)` to the observed distribution: cell `(x, y, z)`
+receives, from each pair of response types `(rZ, rY)` with `rZ x = z` and `rY x = y`, the
+mass `α rZ * β rY` times the probability `q (rZ, rY) x` that this pair is assigned `X = x`.
+
+Points of `ValX × ValY × ValZ` are written `(x, y, z)`; in the code `xyz.1` is `x`,
+`xyz.2.1` is `y` and `xyz.2.2` is `z`. -/
 def ucForward (α : RespZ ValX ValZ → ℝ) (β : RespY ValX ValY → ℝ)
     (q : RespZ ValX ValZ × RespY ValX ValY → ValX → ℝ) :
     ValX × ValY × ValZ → ℝ :=
@@ -109,6 +130,7 @@ theorem sum_ucForward (α : RespZ ValX ValZ → ℝ) (β : RespY ValX ValY → �
   rw [houter]
   exact (Finset.sum_mul_sum _ _ _ _).symm
 
+/-- If `α`, `β` and every `q r` are distributions, so is `ucForward α β q`. -/
 theorem ucForward_mem_stdSimplex {α : RespZ ValX ValZ → ℝ} {β : RespY ValX ValY → ℝ}
     {q : RespZ ValX ValZ × RespY ValX ValY → ValX → ℝ}
     (hα : α ∈ stdSimplex ℝ (RespZ ValX ValZ))
@@ -118,7 +140,9 @@ theorem ucForward_mem_stdSimplex {α : RespZ ValX ValZ → ℝ} {β : RespY ValX
   ⟨ucForward_nonneg hα.1 hβ.1 (fun r x => (hq r).1 x),
     by rw [sum_ucForward α β q (fun r => (hq r).2), hα.2, hβ.2, one_mul]⟩
 
-/-- Finite bilinear parameterization of the UC marginal model. -/
+/-- The finite description of the UC marginal model: `p` is `ucForward α β q` for some
+distribution `α` of `Z`-response types, some distribution `β` of `Y`-response types, and
+some conditional distributions `q` of `X` given each pair of response types. -/
 def InUCBilinear (p : ValX × ValY × ValZ → ℝ) : Prop :=
   ∃ α ∈ stdSimplex ℝ (RespZ ValX ValZ),
   ∃ β ∈ stdSimplex ℝ (RespY ValX ValY),
@@ -127,11 +151,26 @@ def InUCBilinear (p : ValX × ValY × ValZ → ℝ) : Prop :=
 
 end Bilinear
 
+/-!
+## Structural models with arbitrary unobserved variables
+
+A UC structural model consists of two probability spaces `(U₁, μ₁)` and `(U₂, μ₂)` and
+three measurable mechanisms
+
+* `X = fX(U₁, U₂)`, `Z = fZ(X, U₁)`, `Y = fY(X, U₂)`.
+
+Drawing `U₁` and `U₂` independently, from the product measure `μ₁ ⊗ μ₂`, and evaluating the
+mechanisms gives the observed distribution `obsDist`. The independence of `U₁` and `U₂` is
+built into the use of the product measure. The observed variables carry the discrete
+σ-algebra, written `⊤`, so measurability of a mechanism means that each of its level sets
+is measurable.
+-/
+
 section MeasurableSCM
 
-/-- A measurable UC structural causal model over arbitrary (possibly uncountable)
-independent latent spaces `(U₁, μ₁)` and `(U₂, μ₂)`. Discrete measurable spaces (`⊤`)
-are used on the finite observed types `ValX, ValY, ValZ`. -/
+/-- A UC structural causal model: probability spaces `(U₁, μ₁)` and `(U₂, μ₂)` of any kind,
+and measurable mechanisms `fX` for `X` (from both `U₁` and `U₂`), `fZ` for `Z` (from `X` and
+`U₁`) and `fY` for `Y` (from `X` and `U₂`). -/
 structure MeasurableUCSCM (ValX ValY ValZ : Type) where
   U₁ : Type
   U₂ : Type
@@ -155,15 +194,16 @@ namespace MeasurableUCSCM
 
 variable {ValX ValY ValZ : Type} (M : MeasurableUCSCM ValX ValY ValZ)
 
-/-- The observed joint marginal distribution induced by `M` on `ValX × ValY × ValZ`. -/
+/-- The observed distribution of `M`: the probability, under `μ₁ ⊗ μ₂`, that the
+mechanisms produce `X = x`, `Y = y` and `Z = z`. -/
 noncomputable def obsDist : ValX × ValY × ValZ → ℝ :=
   fun xyz => (M.μ₁.prod M.μ₂).real
     { u : M.U₁ × M.U₂ | M.fX u = xyz.1 ∧ M.fZ xyz.1 u.1 = xyz.2.2 ∧ M.fY xyz.1 u.2 = xyz.2.1 }
 
-/-- Response function induced by `u₁ : M.U₁` on `Z`. -/
+/-- The `Z`-response type of `u₁`: how `Z` would respond to each value of `X`. -/
 def phiZ (u₁ : M.U₁) : RespZ ValX ValZ := fun x => M.fZ x u₁
 
-/-- Response function induced by `u₂ : M.U₂` on `Y`. -/
+/-- The `Y`-response type of `u₂`: how `Y` would respond to each value of `X`. -/
 def phiY (u₂ : M.U₂) : RespY ValX ValY := fun x => M.fY x u₂
 
 lemma measurableSet_phiZ_preimage [Fintype ValX] (rZ : RespZ ValX ValZ) :
@@ -192,9 +232,29 @@ lemma measurableSet_fX_preimage (x : ValX) :
 
 end MeasurableUCSCM
 
-/-- Membership in the UC marginal model with arbitrary measurable independent latents. -/
+/-- The UC marginal model: `p` is the observed distribution of some UC structural model. -/
 def InUCModel {ValX ValY ValZ : Type} (p : ValX × ValY × ValZ → ℝ) : Prop :=
   ∃ M : MeasurableUCSCM ValX ValY ValZ, p = M.obsDist
+
+/-!
+## The two directions of the reduction
+
+*From a structural model to response types.* Given a model `M`, let `α` be the distribution of
+the response type `phiZ u₁` under `μ₁`, and `β` that of `phiY u₂` under `μ₂`. For each pair
+`(rZ, rY)` with positive mass, `q (rZ, rY)` is the conditional distribution of `X` given that
+pair; for pairs with no mass, any distribution will do, and the uniform one is used. The
+observed event `{X = x, Y = y, Z = z}` splits into the disjoint events "the response types
+are `(rZ, rY)` and `X = x`" over pairs with `rZ x = z` and `rY x = y`, which gives
+`p = ucForward α β q`.
+
+*From response types to a structural model.* Given `(α, β, q)`, take `U₂` to be the set of
+`Y`-response types with distribution `β`. Take `U₁` to hold a `Z`-response type drawn from `α`
+together with a random function `g` that assigns a value of `X` to every pair of response
+types, its values drawn independently from `q`. Then `X = g (rZ, rY)`. Putting the
+randomness of `X` into `U₁` keeps `U₁` and `U₂` independent while letting `X` depend on both.
+The model is finite and deterministic, so the reduction shows in passing that finite
+unobserved variables already produce every UC distribution.
+-/
 
 section Discretization
 
@@ -212,9 +272,8 @@ private lemma measureReal_iUnion_fintype {Ω ι : Type*} [MeasurableSpace Ω] [F
   · intro i
     exact measure_ne_top μ (S i)
 
-/-- **Soundness (Arbitrary measurable UC-SCM → finite bilinear model)**:
-Every observed distribution of an arbitrary measurable UC-SCM admits a
-finite bilinear representation `(α, β, q)`. -/
+/-- **From structural models to response types.** The observed distribution of every UC
+structural model, whatever its unobserved spaces, has the form `ucForward α β q`. -/
 theorem inUCModel_to_inUCBilinear {p : ValX × ValY × ValZ → ℝ}
     (hp : InUCModel p) : InUCBilinear p := by
   rcases hp with ⟨M, rfl⟩
@@ -385,9 +444,9 @@ lemma lintegral_simplexMeasure {Ω : Type} [Fintype Ω] (w : Ω → ℝ) (f : Ω
     smul_eq_mul, lintegral_dirac' _ Measurable.of_discrete]
 
 omit [Nonempty ValX] in
-/-- **Completeness (finite bilinear model → finite deterministic measurable UC-SCM)**:
-Every `(α, β, q)` in `InUCBilinear` is realized by an explicit finite deterministic
-measurable UC-SCM with `U₁ = RespZ × ((RespZ × RespY) → ValX)` and `U₂ = RespY`. -/
+/-- **From response types to structural models.** Every `ucForward α β q` is the observed
+distribution of a finite, deterministic UC structural model, with
+`U₁ = RespZ × ((RespZ × RespY) → ValX)` and `U₂ = RespY`. -/
 theorem inUCBilinear_to_inUCModel {p : ValX × ValY × ValZ → ℝ}
     (hp : InUCBilinear p) : InUCModel p := by
   rcases hp with ⟨α, hα, β, hβ, q, hq, rfl⟩
@@ -481,8 +540,8 @@ theorem inUCBilinear_to_inUCModel {p : ValX × ValY × ValZ → ℝ}
     rw [hpull, sum_piProdDist_eval_eq q (fun r => (hq r).2) (rZ, rY) x]
   · simp only [hcond, ↓reduceIte, and_false, Finset.sum_const_zero]
 
-/-- **Main Discretization Theorem**:
-The arbitrary measurable UC-SCM model and the finite bilinear model coincide. -/
+/-- **The reduction to response types.** A distribution is in the UC marginal model if and
+only if it has the finite form `ucForward α β q`. -/
 theorem inUCModel_iff_inUCBilinear {p : ValX × ValY × ValZ → ℝ} :
     InUCModel p ↔ InUCBilinear p :=
   ⟨inUCModel_to_inUCBilinear, inUCBilinear_to_inUCModel⟩

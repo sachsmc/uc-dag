@@ -5,28 +5,51 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import UCConstraints.BinaryCubeElimination
 
 /-!
-# Sharp Characterization of the Average Treatment Effect (ATE) in the Binary UC Model
+# The average treatment effect
 
-For a binary `(X, Y, Z) ∈ Bool³` UC structural causal model `M`, the Average Treatment
-Effect of `X` on `Y` is:
-  `ATE(M) := P(Y(1) = 1) - P(Y(0) = 1)`
-           `= μ₂({u₂ | fY true u₂ = true}) - μ₂({u₂ | fY false u₂ = true})`.
+The average treatment effect of `X` on `Y` is
 
-Under the response-function parameterization `β = betaOf b₀ b₁ t` (where `b₀ = P(Y(0) = 0)`
-and `b₁ = P(Y(1) = 0)`), `ateOf (betaOf b₀ b₁ t) = (1 - b₁) - (1 - b₀) = b₀ - b₁`.
+`ATE = P(Y(1) = 1) - P(Y(0) = 1)`,
 
-This module proves:
-1. **`inUCModelATE_iff_inUCBilinearATE`**: `δ` is an achievable ATE for some measurable UC-SCM
-   with arbitrary independent latents inducing `p` iff `(α, β, q)` realizes `p` with `ateOf β = δ`.
-2. **`inUCModelATE_iff_5d_t_eliminated`**: exact division-free `4`-variable `(a₀, a₁, b₀, s)`
-   characterization of `InUCModelATE p δ` (setting `b₁ := b₀ - δ` and eliminating `t` via
-   Fourier–Motzkin).
-3. **`inUCModelATE_implies_evans_bounds`**: every UC-realizable `δ` satisfies the Evans 4.2
-   single-cell interventional bounds for `(b₀, b₀ - δ)`.
-4. **`p4545_ate_iff` & `uc_ate_strictly_tighter_than_evans`**: for the realizable anti-diagonal
-   distribution `p4545 = (0, 0, 9/20, 1/20, 1/20, 9/20, 0, 0)`, Evans 4.2 allows the full
-   interval `[-4/5, 0]` (and in particular `δ = -2/5`), whereas exact UC forces the
-   **disconnected two-point set** `InUCModelATE p4545 δ ↔ δ = -4 / 5 ∨ δ = 0`.
+the difference between the proportion with `Y = 1` if everyone were treated and if no one
+were. It depends only on the `Y`-response types: in the coordinates of chapter 5,
+`ATE = (1 - b₁) - (1 - b₀) = b₀ - b₁` (`ateOf_betaOf`). The data do not determine it. The
+question is which values `δ` are compatible with an observed `p`: the *identified set*
+`{δ | InUCModelATE p δ}`.
+
+The chapter repeats the reductions of the earlier chapters with the effect carried along.
+
+1. `inUCModelATE_iff_inUCBilinearATE`: `δ` is the effect of some UC structural model with
+   observed distribution `p` exactly when it is the effect `ateOf β` of some response-type
+   description `(α, β, q)` of `p`.
+2. `inUCModelATE_iff_4d_t_eliminated`: setting `b₁ = b₀ - δ` and eliminating `t` as in
+   chapter 6 leaves an exact characterization in the four unknowns `(a₀, a₁, b₀, s)`.
+3. `inUCModelATE_implies_evans`: every compatible `δ` satisfies Evans's single-cell bounds
+   with `b₁ = b₀ - δ`. These bounds treat the two arms separately, so they give an
+   interval of effects.
+4. `p4545_ate_iff`: for the UC distribution `p4545`, the identified set is the two points
+   `{-4/5, 0}`, and `uc_ate_strictly_tighter_than_evans`: Evans's bounds allow `δ = -2/5`,
+   which UC excludes.
+
+## Why two points
+
+`p4545` lies on the anti-diagonal face, so, as in chapter 4, no pile may have `rY = rZ`:
+`Y` and `Z` never respond to `X` in the same way. Combined with the single-cell bounds, the
+case analysis in the proof finds two kinds of explanation for `p4545`.
+
+* `Z` ignores `X` (always `0` or always `1`, each with probability `1/2`), and `Y` responds
+  strongly to `X`: `Y = 1 - X` with probability `9/10` and `Y = X` with probability `1/10`.
+  The effect is `1/10 - 9/10 = -4/5`.
+* `Y` ignores `X` (always `0` or always `1`, each with probability `1/2`), and `Z` carries the
+  dependence on `X` instead: `Z = X` with probability `9/10` and `Z = 1 - X` with probability
+  `1/10`. The effect is `0`.
+
+The data cannot tell which outcome carries the dependence on the treatment, and no UC model
+with an effect in between reproduces `p4545`. So the identified set is not an interval. Bounds that treat
+the arms separately, such as Evans's, cannot see this; R computes that they allow every
+`δ` in `[-4/5, 0]`.
+
+In the R package's cell order, `p4545` is the vector `(0, 0, 0.45, 0.05, 0.05, 0.45, 0, 0)`.
 -/
 
 open MeasureTheory
@@ -35,11 +58,13 @@ namespace UCConstraints
 
 section BinaryCubeATE
 
-/-- Average Treatment Effect `P(Y(1) = true) - P(Y(0) = true)` on `RespY Bool Bool → ℝ`. -/
+/-- The average treatment effect `P(Y(1) = 1) - P(Y(0) = 1)` of a distribution `β` of
+`Y`-response types. -/
 def ateOf (β : RespY Bool Bool → ℝ) : ℝ :=
   (∑ rY : RespY Bool Bool, if rY true = true then β rY else 0) -
   (∑ rY : RespY Bool Bool, if rY false = true then β rY else 0)
 
+/-- In interventional coordinates the effect is `b₀ - b₁`. -/
 @[simp] lemma ateOf_betaOf (b₀ b₁ t : ℝ) :
     ateOf (betaOf b₀ b₁ t) = b₀ - b₁ := by
   dsimp [ateOf]
@@ -48,16 +73,19 @@ def ateOf (β : RespY Bool Bool → ℝ) : ℝ :=
   norm_num
   ring
 
-/-- Average Treatment Effect of a measurable UC-SCM `M` on `Bool × Bool × Bool`. -/
+/-- The average treatment effect of a UC structural model: the probability under `μ₂` that
+`Y` would be `1` under treatment `1`, minus the same under treatment `0`. -/
 noncomputable def MeasurableUCSCM.ate (M : MeasurableUCSCM Bool Bool Bool) : ℝ :=
   M.μ₂.real { u₂ : M.U₂ | M.fY true u₂ = true } -
   M.μ₂.real { u₂ : M.U₂ | M.fY false u₂ = true }
 
-/-- `δ` is achievable as the ATE of some measurable UC-SCM realizing `p`. -/
+/-- `δ` is compatible with `p`: some UC structural model has observed distribution `p` and
+average treatment effect `δ`. -/
 def InUCModelATE (p : BinCubeDist) (δ : ℝ) : Prop :=
   ∃ M : MeasurableUCSCM Bool Bool Bool, p = M.obsDist ∧ M.ate = δ
 
-/-- `δ` is achievable in the finite bilinear parameterization realizing `p`. -/
+/-- `δ` is compatible with `p` in the response-type description: some `(α, β, q)` with
+`p = ucForward α β q` has `ateOf β = δ`. -/
 def InUCBilinearATE (p : BinCubeDist) (δ : ℝ) : Prop :=
   ∃ α ∈ stdSimplex ℝ (RespZ Bool Bool),
   ∃ β ∈ stdSimplex ℝ (RespY Bool Bool),
@@ -72,9 +100,9 @@ private lemma measureReal_iUnion_fintype' {Ω ι : Type*} [MeasurableSpace Ω] [
   · simp [measureReal_def]
   · intro i; exact measure_ne_top μ (S i)
 
-/-- **Exact Measurable-to-Bilinear ATE Equivalence**:
-arbitrary measurable UC-SCMs with observed distribution `p` achieve exact ATE `δ`
-if and only if `InUCBilinearATE p δ` holds. -/
+/-- **The effect in the response-type description.** A value `δ` is the effect of some UC
+structural model with observed distribution `p` if and only if it is the effect of some
+response-type description of `p`. -/
 theorem inUCModelATE_iff_inUCBilinearATE (p : BinCubeDist) (δ : ℝ) :
     InUCModelATE p δ ↔ InUCBilinearATE p δ := by
   constructor
@@ -340,9 +368,9 @@ theorem inUCModelATE_iff_inUCBilinearATE (p : BinCubeDist) (δ : ℝ) :
         · simp
       rw [MeasurableUCSCM.ate, hmarg true, hmarg false, ← hate_eq, ateOf]
 
-/-- **Exact `4`-Variable (`t`-Eliminated, Division-Free) Characterization of UC ATE Bounds**:
-For `p ∈ stdSimplex ℝ (Bool × Bool × Bool)`, `InUCModelATE p δ` holds iff there exist
-`(a₀, a₁, b₀, s)` (with `b₁ := b₀ - δ`) satisfying the division-free Fourier–Motzkin cuts. -/
+/-- **The identified set in four unknowns.** A value `δ` is compatible with `p` if and only if
+there are `(a₀, a₁, b₀, s)` such that, with `b₁ = b₀ - δ`, the conditions of
+`binary_UC_iff_5d_t_eliminated` hold. -/
 theorem inUCModelATE_iff_4d_t_eliminated (p : BinCubeDist)
     (hp : p ∈ stdSimplex ℝ (Bool × Bool × Bool)) (δ : ℝ) :
     InUCModelATE p δ ↔
@@ -402,7 +430,8 @@ theorem inUCModelATE_iff_4d_t_eliminated (p : BinCubeDist)
     exact ⟨alphaOf a₀ a₁ s, hα, betaOf b₀ (b₀ - δ) t, hβ, q, hq, hp_eq,
       (ateOf_betaOf b₀ (b₀ - δ) t).trans (by ring)⟩
 
-/-- Any UC-realizable ATE `δ` obeys the Evans 4.2 single-cell bounds for `b₁ = b₀ - δ`. -/
+/-- **Evans's bounds on the effect.** Every `δ` compatible with `p` is `b₀ - b₁` for some
+`a₀, a₁, b₀, b₁` in `[0, 1]` satisfying the eight single-cell bounds. -/
 theorem inUCModelATE_implies_evans {p : BinCubeDist}
     (hp : p ∈ stdSimplex ℝ (Bool × Bool × Bool)) {δ : ℝ} (hate : InUCModelATE p δ) :
     ∃ a₀ ∈ Set.Icc (0 : ℝ) 1, ∃ a₁ ∈ Set.Icc (0 : ℝ) 1,
@@ -474,8 +503,12 @@ theorem inUCModelATE_implies_evans {p : BinCubeDist}
        simp_rw [hU1] at h; simp only [Fintype.sum_prod_type, Fintype.sum_bool, alphaOf_mk, betaOf_mk] at h
        ring_nf at h; have htot := hp.2; rw [sum_bool_triple] at htot; linarith)
 
-/-- The symmetric UC-realizable anti-diagonal distribution `p4545`:
-`p(0,1,0) = 9/20`, `p(0,0,1) = 1/20`, `p(1,1,0) = 1/20`, `p(1,0,1) = 9/20`. -/
+/-!
+## A two-point identified set
+-/
+
+/-- The distribution `p4545` on the anti-diagonal face: `p(0,1,0) = 9/20`, `p(0,0,1) = 1/20`,
+`p(1,1,0) = 1/20`, `p(1,0,1) = 9/20`, and zero elsewhere. -/
 noncomputable def p4545 : BinCubeDist
   | (false, true, false) => 9 / 20
   | (false, false, true) => 1 / 20
@@ -490,9 +523,9 @@ lemma p4545_mem_stdSimplex : p4545 ∈ stdSimplex ℝ (Bool × Bool × Bool) := 
   · rw [sum_bool_triple]
     norm_num [p4545]
 
-/-- **Sharp ATE Dichotomy on `p4545` (Disconnected Identification Set)**:
-Even though `p4545` is UC-realizable and Evans Theorem 4.2 permits every `δ ∈ [-4/5, 0]`,
-the exact UC ATE identification set is the **two-point disconnected set** `{-4/5, 0}`. -/
+/-- **The identified set of `p4545` is two points.** A value `δ` is the average treatment
+effect of some UC model with observed distribution `p4545` if and only if `δ = -4/5` or
+`δ = 0`. -/
 theorem p4545_ate_iff (δ : ℝ) :
     InUCModelATE p4545 δ ↔ δ = -4 / 5 ∨ δ = 0 := by
   constructor
@@ -640,9 +673,9 @@ theorem p4545_ate_iff (δ : ℝ) :
       simp only [alphaOf_mk, betaOf_mk]
       cases x <;> cases y <;> cases z <;> simp [q, mkRespZ, mkRespY, p4545] <;> norm_num
 
-/-- **Strict Tightness & Non-Convexity of UC ATE Bounds**:
-For `p4545`, Evans Theorem 4.2 permits `δ = -2/5` (`b₀ = 3/10`, `b₁ = 7/10`),
-yet `¬ InUCModelATE p4545 (-2 / 5)` by `p4545_ate_iff`. -/
+/-- **UC is strictly sharper than Evans's bounds for the effect.** `p4545` is UC; Evans's
+single-cell bounds allow the effect `δ = -2/5` (with `b₀ = 3/10`, `b₁ = 7/10`); but no UC
+model with observed distribution `p4545` has effect `-2/5`. -/
 theorem uc_ate_strictly_tighter_than_evans :
     InUCModel p4545 ∧
     (∃ a₀ ∈ Set.Icc (0 : ℝ) 1, ∃ a₁ ∈ Set.Icc (0 : ℝ) 1,
