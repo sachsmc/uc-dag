@@ -34,7 +34,9 @@ section BinaryCube
 /-- Standard parameterization of `Bool × Bool × Bool` marginal distributions. -/
 abbrev BinCubeDist := Bool × Bool × Bool → ℝ
 
-/-- Evans (2012) Proposition 3.1 / Theorem 4.2 compatibility condition for binary `(X, Y, Z)`:
+/-- Evans (2012) Theorem 4.2 / Corollary 4.3 compatibility condition for binary `(X, Y, Z)`,
+as applied to the UC model in Evans (2012), Section 5 (Proposition 3.1 there is the analogous
+condition for the IV model):
 for each `ξ : Bool`, there exists a probability distribution `pStar` on `Bool × Bool × Bool`
 matching `p (ξ, y, z)` for all `y, z : Bool` under which `Y ⊥⊥ Z [pStar]`. -/
 def EvansTheorem42 (p : BinCubeDist) : Prop :=

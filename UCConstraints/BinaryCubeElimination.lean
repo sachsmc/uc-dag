@@ -8,9 +8,13 @@ import UCConstraints.BinaryCubeAlgebraic
 # Step 4A: Exact 1D Fourier–Motzkin Elimination & Decoupled `(s, t)` Reduction
 
 This module formalizes exact 1D quantifier elimination for finite linear systems of bounds
-(`exists_mem_Icc_forall_iff`), and applies it to eliminate the counterfactual coupling
-parameters `(s, t)` on the decoupled cuts (`Orbit 1` + `Orbit 7`), proving exact
-iff elimination for decoupled `(s, t)` systems.
+(`exists_Icc_bounds_iff`, `exists_Icc_linear_cuts_iff`) and uses it for the division-free
+elimination of `t` from all 256 cuts (`binary_UC_iff_5d_t_eliminated`). It also provides
+general lemmas for `(s, t)` systems whose bounds separate into `s`-only and `t`-only parts
+(`exists_decoupled_st_iff`, `exists_decoupled_st_eliminated_iff`). These lemmas are not
+instantiated on the 104 decoupled cuts here; that those cuts separate is computed in R
+(`R/uc_binary_exact.R`). `uc_orbit1_orbit7_4d_necessary` eliminates `(s, t)` from four
+Orbit-7 cuts directly.
 -/
 
 namespace UCConstraints
@@ -53,8 +57,9 @@ theorem exists_Icc_bounds_iff {ι κ : Type*} [Fintype ι] [Fintype κ]
 
 /-- **Exact Linear `(s, t)` Separation Theorem for Decoupled Cuts**:
 Whenever a collection of inequalities on `(s, t)` has `s`-only bounds `s_lo i ≤ s ≤ s_hi j`
-and `t`-only bounds `t_lo k ≤ t ≤ t_hi l` (as holds for all `104` cuts in the `9` decoupled
-orbits `{1, 5, 7, 9, 10, 11, 15, 16, 23}`), existential quantification over `(s, t)` in
+and `t`-only bounds `t_lo k ≤ t ≤ t_hi l` (in R, each of the `104` cuts in the `9` decoupled
+orbits `{1, 5, 7, 9, 10, 11, 15, 16, 23}` has this form; that is not formalized here),
+existential quantification over `(s, t)` in
 `stdSimplex × stdSimplex` reduces **equivalently** to explicit pairwise bounds in `(a₀, a₁, b₀, b₁, p)`. -/
 theorem exists_decoupled_st_iff
     {ιS κS ιT κT : Type*} [Fintype ιS] [Fintype κS] [Fintype ιT] [Fintype κT]
@@ -412,11 +417,11 @@ theorem uc_orbit7_cut10 {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
   simp only [alphaOf_mk, betaOf_mk] at h
   linarith
 
-/-- **Exact `4`-Variable (`(s, t)`-Eliminated) Necessary Condition from `{Orbit 1, Orbit 7}`**:
-Using `exists_decoupled_st_eliminated_iff`, eliminates both counterfactual couplings `s` and `t`
-completely from the `4` decoupled Orbit-7 cuts `{141, 9, 143, 10}` together with the simplex
-bounds and Evans single-cell constraints, yielding a purely `4`-variable `(a₀, a₁, b₀, b₁)`
-necessary condition for `InUCModel p`. -/
+/-- **`4`-Variable (`(s, t)`-Eliminated) Necessary Condition from `{Orbit 1, Orbit 7}`**:
+eliminates both counterfactual couplings `s` and `t` directly (by linear arithmetic on the
+simplex bounds of `s` and `t`) from the `4` decoupled Orbit-7 cuts `{141, 9, 143, 10}`,
+together with the Evans single-cell constraints, giving a purely `4`-variable
+`(a₀, a₁, b₀, b₁)` necessary condition for `InUCModel p`. -/
 theorem uc_orbit1_orbit7_4d_necessary {p : BinCubeDist}
     (hp : p ∈ stdSimplex ℝ (Bool × Bool × Bool)) (huc : InUCModel p) :
     ∃ a₀ a₁ b₀ b₁ : ℝ,
