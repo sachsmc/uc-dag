@@ -512,3 +512,104 @@ true_draws <- uc_sample_true(100L, alpha_shape = 0.2, seed = 123)
 pass_vec <- sapply(true_draws, function(d) uc_membership_check(d$p, mode = "full", n_restarts = 15L)$in_uc)
 cat("True sparse UC draws passing full exact check:", sum(pass_vec), "/", length(pass_vec), "\n")
 ```
+
+## 6. Sharp Bounds on the Average Treatment Effect (ATE)
+
+The Average Treatment Effect (ATE) of $X$ on $Y$ is
+$$\text{ATE} := P(Y(X = 1) = 1) - P(Y(X = 0) = 1).$$
+In our interventional–coupling parameterization $\beta = \text{betaOf}(b_0, b_1, t)$ (where $b_0 = P(Y(0) = 0)$ and $b_1 = P(Y(1) = 0)$), this simplifies identically (`BinaryCubeATE.lean`: `ateOf_betaOf`) to:
+$$\text{ATE} = (1 - b_1) - (1 - b_0) = b_0 - b_1.$$
+
+### 6.1 Exact Characterization of the Sharp ATE Set
+
+Because $b_1 = b_0 - \delta$ for any candidate $\text{ATE} = \delta$:
+
+- **Evans Theorem 4.2 ATE Bounds (`uc_evans_ate_bounds`):** Ignoring cross-$X$ constraints yields independent interventional intervals $b_0 \in [b_{0,\text{lo}}, b_{0,\text{hi}}]$ and $b_1 \in [b_{1,\text{lo}}, b_{1,\text{hi}}]$, giving the closed-form outer interval $[b_{0,\text{lo}} - b_{1,\text{hi}},\; b_{0,\text{hi}} - b_{1,\text{lo}}]$.
+- **Exact UC ATE Characterization (`inUCModelATE_iff_4d_t_eliminated`):** A value $\delta$ is achieved by *some* measurable UC-SCM realizing $p$ if and only if $(a_0, a_1, b_0, s)$ satisfies the division-free Fourier–Motzkin cuts with $b_1 = b_0 - \delta$. In `uc_ate_feasible(p, delta)`, fixing $\delta$ reduces the search to a 3D box over $(b_0, a_0, a_1)$ plus exact algebraic $(s, t)$ elimination.
+- **Disconnected Identification & Strict Tightness (`p4545_ate_iff`, `uc_ate_strictly_tighter_than_evans`):** Because the UC model is non-convex, the set of UC-compatible ATE values for a *realizable* distribution need not even be an interval! On `anti_45_45`, Evans Theorem 4.2 allows the entire interval $[-0.80, 0.00]$, whereas exact UC restricts $\text{ATE}$ to the **two-point set $\{-0.80, 0.00\}$** (strictly refuting $\delta = -0.40$). Even on generic interior UC draws, cross-$X$ couplings from Orbits 7, 14, and 24 strictly narrow $[\text{ATE}_{\text{lo}}, \text{ATE}_{\text{hi}}]$ inside the Evans interval.
+
+```{r ate-examples}
+p_4545 <- uc_dist(0, 0, 0.45, 0.05, 0.05, 0.45, 0, 0)
+ate_45 <- uc_ate_bounds(p_4545, grid_n = 21L, refine = TRUE)
+cat("anti_45_45 Evans ATE :", round(ate_45$evans_bounds, 3), "\n")
+cat("anti_45_45 UC feasible points on grid:", round(ate_45$grid[ate_45$feasible], 3),
+    "| disconnected =", ate_45$disconnected, "\n")
+
+true_ate_draws <- uc_sample_true(15L, alpha_shape = 0.3, seed = 7L)
+d3 <- true_ate_draws[[3]]
+ate_3 <- uc_ate_bounds(d3$p, grid_n = 25L, refine = TRUE, n_restarts = 20L)
+cat(sprintf("\nInterior UC draw #3 (true ATE = %.3f):\n  Evans bounds: [%.3f, %.3f]\n  Exact UC    : [%.3f, %.3f]\n",
+            d3$ate, ate_3$evans_bounds[1], ate_3$evans_bounds[2],
+            ate_3$uc_bounds[1], ate_3$uc_bounds[2]))
+```
+
+### 6.2 Visualizing Sharp UC ATE Sets vs. Evans Theorem 4.2
+
+```{r fig-ate-bounds, fig.width=10.8, fig.height=4.8, fig.cap="Left: signed cut-margin profile across ATE values for anti_45_45 (feasible only at {-0.80, 0}) and interior draw #3. Right: sharp UC ATE intervals compared with Evans Theorem 4.2 bounds across representative realizable distributions."}
+op <- par(mfrow = c(1, 2), bg = "white")
+
+# Panel A: Smooth margin profile m(delta) across Evans interval for interior UC draw #3
+par(mar = c(4.3, 4.5, 3.2, 1.2))
+ds_3 <- seq(ate_3$evans_bounds[1], ate_3$evans_bounds[2], length.out = 25)
+m_3 <- sapply(ds_3, function(d) uc_ate_feasible(d3$p, d, n_restarts = 15L)$margin)
+
+plot(ds_3, m_3, type = "l", lwd = 2.6, col = "#1E8449",
+     xlim = c(ate_3$evans_bounds[1] - 0.05, ate_3$evans_bounds[2] + 0.05),
+     ylim = c(min(m_3, -0.045), max(m_3, 0.022)),
+     xlab = expression(paste("Candidate ATE ", delta == P(Y(1)==1) - P(Y(0)==1))),
+     ylab = "Max-cut margin (feasible iff >= 0)",
+     main = "ATE Feasibility Margin Profile (UC Draw #3)")
+abline(h = 0, lty = 2, col = "#444444")
+abline(v = ate_3$evans_bounds, lty = 3, col = "#5DADE2", lwd = 1.8)
+abline(v = ate_3$uc_bounds, lty = 1, col = "#1E8449", lwd = 1.8)
+points(d3$ate, 0, pch = 8, col = "#145A32", cex = 1.4, lwd = 2.0)
+legend("bottomright",
+       legend = c("Max-cut margin m(delta)", "Evans 4.2 bounds", "Sharp UC bounds", "True generator ATE"),
+       col = c("#1E8449", "#5DADE2", "#1E8449", "#145A32"),
+       lty = c(1, 3, 1, NA), pch = c(NA, NA, NA, 8), lwd = c(2.6, 1.8, 1.8, 2.0),
+       bty = "n", cex = 0.76)
+
+# Panel B: Interval comparison across anti_45_45, p_ok, and 4 sparse UC draws
+par(mar = c(4.3, 8.2, 3.2, 1.5))
+p_ok <- uc_dist(0.02, 0, 0.04, 0.025, 0.04, 0.60, 0.275, 0)
+cases <- list(
+  "anti_45_45" = list(p = p_4545, true_ate = c(-0.80, 0.00), pre = ate_45),
+  "p_ok"       = list(p = p_ok, true_ate = NA, pre = NULL, nr = 35L),
+  "UC draw 3"  = list(p = true_ate_draws[[3]]$p, true_ate = true_ate_draws[[3]]$ate, pre = ate_3),
+  "UC draw 6"  = list(p = true_ate_draws[[6]]$p, true_ate = true_ate_draws[[6]]$ate, pre = NULL, nr = 20L),
+  "UC draw 11" = list(p = true_ate_draws[[11]]$p, true_ate = true_ate_draws[[11]]$ate, pre = NULL, nr = 20L),
+  "UC draw 12" = list(p = true_ate_draws[[12]]$p, true_ate = true_ate_draws[[12]]$ate, pre = NULL, nr = 20L)
+)
+res_cases <- lapply(cases, function(cnd) {
+  if (!is.null(cnd$pre)) cnd$pre else uc_ate_bounds(cnd$p, grid_n = 17L, refine = TRUE, n_restarts = cnd$nr)
+})
+nc <- length(cases)
+
+plot(NA, xlim = c(-1, 1), ylim = c(-0.8, nc + 0.6), axes = FALSE,
+     xlab = "ATE = P(Y(1)=1) - P(Y(0)=1)", ylab = "",
+     main = "Evans 4.2 vs. Sharp UC ATE Bounds")
+axis(1)
+axis(2, at = nc:1, labels = names(cases), las = 1, cex.axis = 0.85)
+abline(v = 0, lty = 3, col = "#888888")
+
+for (k in seq_len(nc)) {
+  yy <- nc - k + 1
+  rc <- res_cases[[k]]
+  segments(rc$evans_bounds[1], yy + 0.14, rc$evans_bounds[2], yy + 0.14, lwd = 5, col = "#AED6F1")
+  if (rc$disconnected) {
+    pts <- rc$grid[rc$feasible]
+    points(pts, rep(yy - 0.14, length(pts)), pch = 19, col = "#1E8449", cex = 1.25)
+  } else {
+    segments(rc$uc_bounds[1], yy - 0.14, rc$uc_bounds[2], yy - 0.14, lwd = 5, col = "#1E8449")
+  }
+  ta <- cases[[k]]$true_ate
+  if (!all(is.na(ta))) points(ta, rep(yy - 0.14, length(ta)), pch = 8, col = "#145A32", cex = 1.1, lwd = 1.6)
+}
+legend("bottomleft",
+       legend = c("Evans 4.2 ATE interval", "Exact UC ATE bounds", "True / realized ATE"),
+       col = c("#AED6F1", "#1E8449", "#145A32"),
+       lty = c(1, 1, NA), lwd = c(5, 5, 1.6), pch = c(NA, NA, 8),
+       bty = "n", cex = 0.76)
+box()
+par(op)
+```

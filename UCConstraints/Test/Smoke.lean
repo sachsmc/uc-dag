@@ -28,3 +28,9 @@ import UCConstraints
 #print axioms UCConstraints.uc_orbit7_cut9
 #print axioms UCConstraints.uc_orbit7_cut10
 #print axioms UCConstraints.uc_orbit1_orbit7_4d_necessary
+#print axioms UCConstraints.ateOf_betaOf
+#print axioms UCConstraints.inUCModelATE_iff_inUCBilinearATE
+#print axioms UCConstraints.inUCModelATE_iff_4d_t_eliminated
+#print axioms UCConstraints.inUCModelATE_implies_evans
+#print axioms UCConstraints.p4545_ate_iff
+#print axioms UCConstraints.uc_ate_strictly_tighter_than_evans

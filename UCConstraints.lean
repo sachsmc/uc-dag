@@ -4,3 +4,4 @@ import UCConstraints.BinaryCuts
 import UCConstraints.BinaryCube
 import UCConstraints.BinaryCubeAlgebraic
 import UCConstraints.BinaryCubeElimination
+import UCConstraints.BinaryCubeATE

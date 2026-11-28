@@ -527,25 +527,20 @@ private lemma sum_resp_pair (F : (ValY × ValZ) → (ValY × ValZ) → ℝ) :
     fun _ _ => Finset.sum_comm
   simp_rw [h2]
 
-/-- **Exact Cut Characterization for Binary `X`**:
-For `ValX = Bool` and any finite `ValY, ValZ`, a distribution `p ∈ stdSimplex ℝ (Bool × ValY × ValZ)`
-lies in `InUCModel p` if and only if there exist `α ∈ stdSimplex ℝ (RespZ Bool ValZ)` and
-`β ∈ stdSimplex ℝ (RespY Bool ValY)` such that for every pair of subsets
-`U₀ U₁ : Finset (ValY × ValZ)`,
-`∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁, α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1) ≤
-  ∑ yz ∈ U₀, p (false, yz.1, yz.2) + ∑ yz ∈ U₁, p (true, yz.1, yz.2)`. -/
-theorem binary_UC_iff_cuts (p : Bool × ValY × ValZ → ℝ)
-    (hp : p ∈ stdSimplex ℝ (Bool × ValY × ValZ)) :
-    InUCModel p ↔
-      ∃ α ∈ stdSimplex ℝ (RespZ Bool ValZ),
-      ∃ β ∈ stdSimplex ℝ (RespY Bool ValY),
-      ∀ (U₀ U₁ : Finset (ValY × ValZ)),
-        ∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁, α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1) ≤
-          ∑ yz ∈ U₀, p (false, yz.1, yz.2) + ∑ yz ∈ U₁, p (true, yz.1, yz.2) := by
-  rw [inUCModel_iff_inUCBilinear]
+/-- **Fixed-`(α, β)` Transport Equivalence for Binary `X`**:
+Given fixed `α ∈ stdSimplex ℝ (RespZ Bool ValZ)` and `β ∈ stdSimplex ℝ (RespY Bool ValY)`,
+there exists a stochastic kernel `q` realizing `p` iff all bipartite cut inequalities hold. -/
+theorem binary_transport_iff_cuts (p : Bool × ValY × ValZ → ℝ)
+    (hp : p ∈ stdSimplex ℝ (Bool × ValY × ValZ))
+    (α : RespZ Bool ValZ → ℝ) (hα : α ∈ stdSimplex ℝ (RespZ Bool ValZ))
+    (β : RespY Bool ValY → ℝ) (hβ : β ∈ stdSimplex ℝ (RespY Bool ValY)) :
+    (∃ q : RespZ Bool ValZ × RespY Bool ValY → Bool → ℝ,
+      (∀ r, q r ∈ stdSimplex ℝ Bool) ∧ p = ucForward α β q) ↔
+    ∀ (U₀ U₁ : Finset (ValY × ValZ)),
+      ∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁, α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1) ≤
+        ∑ yz ∈ U₀, p (false, yz.1, yz.2) + ∑ yz ∈ U₁, p (true, yz.1, yz.2) := by
   constructor
-  · rintro ⟨α, hα, β, hβ, q, hq, rfl⟩
-    refine ⟨α, hα, β, hβ, fun U₀ U₁ => ?_⟩
+  · rintro ⟨q, hq, rfl⟩ U₀ U₁
     have hL :
         (∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁, α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1)) =
         ∑ rZ : RespZ Bool ValZ, ∑ rY : RespY Bool ValY,
@@ -653,7 +648,7 @@ theorem binary_UC_iff_cuts (p : Bool × ValY × ValZ → ℝ)
     · simp only [h0, h1, false_and, ↓reduceIte, zero_add]
       exact mul_nonneg hαβ hq1
     · simp only [h0, h1, and_self, ↓reduceIte, add_zero, le_refl]
-  · rintro ⟨α, hα, β, hβ, hcuts⟩
+  · intro hcuts
     let C : (ValY × ValZ) → (ValY × ValZ) → ℝ :=
       fun yz₀ yz₁ => α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1)
     have hC : ∀ i j, 0 ≤ C i j := fun i j => mul_nonneg (hα.1 _) (hβ.1 _)
@@ -737,7 +732,7 @@ theorem binary_UC_iff_cuts (p : Bool × ValY × ValZ → ℝ)
           simp only [q, h0, ↓reduceIte]
           simp only [ite_false, Bool.false_eq_true]
           ring
-    refine ⟨α, hα, β, hβ, q, hq_mem, funext fun ⟨x, y, z⟩ => ?_⟩
+    refine ⟨q, hq_mem, funext fun ⟨x, y, z⟩ => ?_⟩
     cases x
     · -- x = false
       simp only [ucForward]
@@ -820,6 +815,29 @@ theorem binary_UC_iff_cuts (p : Bool × ValY × ValZ → ℝ)
       rw [hsum_B, Finset.sum_sub_distrib, hA_col (y, z)]
       simp only [c]
       ring
+
+/-- **Exact Cut Characterization for Binary `X`**:
+For `ValX = Bool` and any finite `ValY, ValZ`, a distribution `p ∈ stdSimplex ℝ (Bool × ValY × ValZ)`
+lies in `InUCModel p` if and only if there exist `α ∈ stdSimplex ℝ (RespZ Bool ValZ)` and
+`β ∈ stdSimplex ℝ (RespY Bool ValY)` such that for every pair of subsets
+`U₀ U₁ : Finset (ValY × ValZ)`,
+`∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁, α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1) ≤
+  ∑ yz ∈ U₀, p (false, yz.1, yz.2) + ∑ yz ∈ U₁, p (true, yz.1, yz.2)`. -/
+theorem binary_UC_iff_cuts (p : Bool × ValY × ValZ → ℝ)
+    (hp : p ∈ stdSimplex ℝ (Bool × ValY × ValZ)) :
+    InUCModel p ↔
+      ∃ α ∈ stdSimplex ℝ (RespZ Bool ValZ),
+      ∃ β ∈ stdSimplex ℝ (RespY Bool ValY),
+      ∀ (U₀ U₁ : Finset (ValY × ValZ)),
+        ∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁, α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1) ≤
+          ∑ yz ∈ U₀, p (false, yz.1, yz.2) + ∑ yz ∈ U₁, p (true, yz.1, yz.2) := by
+  rw [inUCModel_iff_inUCBilinear]
+  constructor
+  · rintro ⟨α, hα, β, hβ, q, hq, hp_eq⟩
+    exact ⟨α, hα, β, hβ, (binary_transport_iff_cuts p hp α hα β hβ).1 ⟨q, hq, hp_eq⟩⟩
+  · rintro ⟨α, hα, β, hβ, hcuts⟩
+    obtain ⟨q, hq, hp_eq⟩ := (binary_transport_iff_cuts p hp α hα β hβ).2 hcuts
+    exact ⟨α, hα, β, hβ, q, hq, hp_eq⟩
 
 end BinaryUC
 

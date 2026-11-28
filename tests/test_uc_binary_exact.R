@@ -65,6 +65,32 @@ fr_full <- sum(!sapply(true_draws, function(d) uc_membership_check(d$p, mode = "
 assert_true(fr_poly == 0L, "Expected 0 false rejections from uc_k159_poly")
 assert_true(fr_full == 0L, "Expected 0 false rejections from full 4D check")
 
+# 6. Sharp ATE bounds & disconnected set verification (BinaryCubeATE.lean)
+ate_4545 <- uc_ate_bounds(p4545, grid_n = 21L, refine = TRUE)
+assert_true(ate_4545$in_uc, "p4545 ATE should be feasible")
+assert_true(abs(ate_4545$evans_bounds[1] - (-0.8)) < 1e-9 && abs(ate_4545$evans_bounds[2] - 0) < 1e-9,
+            "p4545 Evans ATE bounds should be [-0.8, 0]")
+assert_true(ate_4545$disconnected, "p4545 UC ATE identification set must be disconnected")
+assert_true(!uc_ate_feasible(p4545, -0.40)$feasible, "delta = -0.40 must be refuted on p4545")
+assert_true(uc_ate_feasible(p4545, -0.80)$feasible && uc_ate_feasible(p4545, 0)$feasible,
+            "endpoints -0.80 and 0 must be feasible on p4545")
+
+# Interior UC draw where exact UC ATE bounds are strictly tighter than Evans 4.2
+true_ate_draws <- uc_sample_true(15L, alpha_shape = 0.3, seed = 7L)
+p_tight <- true_ate_draws[[3]]$p
+ate_tight <- uc_ate_bounds(p_tight, grid_n = 21L, refine = TRUE, n_restarts = 15L)
+assert_true(ate_tight$in_uc, "true draw #3 must have feasible ATE")
+assert_true(ate_tight$uc_bounds[1] >= ate_tight$evans_bounds[1] - 1e-6 &&
+            ate_tight$uc_bounds[2] <= ate_tight$evans_bounds[2] + 1e-6,
+            "UC ATE bounds must be contained in Evans ATE bounds")
+assert_true((ate_tight$uc_bounds[1] - ate_tight$evans_bounds[1]) > 0.05 ||
+            (ate_tight$evans_bounds[2] - ate_tight$uc_bounds[2]) > 0.05,
+            "true draw #3 should show strict tightening over Evans")
+# Generator's true ATE must lie inside [uc_bounds[1], uc_bounds[2]]
+d_true <- true_ate_draws[[3]]$ate
+assert_true(d_true >= ate_tight$uc_bounds[1] - 1e-3 && d_true <= ate_tight$uc_bounds[2] + 1e-3,
+            "True generator ATE must lie inside UC ATE bounds")
+
 cat(sprintf(
-  "ALL TESTS PASSED (204 cuts, 24 orbits, pK159, anti_40_50, non-convexity, g159/g300/g741/g976=FALSE, g335/g483=TRUE, 0/250 false rejections)\n"
+  "ALL TESTS PASSED (204 cuts, 24 orbits, pK159, anti_40_50, non-convexity, g159/g300/g741/g976=FALSE, g335/g483=TRUE, ATE bounds + disconnected p4545, 0/250 false rejections)\n"
 ))

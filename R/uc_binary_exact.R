@@ -593,7 +593,253 @@ uc_sample_true <- function(n = 1L, alpha_shape = 0.2, seed = NULL) {
       p_true[uc_idx(1L, rf$b1[ry], rf$b1[rz])] <- p_true[uc_idx(1L, rf$b1[ry], rf$b1[rz])] + (1 - px0) * m
     }
     names(p_true) <- c("p000", "p100", "p010", "p110", "p001", "p101", "p011", "p111")
-    draws[[k]] <- list(p = p_true, alpha = al, beta = be)
+    draws[[k]] <- list(p = p_true, alpha = al, beta = be, ate = uc_ate_from_beta(be))
   }
   if (n == 1L) draws[[1L]] else draws
 }
+
+#' Compute the ATE P(Y(1)=1) - P(Y(0)=1) from a response-function distribution beta
+#' Indexing: beta = (beta(00), beta(10), beta(01), beta(11)) = (t, b1-t, b0-t, 1-b0-b1+t),
+#' so P(Y(1)=1) = beta[3] + beta[4] = 1 - b1 and P(Y(0)=1) = beta[2] + beta[4] = 1 - b0.
+uc_ate_from_beta <- function(beta) {
+  beta <- as.numeric(beta)
+  beta[3] - beta[2]
+}
+
+#' Closed-form Evans (2012) Theorem 4.2 bounds on ATE = P(Y(1)=1) - P(Y(0)=1)
+uc_evans_ate_bounds <- function(p, tol = 1e-12) {
+  ev <- uc_evans_bounds(p, tol = tol)
+  if (!ev$ok) {
+    return(list(ok = FALSE, ate_lo = NA_real_, ate_hi = NA_real_,
+                b0_range = c(NA_real_, NA_real_), b1_range = c(NA_real_, NA_real_)))
+  }
+  list(
+    ok = TRUE,
+    ate_lo = ev$x0$b_lo - ev$x1$b_hi,
+    ate_hi = ev$x0$b_hi - ev$x1$b_lo,
+    b0_range = c(ev$x0$b_lo, ev$x0$b_hi),
+    b1_range = c(ev$x1$b_lo, ev$x1$b_hi)
+  )
+}
+
+#' Exact feasibility check of a fixed ATE value delta = P(Y(1)=1) - P(Y(0)=1)
+#' Fixes b1 = b0 - delta and solves the remaining 3D (b0, a0, a1) + algebraic (s, t) problem
+#' (formalized in BinaryCubeATE.lean: inUCModelATE_iff_4d_t_eliminated).
+uc_ate_feasible <- function(p,
+                            delta,
+                            mode = c("full", "relaxation_126", "decoupled_104"),
+                            n_restarts = 25L,
+                            tol = 1e-9,
+                            seed = 42L) {
+  mode <- match.arg(mode)
+  p <- as.numeric(p)
+  if (length(p) != 8L || any(!is.finite(p)) || any(p < -1e-12) || abs(sum(p) - 1) > 1e-9) {
+    stop("p must be a valid length-8 probability distribution summing to 1.")
+  }
+  p <- pmax(0, p); p <- p / sum(p)
+
+  ev <- uc_evans_bounds(p)
+  if (!ev$ok) {
+    return(list(feasible = FALSE, delta = delta, stage = "evans_4.2",
+                margin = -1, alpha = NULL, beta = NULL, verification = NULL))
+  }
+  e0 <- ev$x0; e1 <- ev$x1
+  b0_min <- max(e0$b_lo, e1$b_lo + delta)
+  b0_max <- min(e0$b_hi, e1$b_hi + delta)
+  if (b0_min > b0_max + tol) {
+    return(list(feasible = FALSE, delta = delta, stage = "evans_ate_bounds",
+                margin = b0_max - b0_min, alpha = NULL, beta = NULL, verification = NULL))
+  }
+
+  if (mode %in% c("full", "relaxation_126")) {
+    cr <- uc_antidiag_cross_ratio_check(p)
+    if (!cr$ok) {
+      return(list(feasible = FALSE, delta = delta, stage = paste0("antidiag_cross_ratio:", cr$symmetry),
+                  margin = -1, alpha = NULL, beta = NULL, verification = NULL))
+    }
+  }
+  k159 <- uc_k159_poly_check(p)
+  if (!k159$ok) {
+    return(list(feasible = FALSE, delta = delta, stage = paste0("uc_k159_poly:", k159$symmetry),
+                margin = -1, alpha = NULL, beta = NULL, verification = NULL))
+  }
+
+  cuts <- uc_build_cuts()
+  cut_rows <- switch(
+    mode,
+    full = seq_len(nrow(cuts$P)),
+    relaxation_126 = cuts$rows_relaxation_126,
+    decoupled_104 = cuts$rows_decoupled_104
+  )
+
+  best_m <- -Inf
+  best_ab <- NULL
+
+  eval_3d <- function(u) {
+    u <- pmin(1, pmax(0, u))
+    b0 <- b0_min + u[1] * max(0, b0_max - b0_min)
+    b1 <- b0 - delta
+    if (b1 < -1e-12 || b1 > 1 + 1e-12) return(list(margin = -1, alpha = NULL, beta = NULL))
+    b1 <- min(1, max(0, b1))
+    a0_lo <- max(if (b0 > 1e-12) e0$p00 / b0 else 0, if (1 - b0 > 1e-12) e0$p10 / (1 - b0) else 0)
+    a0_hi <- min(if (b0 > 1e-12) 1 - e0$p01 / b0 else 1, if (1 - b0 > 1e-12) 1 - e0$p11 / (1 - b0) else 1)
+    a1_lo <- max(if (b1 > 1e-12) e1$p00 / b1 else 0, if (1 - b1 > 1e-12) e1$p10 / (1 - b1) else 0)
+    a1_hi <- min(if (b1 > 1e-12) 1 - e1$p01 / b1 else 1, if (1 - b1 > 1e-12) 1 - e1$p11 / (1 - b1) else 1)
+    if (a0_lo > a0_hi + 1e-12 || a1_lo > a1_hi + 1e-12) {
+      return(list(margin = -1, alpha = NULL, beta = NULL))
+    }
+    a0 <- a0_lo + u[2] * max(0, a0_hi - a0_lo)
+    a1 <- a1_lo + u[3] * max(0, a1_hi - a1_lo)
+    r <- uc_exact_st_check(p, a0, a1, b0, b1, cut_rows = cut_rows, tol = 1e-12)
+    if (!r$ok || is.na(r$s) || is.na(r$t)) {
+      return(list(margin = min(-1e-6, r$margin), alpha = NULL, beta = NULL))
+    }
+    alpha <- c(r$s, a1 - r$s, a0 - r$s, 1 - a0 - a1 + r$s)
+    beta  <- c(r$t, b1 - r$t, b0 - r$t, 1 - b0 - b1 + r$t)
+    if (any(alpha < -1e-10) || any(beta < -1e-10)) {
+      return(list(margin = -1, alpha = NULL, beta = NULL))
+    }
+    alpha <- pmax(0, alpha); alpha <- alpha / sum(alpha)
+    beta  <- pmax(0, beta); beta <- beta / sum(beta)
+    viol <- max(as.numeric(cuts$M[cut_rows, , drop = FALSE] %*% as.numeric(outer(alpha, beta))) -
+                  as.numeric(cuts$P[cut_rows, , drop = FALSE] %*% p))
+    list(margin = -viol, alpha = alpha, beta = beta)
+  }
+
+  try_cand <- function(u) {
+    res <- eval_3d(u)
+    if (res$margin > best_m) {
+      best_m <<- res$margin
+      if (!is.null(res$alpha)) best_ab <<- list(alpha = res$alpha, beta = res$beta)
+    }
+    res$margin >= -tol
+  }
+
+  corners <- as.matrix(expand.grid(c(0, 1), c(0, 1), c(0, 1)))
+  mids <- as.matrix(expand.grid(c(0.2, 0.5, 0.8), c(0.2, 0.5, 0.8), c(0.2, 0.5, 0.8)))
+  cands <- rbind(mids, corners)
+  hit <- FALSE
+  for (i in seq_len(nrow(cands))) {
+    if (try_cand(cands[i, ])) { hit <- TRUE; break }
+  }
+
+  if (!hit && n_restarts > 0L) {
+    if (!is.null(seed)) set.seed(seed)
+    for (r in seq_len(n_restarts)) {
+      u0 <- runif(3)
+      fit <- optim(
+        u0,
+        function(u) -eval_3d(u)$margin + 10 * sum(pmax(0, -u) + pmax(0, u - 1)),
+        method = "Nelder-Mead",
+        control = list(maxit = 180)
+      )
+      if (try_cand(fit$par)) { hit <- TRUE; break }
+    }
+  }
+
+  verif <- if (!is.null(best_ab)) uc_verify_witness(p, best_ab$alpha, best_ab$beta, cut_rows) else NULL
+  list(
+    feasible = hit,
+    delta = delta,
+    stage = paste0("ate_3d:", mode),
+    margin = best_m,
+    alpha = if (!is.null(best_ab)) best_ab$alpha else NULL,
+    beta = if (!is.null(best_ab)) best_ab$beta else NULL,
+    ate_witness = if (!is.null(best_ab)) uc_ate_from_beta(best_ab$beta) else NA_real_,
+    verification = verif
+  )
+}
+
+#' Compute sharp UC bounds and feasibility profile on ATE = P(Y(1)=1) - P(Y(0)=1)
+#'
+#' @param p Canonical 8-vector probability distribution.
+#' @param mode One of "full", "relaxation_126", or "decoupled_104".
+#' @param grid_n Number of grid points spanning the Evans ATE interval.
+#' @param refine Logical; refine outer bounds via bisection to refine_tol.
+#' @param refine_tol Bisection tolerance for outer endpoints.
+#' @param n_restarts Restarts per 3D ATE feasibility check.
+#' @param tol Cut feasibility tolerance.
+#' @param seed RNG seed.
+#' @return List with in_uc, evans_bounds, uc_bounds, disconnected, grid, feasible, witnesses.
+uc_ate_bounds <- function(p,
+                          mode = c("full", "relaxation_126", "decoupled_104"),
+                          grid_n = 41L,
+                          refine = TRUE,
+                          refine_tol = 1e-4,
+                          n_restarts = 25L,
+                          tol = 1e-9,
+                          seed = 42L) {
+  mode <- match.arg(mode)
+  ev <- uc_evans_ate_bounds(p)
+  if (!ev$ok) {
+    return(list(in_uc = FALSE, evans_bounds = c(NA_real_, NA_real_),
+                uc_bounds = c(NA_real_, NA_real_), disconnected = FALSE,
+                grid = numeric(0), feasible = logical(0), witnesses = NULL))
+  }
+
+  grid <- sort(unique(c(
+    seq(ev$ate_lo, ev$ate_hi, length.out = grid_n),
+    if (ev$ate_lo <= 0 && 0 <= ev$ate_hi) 0 else numeric(0)
+  )))
+
+  res_list <- lapply(grid, function(d) {
+    uc_ate_feasible(p, d, mode = mode, n_restarts = n_restarts, tol = tol, seed = seed)
+  })
+  feas <- sapply(res_list, function(r) r$feasible)
+
+  # Fallback if p is realizable only at an off-grid point
+  if (!any(feas)) {
+    chk <- uc_membership_check(p, mode = mode, n_restarts = n_restarts, tol = tol, seed = seed)
+    if (!chk$in_uc) {
+      return(list(in_uc = FALSE, evans_bounds = c(ev$ate_lo, ev$ate_hi),
+                  uc_bounds = c(NA_real_, NA_real_), disconnected = FALSE,
+                  grid = grid, feasible = feas, witnesses = NULL))
+    }
+    d_w <- uc_ate_from_beta(chk$beta)
+    grid <- sort(unique(c(grid, d_w)))
+    res_list <- lapply(grid, function(d) {
+      uc_ate_feasible(p, d, mode = mode, n_restarts = n_restarts, tol = tol, seed = seed)
+    })
+    feas <- sapply(res_list, function(r) r$feasible)
+  }
+
+  idx_ok <- which(feas)
+  i_lo <- min(idx_ok)
+  i_hi <- max(idx_ok)
+  disconnected <- any(!feas[i_lo:i_hi])
+
+  lo_val <- grid[i_lo]; hi_val <- grid[i_hi]
+  w_lo <- res_list[[i_lo]]; w_hi <- res_list[[i_hi]]
+
+  if (refine) {
+    if (i_lo > 1L) {
+      a <- grid[i_lo - 1L]; b <- grid[i_lo]
+      while (b - a > refine_tol) {
+        mid <- 0.5 * (a + b)
+        rm <- uc_ate_feasible(p, mid, mode = mode, n_restarts = n_restarts, tol = tol, seed = seed)
+        if (rm$feasible) { b <- mid; w_lo <- rm } else { a <- mid }
+      }
+      lo_val <- b
+    }
+    if (i_hi < length(grid)) {
+      a <- grid[i_hi]; b <- grid[i_hi + 1L]
+      while (b - a > refine_tol) {
+        mid <- 0.5 * (a + b)
+        rm <- uc_ate_feasible(p, mid, mode = mode, n_restarts = n_restarts, tol = tol, seed = seed)
+        if (rm$feasible) { a <- mid; w_hi <- rm } else { b <- mid }
+      }
+      hi_val <- a
+    }
+  }
+
+  list(
+    in_uc = TRUE,
+    evans_bounds = c(ev$ate_lo, ev$ate_hi),
+    uc_bounds = c(lo_val, hi_val),
+    disconnected = disconnected,
+    grid = grid,
+    feasible = feas,
+    witnesses = list(lo = w_lo, hi = w_hi)
+  )
+}
+
