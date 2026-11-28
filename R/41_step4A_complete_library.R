@@ -1,3 +1,5 @@
+# NOTE (superseded): membership/coverage conclusions in this exploratory script rest on a
+# heuristic search. Certified results: R/certify_benchmarks.R. See R/EXPLORATORY.md.
 # Step 4A (R track): Fixed 30-gap benchmark matching R/35 + pure p-only rules!
 suppressPackageStartupMessages({
   library(lpSolve)

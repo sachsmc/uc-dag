@@ -1,3 +1,5 @@
+# NOTE (superseded): membership/coverage conclusions in this exploratory script rest on a
+# heuristic search. Certified results: R/certify_benchmarks.R. See R/EXPLORATORY.md.
 # Step 4A final R verification:
 # 1) Check exact 4D uc_4d_verified on the 4 non-O7-O24 true gaps (g300, g664, g741, g855)
 #    using 9 decoupled + {24, 17, 14, 21} (126 cuts)
