@@ -11,3 +11,11 @@ import UCConstraints
 #print axioms UCConstraints.antidiag_face_cross_ratio
 #print axioms UCConstraints.evansTheorem42_incomplete_for_UC
 #print axioms UCConstraints.ucModel_not_convex
+#print axioms UCConstraints.alphaOf_mem_iff
+#print axioms UCConstraints.betaOf_mem_iff
+#print axioms UCConstraints.uc_orbit7_cut141
+#print axioms UCConstraints.uc_orbit7_cut143
+#print axioms UCConstraints.uc_k159_poly
+#print axioms UCConstraints.pK159_passes_evans_and_orbit24
+#print axioms UCConstraints.orbit24_incomplete_for_UC
+#print axioms UCConstraints.uc_d175_cuts

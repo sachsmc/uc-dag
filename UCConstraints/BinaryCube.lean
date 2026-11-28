@@ -59,7 +59,7 @@ private lemma sum_bool_pair (f : Bool × Bool → ℝ) :
   rw [Fintype.sum_prod_type, Fintype.sum_bool, Fintype.sum_bool, Fintype.sum_bool]
   ring
 
-private lemma sum_bool_triple (f : Bool × Bool × Bool → ℝ) :
+lemma sum_bool_triple (f : Bool × Bool × Bool → ℝ) :
     ∑ xyz : Bool × Bool × Bool, f xyz =
       f (false, false, false) + f (false, false, true) +
       f (false, true, false) + f (false, true, true) +
