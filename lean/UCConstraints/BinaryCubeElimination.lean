@@ -1,0 +1,579 @@
+/-
+Copyright (c) 2026 Michael C. Sachs. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+-/
+import UCConstraints.BinaryCubeAlgebraic
+
+/-!
+# Step 4A: Exact 1D Fourier–Motzkin Elimination & Decoupled `(s, t)` Reduction
+
+This module formalizes exact 1D quantifier elimination for finite linear systems of bounds
+(`exists_Icc_bounds_iff`, `exists_Icc_linear_cuts_iff`) and uses it for the division-free
+elimination of `t` from all 256 cuts (`binary_UC_iff_5d_t_eliminated`). It also provides
+general lemmas for `(s, t)` systems whose bounds separate into `s`-only and `t`-only parts
+(`exists_decoupled_st_iff`, `exists_decoupled_st_eliminated_iff`). These lemmas are not
+instantiated on the 104 decoupled cuts here; that those cuts separate is computed in R
+(`r-pkg/R/uc_binary_exact.R`). `uc_orbit1_orbit7_4d_necessary` eliminates `(s, t)` from four
+Orbit-7 cuts directly.
+-/
+
+namespace UCConstraints
+
+section BinaryCubeElimination
+
+/-- **1D Fourier–Motzkin Elimination on `[lo₀, hi₀]`**:
+For nonempty finite index sets `ι` and `κ` (or simply including `lo₀ ≤ s` and `s ≤ hi₀`),
+a real number `s ∈ [lo₀, hi₀]` satisfies all lower bounds `L i ≤ s` (`i ∈ I`) and all
+upper bounds `s ≤ U j` (`j ∈ J`) if and only if `lo₀ ≤ hi₀`, every `lo₀ ≤ U j`,
+every `L i ≤ hi₀`, and every `L i ≤ U j`. -/
+theorem exists_Icc_bounds_iff {ι κ : Type*} [Fintype ι] [Fintype κ]
+    (lo₀ hi₀ : ℝ) (L : ι → ℝ) (U : κ → ℝ) :
+    (∃ s : ℝ, lo₀ ≤ s ∧ s ≤ hi₀ ∧ (∀ i : ι, L i ≤ s) ∧ (∀ j : κ, s ≤ U j)) ↔
+      lo₀ ≤ hi₀ ∧ (∀ j : κ, lo₀ ≤ U j) ∧ (∀ i : ι, L i ≤ hi₀) ∧ (∀ (i : ι) (j : κ), L i ≤ U j) := by
+  constructor
+  · rintro ⟨s, hs0, hs1, hL, hU⟩
+    exact ⟨le_trans hs0 hs1, fun j => le_trans hs0 (hU j), fun i => le_trans (hL i) hs1,
+      fun i j => le_trans (hL i) (hU j)⟩
+  · rintro ⟨h01, h0U, hL1, hLU⟩
+    -- Represent the lower-bound supremum over `Option ι` (`none ↦ lo₀`, `some i ↦ L i`)
+    let L' : Option ι → ℝ := fun o => match o with
+      | none => lo₀
+      | some i => L i
+    have hne : (Finset.univ : Finset (Option ι)).Nonempty := ⟨none, Finset.mem_univ none⟩
+    let s : ℝ := Finset.univ.sup' hne L'
+    refine ⟨s, ?_, ?_, ?_, ?_⟩
+    · exact Finset.le_sup' L' (Finset.mem_univ (none : Option ι))
+    · refine Finset.sup'_le hne L' fun o _ => ?_
+      cases o with
+      | none => exact h01
+      | some i => exact hL1 i
+    · intro i
+      exact Finset.le_sup' L' (Finset.mem_univ (some i))
+    · intro j
+      refine Finset.sup'_le hne L' fun o _ => ?_
+      cases o with
+      | none => exact h0U j
+      | some i => exact hLU i j
+
+/-- **Exact Linear `(s, t)` Separation Theorem for Decoupled Cuts**:
+Whenever a collection of inequalities on `(s, t)` has `s`-only bounds `s_lo i ≤ s ≤ s_hi j`
+and `t`-only bounds `t_lo k ≤ t ≤ t_hi l` (in R, each of the `104` cuts in the `9` decoupled
+orbits `{1, 5, 7, 9, 10, 11, 15, 16, 23}` has this form; that is not formalized here),
+existential quantification over `(s, t)` in
+`stdSimplex × stdSimplex` reduces **equivalently** to explicit pairwise bounds in `(a₀, a₁, b₀, b₁, p)`. -/
+theorem exists_decoupled_st_iff
+    {ιS κS ιT κT : Type*} [Fintype ιS] [Fintype κS] [Fintype ιT] [Fintype κT]
+    (a₀ a₁ b₀ b₁ : ℝ)
+    (Ls : ιS → ℝ) (Us : κS → ℝ) (Lt : ιT → ℝ) (Ut : κT → ℝ) :
+    (∃ s t : ℝ,
+      alphaOf a₀ a₁ s ∈ stdSimplex ℝ (RespZ Bool Bool) ∧
+      betaOf b₀ b₁ t ∈ stdSimplex ℝ (RespY Bool Bool) ∧
+      (∀ i : ιS, Ls i ≤ s) ∧ (∀ j : κS, s ≤ Us j) ∧
+      (∀ k : ιT, Lt k ≤ t) ∧ (∀ l : κT, t ≤ Ut l)) ↔
+      (∃ s : ℝ, 0 ≤ s ∧ a₀ + a₁ - 1 ≤ s ∧ s ≤ a₀ ∧ s ≤ a₁ ∧
+        (∀ i : ιS, Ls i ≤ s) ∧ (∀ j : κS, s ≤ Us j)) ∧
+      (∃ t : ℝ, 0 ≤ t ∧ b₀ + b₁ - 1 ≤ t ∧ t ≤ b₀ ∧ t ≤ b₁ ∧
+        (∀ k : ιT, Lt k ≤ t) ∧ (∀ l : κT, t ≤ Ut l)) := by
+  simp_rw [alphaOf_mem_iff, betaOf_mem_iff]
+  constructor
+  · rintro ⟨s, t, hs, ht, hLs, hUs, hLt, hUt⟩
+    exact ⟨⟨s, hs.1, hs.2.2.2, hs.2.1, hs.2.2.1, hLs, hUs⟩,
+           ⟨t, ht.1, ht.2.2.2, ht.2.1, ht.2.2.1, hLt, hUt⟩⟩
+  · rintro ⟨⟨s, hs0, hsum_a, hsa0, hsa1, hLs, hUs⟩,
+            ⟨t, ht0, hsum_b, htb0, htb1, hLt, hUt⟩⟩
+    exact ⟨s, t, ⟨hs0, hsa0, hsa1, hsum_a⟩, ⟨ht0, htb0, htb1, hsum_b⟩, hLs, hUs, hLt, hUt⟩
+
+/-- **Exact 1D Elimination of `s` and `t` on Decoupled Bounds** (combining `exists_decoupled_st_iff`
+and `exists_Icc_bounds_iff` with the two lower bounds `max 0 (a₀ + a₁ - 1)` and two upper bounds
+`min a₀ a₁`): completely eliminates both counterfactual couplings `s` and `t` into finite
+pairwise inequalities in `(a₀, a₁, b₀, b₁, p)`. -/
+theorem exists_decoupled_st_eliminated_iff
+    {ιS κS ιT κT : Type*} [Fintype ιS] [Fintype κS] [Fintype ιT] [Fintype κT]
+    (a₀ a₁ b₀ b₁ : ℝ)
+    (Ls : ιS → ℝ) (Us : κS → ℝ) (Lt : ιT → ℝ) (Ut : κT → ℝ) :
+    (∃ s t : ℝ,
+      alphaOf a₀ a₁ s ∈ stdSimplex ℝ (RespZ Bool Bool) ∧
+      betaOf b₀ b₁ t ∈ stdSimplex ℝ (RespY Bool Bool) ∧
+      (∀ i : ιS, Ls i ≤ s) ∧ (∀ j : κS, s ≤ Us j) ∧
+      (∀ k : ιT, Lt k ≤ t) ∧ (∀ l : κT, t ≤ Ut l)) ↔
+      (0 ≤ a₀ ∧ 0 ≤ a₁ ∧ a₀ ≤ 1 ∧ a₁ ≤ 1 ∧
+        (∀ j : κS, 0 ≤ Us j ∧ a₀ + a₁ - 1 ≤ Us j) ∧
+        (∀ i : ιS, Ls i ≤ a₀ ∧ Ls i ≤ a₁) ∧
+        (∀ i : ιS, ∀ j : κS, Ls i ≤ Us j)) ∧
+      (0 ≤ b₀ ∧ 0 ≤ b₁ ∧ b₀ ≤ 1 ∧ b₁ ≤ 1 ∧
+        (∀ l : κT, 0 ≤ Ut l ∧ b₀ + b₁ - 1 ≤ Ut l) ∧
+        (∀ k : ιT, Lt k ≤ b₀ ∧ Lt k ≤ b₁) ∧
+        (∀ k : ιT, ∀ l : κT, Lt k ≤ Ut l)) := by
+  rw [exists_decoupled_st_iff]
+  let L_S : Unit ⊕ ιS → ℝ := fun x => match x with
+    | Sum.inl () => a₀ + a₁ - 1
+    | Sum.inr i => Ls i
+  let U_S : Unit ⊕ κS → ℝ := fun x => match x with
+    | Sum.inl () => a₁
+    | Sum.inr j => Us j
+  let L_T : Unit ⊕ ιT → ℝ := fun x => match x with
+    | Sum.inl () => b₀ + b₁ - 1
+    | Sum.inr k => Lt k
+  let U_T : Unit ⊕ κT → ℝ := fun x => match x with
+    | Sum.inl () => b₁
+    | Sum.inr l => Ut l
+  have hs_iff : (∃ s : ℝ, 0 ≤ s ∧ a₀ + a₁ - 1 ≤ s ∧ s ≤ a₀ ∧ s ≤ a₁ ∧
+      (∀ i : ιS, Ls i ≤ s) ∧ (∀ j : κS, s ≤ Us j)) ↔
+      (∃ s : ℝ, 0 ≤ s ∧ s ≤ a₀ ∧ (∀ x, L_S x ≤ s) ∧ (∀ y, s ≤ U_S y)) := by
+    constructor
+    · rintro ⟨s, h0, hsum, ha0, ha1, hL, hU⟩
+      refine ⟨s, h0, ha0, fun x => ?_, fun y => ?_⟩
+      · cases x with | inl _ => exact hsum | inr i => exact hL i
+      · cases y with | inl _ => exact ha1 | inr j => exact hU j
+    · rintro ⟨s, h0, ha0, hL, hU⟩
+      exact ⟨s, h0, hL (Sum.inl ()), ha0, hU (Sum.inl ()),
+        fun i => hL (Sum.inr i), fun j => hU (Sum.inr j)⟩
+  have ht_iff : (∃ t : ℝ, 0 ≤ t ∧ b₀ + b₁ - 1 ≤ t ∧ t ≤ b₀ ∧ t ≤ b₁ ∧
+      (∀ k : ιT, Lt k ≤ t) ∧ (∀ l : κT, t ≤ Ut l)) ↔
+      (∃ t : ℝ, 0 ≤ t ∧ t ≤ b₀ ∧ (∀ x, L_T x ≤ t) ∧ (∀ y, t ≤ U_T y)) := by
+    constructor
+    · rintro ⟨t, h0, hsum, hb0, hb1, hL, hU⟩
+      refine ⟨t, h0, hb0, fun x => ?_, fun y => ?_⟩
+      · cases x with | inl _ => exact hsum | inr k => exact hL k
+      · cases y with | inl _ => exact hb1 | inr l => exact hU l
+    · rintro ⟨t, h0, hb0, hL, hU⟩
+      exact ⟨t, h0, hL (Sum.inl ()), hb0, hU (Sum.inl ()),
+        fun k => hL (Sum.inr k), fun l => hU (Sum.inr l)⟩
+  rw [hs_iff, ht_iff, exists_Icc_bounds_iff, exists_Icc_bounds_iff]
+  constructor
+  · rintro ⟨⟨ha0, hU0, hL0, hLU⟩, ⟨hb0, hU0', hL0', hLU'⟩⟩
+    refine ⟨⟨ha0, ?_, ?_, ?_, ?_, ?_, ?_⟩, ⟨hb0, ?_, ?_, ?_, ?_, ?_, ?_⟩⟩
+    · exact hU0 (Sum.inl ())
+    · have := hLU (Sum.inl ()) (Sum.inl ()); dsimp [L_S, U_S] at this; linarith
+    · have := hL0 (Sum.inl ()); dsimp [L_S] at this; linarith
+    · intro j; exact ⟨hU0 (Sum.inr j), hLU (Sum.inl ()) (Sum.inr j)⟩
+    · intro i; exact ⟨hL0 (Sum.inr i), hLU (Sum.inr i) (Sum.inl ())⟩
+    · intro i j; exact hLU (Sum.inr i) (Sum.inr j)
+    · exact hU0' (Sum.inl ())
+    · have := hLU' (Sum.inl ()) (Sum.inl ()); dsimp [L_T, U_T] at this; linarith
+    · have := hL0' (Sum.inl ()); dsimp [L_T] at this; linarith
+    · intro l; exact ⟨hU0' (Sum.inr l), hLU' (Sum.inl ()) (Sum.inr l)⟩
+    · intro k; exact ⟨hL0' (Sum.inr k), hLU' (Sum.inr k) (Sum.inl ())⟩
+    · intro k l; exact hLU' (Sum.inr k) (Sum.inr l)
+  · rintro ⟨⟨ha0, ha1, ha01, ha11, hUj, hLi, hLij⟩, ⟨hb0, hb1, hb01, hb11, hUl, hLk, hLkl⟩⟩
+    refine ⟨⟨ha0, fun y => ?_, fun x => ?_, fun x y => ?_⟩,
+            ⟨hb0, fun y => ?_, fun x => ?_, fun x y => ?_⟩⟩
+    · cases y with | inl _ => exact ha1 | inr j => exact (hUj j).1
+    · cases x with | inl _ => dsimp [L_S]; linarith | inr i => exact (hLi i).1
+    · cases x with
+      | inl _ => cases y with | inl _ => dsimp [L_S, U_S]; linarith | inr j => exact (hUj j).2
+      | inr i => cases y with | inl _ => exact (hLi i).2 | inr j => exact hLij i j
+    · cases y with | inl _ => exact hb1 | inr l => exact (hUl l).1
+    · cases x with | inl _ => dsimp [L_T]; linarith | inr k => exact (hLk k).1
+    · cases x with
+      | inl _ => cases y with | inl _ => dsimp [L_T, U_T]; linarith | inr l => exact (hUl l).2
+      | inr k => cases y with | inl _ => exact (hLk k).2 | inr l => exact hLkl k l
+
+/-- **Exact 1D Linear-Fraction / Cut Elimination on `[lo₀, hi₀]` (Division-Free)**:
+Eliminates `t ∈ [lo₀, hi₀]` from any finite system of linear inequalities `w i * t ≤ r i`
+by partitioning `i` according to the sign of `w i` (`0 < w i`, `w i < 0`, `w i = 0`)
+and cross-multiplying pairs `(i, j)` without any division. -/
+theorem exists_Icc_linear_cuts_iff {ι : Type*} [Fintype ι]
+    (lo₀ hi₀ : ℝ) (w r : ι → ℝ) :
+    (∃ t : ℝ, lo₀ ≤ t ∧ t ≤ hi₀ ∧ ∀ i : ι, w i * t ≤ r i) ↔
+      lo₀ ≤ hi₀ ∧
+      (∀ i : ι, 0 < w i → w i * lo₀ ≤ r i) ∧
+      (∀ i : ι, w i < 0 → w i * hi₀ ≤ r i) ∧
+      (∀ i : ι, w i = 0 → 0 ≤ r i) ∧
+      (∀ i j : ι, 0 < w i → w j < 0 → w j * r i ≤ w i * r j) := by
+  let L : {j : ι // w j < 0} → ℝ := fun j => r j.1 / w j.1
+  let U : {i : ι // 0 < w i} → ℝ := fun i => r i.1 / w i.1
+  have hlin : (∃ t : ℝ, lo₀ ≤ t ∧ t ≤ hi₀ ∧ ∀ i : ι, w i * t ≤ r i) ↔
+      (∃ t : ℝ, lo₀ ≤ t ∧ t ≤ hi₀ ∧ (∀ j, L j ≤ t) ∧ (∀ i, t ≤ U i)) ∧
+      (∀ i : ι, w i = 0 → 0 ≤ r i) := by
+    constructor
+    · rintro ⟨t, hlo, hhi, h⟩
+      refine ⟨⟨t, hlo, hhi, ?_, ?_⟩, ?_⟩
+      · rintro ⟨j, hj⟩
+        exact (div_le_iff_of_neg hj).2 (by simpa [mul_comm] using h j)
+      · rintro ⟨i, hi⟩
+        exact (le_div_iff₀ hi).2 (by simpa [mul_comm] using h i)
+      · intro i hi0
+        have hi := h i; rw [hi0, zero_mul] at hi; exact hi
+    · rintro ⟨⟨t, hlo, hhi, hL, hU⟩, h0⟩
+      refine ⟨t, hlo, hhi, fun i => ?_⟩
+      rcases lt_trichotomy (w i) 0 with hneg | hzero | hpos
+      · have h1 := (div_le_iff_of_neg hneg).1 (hL ⟨i, hneg⟩)
+        linarith
+      · rw [hzero, zero_mul]; exact h0 i hzero
+      · have h1 := (le_div_iff₀ hpos).1 (hU ⟨i, hpos⟩)
+        linarith
+  rw [hlin, exists_Icc_bounds_iff]
+  constructor
+  · rintro ⟨⟨h01, h0U, hL1, hLU⟩, h0⟩
+    refine ⟨h01, ?_, ?_, h0, ?_⟩
+    · intro i hi
+      have := (le_div_iff₀ hi).1 (h0U ⟨i, hi⟩)
+      linarith
+    · intro j hj
+      have := (div_le_iff_of_neg hj).1 (hL1 ⟨j, hj⟩)
+      linarith
+    · intro i j hi hj
+      have hij : r j / w j ≤ r i / w i := hLU ⟨j, hj⟩ ⟨i, hi⟩
+      have hi0 : w i ≠ 0 := ne_of_gt hi
+      have hj0 : w j ≠ 0 := ne_of_lt hj
+      have h1 : w i * (r j / w j) ≤ r i := by
+        calc w i * (r j / w j) ≤ w i * (r i / w i) := mul_le_mul_of_nonneg_left hij (le_of_lt hi)
+        _ = r i := mul_div_cancel₀ _ hi0
+      have h2 : w j * r i ≤ w j * (w i * (r j / w j)) := mul_le_mul_of_nonpos_left h1 (le_of_lt hj)
+      have h3 : w j * (w i * (r j / w j)) = w i * r j := by
+        calc w j * (w i * (r j / w j)) = w i * (w j * (r j / w j)) := by ring
+        _ = w i * r j := by rw [mul_div_cancel₀ _ hj0]
+      linarith
+  · rintro ⟨h01, hpos, hneg, h0, hpair⟩
+    refine ⟨⟨h01, ?_, ?_, ?_⟩, h0⟩
+    · rintro ⟨i, hi⟩
+      exact (le_div_iff₀ hi).2 (by linarith [hpos i hi])
+    · rintro ⟨j, hj⟩
+      exact (div_le_iff_of_neg hj).2 (by linarith [hneg j hj])
+    · rintro ⟨j, hj⟩ ⟨i, hi⟩
+      by_contra hlt
+      have hgt : r i / w i < r j / w j := lt_of_not_ge hlt
+      have hi0 : w i ≠ 0 := ne_of_gt hi
+      have hj0 : w j ≠ 0 := ne_of_lt hj
+      have h1 : r i < w i * (r j / w j) := by
+        calc r i = w i * (r i / w i) := (mul_div_cancel₀ _ hi0).symm
+        _ < w i * (r j / w j) := mul_lt_mul_of_pos_left hgt hi
+      have h2 : w j * (w i * (r j / w j)) < w j * r i := mul_lt_mul_of_neg_left h1 hj
+      have h3 : w j * (w i * (r j / w j)) = w i * r j := by
+        calc w j * (w i * (r j / w j)) = w i * (w j * (r j / w j)) := by ring
+        _ = w i * r j := by rw [mul_div_cancel₀ _ hj0]
+      linarith [hpair i j hi hj]
+
+/-- Cut RHS in `p` for `(U₀, U₁) : Finset (Bool × Bool) × Finset (Bool × Bool)`. -/
+def cutRHS (p : BinCubeDist) (U : Finset (Bool × Bool) × Finset (Bool × Bool)) : ℝ :=
+  ∑ yz ∈ U.1, p (false, yz.1, yz.2) + ∑ yz ∈ U.2, p (true, yz.1, yz.2)
+
+/-- Coefficient of `t` in `cutBilinear a₀ a₁ s b₀ b₁ t U₀ U₁`. -/
+def cutW (a₀ a₁ s : ℝ) (U : Finset (Bool × Bool) × Finset (Bool × Bool)) : ℝ :=
+  ∑ yz₀ ∈ U.1, ∑ yz₁ ∈ U.2,
+    alphaOf a₀ a₁ s (mkRespZ yz₀.2 yz₁.2) *
+      (match yz₀.1, yz₁.1 with
+       | false, false => 1
+       | true, false => -1
+       | false, true => -1
+       | true, true => 1)
+
+/-- Constant + `s`-part of `cutRHS p U - cutBilinear ...`, so the cut inequality is
+`cutW a₀ a₁ s U * t ≤ cutR p a₀ a₁ b₀ b₁ s U`. -/
+def cutR (p : BinCubeDist) (a₀ a₁ b₀ b₁ s : ℝ)
+    (U : Finset (Bool × Bool) × Finset (Bool × Bool)) : ℝ :=
+  cutRHS p U -
+    ∑ yz₀ ∈ U.1, ∑ yz₁ ∈ U.2,
+      alphaOf a₀ a₁ s (mkRespZ yz₀.2 yz₁.2) *
+        (match yz₀.1, yz₁.1 with
+         | false, false => 0
+         | true, false => b₁
+         | false, true => b₀
+         | true, true => 1 - b₀ - b₁)
+
+private lemma betaOf_decomp (b₀ b₁ t : ℝ) (y₀ y₁ : Bool) :
+    betaOf b₀ b₁ t (mkRespY y₀ y₁) =
+      (match y₀, y₁ with
+       | false, false => 0
+       | true, false => b₁
+       | false, true => b₀
+       | true, true => 1 - b₀ - b₁) +
+      (match y₀, y₁ with
+       | false, false => 1
+       | true, false => -1
+       | false, true => -1
+       | true, true => 1) * t := by
+  cases y₀ <;> cases y₁ <;> simp [betaOf_mk] <;> ring
+
+lemma cutBilinear_le_iff_cutW_cutR (p : BinCubeDist) (a₀ a₁ b₀ b₁ s t : ℝ)
+    (U : Finset (Bool × Bool) × Finset (Bool × Bool)) :
+    (∑ yz₀ ∈ U.1, ∑ yz₁ ∈ U.2,
+        alphaOf a₀ a₁ s (mkRespZ yz₀.2 yz₁.2) * betaOf b₀ b₁ t (mkRespY yz₀.1 yz₁.1) ≤
+      cutRHS p U) ↔
+      cutW a₀ a₁ s U * t ≤ cutR p a₀ a₁ b₀ b₁ s U := by
+  have hEq :
+      (∑ yz₀ ∈ U.1, ∑ yz₁ ∈ U.2,
+          alphaOf a₀ a₁ s (mkRespZ yz₀.2 yz₁.2) * betaOf b₀ b₁ t (mkRespY yz₀.1 yz₁.1)) =
+        (∑ yz₀ ∈ U.1, ∑ yz₁ ∈ U.2,
+          alphaOf a₀ a₁ s (mkRespZ yz₀.2 yz₁.2) *
+            (match yz₀.1, yz₁.1 with
+             | false, false => 0
+             | true, false => b₁
+             | false, true => b₀
+             | true, true => 1 - b₀ - b₁)) +
+        cutW a₀ a₁ s U * t := by
+    simp_rw [betaOf_decomp, mul_add, Finset.sum_add_distrib]
+    congr 1
+    simp only [cutW, Finset.sum_mul, mul_assoc]
+  rw [hEq]
+  dsimp [cutR]
+  constructor <;> intro h <;> linarith
+
+/-- **Exact `5`-Variable (`t`-Eliminated, Division-Free) Characterization of Binary UC**:
+For every `p ∈ stdSimplex ℝ (Bool × Bool × Bool)`, `InUCModel p` holds if and only if
+there exist `(a₀, a₁, b₀, b₁, s)` in the simplex domain satisfying the exact
+division-free Fourier–Motzkin cross-multiplied inequalities over all `256` cuts
+`(U₀, U₁)`. This eliminates `t` with **zero divisions** and **zero approximation**. -/
+theorem binary_UC_iff_5d_t_eliminated (p : BinCubeDist)
+    (hp : p ∈ stdSimplex ℝ (Bool × Bool × Bool)) :
+    InUCModel p ↔
+      ∃ a₀ a₁ b₀ b₁ s : ℝ,
+        0 ≤ s ∧ s ≤ a₀ ∧ s ≤ a₁ ∧ a₀ + a₁ - 1 ≤ s ∧
+        max (0 : ℝ) (b₀ + b₁ - 1) ≤ min b₀ b₁ ∧
+        (∀ U : Finset (Bool × Bool) × Finset (Bool × Bool),
+          0 < cutW a₀ a₁ s U →
+            cutW a₀ a₁ s U * max (0 : ℝ) (b₀ + b₁ - 1) ≤ cutR p a₀ a₁ b₀ b₁ s U) ∧
+        (∀ U : Finset (Bool × Bool) × Finset (Bool × Bool),
+          cutW a₀ a₁ s U < 0 →
+            cutW a₀ a₁ s U * min b₀ b₁ ≤ cutR p a₀ a₁ b₀ b₁ s U) ∧
+        (∀ U : Finset (Bool × Bool) × Finset (Bool × Bool),
+          cutW a₀ a₁ s U = 0 → 0 ≤ cutR p a₀ a₁ b₀ b₁ s U) ∧
+        (∀ U V : Finset (Bool × Bool) × Finset (Bool × Bool),
+          0 < cutW a₀ a₁ s U → cutW a₀ a₁ s V < 0 →
+            cutW a₀ a₁ s V * cutR p a₀ a₁ b₀ b₁ s U ≤
+              cutW a₀ a₁ s U * cutR p a₀ a₁ b₀ b₁ s V) := by
+  rw [binary_UC_iff_cuts p hp]
+  constructor
+  · rintro ⟨α, hα, β, hβ, hcuts⟩
+    obtain ⟨a₀, a₁, s, _, _, hs0, hsa0, hsa1, hsum_a, rfl⟩ := exists_alphaOf_eq hα
+    obtain ⟨b₀, b₁, t, _, _, ht0, htb0, htb1, hsum_b, rfl⟩ := exists_betaOf_eq hβ
+    have ht_mem : ∃ t : ℝ, max (0 : ℝ) (b₀ + b₁ - 1) ≤ t ∧ t ≤ min b₀ b₁ ∧
+        ∀ U : Finset (Bool × Bool) × Finset (Bool × Bool),
+          cutW a₀ a₁ s U * t ≤ cutR p a₀ a₁ b₀ b₁ s U := by
+      refine ⟨t, max_le ht0 hsum_b, le_min htb0 htb1, fun U => ?_⟩
+      exact (cutBilinear_le_iff_cutW_cutR p a₀ a₁ b₀ b₁ s t U).1 (hcuts U.1 U.2)
+    rw [exists_Icc_linear_cuts_iff] at ht_mem
+    exact ⟨a₀, a₁, b₀, b₁, s, hs0, hsa0, hsa1, hsum_a, ht_mem⟩
+  · rintro ⟨a₀, a₁, b₀, b₁, s, hs0, hsa0, hsa1, hsum_a, htbds⟩
+    rw [← exists_Icc_linear_cuts_iff] at htbds
+    rcases htbds with ⟨t, ht_lo, ht_hi, htcuts⟩
+    have hα : alphaOf a₀ a₁ s ∈ stdSimplex ℝ (RespZ Bool Bool) :=
+      (alphaOf_mem_iff a₀ a₁ s).2 ⟨hs0, hsa0, hsa1, hsum_a⟩
+    have hβ : betaOf b₀ b₁ t ∈ stdSimplex ℝ (RespY Bool Bool) :=
+      (betaOf_mem_iff b₀ b₁ t).2
+        ⟨le_trans (le_max_left _ _) ht_lo,
+         le_trans ht_hi (min_le_left _ _),
+         le_trans ht_hi (min_le_right _ _),
+         le_trans (le_max_right _ _) ht_lo⟩
+    refine ⟨alphaOf a₀ a₁ s, hα, betaOf b₀ b₁ t, hβ, fun U₀ U₁ => ?_⟩
+    exact (cutBilinear_le_iff_cutW_cutR p a₀ a₁ b₀ b₁ s t (U₀, U₁)).2 (htcuts (U₀, U₁))
+
+/-- **All `16` Singleton (`1 × 1`) Bilinear Cuts** (including all `8` Orbit-14 cuts such as
+`cut 22`, `cut 44`, `cut 118`, `cut 125`): for every `(y₀, z₀, y₁, z₁) : Bool × Bool × Bool × Bool`,
+`alphaOf a₀ a₁ s (mkRespZ z₀ z₁) * betaOf b₀ b₁ t (mkRespY y₀ y₁) ≤ p (false, y₀, z₀) + p (true, y₁, z₁)`. -/
+theorem uc_singleton_cut {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
+    (hcuts : ∀ (U₀ U₁ : Finset (Bool × Bool)),
+      ∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁,
+        alphaOf a₀ a₁ s (mkRespZ yz₀.2 yz₁.2) * betaOf b₀ b₁ t (mkRespY yz₀.1 yz₁.1) ≤
+        ∑ yz ∈ U₀, p (false, yz.1, yz.2) + ∑ yz ∈ U₁, p (true, yz.1, yz.2))
+    (y₀ z₀ y₁ z₁ : Bool) :
+    alphaOf a₀ a₁ s (mkRespZ z₀ z₁) * betaOf b₀ b₁ t (mkRespY y₀ y₁) ≤
+      p (false, y₀, z₀) + p (true, y₁, z₁) := by
+  have h := hcuts {(y₀, z₀)} {(y₁, z₁)}
+  simpa only [Finset.sum_singleton] using h
+
+/-- **Orbit 7 (`cut 9`)**: `U₀ = {(0, 0), (1, 1)}`? Specifically `Z(0) = false` (`U₀ = {(0,0),(1,0)}`)
+and `Y(1) ≠ Z(1)` (`U₁ = {(1, 0), (0, 1)}`). Independent of `t`. -/
+theorem uc_orbit7_cut9 {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
+    (hcuts : ∀ (U₀ U₁ : Finset (Bool × Bool)),
+      ∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁,
+        alphaOf a₀ a₁ s (mkRespZ yz₀.2 yz₁.2) * betaOf b₀ b₁ t (mkRespY yz₀.1 yz₁.1) ≤
+        ∑ yz ∈ U₀, p (false, yz.1, yz.2) + ∑ yz ∈ U₁, p (true, yz.1, yz.2)) :
+    (a₀ - s) * b₁ + s * (1 - b₁) ≤
+      p (false, false, false) + p (false, true, false) +
+      p (true, true, false) + p (true, false, true) := by
+  let U₀ : Finset (Bool × Bool) := {(false, false), (true, false)}
+  let U₁ : Finset (Bool × Bool) := {(true, false), (false, true)}
+  have h := hcuts U₀ U₁
+  have hU0 : ∀ (f : Bool × Bool → ℝ), ∑ yz ∈ U₀, f yz = f (false, false) + f (true, false) := by
+    intro f; dsimp [U₀]; rw [Finset.sum_insert (by simp), Finset.sum_singleton]
+  have hU1 : ∀ (f : Bool × Bool → ℝ), ∑ yz ∈ U₁, f yz = f (true, false) + f (false, true) := by
+    intro f; dsimp [U₁]; rw [Finset.sum_insert (by simp), Finset.sum_singleton]
+  simp_rw [hU0] at h
+  simp_rw [hU1] at h
+  simp only [alphaOf_mk, betaOf_mk] at h
+  linarith
+
+/-- **Orbit 7 (`cut 10`)**: `U₀ = {(false, false), (false, true)}` and `U₁ = {(true, false), (false, true)}`.
+Independent of `s`. -/
+theorem uc_orbit7_cut10 {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
+    (hcuts : ∀ (U₀ U₁ : Finset (Bool × Bool)),
+      ∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁,
+        alphaOf a₀ a₁ s (mkRespZ yz₀.2 yz₁.2) * betaOf b₀ b₁ t (mkRespY yz₀.1 yz₁.1) ≤
+        ∑ yz ∈ U₀, p (false, yz.1, yz.2) + ∑ yz ∈ U₁, p (true, yz.1, yz.2)) :
+    (b₀ - t) * a₁ + t * (1 - a₁) ≤
+      p (false, false, false) + p (false, false, true) +
+      p (true, true, false) + p (true, false, true) := by
+  let U₀ : Finset (Bool × Bool) := {(false, false), (false, true)}
+  let U₁ : Finset (Bool × Bool) := {(true, false), (false, true)}
+  have h := hcuts U₀ U₁
+  have hU0 : ∀ (f : Bool × Bool → ℝ), ∑ yz ∈ U₀, f yz = f (false, false) + f (false, true) := by
+    intro f; dsimp [U₀]; rw [Finset.sum_insert (by simp), Finset.sum_singleton]
+  have hU1 : ∀ (f : Bool × Bool → ℝ), ∑ yz ∈ U₁, f yz = f (true, false) + f (false, true) := by
+    intro f; dsimp [U₁]; rw [Finset.sum_insert (by simp), Finset.sum_singleton]
+  simp_rw [hU0] at h
+  simp_rw [hU1] at h
+  simp only [alphaOf_mk, betaOf_mk] at h
+  linarith
+
+/-- **`4`-Variable (`(s, t)`-Eliminated) Necessary Condition from `{Orbit 1, Orbit 7}`**:
+eliminates both counterfactual couplings `s` and `t` directly (by linear arithmetic on the
+simplex bounds of `s` and `t`) from the `4` decoupled Orbit-7 cuts `{141, 9, 143, 10}`,
+together with the Evans single-cell constraints, giving a purely `4`-variable
+`(a₀, a₁, b₀, b₁)` necessary condition for `InUCModel p`. -/
+theorem uc_orbit1_orbit7_4d_necessary {p : BinCubeDist}
+    (hp : p ∈ stdSimplex ℝ (Bool × Bool × Bool)) (huc : InUCModel p) :
+    ∃ a₀ a₁ b₀ b₁ : ℝ,
+      a₀ ∈ Set.Icc (0 : ℝ) 1 ∧ a₁ ∈ Set.Icc (0 : ℝ) 1 ∧
+      b₀ ∈ Set.Icc (0 : ℝ) 1 ∧ b₁ ∈ Set.Icc (0 : ℝ) 1 ∧
+      -- Evans 4.2 single-cell constraints at X = 0 and X = 1:
+      p (false, false, false) ≤ a₀ * b₀ ∧
+      p (false, false, true) ≤ (1 - a₀) * b₀ ∧
+      p (false, true, false) ≤ a₀ * (1 - b₀) ∧
+      p (false, true, true) ≤ (1 - a₀) * (1 - b₀) ∧
+      p (true, false, false) ≤ a₁ * b₁ ∧
+      p (true, false, true) ≤ (1 - a₁) * b₁ ∧
+      p (true, true, false) ≤ a₁ * (1 - b₁) ∧
+      p (true, true, true) ≤ (1 - a₁) * (1 - b₁) ∧
+      -- Exact (s, t)-eliminated bounds from Orbit 7 cuts {141, 9, 143, 10}:
+      (1 / 2 ≤ b₁ → (2 * b₁ - 1) * max (0 : ℝ) (a₀ + a₁ - 1) ≤
+        (p (false, false, false) + p (false, true, false) +
+          p (true, false, false) + p (true, true, true)) - a₀ * (1 - b₁)) ∧
+      (b₁ ≤ 1 / 2 → (2 * b₁ - 1) * min a₀ a₁ ≤
+        (p (false, false, false) + p (false, true, false) +
+          p (true, false, false) + p (true, true, true)) - a₀ * (1 - b₁)) ∧
+      (b₁ ≤ 1 / 2 → (1 - 2 * b₁) * max (0 : ℝ) (a₀ + a₁ - 1) ≤
+        (p (false, false, false) + p (false, true, false) +
+          p (true, true, false) + p (true, false, true)) - a₀ * b₁) ∧
+      (1 / 2 ≤ b₁ → (1 - 2 * b₁) * min a₀ a₁ ≤
+        (p (false, false, false) + p (false, true, false) +
+          p (true, true, false) + p (true, false, true)) - a₀ * b₁) ∧
+      (1 / 2 ≤ a₁ → (2 * a₁ - 1) * max (0 : ℝ) (b₀ + b₁ - 1) ≤
+        (p (false, false, false) + p (false, false, true) +
+          p (true, false, false) + p (true, true, true)) - b₀ * (1 - a₁)) ∧
+      (a₁ ≤ 1 / 2 → (2 * a₁ - 1) * min b₀ b₁ ≤
+        (p (false, false, false) + p (false, false, true) +
+          p (true, false, false) + p (true, true, true)) - b₀ * (1 - a₁)) ∧
+      (a₁ ≤ 1 / 2 → (1 - 2 * a₁) * max (0 : ℝ) (b₀ + b₁ - 1) ≤
+        (p (false, false, false) + p (false, false, true) +
+          p (true, true, false) + p (true, false, true)) - b₀ * a₁) ∧
+      (1 / 2 ≤ a₁ → (1 - 2 * a₁) * min b₀ b₁ ≤
+        (p (false, false, false) + p (false, false, true) +
+          p (true, true, false) + p (true, false, true)) - b₀ * a₁) := by
+  have hev := inUCModel_implies_evansSingleCell hp huc
+  obtain ⟨α, hα, β, hβ, hcuts⟩ := (binary_UC_iff_cuts p hp).1 huc
+  obtain ⟨a₀, a₁, s, ha₀, ha₁, hs0, hsa0, hsa1, hsum_a, rfl⟩ := exists_alphaOf_eq hα
+  obtain ⟨b₀, b₁, t, hb₀, hb₁, ht0, htb0, htb1, hsum_b, rfl⟩ := exists_betaOf_eq hβ
+  have h141 := uc_orbit7_cut141 hcuts
+  have h9 := uc_orbit7_cut9 hcuts
+  have h143 := uc_orbit7_cut143 hcuts
+  have h10 := uc_orbit7_cut10 hcuts
+  -- Also prove Evans bounds directly for THESE (a₀, a₁, b₀, b₁) via singleton / 3-cell cuts:
+  have h000 : p (false, false, false) ≤ a₀ * b₀ := by
+    let U₀ : Finset (Bool × Bool) := {(true, false), (false, true), (true, true)}
+    have h := hcuts U₀ Finset.univ
+    have hU0 : ∀ f : Bool × Bool → ℝ, ∑ yz ∈ U₀, f yz = f (true, false) + f (false, true) + f (true, true) := by
+      intro f; dsimp [U₀]; rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]; ring
+    simp_rw [hU0] at h
+    simp only [Fintype.sum_prod_type, Fintype.sum_bool, alphaOf_mk, betaOf_mk] at h
+    ring_nf at h
+    have htot := hp.2; rw [sum_bool_triple] at htot; linarith
+  have h001 : p (false, false, true) ≤ (1 - a₀) * b₀ := by
+    let U₀ : Finset (Bool × Bool) := {(false, false), (true, false), (true, true)}
+    have h := hcuts U₀ Finset.univ
+    have hU0 : ∀ f : Bool × Bool → ℝ, ∑ yz ∈ U₀, f yz = f (false, false) + f (true, false) + f (true, true) := by
+      intro f; dsimp [U₀]; rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]; ring
+    simp_rw [hU0] at h
+    simp only [Fintype.sum_prod_type, Fintype.sum_bool, alphaOf_mk, betaOf_mk] at h
+    ring_nf at h
+    have htot := hp.2; rw [sum_bool_triple] at htot; linarith
+  have h010 : p (false, true, false) ≤ a₀ * (1 - b₀) := by
+    let U₀ : Finset (Bool × Bool) := {(false, false), (false, true), (true, true)}
+    have h := hcuts U₀ Finset.univ
+    have hU0 : ∀ f : Bool × Bool → ℝ, ∑ yz ∈ U₀, f yz = f (false, false) + f (false, true) + f (true, true) := by
+      intro f; dsimp [U₀]; rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]; ring
+    simp_rw [hU0] at h
+    simp only [Fintype.sum_prod_type, Fintype.sum_bool, alphaOf_mk, betaOf_mk] at h
+    ring_nf at h
+    have htot := hp.2; rw [sum_bool_triple] at htot; linarith
+  have h011 : p (false, true, true) ≤ (1 - a₀) * (1 - b₀) := by
+    let U₀ : Finset (Bool × Bool) := {(false, false), (true, false), (false, true)}
+    have h := hcuts U₀ Finset.univ
+    have hU0 : ∀ f : Bool × Bool → ℝ, ∑ yz ∈ U₀, f yz = f (false, false) + f (true, false) + f (false, true) := by
+      intro f; dsimp [U₀]; rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]; ring
+    simp_rw [hU0] at h
+    simp only [Fintype.sum_prod_type, Fintype.sum_bool, alphaOf_mk, betaOf_mk] at h
+    ring_nf at h
+    have htot := hp.2; rw [sum_bool_triple] at htot; linarith
+  have h100 : p (true, false, false) ≤ a₁ * b₁ := by
+    let U₁ : Finset (Bool × Bool) := {(true, false), (false, true), (true, true)}
+    have h := hcuts Finset.univ U₁
+    have hU1 : ∀ f : Bool × Bool → ℝ, ∑ yz ∈ U₁, f yz = f (true, false) + f (false, true) + f (true, true) := by
+      intro f; dsimp [U₁]; rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]; ring
+    simp_rw [hU1] at h
+    simp only [Fintype.sum_prod_type, Fintype.sum_bool, alphaOf_mk, betaOf_mk] at h
+    ring_nf at h
+    have htot := hp.2; rw [sum_bool_triple] at htot; linarith
+  have h101 : p (true, false, true) ≤ (1 - a₁) * b₁ := by
+    let U₁ : Finset (Bool × Bool) := {(false, false), (true, false), (true, true)}
+    have h := hcuts Finset.univ U₁
+    have hU1 : ∀ f : Bool × Bool → ℝ, ∑ yz ∈ U₁, f yz = f (false, false) + f (true, false) + f (true, true) := by
+      intro f; dsimp [U₁]; rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]; ring
+    simp_rw [hU1] at h
+    simp only [Fintype.sum_prod_type, Fintype.sum_bool, alphaOf_mk, betaOf_mk] at h
+    ring_nf at h
+    have htot := hp.2; rw [sum_bool_triple] at htot; linarith
+  have h110 : p (true, true, false) ≤ a₁ * (1 - b₁) := by
+    let U₁ : Finset (Bool × Bool) := {(false, false), (false, true), (true, true)}
+    have h := hcuts Finset.univ U₁
+    have hU1 : ∀ f : Bool × Bool → ℝ, ∑ yz ∈ U₁, f yz = f (false, false) + f (false, true) + f (true, true) := by
+      intro f; dsimp [U₁]; rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]; ring
+    simp_rw [hU1] at h
+    simp only [Fintype.sum_prod_type, Fintype.sum_bool, alphaOf_mk, betaOf_mk] at h
+    ring_nf at h
+    have htot := hp.2; rw [sum_bool_triple] at htot; linarith
+  have h111 : p (true, true, true) ≤ (1 - a₁) * (1 - b₁) := by
+    let U₁ : Finset (Bool × Bool) := {(false, false), (true, false), (false, true)}
+    have h := hcuts Finset.univ U₁
+    have hU1 : ∀ f : Bool × Bool → ℝ, ∑ yz ∈ U₁, f yz = f (false, false) + f (true, false) + f (false, true) := by
+      intro f; dsimp [U₁]; rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]; ring
+    simp_rw [hU1] at h
+    simp only [Fintype.sum_prod_type, Fintype.sum_bool, alphaOf_mk, betaOf_mk] at h
+    ring_nf at h
+    have htot := hp.2; rw [sum_bool_triple] at htot; linarith
+  refine ⟨a₀, a₁, b₀, b₁, ha₀, ha₁, hb₀, hb₁,
+    h000, h001, h010, h011, h100, h101, h110, h111,
+    ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro hb
+    have hmul : (2 * b₁ - 1) * max (0 : ℝ) (a₀ + a₁ - 1) ≤ (2 * b₁ - 1) * s :=
+      mul_le_mul_of_nonneg_left (max_le hs0 hsum_a) (by linarith)
+    linarith
+  · intro hb
+    have hmul : (2 * b₁ - 1) * min a₀ a₁ ≤ (2 * b₁ - 1) * s := by nlinarith [le_min hsa0 hsa1]
+    linarith
+  · intro hb
+    have hmul : (1 - 2 * b₁) * max (0 : ℝ) (a₀ + a₁ - 1) ≤ (1 - 2 * b₁) * s :=
+      mul_le_mul_of_nonneg_left (max_le hs0 hsum_a) (by linarith)
+    linarith
+  · intro hb
+    have hmul : (1 - 2 * b₁) * min a₀ a₁ ≤ (1 - 2 * b₁) * s := by nlinarith [le_min hsa0 hsa1]
+    linarith
+  · intro ha
+    have hmul : (2 * a₁ - 1) * max (0 : ℝ) (b₀ + b₁ - 1) ≤ (2 * a₁ - 1) * t :=
+      mul_le_mul_of_nonneg_left (max_le ht0 hsum_b) (by linarith)
+    linarith
+  · intro ha
+    have hmul : (2 * a₁ - 1) * min b₀ b₁ ≤ (2 * a₁ - 1) * t := by nlinarith [le_min htb0 htb1]
+    linarith
+  · intro ha
+    have hmul : (1 - 2 * a₁) * max (0 : ℝ) (b₀ + b₁ - 1) ≤ (1 - 2 * a₁) * t :=
+      mul_le_mul_of_nonneg_left (max_le ht0 hsum_b) (by linarith)
+    linarith
+  · intro ha
+    have hmul : (1 - 2 * a₁) * min b₀ b₁ ≤ (1 - 2 * a₁) * t := by nlinarith [le_min htb0 htb1]
+    linarith
+
+end BinaryCubeElimination
+
+end UCConstraints

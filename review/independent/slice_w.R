@@ -1,4 +1,4 @@
-source(Sys.getenv("UC_MODULE", "../../R/uc_binary_exact.R"))
+source(Sys.getenv("UC_MODULE", "../../r-pkg/R/uc_binary_exact.R"))
 S <- read.csv("reference/slice.csv"); W <- read.csv("reference/slice_w.csv")
 errs <- c(); r6 <- c(); r100 <- c()
 for (k in seq_len(nrow(W))) {

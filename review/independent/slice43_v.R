@@ -1,4 +1,4 @@
-source(Sys.getenv("UC_MODULE", "../../R/uc_binary_exact.R"))
+source(Sys.getenv("UC_MODULE", "../../r-pkg/R/uc_binary_exact.R"))
 options(digits = 17)
 S <- read.csv("reference/slice43.csv"); W <- read.csv("reference/slice43_w.csv", colClasses = c("character", rep("numeric", 8)))
 out <- t(sapply(seq_len(nrow(W)), function(k) {

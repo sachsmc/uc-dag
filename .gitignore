@@ -1,6 +1,7 @@
-/.lake
-/build
+/lean/.lake
+/lean/build
+.lake
 .Rhistory
 .Rproj.user
 *.olean
-vignettes/*.html
+r-pkg/vignettes/*.html

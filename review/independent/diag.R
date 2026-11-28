@@ -1,4 +1,4 @@
-source(Sys.getenv("UC_MODULE", "../../R/uc_binary_exact.R"))
+source(Sys.getenv("UC_MODULE", "../../r-pkg/R/uc_binary_exact.R"))
 S <- read.csv("reference/slice43.csv"); W <- read.csv("reference/slice43_w.csv")
 for (nm in c("k1_9_c1", "k5_5_c1", "k9_2_c1")) {
   p <- as.numeric(S[S$name == nm, 2:9]); w <- as.numeric(W[W$name == nm, 2:9])

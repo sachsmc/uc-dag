@@ -1,4 +1,4 @@
-source(Sys.getenv("UC_MODULE", "../../R/uc_binary_exact.R"))
+source(Sys.getenv("UC_MODULE", "../../r-pkg/R/uc_binary_exact.R"))
 cuts <- uc_build_cuts()
 set.seed(999)
 draws <- lapply(1:1000, function(k) { p <- rgamma(8, 0.12); p / sum(p) })

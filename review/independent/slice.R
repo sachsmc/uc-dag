@@ -1,4 +1,4 @@
-source(Sys.getenv("UC_MODULE", "../../R/uc_binary_exact.R"))
+source(Sys.getenv("UC_MODULE", "../../r-pkg/R/uc_binary_exact.R"))
 n_g <- 23; xs <- seq(0.01, 0.85, length.out = n_g); ys <- xs
 out <- NULL
 for (i in seq_len(n_g)) for (j in seq_len(n_g)) {
