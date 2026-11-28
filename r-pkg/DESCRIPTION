@@ -1,0 +1,34 @@
+Package: ucbinary
+Type: Package
+Title: Certified Membership and Causal Bounds for the Binary Unrelated Confounding Model
+Version: 0.1.0
+Authors@R:
+    person("Michael C.", "Sachs", email = "sachsmc@gmail.com", role = c("aut", "cre"))
+Description: Decides whether a distribution of three binary variables (X, Y, Z)
+    is compatible with the unrelated confounding (UC) directed acyclic graph
+    (Evans 2012, <doi:10.48550/arXiv.1209.2978>), in which X causes Y and Z and
+    two independent latent variables confound X with Z and X with Y. Membership
+    reduces to the existence of a product distribution of response types that
+    can be transported to the observed distribution, equivalently to 204
+    bilinear Hall (max-flow) cut inequalities. A spatial branch-and-bound over
+    McCormick relaxations returns a verified witness for members and a lower
+    bound on the L1 distance to the model for non-members, optionally with every
+    pruning bound verified in exact rational arithmetic. The same machinery gives
+    certified bounds and certified gaps for the average treatment effect of X on
+    Y.
+License: GPL (>= 2)
+Encoding: UTF-8
+Depends: R (>= 4.1.0)
+Imports:
+    gmp,
+    lpSolve,
+    rcdd,
+    stats
+Suggests:
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0)
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Roxygen: list(markdown = TRUE)
+RoxygenNote: 7.3.3

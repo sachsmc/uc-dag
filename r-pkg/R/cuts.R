@@ -1,0 +1,142 @@
+# The 204 Hall cut facets and their 24 symmetry orbits.
+
+#' The 204 cut inequalities of the binary UC model
+#'
+#' Enumerates, in exact rational arithmetic, the facets of the transport
+#' polytope that involve both \eqn{p} and the response-type table \eqn{M}, and
+#' groups them into symmetry orbits.
+#'
+#' A distribution \eqn{p} is in the UC model if and only if there are
+#' response-type distributions \eqn{\alpha} (for \eqn{Z}) and \eqn{\beta}
+#' (for \eqn{Y}) such that, for every cut \eqn{k},
+#' \deqn{\sum_{i,j} M_{k,\,i + 4(j-1)}\, \alpha_i \beta_j \le \sum_c P_{k,c}\, p_c .}
+#' The cuts are the Hall (max-flow/min-cut) conditions for transporting
+#' \eqn{\alpha \beta^\top} onto \eqn{p}: of the 256 conditions, one per pair of
+#' subsets \eqn{(U_0, U_1)} of \eqn{\{0,1\}^2}, 204 are facets. They fall into
+#' 24 orbits under [uc_symmetries()].
+#'
+#' Orbit 1 (8 cuts) is exactly Evans's Theorem 4.2 ([uc_evans_bounds()]). The
+#' 104 cuts of the nine "decoupled" orbits \{1, 5, 7, 9, 10, 11, 15, 16, 23\}
+#' have no \eqn{s t} term in the parameterization of [uc_exact_st_check()].
+#' The 126-cut relaxation adds orbits \{24, 17, 14, 21\}.
+#'
+#' The facet enumeration uses [rcdd::scdd()] and takes under a second; the
+#' result is cached for the session.
+#'
+#' @return A list with
+#'   * `P`: `204 x 8` 0/1 matrix of right-hand-side coefficients on \eqn{p};
+#'   * `M`: `204 x 16` 0/1 matrix of left-hand-side coefficients on
+#'     \eqn{\mathrm{vec}(\alpha \beta^\top)};
+#'   * `orbit`: orbit label (1 to 24) of each cut;
+#'   * `D0`: coefficient of \eqn{s t} in each cut;
+#'   * `decoupled_orbits`, `relaxation_126_orbits`: orbit labels of the two
+#'     standard relaxations;
+#'   * `rows_decoupled_104`, `rows_relaxation_126`, `rows_evans`,
+#'     `rows_orbit7`, `rows_orbit14`, `rows_orbit24`: row indices of those
+#'     cut families, for use as `cut_rows`.
+#' @references
+#' Evans, R. J. (2012). Graphical methods for inequality constraints in
+#' marginalized DAGs. *IEEE International Workshop on Machine Learning for
+#' Signal Processing*. \doi{10.48550/arXiv.1209.2978}
+#' @seealso [uc_membership_check()] (relaxation modes), [uc_verify_witness()],
+#'   [uc_symmetries()]
+#' @examples
+#' cuts <- uc_build_cuts()
+#' dim(cuts$P)
+#' table(cuts$orbit)
+#' length(cuts$rows_relaxation_126)
+#' @export
+uc_build_cuts <- function() {
+  if (!is.null(.uc_env$cuts_cache)) return(.uc_env$cuts_cache)
+  if (!requireNamespace("rcdd", quietly = TRUE)) {
+    stop("Package 'rcdd' is required for exact facet enumeration.")
+  }
+  rf <- .uc_rf_pairs()
+
+  # Transport polytope V-representation (32 extreme points over 8 p-coords + 16 M-coords)
+  T_mat <- matrix(0, nrow = 8, ncol = 32)
+  S_mat <- matrix(0, nrow = 16, ncol = 32)
+  col <- 0L
+  for (iz in 1:4) for (iy in 1:4) for (x in 0:1) {
+    col <- col + 1L
+    z <- if (x == 0L) rf$b0[iz] else rf$b1[iz]
+    y <- if (x == 0L) rf$b0[iy] else rf$b1[iy]
+    T_mat[uc_idx(x, y, z), col] <- 1
+    S_mat[iz + 4L * (iy - 1L), col] <- 1
+  }
+  H <- rcdd::scdd(rcdd::makeV(rcdd::d2q(t(rbind(T_mat, S_mat)))))
+  ineq <- H$output[H$output[, 1] == "0", , drop = FALSE]
+  b_vec <- round(rcdd::q2d(ineq[, 2]))
+  P_mat <- round(rcdd::q2d(ineq[, 3:10]))
+  M_mat <- round(rcdd::q2d(ineq[, 11:26]))
+  mixed <- which(apply(P_mat != 0, 1, any) & apply(M_mat != 0, 1, any))
+
+  # Match each facet to canonical binary bipartite cut form (M_k * vec(alpha x beta) <= P_k * p)
+  yz_pairs <- expand.grid(y = 0:1, z = 0:1)
+  subsets4 <- as.matrix(expand.grid(c(0L, 1L), c(0L, 1L), c(0L, 1L), c(0L, 1L)))
+  P_256 <- matrix(0, nrow = 256, ncol = 8)
+  M_256 <- matrix(0, nrow = 256, ncol = 16)
+  row <- 0L
+  for (i0 in 1:16) {
+    u0 <- subsets4[i0, ]
+    for (i1 in 1:16) {
+      u1 <- subsets4[i1, ]; row <- row + 1L
+      for (k in which(u0 == 1L)) P_256[row, uc_idx(0L, yz_pairs$y[k], yz_pairs$z[k])] <- 1
+      for (k in which(u1 == 1L)) P_256[row, uc_idx(1L, yz_pairs$y[k], yz_pairs$z[k])] <- 1
+      for (k0 in which(u0 == 1L)) for (k1 in which(u1 == 1L)) {
+        iz <- 1L + yz_pairs$z[k0] + 2L * yz_pairs$z[k1]
+        iy <- 1L + yz_pairs$y[k0] + 2L * yz_pairs$y[k1]
+        M_256[row, iz + 4L * (iy - 1L)] <- 1
+      }
+    }
+  }
+
+  canon_P <- matrix(0, length(mixed), 8)
+  canon_M <- matrix(0, length(mixed), 16)
+  for (k in seq_along(mixed)) {
+    r <- mixed[k]
+    for (j in 1:256) {
+      dp <- P_256[j, ] - P_mat[r, ]
+      dm <- (-M_256[j, ]) - M_mat[r, ]
+      if (length(unique(dp)) == 1L && length(unique(dm)) == 1L && (dp[1] + dm[1] == b_vec[r])) {
+        canon_P[k, ] <- P_256[j, ]
+        canon_M[k, ] <- M_256[j, ]
+        break
+      }
+    }
+  }
+
+  # Partition into 24 Z_2^3 x Z_2 symmetry orbits
+  syms <- uc_symmetries()
+  keys <- sapply(seq_len(nrow(canon_P)), function(k) paste(c(canon_P[k, ], canon_M[k, ]), collapse = ","))
+  orbit <- integer(nrow(canon_P))
+  for (k in seq_len(nrow(canon_P))) {
+    if (orbit[k] != 0L) next
+    mems <- sort(unique(na.omit(sapply(syms, function(g) {
+      match(paste(c(canon_P[k, ][order(g$pp)], canon_M[k, ][order(g$pm)]), collapse = ","), keys)
+    }))))
+    orbit[mems] <- max(orbit) + 1L
+  }
+
+  v_st <- c(1, -1, -1, 1)
+  D0 <- as.numeric(canon_M %*% as.numeric(outer(v_st, v_st)))
+  decoupled_orbits <- c(1L, 5L, 7L, 9L, 10L, 11L, 15L, 16L, 23L)
+  sufficient_126_orbits <- c(decoupled_orbits, 24L, 17L, 14L, 21L)
+
+  res <- list(
+    P = canon_P,
+    M = canon_M,
+    orbit = orbit,
+    D0 = D0,
+    decoupled_orbits = decoupled_orbits,
+    relaxation_126_orbits = sufficient_126_orbits,
+    rows_decoupled_104 = which(orbit %in% decoupled_orbits),
+    rows_relaxation_126 = which(orbit %in% sufficient_126_orbits),
+    rows_evans = which(orbit == 1L),
+    rows_orbit7 = which(orbit == 7L),
+    rows_orbit14 = which(orbit == 14L),
+    rows_orbit24 = which(orbit == 24L)
+  )
+  .uc_env$cuts_cache <- res
+  res
+}
