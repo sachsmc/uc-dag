@@ -1,8 +1,8 @@
 # Independent cross-check (Review 1)
 
-These scripts were written for `review/independent-review-1.md` and kept here as the independent check of the R module's certified solver (`review/independent-review-2.md`, Phase 0 and Phase 7.4). They share no code or cut tables with `R/uc_binary_exact.R`. The R scripts use the module only for the functions they test.
+These scripts were written for `review/independent-review-1.md` and kept here as the independent check of the R module's certified solver (`review/independent-review-2.md`, Phase 0 and Phase 7.4). They share no code or cut tables with the R package `ucbinary` (`r-pkg/`). The R scripts use the package only for the functions they test.
 
-Run everything **from this directory** (`review/independent/`). R scripts load the module from `../../r-pkg/R/uc_binary_exact.R`; set `UC_MODULE` to point somewhere else. Data and outputs go in `reference/`.
+Run everything **from this directory** (`review/independent/`). R scripts load the package source with `pkgload::load_all("../../r-pkg")`; set `UC_MODULE` to a file to source that instead. Data and outputs go in `reference/`.
 
 ## Dependencies
 

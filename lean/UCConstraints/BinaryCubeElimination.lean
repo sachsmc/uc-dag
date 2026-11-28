@@ -26,7 +26,7 @@ analysis on signs leaks into the final statement.
    finitely many bounds, and for finitely many linear inequalities.
 2. `exists_decoupled_st_iff` and `exists_decoupled_st_eliminated_iff`: when every bound
    involves only `s` or only `t`, the two can be eliminated separately. In R, the 104 cuts
-   of 9 orbits have this form; that fact is computed in `r-pkg/R/uc_binary_exact.R`, not
+   of 9 orbits have this form; that fact is computed by `uc_build_cuts()` in `r-pkg/`, not
    proved here, and the lemmas are not applied to those cuts in Lean.
 3. `binary_UC_iff_5d_t_eliminated`: `p` is UC exactly when some `(a₀, a₁, b₀, b₁, s)` satisfy
    the cross-multiplied inequalities obtained from all 256 cuts. This leaves a question in

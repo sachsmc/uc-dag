@@ -1,5 +1,5 @@
 # NOTE (superseded): membership/coverage conclusions in this exploratory script rest on a
-# heuristic search. Certified results: R/certify_benchmarks.R. See R/EXPLORATORY.md.
+# heuristic search. Certified results: inst/scripts/certify_benchmarks.R. See exploratory/EXPLORATORY.md.
 # Step 4A: Verify uc_4d_verified on the 6 non-O7 gaps + check {O1, O7, O14} (40 cuts)
 # and test explicit p-only Orbit-14 bounds!
 suppressPackageStartupMessages({

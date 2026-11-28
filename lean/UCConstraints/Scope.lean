@@ -36,7 +36,7 @@ whose remaining steps are carried out by the R code in `r-pkg/`.
 
 ## Computed in R, not formalized
 
-These steps are carried out by `r-pkg/R/uc_binary_exact.R` and checked by its tests and by
+These steps are carried out by the R package `ucbinary` (`r-pkg/`) and checked by its tests and by
 the independent cross-checks in `review/independent/`. No Lean proof depends on them.
 
 * **The facet reduction.** Of the 256 cut inequalities, 204 are facets. They fall into 24

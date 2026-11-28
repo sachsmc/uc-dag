@@ -30,7 +30,7 @@ In these coordinates the cuts sort themselves by what they can see.
 * Other cuts, such as those of Orbit 24, involve the product `s · t`.
 
 Cut and orbit numbers are those of the R package (`uc_build_cuts()` in
-`r-pkg/R/uc_binary_exact.R`), where the 204 facet cuts are numbered and sorted into 24
+`r-pkg/R/cuts.R`), where the 204 facet cuts are numbered and sorted into 24
 orbits under relabeling `X`, `Y`, `Z` and swapping `Y` with `Z`. Lean does not use that
 enumeration; each theorem below names its cut by the sets `U₀` and `U₁`.
 
@@ -589,7 +589,7 @@ def CutHolds (p : BinCubeDist) (α : RespZ Bool Bool → ℝ) (β : RespY Bool B
 /-- The eight Orbit-1 cuts, the single-cell bounds: `(all cells except (y, z), all cells)`
 for `X = 0` and `(all cells, all cells except (y, z))` for `X = 1`. Leaving out the cell
 `(y, z)` in arm `ξ` traps every pile except those that can reach the bin `(ξ, y, z)`. These are exactly the Orbit-1 rows of
-`uc_build_cuts()` in `r-pkg/R/uc_binary_exact.R` (checked by the R test suite). -/
+`uc_build_cuts()` in `r-pkg/R/cuts.R` (checked by the R test suite). -/
 def orbit1Pairs : List (Finset (Bool × Bool) × Finset (Bool × Bool)) :=
   [({(false, true), (true, false), (true, true)}, Finset.univ),
    ({(false, false), (true, false), (true, true)}, Finset.univ),

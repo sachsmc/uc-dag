@@ -1,5 +1,5 @@
 # NOTE (superseded): membership/coverage conclusions in this exploratory script rest on a
-# heuristic search. Certified results: R/certify_benchmarks.R. See R/EXPLORATORY.md.
+# heuristic search. Certified results: inst/scripts/certify_benchmarks.R. See exploratory/EXPLORATORY.md.
 # Step 4A (R track): Complete taxonomy + pure p-only coverage of ALL 28 benchmark gaps!
 # Let's check for each of the 28 gaps:
 #  1) Which minimal IIS orbit-signatures appear across all 28 gaps?

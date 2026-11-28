@@ -1,5 +1,5 @@
 # NOTE (superseded): membership/coverage conclusions in this exploratory script rest on a
-# heuristic search. Certified results: R/certify_benchmarks.R. See R/EXPLORATORY.md.
+# heuristic search. Certified results: inst/scripts/certify_benchmarks.R. See exploratory/EXPLORATORY.md.
 # Step 4A: Inspect Orbit 14 + test exact (s,t)-eliminated {1, O7} and {1, O14} formulas!
 suppressPackageStartupMessages({
   library(lpSolve)

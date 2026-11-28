@@ -56,7 +56,7 @@ All names are in the namespace `UCConstraints`.
 
 ## What is not formalized
 
-These steps are computed in `../r-pkg/R/uc_binary_exact.R` and are not used by any proof:
+These steps are computed by the R package `ucbinary` in [`../r-pkg/`](../r-pkg) and are not used by any proof:
 
 - the reduction of the 256 cuts to 204 facets, and their 24 symmetry orbits (exact facet
   enumeration with `rcdd`, cross-checked by LP);

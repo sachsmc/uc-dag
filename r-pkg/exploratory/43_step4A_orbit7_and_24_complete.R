@@ -1,5 +1,5 @@
 # NOTE (superseded): membership/coverage conclusions in this exploratory script rest on a
-# heuristic search. Certified results: R/certify_benchmarks.R. See R/EXPLORATORY.md.
+# heuristic search. Certified results: inst/scripts/certify_benchmarks.R. See exploratory/EXPLORATORY.md.
 # Step 4A: Check exact greedy set cover of {1, O_k} across the 28 gaps,
 # and inspect why {1, O7} catches 22/28!
 suppressPackageStartupMessages({

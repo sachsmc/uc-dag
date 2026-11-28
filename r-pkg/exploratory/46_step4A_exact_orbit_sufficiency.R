@@ -1,5 +1,5 @@
 # NOTE (superseded): membership/coverage conclusions in this exploratory script rest on a
-# heuristic search. Certified results: R/certify_benchmarks.R. See R/EXPLORATORY.md.
+# heuristic search. Certified results: inst/scripts/certify_benchmarks.R. See exploratory/EXPLORATORY.md.
 # Step 4A: True exact 4D audit of all 28 benchmark gaps + exact minimal sufficient orbit set!
 suppressPackageStartupMessages({
   library(lpSolve)
