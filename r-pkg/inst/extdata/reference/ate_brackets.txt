@@ -1,0 +1,6 @@
+p4545      ATE_max in [-0.0000, -0.0000]  ATE_min in [-0.8000, -0.8000]  nodes=5+8  t=0.1s
+ate_draw3  ATE_max in [0.8315, 0.8316]  ATE_min in [-0.0802, -0.0800]  nodes=61+625  t=3.8s
+ate_draw6  ATE_max in [0.1832, 0.1833]  ATE_min in [-0.7814, -0.7812]  nodes=1900+97  t=11.4s
+ate_draw11 ATE_max in [0.8095, 0.8097]  ATE_min in [-0.1432, -0.1430]  nodes=408+337  t=4.2s
+ate_draw12 ATE_max in [0.6349, 0.6351]  ATE_min in [-0.2852, -0.2850]  nodes=676+42  t=4.0s
+p_ok       ATE_max in [0.0156, 0.0156]  ATE_min in [-0.8566, -0.8565]  nodes=88+242  t=1.7s

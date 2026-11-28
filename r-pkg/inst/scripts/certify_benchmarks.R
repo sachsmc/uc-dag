@@ -1,7 +1,7 @@
 # ==============================================================================
 # certify_benchmarks.R — certified results used by the vignette and the slow tests
 #
-# Computes, with the certified solver in uc_binary_exact.R:
+# Computes, with the certified solver of the ucbinary package:
 #   gaps         all Evans-passing set.seed(999) Dirichlet(0.12) draws + anti_40_50 + p_diag
 #   slices       the Fig 4.1B (eps = 0.08) and Fig 4.3 grids
 #   specificity  certified-UC test sets S1-S5 and heuristic-only rejection rates
@@ -9,12 +9,23 @@
 #   anatomy      the Fig 4.4 diagnostic matrix
 #   ate          ATE brackets / certified gaps for the Fig 6.2 cases and the draw-3 profile
 #   exact        exact-arithmetic certificates for every gap and non-Evans slice non-member
-# and writes vignettes/cache/uc_benchmarks.rds.
+# and writes inst/extdata/uc_benchmarks.rds, which the "characterization" vignette and
+# the slow tests read. The full run takes about an hour.
 #
-# Usage (from r-pkg/):  Rscript R/certify_benchmarks.R [component ...]
+# Usage (from r-pkg/, the package root):
+#   Rscript inst/scripts/certify_benchmarks.R [component ...]
+# This loads the package source with pkgload::load_all() (or the installed ucbinary if
+# pkgload is not available). The functions can also be sourced into a session in which
+# ucbinary is attached.
 # ==============================================================================
 
-if (!exists("uc_certify")) source(file.path("R", "uc_binary_exact.R"))
+if (!exists("uc_certify", mode = "function")) {
+  if (file.exists("DESCRIPTION") && requireNamespace("pkgload", quietly = TRUE)) {
+    pkgload::load_all(".", quiet = TRUE)
+  } else {
+    library(ucbinary)
+  }
+}
 
 uc_bench_draws <- function() {
   set.seed(999)
@@ -85,7 +96,7 @@ uc_bench_slices <- function() {
 }
 
 .gen_uc <- function(al, be, qx) {
-  rf <- .uc_rf_pairs(); p <- numeric(8)
+  rf <- ucbinary:::.uc_rf_pairs(); p <- numeric(8)
   for (rz in 1:4) for (ry in 1:4) {
     m <- al[rz] * be[ry]
     p[uc_idx(0, rf$b0[ry], rf$b0[rz])] <- p[uc_idx(0, rf$b0[ry], rf$b0[rz])] + qx[rz, ry] * m
@@ -231,7 +242,7 @@ uc_bench_exact <- function(gaps, slices) {
 }
 
 uc_bench_all <- function(components = c("gaps", "slices", "specificity", "relaxations", "anatomy", "ate", "exact"),
-                         cache = file.path("vignettes", "cache", "uc_benchmarks.rds")) {
+                         cache = file.path("inst", "extdata", "uc_benchmarks.rds")) {
   res <- if (file.exists(cache)) readRDS(cache) else list()
   timing <- if (is.null(res$timing)) list() else res$timing
   run <- function(nm, expr) {
