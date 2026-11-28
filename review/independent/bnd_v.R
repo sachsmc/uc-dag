@@ -1,4 +1,4 @@
-source(Sys.getenv("UC_MODULE", "../../r-pkg/R/uc_binary_exact.R"))
+if (nzchar(Sys.getenv("UC_MODULE"))) source(Sys.getenv("UC_MODULE")) else pkgload::load_all("../../r-pkg", quiet = TRUE)
 B <- read.csv("reference/boundary_members.csv"); W <- read.csv("reference/boundary_w.csv")
 o <- t(sapply(seq_len(nrow(W)), function(k) {
   p <- as.numeric(B[B$name == W$name[k], 4:11])
