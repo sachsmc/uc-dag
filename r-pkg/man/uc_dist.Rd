@@ -13,8 +13,9 @@ uc_dist(p000, p100, p010, p110, p001, p101, p011, p111, tol = 1e-10)
 \item{tol}{Tolerance for negative entries and for the sum differing from 1.}
 }
 \value{
-Named numeric vector of length 8 (names \code{p000}, ..., \code{p111}).
-An error is raised if the entries are not a probability distribution.
+Numeric vector of length 8 in the canonical order (unnamed: the
+names are dropped by the clipping step). An error is raised if the
+entries are not a probability distribution.
 }
 \description{
 Validates eight cell probabilities and returns them as a named vector in

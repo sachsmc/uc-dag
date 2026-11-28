@@ -32,8 +32,9 @@ uc_idx <- function(x, y, z) {
 #' @param p000,p100,p010,p110,p001,p101,p011,p111 Cell probabilities
 #'   \eqn{P(X = x, Y = y, Z = z)}, named `pxyz`.
 #' @param tol Tolerance for negative entries and for the sum differing from 1.
-#' @return Named numeric vector of length 8 (names `p000`, ..., `p111`).
-#'   An error is raised if the entries are not a probability distribution.
+#' @return Numeric vector of length 8 in the canonical order (unnamed: the
+#'   names are dropped by the clipping step). An error is raised if the
+#'   entries are not a probability distribution.
 #' @seealso [uc_dist_from_array()], [uc_idx()], [uc_membership_check()]
 #' @examples
 #' # The anti_45_45 distribution of the vignettes: in the UC model
@@ -54,7 +55,7 @@ uc_dist <- function(p000, p100, p010, p110, p001, p101, p011, p111, tol = 1e-10)
 #' @param arr A `2 x 2 x 2` array with `arr[x + 1, y + 1, z + 1]` equal to
 #'   \eqn{P(X = x, Y = y, Z = z)}.
 #' @inheritParams uc_dist
-#' @return Named numeric vector of length 8, as from [uc_dist()].
+#' @return Numeric vector of length 8 in canonical order, as from [uc_dist()].
 #' @seealso [uc_dist()]
 #' @examples
 #' arr <- array(1 / 8, dim = c(2, 2, 2))

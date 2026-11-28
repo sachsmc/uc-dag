@@ -13,7 +13,7 @@ uc_dist_from_array(arr, tol = 1e-10)
 \item{tol}{Tolerance for negative entries and for the sum differing from 1.}
 }
 \value{
-Named numeric vector of length 8, as from \code{\link[=uc_dist]{uc_dist()}}.
+Numeric vector of length 8 in canonical order, as from \code{\link[=uc_dist]{uc_dist()}}.
 }
 \description{
 Convert a 2 x 2 x 2 array to a distribution vector
