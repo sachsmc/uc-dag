@@ -19,3 +19,12 @@ import UCConstraints
 #print axioms UCConstraints.pK159_passes_evans_and_orbit24
 #print axioms UCConstraints.orbit24_incomplete_for_UC
 #print axioms UCConstraints.uc_d175_cuts
+#print axioms UCConstraints.exists_Icc_bounds_iff
+#print axioms UCConstraints.exists_decoupled_st_iff
+#print axioms UCConstraints.exists_decoupled_st_eliminated_iff
+#print axioms UCConstraints.exists_Icc_linear_cuts_iff
+#print axioms UCConstraints.binary_UC_iff_5d_t_eliminated
+#print axioms UCConstraints.uc_singleton_cut
+#print axioms UCConstraints.uc_orbit7_cut9
+#print axioms UCConstraints.uc_orbit7_cut10
+#print axioms UCConstraints.uc_orbit1_orbit7_4d_necessary
