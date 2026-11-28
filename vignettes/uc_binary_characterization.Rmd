@@ -1,0 +1,131 @@
+---
+title: "Exact Characterization of the Binary Unrelated Confounding (UC) Marginal Model"
+author: "Michael C. Sachs"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    toc: true
+    toc_depth: 3
+    number_sections: true
+    theme: flatly
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, message = FALSE, warning = FALSE)
+mod_path <- if (file.exists("../R/uc_binary_exact.R")) "../R/uc_binary_exact.R" else "/home/micsac/Methods/uc-dag-hermes/R/uc_binary_exact.R"
+source(mod_path)
+```
+
+## 1. The Unrelated Confounding (UC) Model
+
+The Unrelated Confounding (UC) DAG (Evans, 2012, arXiv:1209.2978, Figure 3) over observed variables $(X, Y, Z)$ and independent unobserved confounders $(U_1, U_2)$ has edges:
+$$U_1 \to X,\quad U_1 \to Z,\quad U_2 \to X,\quad U_2 \to Y,\quad X \to Z,\quad X \to Y,\qquad U_1 \perp\!\!\!\perp U_2.$$
+Because $X$ has two independent latent parents $(U_1, U_2)$, the model has **c-degree 2**: linear/polyhedral characterizations such as `meraconstraints` (c-degree $\le 1$) and Evans's Theorem 4.2 marginal compatibility bounds are necessary but **strictly incomplete**.
+
+Here we summarize the complete exact characterization of the binary cube marginal model $(X, Y, Z) \in \{0, 1\}^3$, pairing our formally verified Lean 4 theorems (`UCConstraints/`) with the standalone exact R implementation (`R/uc_binary_exact.R`).
+
+## 2. Exact Reduction Chain (Lean 4 Verified)
+
+The characterization proceeds in five exact equivalences (zero approximation, all formally proved `sorry`-free in Lean 4 using only standard axioms `[propext, Classical.choice, Quot.sound]`):
+
+1. **Exact Discretization & Bilinear Factorization (`BilinearReduction.lean`: `inUCModel_iff_inUCBilinear`):**
+   An arbitrary measurable UC structural causal model with possibly uncountable latent spaces $(U_1, \mu_1), (U_2, \mu_2)$ induces $p \in \Delta_7$ if and only if there exist response-function distributions $\alpha \in \Delta(\{0,1\}^{\{0,1\}})$ for $Z(x)$, $\beta \in \Delta(\{0,1\}^{\{0,1\}})$ for $Y(x)$, and stochastic kernels $q(r_Z, r_Y) \in \Delta(\{0,1\})$ for $X \mid (R_Z, R_Y)$ such that
+   $$p(x, y, z) = \sum_{r_Z(x)=z,\, r_Y(x)=y} \alpha(r_Z)\,\beta(r_Y)\,q(r_Z, r_Y)(x).$$
+
+2. **Exact Transport Polytope & Bipartite Cut Equivalence (`BinaryCuts.lean`: `transport_exists_iff_cuts`, `binary_UC_iff_cuts`):**
+   By Hall/max-flow duality on the $4 \times 4$ coupling table $M(r_Z, r_Y) = \alpha(r_Z)\beta(r_Y)$, a valid kernel $q$ transporting $M$ to $p$ exists if and only if for all $256$ subset pairs $(U_0, U_1) \subseteq (\{0,1\}^2)^2$:
+   $$\sum_{(y_0, z_0) \in U_0}\sum_{(y_1, z_1) \in U_1} \alpha(z_0, z_1)\,\beta(y_0, y_1) \;\le\; \sum_{(y,z)\in U_0} p(0, y, z) + \sum_{(y,z)\in U_1} p(1, y, z).$$
+   Exact rational facet enumeration (`rcdd::scdd`) shows that these $256$ inequalities compress without loss to **$204$ mixed $(p, M)$ cut facets** partitioned into **$24$ symmetry orbits** under $\mathbb{Z}_2^3 \rtimes \mathbb{Z}_2$ (bit-flips of $X, Y, Z$ and swapping $Y \leftrightarrow Z$).
+
+3. **Interventional–Coupling Reparameterization (`BinaryCubeAlgebraic.lean`: `alphaOf_mem_iff`, `betaOf_mem_iff`):**
+   Write $\alpha$ and $\beta$ in terms of the four interventional marginals $(a_0, a_1, b_0, b_1) \in [0,1]^4$ and two counterfactual couplings $(s, t)$:
+   $$\alpha = (s,\; a_1 - s,\; a_0 - s,\; 1 - a_0 - a_1 + s), \qquad \beta = (t,\; b_1 - t,\; b_0 - t,\; 1 - b_0 - b_1 + t),$$
+   where $s \in [\max(0, a_0 + a_1 - 1),\, \min(a_0, a_1)]$ and $t \in [\max(0, b_0 + b_1 - 1),\, \min(b_0, b_1)]$.
+
+4. **Exact `5`-Variable Division-Free Quantifier Elimination (`BinaryCubeElimination.lean`: `binary_UC_iff_5d_t_eliminated`):**
+   For fixed $(a_0, a_1, b_0, b_1, s)$, every cut inequality is linear in $t$: $W_U(a_0, a_1, s)\,t \le R_U(p, a_0, a_1, b_0, b_1, s)$. Sign-partitioning $W_U$ ($>0, <0, =0$) and cross-multiplying (`exists_Icc_linear_cuts_iff`) eliminates $t$ **identically with zero divisions**, yielding an exact polynomial equivalence in $(a_0, a_1, b_0, b_1, s)$. For any fixed $(a_0, a_1, b_0, b_1)$, the remaining quantifier over $s$ is piecewise rational-linear, solved analytically via quadratic interval intersections in `uc_exact_st_check()`.
+
+5. **Decoupled Cuts & Exact `4`-Variable Separation (`BinaryCubeElimination.lean`: `exists_decoupled_st_eliminated_iff`, `uc_orbit1_orbit7_4d_necessary`):**
+   Out of the $204$ canonical cut facets, **$104$ cuts ($9$ symmetry orbits: $\{1, 5, 7, 9, 10, 11, 15, 16, 23\}$)** have zero $s \cdot t$ coupling ($D_0 = 0$) and cleanly separate $s$ from $t$, eliminating both counterfactual couplings simultaneously into pure interval conditions in $(a_0, a_1, b_0, b_1)$.
+
+```{r cut-structure}
+cuts <- uc_build_cuts()
+cat("Canonical mixed facets:", nrow(cuts$P), "\n")
+cat("Symmetry orbits       :", length(unique(cuts$orbit)), "\n")
+cat("Decoupled cuts (D0=0) :", length(cuts$rows_decoupled_104), "\n")
+cat("Table of D0 (s*t coefficients) across all 204 facets:\n")
+print(table(cuts$D0))
+```
+
+## 3. Analytic Constraints Beyond Evans (2012) Theorem 4.2
+
+Our Lean 4 + R analysis establishes a sharp hierarchy of explicit constraints:
+
+| Result | Scope / Orbits | Lean 4 Theorem | What it Proves |
+|---|---|---|---|
+| **Evans Theorem 4.2 = Orbit 1** | Orbit `1` (`16` cuts) | `evansTheorem42_iff_evansSingleCell`, `inUCModel_implies_evansTheorem42` | Equivalent to single-cell interventional inequalities $p(\xi, y, z) \le a_\xi^{(z)} b_\xi^{(y)}$ (`8` facets per $\xi$). |
+| **Orbit 24 Bound & Cross-Ratio Law** | Orbits `{1, 24}` | `uc_orbit24_diag_le`, `antidiag_face_cross_ratio` | On the anti-diagonal face $\{010, 001, 110, 101\}$ with $a,b,c,d > 0$, UC forces $a b = c d$. |
+| **Incompleteness of Evans 4.2** | Witness `p4050` | `evansTheorem42_incomplete_for_UC` | $p_{4050} = (0, 0, 0.40, 0.05, 0.05, 0.50, 0, 0)$ passes Evans 4.2 yet violates $a b = c d$. |
+| **Non-Convexity of UC Model** | Midpoint on face | `ucModel_not_convex` | Midpoint of two UC-realizable anti-diagonal distributions violates $a b = c d$. |
+| **Explicit `{Orbit 1, Orbit 7}` Polynomial** | Orbits `{1, 7}` (`5`-cut IIS) | `uc_k159_poly` | Eliminates all $6$ latent variables without square roots: $p_{000} p_{110} \le U_{141} U_{143}$ under explicit polynomial regime. |
+| **Incompleteness of `{Orbit 1, Orbit 24}`** | Witness `pK159` | `pK159_passes_evans_and_orbit24`, `orbit24_incomplete_for_UC` | $p_{K159}$ satisfies **both** Evans 4.2 and Orbit 24, yet is refuted by `uc_k159_poly`. |
+| **Singleton & `d175` `{1, 15, 17}` Cuts** | Orbits `14`, `{1, 15, 17}` | `uc_singleton_cut`, `uc_d175_cuts` | All $16$ singleton $1\times 1$ bilinear cuts and the $6$-cut `{1, 15, 17}` IIS system. |
+
+## 4. Worked Examples Using `uc_binary_exact.R`
+
+### 4.1 Checking Distributions and Recovering Primal Witnesses
+
+```{r examples}
+# 1. UC-realizable anti-diagonal distribution: 0.45 * 0.45 = 0.05 * 0.05? No:
+#    p010 = 0.45, p110 = 0.05, p001 = 0.05, p101 = 0.45  =>  0.45 * 0.05 = 0.05 * 0.45!
+p_4545 <- uc_dist(0, 0, 0.45, 0.05, 0.05, 0.45, 0, 0)
+res_4545 <- uc_membership_check(p_4545)
+cat("anti_45_45 in_uc:", res_4545$in_uc,
+    "| LP realization error:", sprintf("%.2e", res_4545$verification$lp_l_inf_error), "\n")
+print(round(res_4545$alpha, 4))
+print(round(res_4545$beta, 4))
+
+# 2. Refuted by anti-diagonal cross-ratio law (passes Evans 4.2!)
+p_4050 <- uc_dist(0, 0, 0.40, 0.05, 0.05, 0.50, 0, 0)
+cat("\nanti_40_50 Evans 4.2 ok:", uc_evans_bounds(p_4050)$ok,
+    "| in_uc:", uc_membership_check(p_4050)$in_uc,
+    "| stage:", uc_membership_check(p_4050)$stage, "\n")
+
+# 3. Lean witness pK159: passes Evans 4.2 AND Orbit 24, refuted by uc_k159_poly
+p_k159 <- uc_dist(1/50, 0, 0, 1/40, 0, 3/5, 71/200, 0)
+res_k159 <- uc_membership_check(p_k159)
+cat("\npK159 Evans 4.2 ok:", uc_evans_bounds(p_k159)$ok,
+    "| in_uc:", res_k159$in_uc,
+    "| stage:", res_k159$stage, "\n")
+```
+
+### 4.2 Orbit-Subset Relaxations vs. Full 204-Cut Exact Check
+
+Across our `1,000`-draw `Dirichlet(0.12)` stress benchmark (plus `anti_40_50` and `p_diag`), `26` distributions pass Evans Theorem 4.2 yet lie strictly outside the UC model (`g159, g189, g218, g247, g266, g275, g300, g359, g441, g467, g511, g515, g516, g528, g635, g664, g705, g714, g741, g795, g855, g916, g961, g976`, `anti_40_50`, `p_diag`):
+
+- `Orbit 1` (`16` cuts): `0 / 26` gaps caught (Evans Theorem 4.2 baseline).
+- `9` decoupled orbits (`104` cuts, zero $s \cdot t$ coupling): `23 / 26` gaps caught.
+- `9` decoupled orbits + `Orbit 24` (`106` cuts): `25 / 26` gaps caught (missed only `g741`).
+- `relaxation_126` (`106` + `{17, 14, 21}`): catches `25 / 26` gaps under deterministic seed `42` (`g300` has `+1.2e-4` margin on the `126` cuts, yet its relaxation witness fails the full transport LP with $\ell_\infty$ error `1.2e-3`).
+- `full` (`204` canonical cuts + `uc_verify_witness`): catches **`26 / 26` (`100%`)** with **`0` false rejections** on sparse true UC draws.
+
+```{r relax-vs-full}
+set.seed(999)
+draws <- lapply(1:1000, function(k) { p <- rgamma(8, 0.12); p / sum(p) })
+g300 <- draws[[300]]
+r_rel <- uc_membership_check(g300, mode = "relaxation_126")
+r_full <- uc_membership_check(g300, mode = "full")
+cat("g300 relaxation_126: in_uc =", r_rel$in_uc,
+    "| margin =", sprintf("%.6f", r_rel$margin),
+    "| transport LP err =", sprintf("%.6f", r_rel$verification$lp_l_inf_error), "\n")
+cat("g300 full (204 cuts): in_uc =", r_full$in_uc,
+    "| stage =", r_full$stage, "\n")
+```
+
+### 4.3 Validating True Sparse UC Draws (Zero False Rejections)
+
+```{r true-uc-check}
+true_draws <- uc_sample_true(100L, alpha_shape = 0.2, seed = 123)
+pass_vec <- sapply(true_draws, function(d) uc_membership_check(d$p, mode = "full", n_restarts = 15L)$in_uc)
+cat("True sparse UC draws passing full exact check:", sum(pass_vec), "/", length(pass_vec), "\n")
+```
