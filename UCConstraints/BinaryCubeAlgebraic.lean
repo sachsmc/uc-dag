@@ -19,9 +19,10 @@ This module formalizes the Step 1 & Step 2 algebraic results on `BinCubeDist`:
 3. **Closed-form polynomial constraint `uc_k159_poly`** (from the 5-cut `{1, 7}` IIS
    `{99, 127, 176, 141, 143}`): eliminates all 6 latent parameters `(a₀, a₁, b₀, b₁, s, t)`
    without square roots, yielding an explicit polynomial implication purely in `p`.
-4. **Strict incompleteness of `{Orbit 1, Orbit 24}`** (`evans_and_orbit24_incomplete_for_UC`):
-   constructs an explicit rational distribution `p_k159` satisfying both `EvansTheorem42`
-   and both `Orbit 24` bounds, yet failing `InUCModel` by `uc_k159_poly`.
+4. **Strict incompleteness of `{Orbit 1, Orbit 24}`** (`orbit24_incomplete_for_UC`):
+   an explicit rational distribution `pK159` and one pair `(α, β)` satisfying all 8 Orbit-1
+   cuts and both Orbit-24 cuts (`CutHolds`, `orbit1Pairs`, `orbit24Pairs`), yet failing
+   `InUCModel` by `uc_k159_poly`.
 5. **Closed-form `(s, t)`-eliminated Orbit-{1, 15, 17} (`d175`) constraint** (`uc_d175_cuts`).
 -/
 
@@ -515,13 +516,51 @@ lemma pK159_not_inUCModel : ¬ InUCModel pK159 := by
     (by norm_num [pK159]) (by norm_num [pK159])
   norm_num [pK159] at h
 
+/-- The cut inequality of `binary_UC_iff_cuts` at `(α, β)` for one explicit pair `(U₀, U₁)`
+(elements of `Bool × Bool` are `(y, z)`). -/
+def CutHolds (p : BinCubeDist) (α : RespZ Bool Bool → ℝ) (β : RespY Bool Bool → ℝ)
+    (U₀ U₁ : Finset (Bool × Bool)) : Prop :=
+  ∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁, α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1) ≤
+    ∑ yz ∈ U₀, p (false, yz.1, yz.2) + ∑ yz ∈ U₁, p (true, yz.1, yz.2)
+
+/-- The 8 Orbit-1 cuts (Evans single-cell bounds): `(univ \ {(y, z)}, univ)` for `X = 0` and
+`(univ, univ \ {(y, z)})` for `X = 1`. These are exactly the Orbit-1 rows of
+`uc_build_cuts()` in `R/uc_binary_exact.R` (checked by the R test suite). -/
+def orbit1Pairs : List (Finset (Bool × Bool) × Finset (Bool × Bool)) :=
+  [({(false, true), (true, false), (true, true)}, Finset.univ),
+   ({(false, false), (true, false), (true, true)}, Finset.univ),
+   ({(false, false), (false, true), (true, true)}, Finset.univ),
+   ({(false, false), (false, true), (true, false)}, Finset.univ),
+   (Finset.univ, {(false, true), (true, false), (true, true)}),
+   (Finset.univ, {(false, false), (true, false), (true, true)}),
+   (Finset.univ, {(false, false), (false, true), (true, true)}),
+   (Finset.univ, {(false, false), (false, true), (true, false)})]
+
+/-- The 2 Orbit-24 cuts: `U₀ = U₁ = {y = z}` and `U₀ = U₁ = {y ≠ z}` (the Orbit-24 rows of
+`uc_build_cuts()`). -/
+def orbit24Pairs : List (Finset (Bool × Bool) × Finset (Bool × Bool)) :=
+  [({(false, false), (true, true)}, {(false, false), (true, true)}),
+   ({(false, true), (true, false)}, {(false, true), (true, false)})]
+
 /-- **Strict Incompleteness of `{Orbit 1 (Evans), Orbit 24}`**:
-`pK159` satisfies both `EvansTheorem42` and the Orbit-24 diagonal inequalities,
-yet violates `InUCModel` via the `{Orbit 1, Orbit 7}` polynomial constraint `uc_k159_poly`. -/
+there is a distribution (`pK159`) and a single pair `(α, β)` satisfying all 8 Orbit-1 cuts and
+both Orbit-24 cuts, yet the distribution is not in `InUCModel` (it violates the
+`{Orbit 1, Orbit 7}` polynomial constraint `uc_k159_poly`). -/
 theorem orbit24_incomplete_for_UC :
     ∃ p ∈ stdSimplex ℝ (Bool × Bool × Bool),
-      EvansTheorem42 p ∧ ¬ InUCModel p :=
-  ⟨pK159, pK159_mem_stdSimplex, pK159_evansTheorem42, pK159_not_inUCModel⟩
+      (∃ α ∈ stdSimplex ℝ (RespZ Bool Bool), ∃ β ∈ stdSimplex ℝ (RespY Bool Bool),
+        ∀ U ∈ orbit1Pairs ++ orbit24Pairs, CutHolds p α β U.1 U.2) ∧
+      ¬ InUCModel p := by
+  refine ⟨pK159, pK159_mem_stdSimplex,
+    ⟨alphaOf (1 / 5) (1 / 5) (1 / 5), (alphaOf_mem_iff _ _ _).2 (by norm_num),
+     betaOf (1 / 5) (4 / 5) 0, (betaOf_mem_iff _ _ _).2 (by norm_num), ?_⟩,
+    pK159_not_inUCModel⟩
+  intro U hU
+  simp only [orbit1Pairs, orbit24Pairs, List.cons_append, List.nil_append, List.mem_cons,
+    List.not_mem_nil, or_false] at hU
+  rcases hU with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    simp [CutHolds, Finset.sum_insert, Fintype.sum_prod_type, pK159] <;>
+    norm_num
 
 /-- **Orbit-{1, 15, 17} (`d175`) Eliminated Necessary Condition**:
 For every `p ∈ stdSimplex ℝ (Bool × Bool × Bool)` in `InUCModel p`, there exist
