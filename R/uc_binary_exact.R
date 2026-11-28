@@ -449,131 +449,557 @@ uc_verify_witness <- function(p, alpha, beta, cut_rows = NULL) {
   )
 }
 
-#' Complete certified binary (2x2x2) UC membership check
+# ==============================================================================
+# Certified decision procedure: spatial branch-and-bound over (alpha, beta)
+#
+# Node LP over a box B = [aL, aU] x [bL, bU]: McCormick envelopes relax
+# M = alpha (x) beta; the transport constraints (full mode) or a subset of the
+# 204 cuts (relaxation mode) are kept exactly; slack variables measure the
+# residual. A box whose minimal residual is positive contains no realization,
+# so the smallest residual over the discarded boxes is a lower bound on the L1
+# distance from p to the model (or the total cut violation of the relaxation).
+#
+# Exact mode prunes only on bounds evaluated in rational arithmetic (gmp): the
+# Lagrangian bound from the LP duals (Neumaier & Shcherbina 2004), with an exact
+# rational re-solve (rcdd::lpcdd) as fallback. A double-precision p is first
+# renormalized exactly, so the certificate is for that rational distribution.
+# ==============================================================================
+
+.uc_vM <- function(i, j) 8L + i + 4L * (j - 1L)        # M[i, j] = vec(outer(alpha, beta))
+
+# lp_solve can cycle on degenerate LPs: bound each call and retry with other scalings.
+.uc_lp <- function(cvec, A, dir, rhs, sens = FALSE, timeout = 2L) {
+  for (sc in c(196L, 4L, 0L)) {
+    sol <- lpSolve::lp("min", cvec, A, dir, rhs, compute.sens = sens, scale = sc, timeout = timeout)
+    if (sol$status %in% c(0L, 2L)) return(sol)
+  }
+  sol
+}
+
+# Box-independent part of the node LP.
+.uc_bnb_problem <- function(p, mode = c("full", "relaxation"), cut_rows = NULL, ate_range = NULL,
+                            p_exact = NULL) {
+  mode <- match.arg(mode)
+  rf <- .uc_rf_pairs()
+  if (mode == "full") {
+    nslack <- 16L                                      # e+ (8), e- (8)
+    nv0 <- 40L                                         # alpha, beta, M, w0
+  } else {
+    if (is.null(cut_rows)) stop("relaxation mode needs cut_rows")
+    cuts <- uc_build_cuts()
+    nslack <- length(cut_rows)                         # one violation slack per cut
+    nv0 <- 24L                                         # alpha, beta, M
+  }
+  nate <- if (is.null(ate_range)) 0L else 2L          # soft ATE-range slacks
+  nv <- nv0 + nslack + nate
+  # sum alpha = 1, sum beta = 1, row and column sums of M
+  Aeq <- matrix(0, 10L, nv); beq <- numeric(10L)
+  Aeq[1, 1:4] <- 1; beq[1] <- 1
+  Aeq[2, 5:8] <- 1; beq[2] <- 1
+  for (i in 1:4) { Aeq[2 + i, .uc_vM(i, 1:4)] <- 1; Aeq[2 + i, i] <- -1 }
+  for (j in 1:4) { Aeq[6 + j, .uc_vM(1:4, j)] <- 1; Aeq[6 + j, 4 + j] <- -1 }
+  beq_cells <- integer(0)
+  if (mode == "full") {
+    vW <- function(i, j) 24L + i + 4L * (j - 1L)
+    Ac <- matrix(0, 8L, nv)
+    for (x in 0:1) for (y in 0:1) for (z in 0:1) {
+      c0 <- uc_idx(x, y, z)
+      for (i in 1:4) for (j in 1:4) {
+        zi <- if (x == 0L) rf$b0[i] else rf$b1[i]
+        yj <- if (x == 0L) rf$b0[j] else rf$b1[j]
+        if (zi == z && yj == y) {
+          if (x == 0L) {
+            Ac[c0, vW(i, j)] <- Ac[c0, vW(i, j)] + 1
+          } else {
+            Ac[c0, .uc_vM(i, j)] <- Ac[c0, .uc_vM(i, j)] + 1
+            Ac[c0, vW(i, j)] <- Ac[c0, vW(i, j)] - 1
+          }
+        }
+      }
+      Ac[c0, 40L + c0] <- 1; Ac[c0, 48L + c0] <- -1
+    }
+    Aeq <- rbind(Aeq, Ac); beq <- c(beq, p); beq_cells <- 11:18
+    G0 <- matrix(0, 16L, nv)                          # w0 <= M
+    for (i in 1:4) for (j in 1:4) {
+      k <- i + 4L * (j - 1L); G0[k, vW(i, j)] <- 1; G0[k, .uc_vM(i, j)] <- -1
+    }
+    h0 <- numeric(16L); h0_p <- NULL
+  } else {
+    G0 <- matrix(0, nslack, nv)                       # M_k . vec(M) - e_k <= P_k . p
+    G0[, 9:24] <- cuts$M[cut_rows, , drop = FALSE]
+    G0[cbind(seq_len(nslack), 24L + seq_len(nslack))] <- -1
+    h0_p <- cuts$P[cut_rows, , drop = FALSE]
+    h0 <- as.numeric(h0_p %*% p)
+  }
+  if (nate > 0L) {                                     # lo - s_lo <= beta3 - beta2 <= hi + s_hi
+    Ga <- matrix(0, 2L, nv)
+    Ga[1, 6] <- 1; Ga[1, 7] <- -1; Ga[1, nv0 + nslack + 1L] <- -1
+    Ga[2, 6] <- -1; Ga[2, 7] <- 1; Ga[2, nv0 + nslack + 2L] <- -1
+    G0 <- rbind(G0, Ga); h0 <- c(h0, -ate_range[1], ate_range[2])
+  }
+  up <- rep(1, nv); if (nate > 0L) up[nv0 + nslack + 1:2] <- 2
+  list(p = p, p_exact = p_exact, mode = mode, cut_rows = cut_rows, ate_range = ate_range,
+       nv = nv, nv0 = nv0, nslack = nslack, nate = nate,
+       cvec = c(rep(0, nv0), rep(1, nslack + nate)), up = up,
+       Aeq = Aeq, beq = beq, beq_cells = beq_cells, G0 = G0, h0 = h0, h0_p = h0_p)
+}
+
+# Box-dependent rows: McCormick envelopes (64) and box bounds on alpha, beta (16).
+.uc_box_rows <- function(prob, box) {
+  G <- matrix(0, 80L, prob$nv); h <- numeric(80L); r <- 0L
+  aL <- box$aL; aU <- box$aU; bL <- box$bL; bU <- box$bU
+  for (i in 1:4) for (j in 1:4) {
+    m <- .uc_vM(i, j); b <- 4L + j
+    r <- r + 1L; G[r, m] <- -1; G[r, i] <- bL[j]; G[r, b] <- aL[i]; h[r] <- aL[i] * bL[j]
+    r <- r + 1L; G[r, m] <- -1; G[r, i] <- bU[j]; G[r, b] <- aU[i]; h[r] <- aU[i] * bU[j]
+    r <- r + 1L; G[r, m] <- 1; G[r, i] <- -bL[j]; G[r, b] <- -aU[i]; h[r] <- -aU[i] * bL[j]
+    r <- r + 1L; G[r, m] <- 1; G[r, i] <- -bU[j]; G[r, b] <- -aL[i]; h[r] <- -aL[i] * bU[j]
+  }
+  for (i in 1:4) {
+    r <- r + 1L; G[r, i] <- -1; h[r] <- -aL[i]
+    r <- r + 1L; G[r, i] <- 1; h[r] <- aU[i]
+  }
+  for (j in 1:4) {
+    r <- r + 1L; G[r, 4L + j] <- -1; h[r] <- -bL[j]
+    r <- r + 1L; G[r, 4L + j] <- 1; h[r] <- bU[j]
+  }
+  list(G = G, h = h)
+}
+
+# Solve the node LP; `extra` adds rows (list(G, h)) and optionally replaces the objective.
+.uc_node_lp <- function(prob, box, sens = FALSE, extra = NULL) {
+  br <- .uc_box_rows(prob, box)
+  G <- rbind(prob$G0, br$G); h <- c(prob$h0, br$h)
+  cvec <- prob$cvec
+  if (!is.null(extra)) {
+    if (!is.null(extra$G)) { G <- rbind(G, extra$G); h <- c(h, extra$h) }
+    if (!is.null(extra$cvec)) cvec <- extra$cvec
+  }
+  neq <- nrow(prob$Aeq)
+  sol <- .uc_lp(cvec, rbind(prob$Aeq, G), c(rep("=", neq), rep("<=", nrow(G))), c(prob$beq, h), sens = sens)
+  list(status = sol$status, obj = sol$objval, x = sol$solution,
+       duals = if (sens) sol$duals else NULL, G = G, h = h)
+}
+
+.uc_full_box <- function() list(aL = rep(0, 4), aU = rep(1, 4), bL = rep(0, 4), bU = rep(1, 4))
+
+.uc_box_ok <- function(box, tol = 1e-12) {
+  sum(box$aL) <= 1 + tol && sum(box$aU) >= 1 - tol && sum(box$bL) <= 1 + tol && sum(box$bU) >= 1 - tol
+}
+
+# Exact residual of a candidate (alpha, beta): the node LP over the degenerate box.
+.uc_candidate_resid <- function(prob, alpha, beta) {
+  alpha <- pmax(0, alpha); alpha <- alpha / sum(alpha)
+  beta <- pmax(0, beta); beta <- beta / sum(beta)
+  r <- .uc_node_lp(prob, list(aL = alpha, aU = alpha, bL = beta, bU = beta))
+  list(resid = if (r$status == 0L) r$obj else Inf, alpha = alpha, beta = beta)
+}
+
+# Alternating exact LPs: fix beta and choose the best alpha, then fix alpha and choose beta.
+.uc_polish <- function(prob, alpha, beta, iters = 8L, tol = 1e-10) {
+  best <- .uc_candidate_resid(prob, alpha, beta)
+  for (it in seq_len(iters)) {
+    if (best$resid <= tol) break
+    b1 <- .uc_full_box(); b1$bL <- b1$bU <- best$beta
+    r1 <- .uc_node_lp(prob, b1)
+    if (r1$status == 0L) {
+      c1 <- .uc_candidate_resid(prob, r1$x[1:4], best$beta)
+      if (c1$resid < best$resid) best <- c1
+    }
+    b2 <- .uc_full_box(); b2$aL <- b2$aU <- best$alpha
+    r2 <- .uc_node_lp(prob, b2)
+    if (r2$status == 0L) {
+      c2 <- .uc_candidate_resid(prob, best$alpha, r2$x[5:8])
+      if (c2$resid < best$resid) best <- c2
+    }
+  }
+  best
+}
+
+# Node-LP data in exact rationals.
+.uc_exact_rows <- function(prob, box) {
+  q <- gmp::as.bigq
+  beq <- q(prob$beq)
+  if (length(prob$beq_cells)) beq[prob$beq_cells] <- prob$p_exact
+  h0 <- q(prob$h0)
+  if (prob$mode == "relaxation") {
+    h0[seq_len(prob$nslack)] <- gmp::`%*%`(q(prob$h0_p), prob$p_exact)
+  }
+  if (prob$nate > 0L) {
+    na <- length(prob$h0)
+    h0[na - 1L] <- -prob$ate_range_q[1]; h0[na] <- prob$ate_range_q[2]
+  }
+  aL <- q(box$aL); aU <- q(box$aU); bL <- q(box$bL); bU <- q(box$bU)
+  hb <- q(numeric(80L)); r <- 0L
+  for (i in 1:4) for (j in 1:4) {
+    hb[r + 1L] <- aL[i] * bL[j]; hb[r + 2L] <- aU[i] * bU[j]
+    hb[r + 3L] <- -aU[i] * bL[j]; hb[r + 4L] <- -aL[i] * bU[j]; r <- r + 4L
+  }
+  hb[65:72] <- c(rbind(-aL, aU)); hb[73:80] <- c(rbind(-bL, bU))
+  br <- .uc_box_rows(prob, box)                       # coefficients are box bounds (exact doubles)
+  lo <- q(numeric(prob$nv)); up <- q(prob$up)
+  lo[1:4] <- aL; up[1:4] <- aU; lo[5:8] <- bL; up[5:8] <- bU
+  list(Aeq = q(prob$Aeq), beq = beq, G = q(rbind(prob$G0, br$G)), h = c(h0, hb), lo = lo, up = up)
+}
+
+# Rational lower bound on the node LP optimum from (possibly inexact) duals. Valid for
+# any duals: c'v >= b'y - h'z + sum_j min(d_j lo_j, d_j up_j), d = c - Aeq'y + G'z, z >= 0.
+.uc_safe_bound <- function(prob, box, node) {
+  neq <- nrow(prob$Aeq)
+  y <- gmp::as.bigq(node$duals[seq_len(neq)])
+  z <- gmp::as.bigq(pmax(0, -node$duals[neq + seq_len(nrow(node$G))]))
+  ex <- .uc_exact_rows(prob, box)
+  d <- gmp::as.bigq(prob$cvec) - gmp::`%*%`(t(ex$Aeq), y) + gmp::`%*%`(t(ex$G), z)
+  dl <- d * ex$lo; du <- d * ex$up
+  m <- dl; sel <- du < dl; m[sel] <- du[sel]
+  sum(m) + sum(ex$beq * y) - sum(ex$h * z)
+}
+
+# Fallback: solve the node LP exactly in rationals with rcdd::lpcdd.
+.uc_lpcdd_bound <- function(prob, box) {
+  ex <- .uc_exact_rows(prob, box)
+  nv <- prob$nv
+  I <- gmp::as.bigq(diag(nv))
+  a1 <- rbind(ex$G, -I, I); b1 <- c(ex$h, -ex$lo, ex$up)
+  h <- rcdd::makeH(matrix(as.character(a1), nrow(a1)), as.character(b1),
+                   matrix(as.character(ex$Aeq), nrow(ex$Aeq)), as.character(ex$beq))
+  out <- rcdd::lpcdd(h, as.character(gmp::as.bigq(prob$cvec)), minimize = TRUE)
+  if (out$solution.type == "Optimal") return(gmp::as.bigq(out$optimal.value))
+  if (out$solution.type %in% c("Inconsistent", "StrucInconsistent")) return(gmp::as.bigq(1))
+  gmp::as.bigq(0)
+}
+
+#' Whether a fast certificate is valid for the active constraint set
+#'
+#' Evans 4.2 is exactly the 8 Orbit-1 cuts; uc_k159_poly uses cuts 99, 127, 176
+#' (Orbit 1) and 141, 143 (Orbit 7) and their symmetric images; the cross-ratio
+#' law is proved from the full bilinear model, so it is valid in full mode only.
+uc_certificate_allowed <- function(cert, mode = c("full", "relaxation"), cut_rows = NULL) {
+  mode <- match.arg(mode)
+  if (mode == "full") return(TRUE)
+  orbs <- unique(uc_build_cuts()$orbit[cut_rows])
+  switch(cert,
+         evans = 1L %in% orbs,
+         k159 = all(c(1L, 7L) %in% orbs),
+         cross_ratio = FALSE,
+         stop("unknown certificate: ", cert))
+}
+
+.uc_as_exact_p <- function(p) {
+  if (inherits(p, "bigq")) return(p)
+  q <- gmp::as.bigq(as.numeric(p))
+  q / sum(q)
+}
+
+#' Certified UC membership (full mode) or relaxation feasibility (spatial branch-and-bound)
+#'
+#' @param p Length-8 distribution in canonical order; numeric, or gmp::bigq for an exact rational p.
+#' @param mode "full" (exact transport constraints) or "relaxation" (the cuts in cut_rows).
+#' @param cut_rows Cut rows of uc_build_cuts() for relaxation mode.
+#' @param ate_range Optional c(lo, hi): only realizations with ATE = P(Y(1)=1) - P(Y(0)=1) in [lo, hi].
+#' @param max_nodes,time_limit Search budget; when exhausted the status is "unknown".
+#' @param tol_prune Floating-point mode discards a box when its relaxed residual exceeds this.
+#' @param tol_member A candidate is accepted when its exact residual is at most this.
+#' @param exact Discard boxes only on bounds verified in exact rational arithmetic.
+#' @param certificates Use the fast certificates allowed for the mode (not used in exact mode).
+#' @param warm_start Optional list of list(alpha, beta) candidates to check first.
+#' @return list(status, certificate, mode, exact, distance_lb, witness, budget).
+#'   status is "member" / "non_member" / "unknown" (full) or "passes" / "fails" / "unknown"
+#'   (relaxation). distance_lb is a lower bound on the L1 residual (full mode: the L1
+#'   distance from p to the UC model), rigorous in exact mode.
+uc_certify <- function(p, mode = c("full", "relaxation"), cut_rows = NULL, ate_range = NULL,
+                       max_nodes = 20000L, time_limit = Inf, tol_prune = 1e-7, tol_member = 1e-10,
+                       exact = FALSE, certificates = TRUE, warm_start = NULL, verbose = FALSE) {
+  mode <- match.arg(mode)
+  t_start <- proc.time()[["elapsed"]]
+  if (inherits(p, "bigq")) {
+    if (length(p) != 8L || any(p < 0) || sum(p) != 1) stop("p must be a rational distribution of length 8.")
+    p_exact <- p; p <- as.numeric(p)
+  } else {
+    p <- as.numeric(p)
+    if (length(p) != 8L || any(!is.finite(p)) || any(p < -1e-12) || abs(sum(p) - 1) > 1e-9)
+      stop("p must be a valid length-8 probability distribution summing to 1.")
+    p <- pmax(0, p); p <- p / sum(p)
+    p_exact <- if (exact) .uc_as_exact_p(p) else NULL
+  }
+  if (mode == "full") cut_rows <- NULL
+  ok_lab <- if (mode == "full") "member" else "passes"
+  no_lab <- if (mode == "full") "non_member" else "fails"
+  lps <- 0L; fallbacks <- 0L; lp_failures <- 0L
+  done <- function(status, certificate, distance_lb = NA_real_, witness = NULL, nodes = 0L,
+                   open = 0L, min_open = NA_real_) {
+    list(status = status, certificate = certificate, mode = mode, exact = exact,
+         distance_lb = distance_lb, witness = witness,
+         budget = list(nodes = nodes, lps = lps, seconds = proc.time()[["elapsed"]] - t_start,
+                       open_nodes = open, min_open_bound = min_open,
+                       exact_fallbacks = fallbacks, lp_failures = lp_failures))
+  }
+  if (certificates && !exact) {
+    rows_chk <- if (mode == "full") NULL else cut_rows
+    if (uc_certificate_allowed("evans", mode, rows_chk) && !uc_evans_bounds(p)$ok) return(done(no_lab, "evans"))
+    if (uc_certificate_allowed("cross_ratio", mode, rows_chk) && !uc_antidiag_cross_ratio_check(p)$ok)
+      return(done(no_lab, "cross_ratio"))
+    if (uc_certificate_allowed("k159", mode, rows_chk) && !uc_k159_poly_check(p)$ok) return(done(no_lab, "k159"))
+  }
+  prob <- .uc_bnb_problem(p, mode, cut_rows, ate_range, p_exact)
+  if (!is.null(ate_range) && exact) {
+    prob$ate_range_q <- if (inherits(ate_range, "bigq")) ate_range else gmp::as.bigq(as.numeric(ate_range))
+  }
+  ate_ok <- function(beta) {
+    if (is.null(ate_range)) return(TRUE)
+    a <- beta[3] - beta[2]
+    a >= ate_range[1] - tol_member && a <= ate_range[2] + tol_member
+  }
+  witness_of <- function(c0) list(alpha = c0$alpha, beta = c0$beta, residual = c0$resid,
+                                  ate = c0$beta[3] - c0$beta[2])
+  for (ws in warm_start) {
+    c0 <- .uc_candidate_resid(prob, ws$alpha, ws$beta); lps <- lps + 1L
+    if (c0$resid <= tol_member && ate_ok(c0$beta)) return(done(ok_lab, "witness", witness = witness_of(c0)))
+  }
+  # Bound used to discard a box, or NA when the box must be kept.
+  prune_bound <- function(box, node) {
+    if (node$status != 0L) { lp_failures <<- lp_failures + 1L; return(NA_real_) }
+    if (node$obj <= tol_prune) return(NA_real_)
+    if (!exact) return(node$obj)
+    lb <- .uc_safe_bound(prob, box, node)
+    if (lb > 0) return(as.numeric(lb))
+    fallbacks <<- fallbacks + 1L
+    lb2 <- .uc_lpcdd_bound(prob, box)
+    if (lb2 > 0) as.numeric(lb2) else NA_real_
+  }
+  root <- .uc_full_box()
+  node <- .uc_node_lp(prob, root, sens = exact); lps <- lps + 1L
+  lb <- prune_bound(root, node)
+  if (!is.na(lb)) return(done(no_lab, if (exact) "bnb_exact" else "bnb", distance_lb = lb))
+  boxes <- list(root); xs <- list(if (node$status == 0L) node$x else NULL)
+  bnd <- if (node$status == 0L) node$obj else 0; alive <- TRUE
+  distance_lb <- Inf; nodes <- 0L
+  repeat {
+    live <- which(alive)
+    if (!length(live)) break
+    k <- live[which.min(bnd[live])]
+    alive[k] <- FALSE
+    nodes <- nodes + 1L
+    if (nodes > max_nodes || proc.time()[["elapsed"]] - t_start > time_limit) {
+      return(done("unknown", NA_character_, nodes = nodes - 1L, open = length(live), min_open = bnd[k]))
+    }
+    box <- boxes[[k]]; x <- xs[[k]]
+    if (!is.null(x)) {
+      alpha <- x[1:4]; beta <- x[5:8]
+      c0 <- .uc_candidate_resid(prob, alpha, beta); lps <- lps + 1L
+      if (c0$resid > tol_member && bnd[k] < 1e-6 && nodes %% 25L == 1L) {
+        c0 <- .uc_polish(prob, alpha, beta, tol = tol_member); lps <- lps + 17L
+      }
+      if (c0$resid <= tol_member && ate_ok(c0$beta)) {
+        return(done(ok_lab, "witness", witness = witness_of(c0), nodes = nodes, open = length(live) - 1L))
+      }
+      gap <- abs(matrix(x[9:24], 4, 4) - outer(alpha, beta))
+      ij <- arrayInd(which.max(gap), dim(gap)); i <- ij[1]; j <- ij[2]
+      split_a <- (box$aU[i] - box$aL[i]) >= (box$bU[j] - box$bL[j])
+      if (max(gap) < 1e-12) {                          # relaxation tight: split the widest interval
+        w <- c(box$aU - box$aL, box$bU - box$bL); wi <- which.max(w)
+        split_a <- wi <= 4L; i <- if (split_a) wi else 1L; j <- if (split_a) 1L else wi - 4L
+      }
+    } else {                                           # LP failed at this node: split the widest interval
+      w <- c(box$aU - box$aL, box$bU - box$bL); wi <- which.max(w)
+      split_a <- wi <= 4L; i <- if (split_a) wi else 1L; j <- if (split_a) 1L else wi - 4L
+    }
+    for (side in 1:2) {
+      nb <- box
+      if (split_a) {
+        mid <- 0.5 * (box$aL[i] + box$aU[i]); if (side == 1L) nb$aU[i] <- mid else nb$aL[i] <- mid
+      } else {
+        mid <- 0.5 * (box$bL[j] + box$bU[j]); if (side == 1L) nb$bU[j] <- mid else nb$bL[j] <- mid
+      }
+      if (!.uc_box_ok(nb)) next
+      nd <- .uc_node_lp(prob, nb, sens = exact); lps <- lps + 1L
+      lb <- prune_bound(nb, nd)
+      if (!is.na(lb)) { distance_lb <- min(distance_lb, lb); next }
+      boxes[[length(boxes) + 1L]] <- nb
+      xs[[length(xs) + 1L]] <- if (nd$status == 0L) nd$x else NULL
+      bnd <- c(bnd, if (nd$status == 0L) nd$obj else bnd[k]); alive <- c(alive, TRUE)
+    }
+    if (verbose && nodes %% 500L == 0L) {
+      message(sprintf("uc_certify: %d nodes, %d open, bound %.3g", nodes, sum(alive), bnd[k]))
+    }
+  }
+  done(no_lab, if (exact) "bnb_exact" else "bnb", distance_lb = distance_lb, nodes = nodes)
+}
+
+# Resolve a membership mode to (kind, cut rows).
+.uc_mode_rows <- function(mode, cut_rows = NULL) {
+  cuts <- uc_build_cuts()
+  switch(mode,
+         full = list(kind = "full", rows = seq_len(nrow(cuts$P))),
+         relaxation_126 = list(kind = "relaxation", rows = cuts$rows_relaxation_126),
+         decoupled_104 = list(kind = "relaxation", rows = cuts$rows_decoupled_104),
+         evans_only = list(kind = "relaxation", rows = cuts$rows_evans),
+         custom = {
+           if (is.null(cut_rows)) stop("mode = \"custom\" needs cut_rows")
+           list(kind = "relaxation", rows = sort(unique(as.integer(cut_rows))))
+         })
+}
+
+# Gated fast certificates. Returns NULL, or list(certificate, stage) when p is refuted.
+.uc_fast_certificates <- function(p, kind, rows, pure = FALSE) {
+  if (uc_certificate_allowed("evans", kind, rows) && !uc_evans_bounds(p)$ok) {
+    return(list(certificate = "evans", stage = "evans_4.2"))
+  }
+  if (pure) return(NULL)
+  if (uc_certificate_allowed("cross_ratio", kind, rows)) {
+    cr <- uc_antidiag_cross_ratio_check(p)
+    if (!cr$ok) return(list(certificate = "cross_ratio", stage = paste0("antidiag_cross_ratio:", cr$symmetry)))
+  }
+  if (uc_certificate_allowed("k159", kind, rows)) {
+    k159 <- uc_k159_poly_check(p)
+    if (!k159$ok) return(list(certificate = "k159", stage = paste0("uc_k159_poly:", k159$symmetry)))
+  }
+  NULL
+}
+
+# Witness check for a candidate: transport residual (full) or total cut violation (relaxation).
+.uc_accept <- function(prob, alpha, beta) .uc_candidate_resid(prob, alpha, beta)
+
+# Heuristic witness search over the Evans box (warm start for uc_certify).
+# delta = NULL searches (b0, b1, a0, a1); otherwise b1 = b0 - delta and (b0, a0, a1).
+.uc_search_witness <- function(p, rows, prob, n_restarts = 25L, seed = 42L, delta = NULL, tol_member = 1e-10) {
+  ev <- uc_evans_bounds(p)
+  e0 <- ev$x0; e1 <- ev$x1
+  if (!is.null(delta)) {
+    b0_min <- max(e0$b_lo, e1$b_lo + delta); b0_max <- min(e0$b_hi, e1$b_hi + delta)
+  }
+  a_range <- function(e, b) {
+    lo <- max(if (b > 1e-12) e$p00 / b else 0, if (1 - b > 1e-12) e$p10 / (1 - b) else 0)
+    hi <- min(if (b > 1e-12) 1 - e$p01 / b else 1, if (1 - b > 1e-12) 1 - e$p11 / (1 - b) else 1)
+    c(lo, hi)
+  }
+  # Continuous merit: width of the feasible t-interval (>= 0 when feasible); negative
+  # gap widths when the a-range is empty or alpha/beta leave the simplex.
+  eval_u <- function(u) {
+    u <- pmin(1, pmax(0, u))
+    if (is.null(delta)) {
+      b0 <- e0$b_lo + u[1] * (e0$b_hi - e0$b_lo); b1 <- e1$b_lo + u[2] * (e1$b_hi - e1$b_lo); ua <- u[3:4]
+    } else {
+      b0 <- b0_min + u[1] * max(0, b0_max - b0_min); b1 <- min(1, max(0, b0 - delta)); ua <- u[2:3]
+    }
+    r0 <- a_range(e0, b0); r1 <- a_range(e1, b1)
+    if (r0[1] > r0[2] || r1[1] > r1[2]) return(list(merit = min(r0[2] - r0[1], r1[2] - r1[1])))
+    a0 <- r0[1] + ua[1] * (r0[2] - r0[1]); a1 <- r1[1] + ua[2] * (r1[2] - r1[1])
+    r <- uc_exact_st_check(p, a0, a1, b0, b1, cut_rows = rows, tol = 1e-12)
+    if (!r$ok || is.na(r$s) || is.na(r$t)) return(list(merit = r$margin, ab = c(a0, a1, b0, b1)))
+    alpha <- c(r$s, a1 - r$s, a0 - r$s, 1 - a0 - a1 + r$s)
+    beta <- c(r$t, b1 - r$t, b0 - r$t, 1 - b0 - b1 + r$t)
+    mn <- min(alpha, beta)
+    list(merit = if (mn < -1e-10) mn else max(0, r$margin), alpha = alpha, beta = beta, ab = c(a0, a1, b0, b1))
+  }
+  best <- list(merit = -Inf)
+  try_u <- function(u) {
+    res <- eval_u(u)
+    if (res$merit > best$merit) best <<- res
+    if (is.null(res$alpha)) return(FALSE)
+    c0 <- .uc_accept(prob, res$alpha, res$beta)
+    if (!is.null(delta) && abs((c0$beta[3] - c0$beta[2]) - delta) > tol_member) return(FALSE)
+    if (c0$resid <= tol_member) { best <<- c(res, list(found = TRUE, cand = c0)); return(TRUE) }
+    FALSE
+  }
+  dims <- if (is.null(delta)) 4L else 3L
+  if (!is.null(delta) && b0_min > b0_max + 1e-12) return(list(found = FALSE, merit = b0_max - b0_min))
+  starts <- as.matrix(expand.grid(rep(list(c(0, 0.5, 1)), dims)))    # all faces of the search box
+  for (i in seq_len(nrow(starts))) if (try_u(starts[i, ])) return(best)
+  if (n_restarts > 0L) {
+    if (!is.null(seed)) set.seed(seed)
+    for (rr in seq_len(n_restarts)) {
+      fit <- optim(runif(dims), function(u) -eval_u(u)$merit + 10 * sum(pmax(0, -u) + pmax(0, u - 1)),
+                   method = "Nelder-Mead", control = list(maxit = 200))
+      if (try_u(fit$par)) return(best)
+    }
+  }
+  # Polish the best endpoint with alternating exact LPs (full mode, no ATE constraint).
+  if (!is.null(best$ab) && prob$mode == "full" && is.null(delta)) {
+    ab <- best$ab
+    s0 <- 0.5 * (max(0, ab[1] + ab[2] - 1) + min(ab[1], ab[2]))
+    t0 <- 0.5 * (max(0, ab[3] + ab[4] - 1) + min(ab[3], ab[4]))
+    al <- c(s0, ab[2] - s0, ab[1] - s0, 1 - ab[1] - ab[2] + s0)
+    be <- c(t0, ab[4] - t0, ab[3] - t0, 1 - ab[3] - ab[4] + t0)
+    c0 <- .uc_polish(prob, al, be, tol = tol_member)
+    if (c0$resid <= tol_member) return(c(best, list(found = TRUE, cand = c0)))
+  }
+  c(best, list(found = FALSE))
+}
+
+#' Certified binary (2x2x2) UC membership check
+#'
+#' Runs the fast certificates allowed for the mode, then a heuristic witness search,
+#' then (if no witness is found and certify = TRUE) the spatial branch-and-bound
+#' uc_certify(). "Not found by the heuristic" is never reported as non-membership.
 #'
 #' @param p Canonical 8-vector probability distribution (e.g. from uc_dist()).
-#' @param mode One of "full" (exact: all 204 canonical mixed cut facets),
-#'   "relaxation_126" (outer relaxation: 9 decoupled orbits + {24, 17, 14, 21}),
-#'   "decoupled_104" (outer relaxation: 9 decoupled orbits only, zero s*t coupling),
-#'   or "evans_only" (Orbit 1 / Evans Theorem 4.2).
-#' @param n_restarts Number of 4D Nelder-Mead restarts over the Evans box.
-#' @param tol Feasibility tolerance (default 1e-9).
-#' @param seed Optional RNG seed for reproducible 4D restarts.
-#' @return List with in_uc (logical), stage, margin, alpha, beta, verification.
+#' @param mode "full" (UC membership), or a relaxation: "relaxation_126" (9 decoupled
+#'   orbits + {24, 17, 14, 21}), "decoupled_104" (9 decoupled orbits), "evans_only"
+#'   (Orbit 1 = Evans 4.2), or "custom" (the cuts in cut_rows).
+#' @param n_restarts Nelder-Mead restarts of the heuristic witness search.
+#' @param seed RNG seed for the restarts.
+#' @param cut_rows Cut rows for mode = "custom".
+#' @param pure Use only the cuts themselves (Evans only, which is exactly Orbit 1), no
+#'   side certificates.
+#' @param certify Run uc_certify() when the heuristic finds no witness.
+#' @param exact Exact-arithmetic certification (see uc_certify()).
+#' @param max_nodes,time_limit Budget for uc_certify().
+#' @param tol_member Witness acceptance tolerance on the exact residual.
+#' @return List with status ("member" / "non_member" / "unknown" in full mode;
+#'   "passes" / "fails" / "unknown" for relaxations), in_uc (full mode only: TRUE / FALSE /
+#'   NA), certificate, stage, margin (best heuristic merit), alpha, beta, verification,
+#'   distance_lb, budget.
 uc_membership_check <- function(p,
-                                mode = c("full", "relaxation_126", "decoupled_104", "evans_only"),
+                                mode = c("full", "relaxation_126", "decoupled_104", "evans_only", "custom"),
                                 n_restarts = 25L,
-                                tol = 1e-9,
-                                seed = 42L) {
+                                seed = 42L,
+                                cut_rows = NULL,
+                                pure = FALSE,
+                                certify = TRUE,
+                                exact = FALSE,
+                                max_nodes = 20000L,
+                                time_limit = Inf,
+                                tol_member = 1e-10) {
   mode <- match.arg(mode)
   p <- as.numeric(p)
   if (length(p) != 8L || any(!is.finite(p)) || any(p < -1e-12) || abs(sum(p) - 1) > 1e-9) {
     stop("p must be a valid length-8 probability distribution summing to 1.")
   }
   p <- pmax(0, p); p <- p / sum(p)
-
-  ev <- uc_evans_bounds(p)
-  if (!ev$ok) {
-    return(list(in_uc = FALSE, stage = "evans_4.2", margin = -1, alpha = NULL, beta = NULL, verification = NULL))
+  mr <- .uc_mode_rows(mode, cut_rows)
+  kind <- mr$kind; rows <- mr$rows
+  ok_lab <- if (kind == "full") "member" else "passes"
+  no_lab <- if (kind == "full") "non_member" else "fails"
+  finish <- function(status, certificate, stage, margin = NA_real_, alpha = NULL, beta = NULL,
+                     distance_lb = NA_real_, budget = NULL) {
+    verif <- if (!is.null(alpha)) uc_verify_witness(p, alpha, beta, rows) else NULL
+    res <- list(status = status, certificate = certificate, stage = stage, margin = margin,
+                alpha = alpha, beta = beta, verification = verif, distance_lb = distance_lb,
+                budget = budget, mode = mode)
+    if (kind == "full") res$in_uc <- switch(status, member = TRUE, non_member = FALSE, NA)
+    res
   }
-  if (mode == "evans_only") {
-    return(list(in_uc = TRUE, stage = "evans_4.2", margin = 0, alpha = NULL, beta = NULL, verification = NULL))
+  if (!exact) {
+    fc <- .uc_fast_certificates(p, kind, rows, pure)
+    if (!is.null(fc)) return(finish(no_lab, fc$certificate, fc$stage))
+    if (mode == "evans_only") return(finish(ok_lab, "evans", "evans_4.2"))
   }
-
-  # Fast polynomial & cross-ratio certificates (valid for full / relaxation_126 / decoupled_104)
-  if (mode %in% c("full", "relaxation_126")) {
-    cr <- uc_antidiag_cross_ratio_check(p)
-    if (!cr$ok) {
-      return(list(in_uc = FALSE, stage = paste0("antidiag_cross_ratio:", cr$symmetry),
-                  margin = -1, alpha = NULL, beta = NULL, verification = NULL))
-    }
+  prob <- .uc_bnb_problem(p, kind, if (kind == "full") NULL else rows)
+  hs <- .uc_search_witness(p, rows, prob, n_restarts = n_restarts, seed = seed, tol_member = tol_member)
+  if (isTRUE(hs$found)) {
+    return(finish(ok_lab, "witness", paste0("witness:", mode), margin = hs$merit,
+                  alpha = hs$cand$alpha, beta = hs$cand$beta))
   }
-  k159 <- uc_k159_poly_check(p)
-  if (!k159$ok) {
-    return(list(in_uc = FALSE, stage = paste0("uc_k159_poly:", k159$symmetry),
-                margin = -1, alpha = NULL, beta = NULL, verification = NULL))
-  }
-
-  cuts <- uc_build_cuts()
-  cut_rows <- switch(
-    mode,
-    full = seq_len(nrow(cuts$P)),
-    relaxation_126 = cuts$rows_relaxation_126,
-    decoupled_104 = cuts$rows_decoupled_104
-  )
-
-  e0 <- ev$x0; e1 <- ev$x1
-  best_m <- -Inf
-  best_ab <- NULL
-
-  eval_u <- function(u) {
-    u <- pmin(1, pmax(0, u))
-    b0 <- e0$b_lo + u[1] * (e0$b_hi - e0$b_lo)
-    b1 <- e1$b_lo + u[2] * (e1$b_hi - e1$b_lo)
-    a0_lo <- max(if (b0 > 1e-12) e0$p00 / b0 else 0, if (1 - b0 > 1e-12) e0$p10 / (1 - b0) else 0)
-    a0_hi <- min(if (b0 > 1e-12) 1 - e0$p01 / b0 else 1, if (1 - b0 > 1e-12) 1 - e0$p11 / (1 - b0) else 1)
-    a1_lo <- max(if (b1 > 1e-12) e1$p00 / b1 else 0, if (1 - b1 > 1e-12) e1$p10 / (1 - b1) else 0)
-    a1_hi <- min(if (b1 > 1e-12) 1 - e1$p01 / b1 else 1, if (1 - b1 > 1e-12) 1 - e1$p11 / (1 - b1) else 1)
-    if (a0_lo > a0_hi + 1e-12 || a1_lo > a1_hi + 1e-12) {
-      return(list(margin = -1, alpha = NULL, beta = NULL))
-    }
-    a0 <- a0_lo + u[3] * max(0, a0_hi - a0_lo)
-    a1 <- a1_lo + u[4] * max(0, a1_hi - a1_lo)
-    r <- uc_exact_st_check(p, a0, a1, b0, b1, cut_rows = cut_rows, tol = 1e-12)
-    if (!r$ok || is.na(r$s) || is.na(r$t)) {
-      return(list(margin = min(-1e-6, r$margin), alpha = NULL, beta = NULL))
-    }
-    alpha <- c(r$s, a1 - r$s, a0 - r$s, 1 - a0 - a1 + r$s)
-    beta <- c(r$t, b1 - r$t, b0 - r$t, 1 - b0 - b1 + r$t)
-    if (any(alpha < -1e-10) || any(beta < -1e-10)) {
-      return(list(margin = -1, alpha = NULL, beta = NULL))
-    }
-    alpha <- pmax(0, alpha); alpha <- alpha / sum(alpha)
-    beta <- pmax(0, beta); beta <- beta / sum(beta)
-    viol <- max(as.numeric(cuts$M[cut_rows, , drop = FALSE] %*% as.numeric(outer(alpha, beta))) -
-                  as.numeric(cuts$P[cut_rows, , drop = FALSE] %*% p))
-    list(margin = -viol, alpha = alpha, beta = beta)
-  }
-
-  try_cand <- function(u) {
-    res <- eval_u(u)
-    if (res$margin > best_m) {
-      best_m <<- res$margin
-      if (!is.null(res$alpha)) best_ab <<- list(alpha = res$alpha, beta = res$beta)
-    }
-    res$margin >= -tol
-  }
-
-  corners <- as.matrix(expand.grid(c(0, 1), c(0, 1), c(0, 1), c(0, 1)))
-  hit <- FALSE
-  for (i in seq_len(nrow(corners))) {
-    if (try_cand(corners[i, ])) { hit <- TRUE; break }
-  }
-  if (!hit) hit <- try_cand(c(0.5, 0.5, 0.5, 0.5))
-
-  if (!hit && n_restarts > 0L) {
-    if (!is.null(seed)) set.seed(seed)
-    for (r in seq_len(n_restarts)) {
-      u0 <- runif(4)
-      fit <- optim(
-        u0,
-        function(u) -eval_u(u)$margin + 10 * sum(pmax(0, -u) + pmax(0, u - 1)),
-        method = "Nelder-Mead",
-        control = list(maxit = 200)
-      )
-      if (try_cand(fit$par)) { hit <- TRUE; break }
-    }
-  }
-
-  verif <- if (!is.null(best_ab)) uc_verify_witness(p, best_ab$alpha, best_ab$beta, cut_rows) else NULL
-  list(
-    in_uc = hit,
-    stage = paste0("exact_4d:", mode),
-    margin = best_m,
-    alpha = if (!is.null(best_ab)) best_ab$alpha else NULL,
-    beta = if (!is.null(best_ab)) best_ab$beta else NULL,
-    verification = verif
-  )
+  if (!certify) return(finish("unknown", NA_character_, paste0("heuristic_only:", mode), margin = hs$merit))
+  cr <- uc_certify(p, mode = kind, cut_rows = if (kind == "full") NULL else rows,
+                   max_nodes = max_nodes, time_limit = time_limit, tol_member = tol_member,
+                   exact = exact, certificates = FALSE)
+  w <- cr$witness
+  finish(cr$status, cr$certificate,
+         paste0(if (is.na(cr$certificate)) "unknown" else cr$certificate, ":", mode),
+         margin = hs$merit, alpha = w$alpha, beta = w$beta,
+         distance_lb = cr$distance_lb, budget = cr$budget)
 }
 
 #' Sample certified true sparse UC distributions
@@ -622,224 +1048,239 @@ uc_evans_ate_bounds <- function(p, tol = 1e-12) {
   )
 }
 
-#' Exact feasibility check of a fixed ATE value delta = P(Y(1)=1) - P(Y(0)=1)
-#' Fixes b1 = b0 - delta and solves the remaining 3D (b0, a0, a1) + algebraic (s, t) problem
-#' (formalized in BinaryCubeATE.lean: inUCModelATE_iff_4d_t_eliminated).
+#' Feasibility of a fixed ATE value delta = P(Y(1)=1) - P(Y(0)=1)
+#'
+#' Fast certificates and the Evans 4.2 interval first, then a heuristic search with
+#' b1 = b0 - delta (formalized in BinaryCubeATE.lean: inUCModelATE_iff_4d_t_eliminated),
+#' then (certify = TRUE) uc_certify() restricted to ATE = delta.
+#' @return List with status ("feasible" / "infeasible" / "unknown"), feasible (TRUE /
+#'   FALSE / NA), delta, certificate, stage, margin, alpha, beta, ate_witness,
+#'   verification, distance_lb, budget.
 uc_ate_feasible <- function(p,
                             delta,
-                            mode = c("full", "relaxation_126", "decoupled_104"),
+                            mode = c("full", "relaxation_126", "decoupled_104", "custom"),
                             n_restarts = 25L,
-                            tol = 1e-9,
-                            seed = 42L) {
+                            seed = 42L,
+                            cut_rows = NULL,
+                            certify = TRUE,
+                            exact = FALSE,
+                            max_nodes = 20000L,
+                            time_limit = Inf,
+                            tol_member = 1e-10) {
   mode <- match.arg(mode)
   p <- as.numeric(p)
   if (length(p) != 8L || any(!is.finite(p)) || any(p < -1e-12) || abs(sum(p) - 1) > 1e-9) {
     stop("p must be a valid length-8 probability distribution summing to 1.")
   }
   p <- pmax(0, p); p <- p / sum(p)
-
-  ev <- uc_evans_bounds(p)
-  if (!ev$ok) {
-    return(list(feasible = FALSE, delta = delta, stage = "evans_4.2",
-                margin = -1, alpha = NULL, beta = NULL, verification = NULL))
+  mr <- .uc_mode_rows(mode, cut_rows)
+  kind <- mr$kind; rows <- mr$rows
+  finish <- function(status, certificate, stage, margin = NA_real_, alpha = NULL, beta = NULL,
+                     distance_lb = NA_real_, budget = NULL) {
+    list(status = status, feasible = switch(status, feasible = TRUE, infeasible = FALSE, NA),
+         delta = delta, certificate = certificate, stage = stage, margin = margin,
+         alpha = alpha, beta = beta,
+         ate_witness = if (!is.null(beta)) uc_ate_from_beta(beta) else NA_real_,
+         verification = if (!is.null(alpha)) uc_verify_witness(p, alpha, beta, rows) else NULL,
+         distance_lb = distance_lb, budget = budget)
   }
-  e0 <- ev$x0; e1 <- ev$x1
-  b0_min <- max(e0$b_lo, e1$b_lo + delta)
-  b0_max <- min(e0$b_hi, e1$b_hi + delta)
-  if (b0_min > b0_max + tol) {
-    return(list(feasible = FALSE, delta = delta, stage = "evans_ate_bounds",
-                margin = b0_max - b0_min, alpha = NULL, beta = NULL, verification = NULL))
-  }
-
-  if (mode %in% c("full", "relaxation_126")) {
-    cr <- uc_antidiag_cross_ratio_check(p)
-    if (!cr$ok) {
-      return(list(feasible = FALSE, delta = delta, stage = paste0("antidiag_cross_ratio:", cr$symmetry),
-                  margin = -1, alpha = NULL, beta = NULL, verification = NULL))
+  if (!exact) {
+    fc <- .uc_fast_certificates(p, kind, rows)
+    if (!is.null(fc)) return(finish("infeasible", fc$certificate, fc$stage))
+    ev <- uc_evans_bounds(p)
+    if (max(ev$x0$b_lo, ev$x1$b_lo + delta) > min(ev$x0$b_hi, ev$x1$b_hi + delta) + 1e-12) {
+      return(finish("infeasible", "evans", "evans_ate_bounds"))
     }
   }
-  k159 <- uc_k159_poly_check(p)
-  if (!k159$ok) {
-    return(list(feasible = FALSE, delta = delta, stage = paste0("uc_k159_poly:", k159$symmetry),
-                margin = -1, alpha = NULL, beta = NULL, verification = NULL))
+  prob <- .uc_bnb_problem(p, kind, if (kind == "full") NULL else rows)
+  hs <- .uc_search_witness(p, rows, prob, n_restarts = n_restarts, seed = seed, delta = delta,
+                           tol_member = tol_member)
+  if (isTRUE(hs$found)) {
+    return(finish("feasible", "witness", paste0("witness:", mode), margin = hs$merit,
+                  alpha = hs$cand$alpha, beta = hs$cand$beta))
   }
-
-  cuts <- uc_build_cuts()
-  cut_rows <- switch(
-    mode,
-    full = seq_len(nrow(cuts$P)),
-    relaxation_126 = cuts$rows_relaxation_126,
-    decoupled_104 = cuts$rows_decoupled_104
-  )
-
-  best_m <- -Inf
-  best_ab <- NULL
-
-  eval_3d <- function(u) {
-    u <- pmin(1, pmax(0, u))
-    b0 <- b0_min + u[1] * max(0, b0_max - b0_min)
-    b1 <- b0 - delta
-    if (b1 < -1e-12 || b1 > 1 + 1e-12) return(list(margin = -1, alpha = NULL, beta = NULL))
-    b1 <- min(1, max(0, b1))
-    a0_lo <- max(if (b0 > 1e-12) e0$p00 / b0 else 0, if (1 - b0 > 1e-12) e0$p10 / (1 - b0) else 0)
-    a0_hi <- min(if (b0 > 1e-12) 1 - e0$p01 / b0 else 1, if (1 - b0 > 1e-12) 1 - e0$p11 / (1 - b0) else 1)
-    a1_lo <- max(if (b1 > 1e-12) e1$p00 / b1 else 0, if (1 - b1 > 1e-12) e1$p10 / (1 - b1) else 0)
-    a1_hi <- min(if (b1 > 1e-12) 1 - e1$p01 / b1 else 1, if (1 - b1 > 1e-12) 1 - e1$p11 / (1 - b1) else 1)
-    if (a0_lo > a0_hi + 1e-12 || a1_lo > a1_hi + 1e-12) {
-      return(list(margin = -1, alpha = NULL, beta = NULL))
-    }
-    a0 <- a0_lo + u[2] * max(0, a0_hi - a0_lo)
-    a1 <- a1_lo + u[3] * max(0, a1_hi - a1_lo)
-    r <- uc_exact_st_check(p, a0, a1, b0, b1, cut_rows = cut_rows, tol = 1e-12)
-    if (!r$ok || is.na(r$s) || is.na(r$t)) {
-      return(list(margin = min(-1e-6, r$margin), alpha = NULL, beta = NULL))
-    }
-    alpha <- c(r$s, a1 - r$s, a0 - r$s, 1 - a0 - a1 + r$s)
-    beta  <- c(r$t, b1 - r$t, b0 - r$t, 1 - b0 - b1 + r$t)
-    if (any(alpha < -1e-10) || any(beta < -1e-10)) {
-      return(list(margin = -1, alpha = NULL, beta = NULL))
-    }
-    alpha <- pmax(0, alpha); alpha <- alpha / sum(alpha)
-    beta  <- pmax(0, beta); beta <- beta / sum(beta)
-    viol <- max(as.numeric(cuts$M[cut_rows, , drop = FALSE] %*% as.numeric(outer(alpha, beta))) -
-                  as.numeric(cuts$P[cut_rows, , drop = FALSE] %*% p))
-    list(margin = -viol, alpha = alpha, beta = beta)
-  }
-
-  try_cand <- function(u) {
-    res <- eval_3d(u)
-    if (res$margin > best_m) {
-      best_m <<- res$margin
-      if (!is.null(res$alpha)) best_ab <<- list(alpha = res$alpha, beta = res$beta)
-    }
-    res$margin >= -tol
-  }
-
-  corners <- as.matrix(expand.grid(c(0, 1), c(0, 1), c(0, 1)))
-  mids <- as.matrix(expand.grid(c(0.2, 0.5, 0.8), c(0.2, 0.5, 0.8), c(0.2, 0.5, 0.8)))
-  cands <- rbind(mids, corners)
-  hit <- FALSE
-  for (i in seq_len(nrow(cands))) {
-    if (try_cand(cands[i, ])) { hit <- TRUE; break }
-  }
-
-  if (!hit && n_restarts > 0L) {
-    if (!is.null(seed)) set.seed(seed)
-    for (r in seq_len(n_restarts)) {
-      u0 <- runif(3)
-      fit <- optim(
-        u0,
-        function(u) -eval_3d(u)$margin + 10 * sum(pmax(0, -u) + pmax(0, u - 1)),
-        method = "Nelder-Mead",
-        control = list(maxit = 180)
-      )
-      if (try_cand(fit$par)) { hit <- TRUE; break }
-    }
-  }
-
-  verif <- if (!is.null(best_ab)) uc_verify_witness(p, best_ab$alpha, best_ab$beta, cut_rows) else NULL
-  list(
-    feasible = hit,
-    delta = delta,
-    stage = paste0("ate_3d:", mode),
-    margin = best_m,
-    alpha = if (!is.null(best_ab)) best_ab$alpha else NULL,
-    beta = if (!is.null(best_ab)) best_ab$beta else NULL,
-    ate_witness = if (!is.null(best_ab)) uc_ate_from_beta(best_ab$beta) else NA_real_,
-    verification = verif
-  )
+  if (!certify) return(finish("unknown", NA_character_, paste0("heuristic_only:", mode), margin = hs$merit))
+  cr <- uc_certify(p, mode = kind, cut_rows = if (kind == "full") NULL else rows, ate_range = c(delta, delta),
+                   max_nodes = max_nodes, time_limit = time_limit, tol_member = tol_member,
+                   exact = exact, certificates = FALSE)
+  status <- switch(cr$status, member = , passes = "feasible", non_member = , fails = "infeasible", "unknown")
+  w <- cr$witness
+  finish(status, cr$certificate, paste0(if (is.na(cr$certificate)) "unknown" else cr$certificate, ":", mode),
+         margin = hs$merit, alpha = w$alpha, beta = w$beta, distance_lb = cr$distance_lb, budget = cr$budget)
 }
 
-#' Compute sharp UC bounds and feasibility profile on ATE = P(Y(1)=1) - P(Y(0)=1)
+#' Certify that no realization of p has ATE in [lo, hi]
+#' @return List with status ("gap" when certified, "not_gap" with a witness, or
+#'   "unknown") and the uc_certify() result.
+uc_ate_gap_certify <- function(p, lo, hi, exact = FALSE, max_nodes = 20000L, time_limit = Inf,
+                               tol_member = 1e-10) {
+  cr <- uc_certify(p, ate_range = c(lo, hi), max_nodes = max_nodes, time_limit = time_limit,
+                   tol_member = tol_member, exact = exact, certificates = FALSE)
+  list(status = switch(cr$status, non_member = "gap", member = "not_gap", "unknown"),
+       interval = c(lo, hi), certify = cr)
+}
+
+#' Certified bracket for the largest (side = "upper") or smallest (side = "lower") ATE
+#'
+#' Branch-and-bound on the ATE over the McCormick relaxation with exact transport.
+#' Incumbents come from the exact LP that fixes alpha, so `inner` is attained by a
+#' verified realization; `outer` is a relaxation bound (valid up to LP tolerance). With
+#' exact = TRUE, a final uc_certify() run proves in rational arithmetic that no
+#' realization has an ATE beyond `outer_exact`.
+#' @return list(side, inner, outer, outer_exact, witness, nodes, complete).
+uc_ate_bracket <- function(p, side = c("upper", "lower"), gap_tol = 1e-4, max_nodes = 30000L,
+                           time_limit = Inf, exact = FALSE, tol_member = 1e-10) {
+  side <- match.arg(side)
+  sgn <- if (side == "upper") 1 else -1
+  p <- as.numeric(p); p <- pmax(0, p); p <- p / sum(p)
+  t_start <- proc.time()[["elapsed"]]
+  prob <- .uc_bnb_problem(p, "full")
+  nv <- prob$nv
+  c_ate <- numeric(nv); c_ate[7] <- -sgn; c_ate[6] <- sgn          # minimize -sgn * (beta3 - beta2)
+  e_zero <- list(G = matrix(c(rep(0, 40), rep(1, 16)), 1L), h = 0, cvec = c_ate)   # residual forced to 0
+  solve_box <- function(box) .uc_node_lp(prob, box, extra = e_zero)
+  value_of <- function(r) -r$obj
+  inc <- -Inf; inc_w <- NULL
+  update_incumbent <- function(x) {                   # exact LP with alpha fixed
+    alpha <- pmax(0, x[1:4]); alpha <- alpha / sum(alpha)
+    b <- .uc_full_box(); b$aL <- b$aU <- alpha
+    r <- solve_box(b)
+    if (r$status != 0L) return(invisible())
+    c0 <- .uc_candidate_resid(prob, alpha, r$x[5:8])
+    v <- sgn * (c0$beta[3] - c0$beta[2])
+    if (c0$resid <= tol_member && v > inc) {
+      inc <<- v; inc_w <<- list(alpha = c0$alpha, beta = c0$beta, residual = c0$resid, ate = sgn * v)
+    }
+  }
+  root <- .uc_full_box()
+  r0 <- solve_box(root)
+  if (r0$status != 0L) {
+    return(list(side = side, inner = NA_real_, outer = NA_real_, outer_exact = NA_real_, witness = NULL,
+                nodes = 0L, complete = FALSE))
+  }
+  boxes <- list(root); xs <- list(r0$x); ub <- value_of(r0); alive <- TRUE
+  nodes <- 0L; complete <- TRUE; outer <- ub
+  repeat {
+    live <- which(alive)
+    if (!length(live)) { outer <- max(inc, -Inf); break }
+    k <- live[which.max(ub[live])]
+    outer <- ub[k]
+    if (outer <= inc + gap_tol) break
+    alive[k] <- FALSE
+    nodes <- nodes + 1L
+    if (nodes > max_nodes || proc.time()[["elapsed"]] - t_start > time_limit) { complete <- FALSE; break }
+    box <- boxes[[k]]; x <- xs[[k]]
+    update_incumbent(x)
+    alpha <- x[1:4]; beta <- x[5:8]
+    gap <- abs(matrix(x[9:24], 4, 4) - outer(alpha, beta))
+    ij <- arrayInd(which.max(gap), dim(gap)); i <- ij[1]; j <- ij[2]
+    split_a <- (box$aU[i] - box$aL[i]) >= (box$bU[j] - box$bL[j])
+    if (max(gap) < 1e-12) {                            # relaxation tight: the node optimum is realizable
+      if (inc >= ub[k] - gap_tol) next
+      w <- c(box$aU - box$aL, box$bU - box$bL); wi <- which.max(w)
+      split_a <- wi <= 4L; i <- if (split_a) wi else 1L; j <- if (split_a) 1L else wi - 4L
+    }
+    for (sd in 1:2) {
+      nb <- box
+      if (split_a) {
+        mid <- 0.5 * (box$aL[i] + box$aU[i]); if (sd == 1L) nb$aU[i] <- mid else nb$aL[i] <- mid
+      } else {
+        mid <- 0.5 * (box$bL[j] + box$bU[j]); if (sd == 1L) nb$bU[j] <- mid else nb$bL[j] <- mid
+      }
+      if (!.uc_box_ok(nb)) next
+      r <- solve_box(nb)
+      if (r$status == 2L) next                         # no exact transport in this box
+      v <- if (r$status == 0L) value_of(r) else ub[k] # LP failure: keep the parent's bound
+      if (v <= inc + gap_tol) next
+      boxes[[length(boxes) + 1L]] <- nb; xs[[length(xs) + 1L]] <- if (r$status == 0L) r$x else x
+      ub <- c(ub, v); alive <- c(alive, TRUE)
+    }
+  }
+  outer <- max(outer, inc)
+  outer_exact <- NA_real_
+  if (exact && is.finite(inc)) {
+    thr <- outer + gap_tol
+    rng <- if (side == "upper") c(thr, 1) else c(-1, -thr)
+    if (thr <= 1) {
+      g <- uc_ate_gap_certify(p, rng[1], rng[2], exact = TRUE, tol_member = tol_member)
+      if (g$status == "gap") outer_exact <- thr
+    } else {
+      outer_exact <- 1
+    }
+  }
+  list(side = side, inner = sgn * inc, outer = sgn * outer,
+       outer_exact = if (is.na(outer_exact)) NA_real_ else sgn * outer_exact,
+       witness = inc_w, nodes = nodes, complete = complete)
+}
+
+#' Certified bounds on ATE = P(Y(1)=1) - P(Y(0)=1) and certified gaps in the identified set
 #'
 #' @param p Canonical 8-vector probability distribution.
-#' @param mode One of "full", "relaxation_126", or "decoupled_104".
-#' @param grid_n Number of grid points spanning the Evans ATE interval.
-#' @param refine Logical; refine outer bounds via bisection to refine_tol.
-#' @param refine_tol Bisection tolerance for outer endpoints.
-#' @param n_restarts Restarts per 3D ATE feasibility check.
-#' @param tol Cut feasibility tolerance.
-#' @param seed RNG seed.
-#' @return List with in_uc, evans_bounds, uc_bounds, disconnected, grid, feasible, witnesses.
+#' @param grid_n Number of grid points between the inner bounds used to look for gaps.
+#' @param gap_tol Tolerance of the ATE brackets and margin of the gap intervals.
+#' @param exact Certify the outer bounds and gaps in exact arithmetic.
+#' @return List with status (membership of p), in_uc, evans_bounds, inner (witnessed
+#'   ATE values), outer (relaxation bounds; outer_exact when exact = TRUE), uc_bounds
+#'   (= inner), certified_gaps (intervals with no feasible ATE), disconnected (TRUE only
+#'   if a certified gap lies between two witnessed values), connectedness
+#'   ("not_certified"), grid, grid_status, feasible, witnesses.
 uc_ate_bounds <- function(p,
-                          mode = c("full", "relaxation_126", "decoupled_104"),
-                          grid_n = 41L,
-                          refine = TRUE,
-                          refine_tol = 1e-4,
+                          grid_n = 21L,
+                          gap_tol = 1e-4,
+                          exact = FALSE,
                           n_restarts = 25L,
-                          tol = 1e-9,
-                          seed = 42L) {
-  mode <- match.arg(mode)
+                          seed = 42L,
+                          max_nodes = 30000L) {
   ev <- uc_evans_ate_bounds(p)
-  if (!ev$ok) {
-    return(list(in_uc = FALSE, evans_bounds = c(NA_real_, NA_real_),
-                uc_bounds = c(NA_real_, NA_real_), disconnected = FALSE,
-                grid = numeric(0), feasible = logical(0), witnesses = NULL))
+  empty <- list(evans_bounds = c(NA_real_, NA_real_), inner = c(NA_real_, NA_real_),
+                outer = c(NA_real_, NA_real_), uc_bounds = c(NA_real_, NA_real_), certified_gaps = list(),
+                disconnected = FALSE, connectedness = "not_certified", grid = numeric(0),
+                grid_status = character(0), feasible = logical(0), witnesses = NULL)
+  if (!ev$ok) return(c(list(status = "non_member", in_uc = FALSE), empty))
+  mem <- uc_membership_check(p, n_restarts = n_restarts, seed = seed, max_nodes = max_nodes)
+  if (mem$status != "member") {
+    res <- c(list(status = mem$status, in_uc = mem$in_uc), empty)
+    res$evans_bounds <- c(ev$ate_lo, ev$ate_hi)
+    return(res)
   }
-
-  grid <- sort(unique(c(
-    seq(ev$ate_lo, ev$ate_hi, length.out = grid_n),
-    if (ev$ate_lo <= 0 && 0 <= ev$ate_hi) 0 else numeric(0)
-  )))
-
-  res_list <- lapply(grid, function(d) {
-    uc_ate_feasible(p, d, mode = mode, n_restarts = n_restarts, tol = tol, seed = seed)
-  })
-  feas <- sapply(res_list, function(r) r$feasible)
-
-  # Fallback if p is realizable only at an off-grid point
-  if (!any(feas)) {
-    chk <- uc_membership_check(p, mode = mode, n_restarts = n_restarts, tol = tol, seed = seed)
-    if (!chk$in_uc) {
-      return(list(in_uc = FALSE, evans_bounds = c(ev$ate_lo, ev$ate_hi),
-                  uc_bounds = c(NA_real_, NA_real_), disconnected = FALSE,
-                  grid = grid, feasible = feas, witnesses = NULL))
+  hi <- uc_ate_bracket(p, "upper", gap_tol = gap_tol, exact = exact, max_nodes = max_nodes)
+  lo <- uc_ate_bracket(p, "lower", gap_tol = gap_tol, exact = exact, max_nodes = max_nodes)
+  inner <- c(lo$inner, hi$inner)
+  grid <- sort(unique(c(seq(inner[1], inner[2], length.out = grid_n),
+                        if (inner[1] < 0 && 0 < inner[2]) 0 else numeric(0))))
+  gs <- vapply(grid, function(d) {
+    if (d == inner[1] || d == inner[2]) return("feasible")
+    uc_ate_feasible(p, d, n_restarts = n_restarts, seed = seed, max_nodes = max_nodes)$status
+  }, character(1))
+  gaps <- list()
+  k <- 1L
+  while (k <= length(grid)) {
+    if (gs[k] != "infeasible") { k <- k + 1L; next }
+    a <- k; while (k + 1L <= length(grid) && gs[k + 1L] == "infeasible") k <- k + 1L
+    b <- k
+    left <- if (a > 1L && gs[a - 1L] == "feasible") grid[a - 1L] else NA_real_
+    right <- if (b < length(grid) && gs[b + 1L] == "feasible") grid[b + 1L] else NA_real_
+    got <- NULL
+    if (!is.na(left) && !is.na(right) && right - left > 2 * gap_tol) {
+      g <- uc_ate_gap_certify(p, left + gap_tol, right - gap_tol, exact = exact, max_nodes = max_nodes)
+      if (g$status == "gap") got <- c(left + gap_tol, right - gap_tol)
     }
-    d_w <- uc_ate_from_beta(chk$beta)
-    grid <- sort(unique(c(grid, d_w)))
-    res_list <- lapply(grid, function(d) {
-      uc_ate_feasible(p, d, mode = mode, n_restarts = n_restarts, tol = tol, seed = seed)
-    })
-    feas <- sapply(res_list, function(r) r$feasible)
+    if (is.null(got)) {
+      g <- uc_ate_gap_certify(p, grid[a], grid[b], exact = exact, max_nodes = max_nodes)
+      if (g$status == "gap") got <- c(grid[a], grid[b])
+    }
+    if (!is.null(got)) gaps[[length(gaps) + 1L]] <- got
+    k <- k + 1L
   }
-
-  idx_ok <- which(feas)
-  i_lo <- min(idx_ok)
-  i_hi <- max(idx_ok)
-  disconnected <- any(!feas[i_lo:i_hi])
-
-  lo_val <- grid[i_lo]; hi_val <- grid[i_hi]
-  w_lo <- res_list[[i_lo]]; w_hi <- res_list[[i_hi]]
-
-  if (refine) {
-    if (i_lo > 1L) {
-      a <- grid[i_lo - 1L]; b <- grid[i_lo]
-      while (b - a > refine_tol) {
-        mid <- 0.5 * (a + b)
-        rm <- uc_ate_feasible(p, mid, mode = mode, n_restarts = n_restarts, tol = tol, seed = seed)
-        if (rm$feasible) { b <- mid; w_lo <- rm } else { a <- mid }
-      }
-      lo_val <- b
-    }
-    if (i_hi < length(grid)) {
-      a <- grid[i_hi]; b <- grid[i_hi + 1L]
-      while (b - a > refine_tol) {
-        mid <- 0.5 * (a + b)
-        rm <- uc_ate_feasible(p, mid, mode = mode, n_restarts = n_restarts, tol = tol, seed = seed)
-        if (rm$feasible) { a <- mid; w_hi <- rm } else { b <- mid }
-      }
-      hi_val <- a
-    }
-  }
-
-  list(
-    in_uc = TRUE,
-    evans_bounds = c(ev$ate_lo, ev$ate_hi),
-    uc_bounds = c(lo_val, hi_val),
-    disconnected = disconnected,
-    grid = grid,
-    feasible = feas,
-    witnesses = list(lo = w_lo, hi = w_hi)
-  )
+  list(status = "member", in_uc = TRUE,
+       evans_bounds = c(ev$ate_lo, ev$ate_hi),
+       inner = inner,
+       outer = c(lo$outer, hi$outer),
+       outer_exact = c(lo$outer_exact, hi$outer_exact),
+       uc_bounds = inner,
+       certified_gaps = gaps,
+       disconnected = any(vapply(gaps, function(g) g[1] > inner[1] && g[2] < inner[2], logical(1))),
+       connectedness = "not_certified",
+       grid = grid, grid_status = gs, feasible = gs == "feasible",
+       witnesses = list(lo = lo$witness, hi = hi$witness))
 }
-
