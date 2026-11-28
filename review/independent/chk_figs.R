@@ -1,4 +1,4 @@
-source(Sys.getenv("UC_MODULE", "../../r-pkg/R/uc_binary_exact.R"))
+if (nzchar(Sys.getenv("UC_MODULE"))) source(Sys.getenv("UC_MODULE")) else pkgload::load_all("../../r-pkg", quiet = TRUE)
 cuts <- uc_build_cuts()
 p_ok <- uc_dist(0.02, 0, 0.04, 0.025, 0.04, 0.60, 0.275, 0)
 p_k159 <- uc_dist(1/50, 0, 0, 1/40, 0, 3/5, 71/200, 0)

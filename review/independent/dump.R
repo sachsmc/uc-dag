@@ -1,4 +1,4 @@
-source(Sys.getenv("UC_MODULE", "../../r-pkg/R/uc_binary_exact.R"))
+if (nzchar(Sys.getenv("UC_MODULE"))) source(Sys.getenv("UC_MODULE")) else pkgload::load_all("../../r-pkg", quiet = TRUE)
 set.seed(999)
 draws <- lapply(1:1000, function(k) { p <- rgamma(8, 0.12); p / sum(p) })
 gap_ids <- c(159,189,218,247,266,275,300,359,441,467,511,515,516,528,635,664,705,714,741,795,855,916,961,976)
