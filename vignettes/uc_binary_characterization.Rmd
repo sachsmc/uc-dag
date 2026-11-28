@@ -318,7 +318,101 @@ legend("topright",
        col = c(NA, NA, NA, "#922B21"), lty = c(NA, NA, NA, 1), lwd = c(NA, NA, NA, 3), bty = "n", cex = 0.76)
 ```
 
-### 4.4 Why Naive CAD Fails vs. Exact Reduction & Benchmark Orbit Coverage
+### 4.4 The Sparse Benchmark: Constructing and Auditing Evans-vs.-UC Gaps
+
+To systematically test which orbit families and closed-form inequalities separate Evans Theorem 4.2 from the exact UC model—without hand-picking every example—we use a reproducible **26-gap stress benchmark** paired with a **zero-false-rejection specificity check**:
+
+1. **Why sparse Dirichlet draws?** Uniform `Dirichlet(1)` draws on $\Delta_7$ almost never probe the narrow boundary between Evans 4.2 and exact UC: they either fail Evans 4.2 outright or lie deep inside the UC interior. Drawing $1{,}000$ sparse distributions from `Dirichlet(0.12)` (`set.seed(999)` in R) concentrates probability mass onto low-dimensional faces and edges where bilinear coupling pinches.
+2. **Two-stage gap screening:** We augment those $1{,}000$ draws with two theoretical witnesses (`anti_40_50` on the anti-diagonal face and `p_diag` from the Orbit 24 boundary) and screen for distributions that (i) pass `uc_evans_bounds(p)` (`Evans Theorem 4.2`), yet (ii) appear infeasible under a fast multi-start alternating LP (`Alt-LP > 1e-4`). This yields $28$ candidate gap distributions.
+3. **Exact 4D audit (catching local LP traps):** Auditing all $28$ candidates with `uc_membership_check(..., mode = "full")` and `uc_verify_witness()` reveals that **$2$ candidates (`g335` and `g483`) are actually UC-realizable** with transport LP residual $< 10^{-8}$ (`Alt-LP` had stalled in a local minimum), leaving **$26$ verified non-UC gaps** (`anti_40_50`, `p_diag`, plus $24$ sparse Dirichlet draws: `g159, g189, g218, g247, g266, g275, g300, g359, g441, g467, g511, g515, g516, g528, g635, g664, g705, g714, g741, g795, g855, g916, g961, g976`).
+4. **Zero-false-rejection check:** Every candidate inequality or solver mode is verified against $250$–$5{,}000$ certified true sparse UC draws from `uc_sample_true()` (`alpha_shape = 0.2`) and must achieve **$0$ false rejections**.
+
+The figure below displays seven representative distributions from this benchmark—including `g335` (the `Alt-LP` false alarm) and four distinct non-UC gap archetypes—alongside their live pass/fail diagnostics across nested cut subsets.
+
+```{r fig-gap-anatomy, fig.width=11.0, fig.height=4.9, fig.cap="Left: 8-cell probability profiles of representative benchmark distributions (showing sparse face/edge concentration). Right: live pass/fail diagnostic matrix across nested constraint families."}
+set.seed(999)
+bench_draws <- lapply(1:1000, function(k) { p <- rgamma(8, 0.12); p / sum(p) })
+p_diag <- uc_dist(0.113468, 0.030549, 3e-06, 0, 6.3e-05, 6e-06, 0.221597, 0.634314)
+p_4050 <- uc_dist(0, 0, 0.40, 0.05, 0.05, 0.50, 0, 0)
+
+ex_list <- list(
+  anti_40_50 = p_4050,
+  p_diag     = p_diag,
+  g159       = bench_draws[[159]],
+  g976       = bench_draws[[976]],
+  g741       = bench_draws[[741]],
+  g300       = bench_draws[[300]],
+  g335       = bench_draws[[335]]
+)
+
+cell_names <- c("000", "100", "010", "110", "001", "101", "011", "111")
+P_mat <- do.call(rbind, ex_list)
+colnames(P_mat) <- cell_names
+
+test_names <- c("Evans\n4.2", "uc_k159\npoly", "Decoupled\n104", "Relaxation\n126", "Full\n204 cuts")
+status_mat <- matrix(0L, nrow = length(ex_list), ncol = length(test_names),
+                     dimnames = list(names(ex_list), test_names))
+label_mat <- matrix("", nrow = length(ex_list), ncol = length(test_names))
+
+for (i in seq_along(ex_list)) {
+  pp <- ex_list[[i]]
+  r_ev   <- uc_evans_bounds(pp)$ok
+  r_poly <- uc_k159_poly_check(pp)$ok
+  r_dec  <- uc_membership_check(pp, mode = "decoupled_104", n_restarts = 20L)
+  r_126  <- uc_membership_check(pp, mode = "relaxation_126", n_restarts = 20L)
+  r_full <- uc_membership_check(pp, mode = "full", n_restarts = 30L)
+  res_vec <- c(r_ev, r_poly, r_dec$in_uc, r_126$in_uc, r_full$in_uc)
+  status_mat[i, ] <- as.integer(res_vec)
+  label_mat[i, ] <- ifelse(res_vec, "PASS", "FAIL")
+  if (r_full$in_uc && !is.null(r_full$verification)) {
+    label_mat[i, 5] <- sprintf("PASS\n(err %.0e)", r_full$verification$lp_l_inf_error)
+  } else if (r_126$in_uc && !r_full$in_uc && !is.null(r_126$verification)) {
+    label_mat[i, 4] <- sprintf("PASS\n(+%.1e)", r_126$margin)
+  }
+}
+
+op <- par(mfrow = c(1, 2), bg = "white")
+
+# Panel A: Probability mass heatmap across the 8 cells (top-to-bottom matching Panel B)
+par(mar = c(4.3, 6.2, 3.2, 1.5))
+P_plot <- t(P_mat[nrow(P_mat):1, ])
+pal_p <- colorRampPalette(c("#F8F9F9", "#AED6F1", "#2E86C1", "#1B4F72"))(50)
+image(1:8, 1:nrow(P_mat), P_plot, col = pal_p, zlim = c(0, max(P_plot)),
+      axes = FALSE, xlab = "Cell (x, y, z)", ylab = "",
+      main = "Cell Mass Profiles of Benchmark Examples")
+axis(1, at = 1:8, labels = cell_names, cex.axis = 0.85)
+axis(2, at = 1:nrow(P_mat), labels = rev(names(ex_list)), las = 1, cex.axis = 0.85)
+for (r in 1:nrow(P_mat)) for (c in 1:8) {
+  val <- P_plot[c, r]
+  if (val >= 0.01) {
+    text(c, r, sprintf("%.2f", val), cex = 0.72,
+         col = ifelse(val > 0.35, "white", "#1C2833"), font = 2)
+  }
+}
+box()
+
+# Panel B: Diagnostic matrix across test stages
+par(mar = c(4.3, 5.5, 3.2, 1.2))
+S_plot <- t(status_mat[nrow(status_mat):1, ])
+L_plot <- t(label_mat[nrow(label_mat):1, ])
+image(1:ncol(status_mat), 1:nrow(status_mat), S_plot,
+      col = c("#F5B7B1", "#ABEBC6"), breaks = c(-0.5, 0.5, 1.5),
+      axes = FALSE, xlab = "Constraint Family / Mode", ylab = "",
+      main = "Detection Across Constraint Hierarchy")
+axis(1, at = 1:ncol(status_mat), labels = test_names, cex.axis = 0.76, padj = 0.4, tick = FALSE)
+axis(2, at = 1:nrow(status_mat), labels = rev(names(ex_list)), las = 1, cex.axis = 0.85)
+abline(h = seq(0.5, nrow(status_mat) + 0.5, by = 1), col = "white", lwd = 2)
+abline(v = seq(0.5, ncol(status_mat) + 0.5, by = 1), col = "white", lwd = 2)
+for (r in 1:nrow(status_mat)) for (c in 1:ncol(status_mat)) {
+  is_ok <- S_plot[c, r] == 1L
+  text(c, r, L_plot[c, r], cex = 0.72, font = 2,
+       col = ifelse(is_ok, "#145A32", "#78281F"))
+}
+box()
+par(op)
+```
+
+### 4.5 Why Naive CAD Fails vs. Exact Reduction & Benchmark Orbit Coverage
 
 A naive Cylindrical Algebraic Decomposition (CAD) applied directly to the binary UC factorization equations $p(x,y,z) = \sum \alpha(r_Z)\beta(r_Y)q(r_Z,r_Y)(x)$ must eliminate **$22$ real latent parameters** ($3$ for $\alpha$, $3$ for $\beta$, $16$ for $q$), incurring doubly-exponential CAD complexity $O(d^{2^{22}})$. Our Lean-verified pipeline collapses this to a fast $4$-variable search over the Evans box (with $t$ eliminated division-free and $s$ eliminated analytically via quadratic roots), while explicit closed-form IIS polynomials require **$0$ latent variables**.
 
