@@ -318,7 +318,7 @@ keep_h <- v_hyp >= 0 & v_hyp <= 0.05
 lines(u_seq[keep_h], v_hyp[keep_h], col = "#4A0E0B", lwd = 3)
 
 points(0, 0, pch = 4, col = "#FFFFFF", cex = 1.5, lwd = 2.4)
-text(0.0015, 0.0025, "pK159 (0, 0): passes Evans + O24,\nrefuted by uc_k159_poly", pos = 4, cex = 0.78, col = "#4A0E0B", font = 2)
+text(0.0058, 0.0042, "pK159 (0, 0): passes Evans + O24,\nrefuted by uc_k159_poly", pos = 4, cex = 0.78, col = "#4A0E0B", font = 2)
 
 points(0.04, 0.04, pch = 19, col = "#196F3D", cex = 1.4)
 text(0.04, 0.04, " p_ok (UC-realizable)", pos = 2, cex = 0.80, col = "#196F3D", font = 2)
@@ -343,13 +343,21 @@ To test which orbit families and closed-form inequalities separate Evans Theorem
 
 1. **Why sparse Dirichlet draws?** Uniform `Dirichlet(1)` draws on $\Delta_7$ rarely land near the boundary between Evans 4.2 and UC: they either fail Evans 4.2 or lie well inside the UC model. Drawing $1{,}000$ distributions from `Dirichlet(0.12)` (`set.seed(999)`) concentrates mass on low-dimensional faces and edges, where the bilinear coupling binds.
 2. **Certified classification.** `r attr(bench$gaps, "n_evans_pass")` of the 1,000 draws pass Evans 4.2. Each of them, together with the hand-built `anti_40_50` and `p_diag`, is classified by `uc_membership_check()`. That gives **`r n_gaps` certified gaps**: distributions that pass Evans 4.2 but are not UC.
-3. **History.** The first version of this benchmark screened candidates with a multi-start alternating LP (residual $> 10^{-4}$). It flagged 28 candidates, of which 26 are gaps (`g335` and `g483` are UC), and it missed six gaps (`g14, g74, g710, g754, g838, g848`). These have cells of mass $10^{-20}$ to $10^{-8}$, and their certified distance to the UC model is tiny (table below). `g74` is the most delicate: its distance lies between the witness tolerance ($10^{-10}$) and the default pruning threshold ($10^{-7}$). The floating-point search therefore returns `unknown`, and `uc_membership_check()` escalates to exact rational arithmetic, which certifies a distance of at least $2.3 \times 10^{-10}$. (The floating-point independent check in `review/independent/` had first classified `g74` as UC, on the strength of a slightly negative LP residual.)
+3. **History.** The first version of this benchmark screened candidates with a multi-start alternating LP (residual $> 10^{-4}$). It flagged 28 candidates, of which 26 are gaps (`g335` and `g483` are UC), and it missed six gaps (`g14, g74, g710, g754, g838, g848`). These have cells of mass $10^{-20}$ to $10^{-8}$, and their certified distance to the UC model is tiny (table below). `g74` is the most delicate: its distance lies between the witness tolerance ($10^{-10}$) and the default pruning threshold ($10^{-7}$). The floating-point search therefore returns `unknown`, and `uc_membership_check()` escalates to exact rational arithmetic, which certifies a distance of at least `r { x <- bench$gaps$distance_lb[bench$gaps$name == "g74"]; s <- 10^(2 - floor(log10(x))); sprintf("%.2e", floor(x * s) / s) }`. (The floating-point independent check in `review/independent/` had first classified `g74` as UC, on the strength of a slightly negative LP residual.)
 4. **Specificity.** The certified procedure is checked against five sets of true UC distributions (§5.3): interior draws, deterministic kernels, faces, near-boundary points, and the UC points of the two slices. It never reports `non_member` for any of them.
 
 ```{r gap-table}
-gaps_tab <- gaps[order(gaps$distance_lb), c("name", "certificate", "distance_lb", "nodes")]
-knitr::kable(head(gaps_tab, 8), digits = 10, row.names = FALSE,
-             caption = "The certified gaps with the smallest L1 distance to the UC model (lower bound).")
+fmt_lb <- function(x) {
+  vapply(x, function(v) {
+    if (is.na(v)) return("—")
+    s <- 10^(2 - floor(log10(v)))
+    sprintf("%.2e", floor(v * s) / s)
+  }, character(1))
+}
+gaps_tab <- head(gaps[order(gaps$distance_lb), c("name", "certificate", "distance_lb", "nodes")], 8)
+gaps_tab$distance_lb <- fmt_lb(gaps_tab$distance_lb)
+knitr::kable(gaps_tab, row.names = FALSE, align = c("l", "l", "r", "r"),
+             caption = "The certified gaps with the smallest L1 distance to the UC model (certified lower bound, truncated downward).")
 ```
 
 ```{r exact-headline, echo=FALSE}

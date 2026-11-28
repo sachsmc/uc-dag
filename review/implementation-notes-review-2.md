@@ -105,3 +105,12 @@ This is over the plan's 15-minute target, mainly because of the heuristic-only s
 4. Independent cross-check: the R classification agrees with `review/independent/reference/` on every distribution in D1–D4, after the documented g74 correction.
 5. The vignette renders from the cache with no errors, and no hard-coded count vectors remain.
 6. Text audit: "sharp" and "crescent" appear only in historical references; "exact" is used only for the Lean equivalences, the (s,t) step and exact-mode certification.
+
+## Post-audit fixes (before merge to `master`)
+
+An independent pre-merge audit of `review-1-remediation` (including a standalone pure-Python `fractions.Fraction` verification of all 199 leaf boxes of the `g74` exact-mode certificate, confirming exact 8D partition volume = 1 and minimum L1 distance bound 2.88079e-10 with zero discrepancy against `.uc_safe_bound()`) identified three bugs in `R/uc_binary_exact.R` and several minor items, all fixed before merge:
+
+1. **`uc_ate_bracket()` outer bound soundness:** boxes pruned via `v <= inc + gap_tol` (or tight-skipped via `inc >= ub[k] - gap_tol`) were previously discarded without recording their upper bounds, so an empty open queue collapsed `outer` down to `inc` (violating `outer` on coarse `gap_tol` runs). `uc_ate_bracket()` now tracks `pruned_ub` across all pruned/skipped nodes and sets `outer <- max(open_ub, pruned_ub, inc)` (and accepts `init_witness` from `uc_ate_bounds()`).
+2. **Evans-failing inputs under `exact = TRUE` or Orbit-1-free custom relaxations:** `.uc_search_witness()` now returns `found = FALSE` immediately when `!uc_evans_bounds(p)$ok` instead of indexing `NULL` bounds.
+3. **`uc_ate_feasible()` Evans gating:** the Evans ATE interval check is now gated behind `uc_certificate_allowed("evans", kind, rows)` (and `uc_ate_feasible()` accepts `pure = FALSE`).
+4. **Robustness & polish:** `uc_membership_check()` and `uc_ate_feasible()` now preserve `gmp::bigq` inputs in exact mode; `.uc_safe_bound()` guards non-finite duals; `.uc_bnb_problem()` validates `ate_range` and scales its slack upper bound; zero-sum vectors are guarded in witness scoring; the vignette computes the `g74` bound dynamically and truncates lower bounds downward in scientific notation; Fig 4.3's `pK159` annotation was nudged off the hyperbola; and `review/independent/README.md` notes which historical R scripts target `master`. The ATE cache component (`R/certify_benchmarks.R ate`) was refreshed, fast and slow tests re-passed, and the vignette re-rendered cleanly.
