@@ -429,7 +429,10 @@ uc_verify_witness <- function(p, alpha, beta, cut_rows = NULL) {
   )
   dir <- rep("<=", 16 + 8 + 8)
   rhs <- c(M_vec, rhs_eq, -rhs_eq)
-  sol <- lpSolve::lp("min", c(rep(0, 16), 1), con, dir, rhs)
+  for (sc in c(4L, 0L, 196L)) {
+    sol <- lpSolve::lp("min", c(rep(0, 16), 1), con, dir, rhs, scale = sc, timeout = 2L)
+    if (sol$status == 0L) break
+  }
   if (sol$status != 0L) {
     return(list(cut_violation = cut_viol, lp_l_inf_error = Inf, q = NULL))
   }
@@ -468,8 +471,10 @@ uc_verify_witness <- function(p, alpha, beta, cut_rows = NULL) {
 .uc_vM <- function(i, j) 8L + i + 4L * (j - 1L)        # M[i, j] = vec(outer(alpha, beta))
 
 # lp_solve can cycle on degenerate LPs: bound each call and retry with other scalings.
+# Geometric scaling (4) first: the default (196) can return "optimal" points that violate
+# constraints by ~1e-7 in the original units.
 .uc_lp <- function(cvec, A, dir, rhs, sens = FALSE, timeout = 2L) {
-  for (sc in c(196L, 4L, 0L)) {
+  for (sc in c(4L, 0L, 196L)) {
     sol <- lpSolve::lp("min", cvec, A, dir, rhs, compute.sens = sens, scale = sc, timeout = timeout)
     if (sol$status %in% c(0L, 2L)) return(sol)
   }
@@ -587,12 +592,21 @@ uc_verify_witness <- function(p, alpha, beta, cut_rows = NULL) {
   sum(box$aL) <= 1 + tol && sum(box$aU) >= 1 - tol && sum(box$bL) <= 1 + tol && sum(box$bU) >= 1 - tol
 }
 
-# Exact residual of a candidate (alpha, beta): the node LP over the degenerate box.
+# Residual of a candidate (alpha, beta), computed a posteriori so that an inaccurate LP can
+# only overstate it: full mode, the L1 distance from p to the distribution of an explicit
+# transport plan for alpha (x) beta; relaxation mode, the total violation of the cuts.
 .uc_candidate_resid <- function(prob, alpha, beta) {
   alpha <- pmax(0, alpha); alpha <- alpha / sum(alpha)
   beta <- pmax(0, beta); beta <- beta / sum(beta)
-  r <- .uc_node_lp(prob, list(aL = alpha, aU = alpha, bL = beta, bU = beta))
-  list(resid = if (r$status == 0L) r$obj else Inf, alpha = alpha, beta = beta)
+  if (prob$mode == "full") {
+    v <- uc_verify_witness(prob$p, alpha, beta)
+    resid <- if (is.null(v$p_hat)) Inf else sum(abs(v$p_hat - prob$p))
+  } else {
+    rows <- prob$cut_rows
+    lhs <- as.numeric(uc_build_cuts()$M[rows, , drop = FALSE] %*% as.numeric(outer(alpha, beta)))
+    resid <- sum(pmax(0, lhs - prob$h0[seq_along(rows)]))
+  }
+  list(resid = resid, alpha = alpha, beta = beta)
 }
 
 # Alternating exact LPs: fix beta and choose the best alpha, then fix alpha and choose beta.
@@ -946,6 +960,10 @@ uc_certify <- function(p, mode = c("full", "relaxation"), cut_rows = NULL, ate_r
 #' @param exact Exact-arithmetic certification (see uc_certify()).
 #' @param max_nodes,time_limit Budget for uc_certify().
 #' @param tol_member Witness acceptance tolerance on the exact residual.
+#' @param tol_prune Pruning threshold of uc_certify() (floating-point mode).
+#' @param escalate When uc_certify() returns "unknown", retry once in exact mode with
+#'   tol_prune = 1e-11 (budget escalate_nodes / escalate_time). This settles distributions
+#'   whose distance to the model lies between tol_member and tol_prune.
 #' @return List with status ("member" / "non_member" / "unknown" in full mode;
 #'   "passes" / "fails" / "unknown" for relaxations), in_uc (full mode only: TRUE / FALSE /
 #'   NA), certificate, stage, margin (best heuristic merit), alpha, beta, verification,
@@ -960,7 +978,11 @@ uc_membership_check <- function(p,
                                 exact = FALSE,
                                 max_nodes = 20000L,
                                 time_limit = Inf,
-                                tol_member = 1e-10) {
+                                tol_member = 1e-10,
+                                tol_prune = 1e-7,
+                                escalate = TRUE,
+                                escalate_nodes = 5000L,
+                                escalate_time = 300) {
   mode <- match.arg(mode)
   p <- as.numeric(p)
   if (length(p) != 8L || any(!is.finite(p)) || any(p < -1e-12) || abs(sum(p) - 1) > 1e-9) {
@@ -994,7 +1016,13 @@ uc_membership_check <- function(p,
   if (!certify) return(finish("unknown", NA_character_, paste0("heuristic_only:", mode), margin = hs$merit))
   cr <- uc_certify(p, mode = kind, cut_rows = if (kind == "full") NULL else rows,
                    max_nodes = max_nodes, time_limit = time_limit, tol_member = tol_member,
-                   exact = exact, certificates = FALSE)
+                   tol_prune = tol_prune, exact = exact, certificates = FALSE)
+  if (cr$status == "unknown" && escalate && (!exact || tol_prune > 1e-11)) {
+    cr2 <- uc_certify(p, mode = kind, cut_rows = if (kind == "full") NULL else rows,
+                      max_nodes = escalate_nodes, time_limit = escalate_time, tol_member = tol_member,
+                      tol_prune = 1e-11, exact = TRUE, certificates = FALSE)
+    if (cr2$status != "unknown") cr <- cr2
+  }
   w <- cr$witness
   finish(cr$status, cr$certificate,
          paste0(if (is.na(cr$certificate)) "unknown" else cr$certificate, ":", mode),
@@ -1066,7 +1094,11 @@ uc_ate_feasible <- function(p,
                             exact = FALSE,
                             max_nodes = 20000L,
                             time_limit = Inf,
-                            tol_member = 1e-10) {
+                            tol_member = 1e-10,
+                            tol_prune = 1e-7,
+                            escalate = TRUE,
+                            escalate_nodes = 5000L,
+                            escalate_time = 300) {
   mode <- match.arg(mode)
   p <- as.numeric(p)
   if (length(p) != 8L || any(!is.finite(p)) || any(p < -1e-12) || abs(sum(p) - 1) > 1e-9) {
@@ -1102,7 +1134,13 @@ uc_ate_feasible <- function(p,
   if (!certify) return(finish("unknown", NA_character_, paste0("heuristic_only:", mode), margin = hs$merit))
   cr <- uc_certify(p, mode = kind, cut_rows = if (kind == "full") NULL else rows, ate_range = c(delta, delta),
                    max_nodes = max_nodes, time_limit = time_limit, tol_member = tol_member,
-                   exact = exact, certificates = FALSE)
+                   tol_prune = tol_prune, exact = exact, certificates = FALSE)
+  if (cr$status == "unknown" && escalate && (!exact || tol_prune > 1e-11)) {
+    cr2 <- uc_certify(p, mode = kind, cut_rows = if (kind == "full") NULL else rows, ate_range = c(delta, delta),
+                      max_nodes = escalate_nodes, time_limit = escalate_time, tol_member = tol_member,
+                      tol_prune = 1e-11, exact = TRUE, certificates = FALSE)
+    if (cr2$status != "unknown") cr <- cr2
+  }
   status <- switch(cr$status, member = , passes = "feasible", non_member = , fails = "infeasible", "unknown")
   w <- cr$witness
   finish(status, cr$certificate, paste0(if (is.na(cr$certificate)) "unknown" else cr$certificate, ":", mode),

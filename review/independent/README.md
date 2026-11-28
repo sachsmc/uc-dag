@@ -38,7 +38,7 @@ Run everything **from this directory** (`review/independent/`). R scripts load t
 | File | Contents |
 |---|---|
 | `dists.csv` | All distributions (cells in R order: p000, p100, p010, p110, p001, p101, p011, p111). Benchmark draws are named `g<k>` for draw k. |
-| `classification.csv` | Independent verdicts for all 652 distributions: 32 `non_member` (the 29 draw gaps plus `anti_40_50`, `p_diag`, `pK159`), all others `member`. |
+| `classification.csv` | Verdicts for all 652 distributions: 33 `non_member` (30 draw gaps plus `anti_40_50`, `p_diag`, `pK159`), all others `member`. **One correction:** the Python solver classified `g74` as `member` because HiGHS returned a slightly negative residual (−3.8e-8), which passed its acceptance test. The R certified solver in exact rational arithmetic (`tol_prune = 1e-11`) shows `g74` is at L1 distance ≥ 2.3e-10 from the UC model, and this file was corrected to `non_member`. |
 | `slice.csv`, `slice_w.csv` | Fig 4.1B points (name suffix `_c<R class>`) and the independent witnesses for the points R misclassified. |
 | `slice43.csv`, `slice43_w.csv` | Fig 4.3 points and witnesses (full precision). |
 | `boundary_members.csv`, `boundary_w.csv` | Near-boundary members (λ and p) and their witnesses. |
@@ -47,4 +47,4 @@ Run everything **from this directory** (`review/independent/`). R scripts load t
 
 ## Caveats
 
-The solvers run in floating point (HiGHS tolerances), not exact arithmetic. A `nonmember` verdict means the relaxed L1 residual exceeds 1e-7 on every box. A `member` verdict comes with a witness, and these were re-checked in R. Six near-boundary witnesses verified only to about 1e-8.
+The solvers run in floating point (HiGHS tolerances), not exact arithmetic. A `nonmember` verdict means the relaxed L1 residual exceeds 1e-7 on every box. A `member` verdict comes with a witness, and these were re-checked in R. Six near-boundary witnesses verified only to about 1e-8. `mccormick.py` accepts a witness whose LP residual is ≤ 1e-9, which includes slightly negative LP values. That is how `g74` was misclassified; treat any distribution within about 1e-8 of the model as unresolved by these scripts.

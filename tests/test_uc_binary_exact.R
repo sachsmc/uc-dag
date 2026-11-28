@@ -105,11 +105,20 @@ for (idx in c(300, 976)) {
   }, logical(1))
   assert_true(all(diff(caught) >= 0), sprintf("g%d: verdicts must be monotone in the cut family", idx))
 }
+# Regression: lp_solve's default scaling once let a 126-cut witness with violation 4.5e-7
+# through; witnesses are now checked a posteriori.
+r754 <- uc_membership_check(draws[[754]], mode = "relaxation_126", pure = TRUE)
+assert_true(r754$status == "fails", "g754 fails the 126-cut relaxation (as it fails the 106-cut subset)")
 
 # Benchmark subset (certified)
 for (idx in c(159, 976, 14)) {
   assert_true(uc_membership_check(draws[[idx]])$status == "non_member", sprintf("g%d is not in UC", idx))
 }
+r74 <- uc_membership_check(draws[[74]], max_nodes = 500L)
+assert_true(r74$status == "non_member" && r74$certificate == "bnb_exact" && r74$distance_lb > 0,
+            "g74 (distance ~1e-9) is settled by escalation to exact arithmetic")
+assert_true(uc_membership_check(draws[[74]], max_nodes = 500L, escalate = FALSE)$status == "unknown",
+            "without escalation g74 is unknown at the default tolerances")
 for (idx in c(335, 483)) {
   res <- uc_membership_check(draws[[idx]])
   assert_true(res$status == "member" && res$verification$lp_l_inf_error < 1e-8, sprintf("g%d is in UC", idx))
