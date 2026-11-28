@@ -5,34 +5,59 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import UCConstraints.BinaryCuts
 
 /-!
-# Binary `(Bool × Bool × Bool)` Specialization: Evans Compatibility,
-# Cross-Ratio Law, Incompleteness of Evans Theorem 4.2, and Non-Convexity
+# The binary cube: Evans's bounds, the cross-ratio law and non-convexity
 
-This module specializes `binary_UC_iff_cuts` to `ValX = Bool, ValY = Bool, ValZ = Bool`
-and formalizes the core theoretical findings from the polyhedral/algebraic analysis:
+From here on `X`, `Y` and `Z` are all binary, so a distribution is a point of the
+seven-dimensional simplex on the eight cells `(x, y, z)`. Each response type is a pair
+`(value at X = 0, value at X = 1)`, so `α` and `β` each live on four types, and there are
+`16 · 16 = 256` cut inequalities. This chapter extracts the first consequences of
+`binary_UC_iff_cuts`.
 
-1. **Evans (2012) Theorem 4.2 equivalence** (`evansTheorem42_iff_evansSingleCell`,
-   `inUCModel_implies_evansTheorem42`): for binary `(X, Y, Z)`, Evans's `P*`
-   compatibility condition (`∃ P*` with `P*(ξ, y, z) = p(ξ, y, z)` and `Y ⊥⊥ Z [P*]`)
-   is exact equivalent to the 8 single-cell bounds (`Orbit 1`).
-2. **Orbit 24 diagonal bound** (`uc_orbit24_diag_le`): derived cleanly from
-   `binary_UC_iff_cuts` by instantiating `U₀ = U₁ = {(false, false), (true, true)}`.
-3. **Exact anti-diagonal 4-cell cross-ratio law** (`antidiag_face_cross_ratio`):
-   whenever `p ∈ stdSimplex ℝ (Bool × Bool × Bool)` lies in `InUCModel p` on the face
-   `p(0,0,0) = p(1,0,0) = p(0,1,1) = p(1,1,1) = 0` with strictly positive anti-diagonal
-   cells `a = p(0,1,0)`, `b = p(0,0,1)`, `c = p(1,1,0)`, `d = p(1,0,1)`, it obeys
-   `a * b = c * d`.
-4. **Strict incompleteness of Evans Theorem 4.2** (`evansTheorem42_incomplete_for_UC`)
-   via `p4050 = (0, 0, 2/5, 1/20, 1/20, 1/2, 0, 0)` and **non-convexity** of the binary
-   UC marginal model (`ucModel_not_convex`).
+1. **Evans's condition sees one arm at a time.** Evans (2012), Theorem 4.2, applied to this
+   graph, asks for each treatment arm `ξ` separately that the four cells `p(ξ, ·, ·)` be
+   compatible with `Y(ξ)` independent of `Z(ξ)`. For binary variables this is equivalent to
+   the eight single-cell bounds `p(ξ, y, z) ≤ P(Z(ξ) = z) · P(Y(ξ) = y)`
+   (`evansTheorem42_iff_evansSingleCell`), the cuts of Orbit 1. Every UC distribution
+   satisfies them (`inUCModel_implies_evansTheorem42`).
+2. **A cut across both arms.** The Orbit-24 cut takes the cells with `y = z` in both arms. The
+   piles trapped there are those with `rY = rZ` (`uc_orbit24_diag_le`).
+3. **The cross-ratio law.** If the four cells with `y = z` are empty, the Orbit-24 cut forces
+   every pile with `rY = rZ` to be empty. The four remaining cells must then satisfy
+   `p(0,1,0) · p(0,0,1) = p(1,1,0) · p(1,0,1)` (`antidiag_face_cross_ratio`).
+4. **Evans's condition is not enough.** The distribution `p4050` satisfies Evans's condition
+   but breaks the cross-ratio law, so it is not UC (`evansTheorem42_incomplete_for_UC`).
+5. **The model is not convex** (`ucModel_not_convex`). Two UC distributions on the
+   anti-diagonal face satisfy the cross-ratio law, but their average does not.
 -/
 
 namespace UCConstraints
 
 section BinaryCube
 
-/-- Standard parameterization of `Bool × Bool × Bool` marginal distributions. -/
+/-- A function on the eight cells `(x, y, z)` of the binary cube; a distribution when it lies
+in `stdSimplex ℝ (Bool × Bool × Bool)`. -/
 abbrev BinCubeDist := Bool × Bool × Bool → ℝ
+
+/-!
+## Evans's condition, one arm at a time
+
+In the arm `X = ξ`, the observed cells `p(ξ, y, z)` are the joint distribution of the
+potential outcomes `(Y(ξ), Z(ξ))` restricted to the units that receive `ξ`. Since `Y(ξ)`
+depends only on `U₂` and `Z(ξ)` only on `U₁`, the two potential outcomes are independent.
+So the four cells of each arm must fit under some product distribution. That is Evans's
+condition `EvansTheorem42`: for each `ξ` there is a distribution `pStar` that agrees with
+`p` in the arm `ξ` and under which `Y` and `Z` are independent.
+
+For binary variables a product distribution is fixed by two numbers,
+`a = P(Z(ξ) = 0)` and `b = P(Y(ξ) = 0)`, so the condition becomes four inequalities per arm
+(`EvansSingleCell`). In the language of piles and bins, the bin `(ξ, y, z)` can be filled
+only by piles with `Y(ξ) = y` and `Z(ξ) = z`, whose total mass is
+`P(Y(ξ) = y) · P(Z(ξ) = z)`. These eight cuts form Orbit 1.
+
+None of these inequalities involves the other arm. They constrain the marginal
+distributions of `Z(ξ)` and of `Y(ξ)` for one `ξ` at a time, never how a single response type
+behaves under both treatments.
+-/
 
 /-- Evans (2012) Theorem 4.2 / Corollary 4.3 compatibility condition for binary `(X, Y, Z)`,
 as applied to the UC model in Evans (2012), Section 5 (Proposition 3.1 there is the analogous
@@ -47,7 +72,9 @@ def EvansTheorem42 (p : BinCubeDist) : Prop :=
         (∑ x : Bool, ∑ z' : Bool, pStar (x, y, z')) *
         (∑ x : Bool, ∑ y' : Bool, pStar (x, y', z)))
 
-/-- Explicit single-cell (Orbit 1) formulation of Evans compatibility for binary `(X, Y, Z)`. -/
+/-- The eight single-cell bounds (Orbit 1): in each arm `ξ` there are `a`, `b` in `[0, 1]`,
+playing `P(Z(ξ) = 0)` and `P(Y(ξ) = 0)`, with `p(ξ, y, z)` at most the product of the
+corresponding probabilities. -/
 def EvansSingleCell (p : BinCubeDist) : Prop :=
   ∀ ξ : Bool, ∃ a ∈ Set.Icc (0 : ℝ) 1, ∃ b ∈ Set.Icc (0 : ℝ) 1,
     p (ξ, false, false) ≤ a * b ∧
@@ -61,6 +88,7 @@ private lemma sum_bool_pair (f : Bool × Bool → ℝ) :
   rw [Fintype.sum_prod_type, Fintype.sum_bool, Fintype.sum_bool, Fintype.sum_bool]
   ring
 
+/-- A sum over the binary cube, written out cell by cell. -/
 lemma sum_bool_triple (f : Bool × Bool × Bool → ℝ) :
     ∑ xyz : Bool × Bool × Bool, f xyz =
       f (false, false, false) + f (false, false, true) +
@@ -71,8 +99,8 @@ lemma sum_bool_triple (f : Bool × Bool × Bool → ℝ) :
   simp_rw [sum_bool_pair]
   ring
 
-/-- Equivalence between Evans's `P*` factorization condition (`EvansTheorem42`)
-and the 8 single-cell bounds (`EvansSingleCell`). -/
+/-- **Evans's condition is the single-cell bounds.** For a distribution on the binary cube,
+Evans's condition holds if and only if the eight single-cell bounds hold. -/
 theorem evansTheorem42_iff_evansSingleCell {p : BinCubeDist}
     (hp : p ∈ stdSimplex ℝ (Bool × Bool × Bool)) :
     EvansTheorem42 p ↔ EvansSingleCell p := by
@@ -190,8 +218,8 @@ theorem evansTheorem42_iff_evansSingleCell {p : BinCubeDist}
         ring
       rw [hy, hz]
 
-/-- Every distribution in `InUCModel` satisfies `EvansSingleCell` (and hence `EvansTheorem42`),
-witnessed by the interventional marginals `a = P(Z(ξ)=false)` and `b = P(Y(ξ)=false)`. -/
+/-- Every UC distribution satisfies the single-cell bounds, with `a = P(Z(ξ) = 0)` and
+`b = P(Y(ξ) = 0)` computed from the response-type distributions. -/
 theorem inUCModel_implies_evansSingleCell {p : BinCubeDist}
     (hp : p ∈ stdSimplex ℝ (Bool × Bool × Bool)) (huc : InUCModel p) :
     EvansSingleCell p := by
@@ -248,13 +276,24 @@ theorem inUCModel_implies_evansSingleCell {p : BinCubeDist}
   · simpa [a, hb_compl] using hbound true false
   · simpa [ha_compl, hb_compl] using hbound true true
 
+/-- **Evans's condition is necessary.** Every UC distribution on the binary cube satisfies
+Evans's condition. -/
 theorem inUCModel_implies_evansTheorem42 {p : BinCubeDist}
     (hp : p ∈ stdSimplex ℝ (Bool × Bool × Bool)) (huc : InUCModel p) :
     EvansTheorem42 p :=
   (evansTheorem42_iff_evansSingleCell hp).2 (inUCModel_implies_evansSingleCell hp huc)
 
-/-- **Orbit 24 Diagonal Inequality** extracted from `binary_UC_iff_cuts` via
-`U₀ = U₁ = {(false, false), (true, true)}`. -/
+/-!
+## A cut across both arms
+
+Take as the set of bins the cells with `y = z`, in both arms: `U₀ = U₁ = {(0, 0), (1, 1)}`.
+A pile is trapped when `rY(0) = rZ(0)` and `rY(1) = rZ(1)`, that is, when `Y` and `Z`
+respond to `X` in the same way. This cut, from Orbit 24, links the two arms through the
+behaviour of one response type under both treatments.
+-/
+
+/-- **The Orbit-24 cut.** If `α`, `β` satisfy all cut inequalities for `p`, the mass of the
+pairs of response types with `rY = rZ` is at most the total of the four cells with `y = z`. -/
 theorem uc_orbit24_diag_le {p : BinCubeDist} {α : RespZ Bool Bool → ℝ} {β : RespY Bool Bool → ℝ}
     (hcuts : ∀ (U₀ U₁ : Finset (Bool × Bool)),
       ∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁, α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1) ≤
@@ -285,6 +324,20 @@ theorem uc_orbit24_diag_le {p : BinCubeDist} {α : RespZ Bool Bool → ℝ} {β 
     rw [hU_sum, hU_sum]
     ring
   linarith
+
+/-!
+## The cross-ratio law
+
+On the *anti-diagonal face*, the four cells with `y = z` are empty:
+`p(0,0,0) = p(1,0,0) = p(0,1,1) = p(1,1,1) = 0`. The Orbit-24 cut then forces
+`α(r) · β(r) = 0` for every response type `r`: whenever `Z` may respond to `X` in a given way,
+`Y` may not, and vice versa. Write `a = p(0,1,0)`, `b = p(0,0,1)`, `c = p(1,1,0)` and
+`d = p(1,0,1)`. Combining the zero products with the single-cell bounds and the positivity of
+`a`, `b`, `c`, `d`, a case analysis leaves only a few patterns of response types, and in each
+one every remaining cell is the product of a single `α` mass and a single `β` mass. The
+result is the equation `a · b = c · d`. It is an equation, not an inequality: on this face
+the model is a surface of lower dimension than the face itself.
+-/
 
 /-- Helper: on the anti-diagonal face `p000 = p100 = p011 = p111 = 0`, any bilinear realization
 satisfies `α r * β r = 0` for all `r : Bool → Bool`. -/
@@ -422,11 +475,10 @@ private lemma antidiag_evans_bounds {p : BinCubeDist}
             (β (mkRespY false false) + β (mkRespY true false)) := by
           rw [hsum1]; ring
 
-/-- **Exact Anti-Diagonal Cross-Ratio Identity**:
-On the 4-cell anti-diagonal face `p(0,0,0) = p(1,0,0) = p(0,1,1) = p(1,1,1) = 0`,
-every distribution in `InUCModel p` with strictly positive entries on the 4 remaining cells
-(`a = p(0,1,0)`, `b = p(0,0,1)`, `c = p(1,1,0)`, `d = p(1,0,1)`) satisfies the
-exact nonlinear cross-ratio identity `a * b = c * d`. -/
+/-- **The cross-ratio law.** On the anti-diagonal face
+`p(0,0,0) = p(1,0,0) = p(0,1,1) = p(1,1,1) = 0`, every UC distribution whose four other cells
+`a = p(0,1,0)`, `b = p(0,0,1)`, `c = p(1,1,0)`, `d = p(1,0,1)` are positive satisfies
+`a * b = c * d`. -/
 theorem antidiag_face_cross_ratio {p : BinCubeDist}
     (hp : p ∈ stdSimplex ℝ (Bool × Bool × Bool))
     (h000 : p (false, false, false) = 0) (h100 : p (true, false, false) = 0)
@@ -597,8 +649,18 @@ theorem antidiag_face_cross_ratio {p : BinCubeDist}
     rw [ha_eq, hb_eq, hc_eq, hd_eq]
     ring
 
-/-- Explicit counterexample `p4050`: `p(0,1,0) = 2/5, p(0,0,1) = 1/20, p(1,1,0) = 1/20, p(1,0,1) = 1/2`,
-zero elsewhere. -/
+/-!
+## Evans's condition is not enough
+
+The distribution `p4050` lies on the anti-diagonal face. Each arm on its own is compatible
+with independent potential outcomes, so it passes Evans's test. But
+`p(0,1,0) · p(0,0,1) = 2/5 · 1/20 = 1/50` while `p(1,1,0) · p(1,0,1) = 1/20 · 1/2 = 1/40`,
+so it breaks the cross-ratio law and is not UC. In the R package's cell order it is the
+vector `(0, 0, 0.40, 0.05, 0.05, 0.50, 0, 0)`.
+-/
+
+/-- The distribution `p4050`: `p(0,1,0) = 2/5`, `p(0,0,1) = 1/20`, `p(1,1,0) = 1/20`,
+`p(1,0,1) = 1/2`, and zero elsewhere. -/
 noncomputable def p4050 : BinCubeDist
   | (false, true, false) => 2 / 5
   | (false, false, true) => 1 / 20
@@ -613,6 +675,8 @@ lemma p4050_mem_stdSimplex : p4050 ∈ stdSimplex ℝ (Bool × Bool × Bool) := 
   · rw [sum_bool_triple]
     norm_num [p4050]
 
+/-- `p4050` satisfies Evans's condition, with `(a, b) = (4/5, 1/2)` in arm `0` and
+`(1/5, 5/8)` in arm `1`. -/
 lemma p4050_evansTheorem42 : EvansTheorem42 p4050 := by
   rw [evansTheorem42_iff_evansSingleCell p4050_mem_stdSimplex]
   intro ξ
@@ -620,6 +684,7 @@ lemma p4050_evansTheorem42 : EvansTheorem42 p4050 := by
   · refine ⟨4 / 5, by norm_num, 1 / 2, by norm_num, ?_, ?_, ?_, ?_⟩ <;> norm_num [p4050]
   · refine ⟨1 / 5, by norm_num, 5 / 8, by norm_num, ?_, ?_, ?_, ?_⟩ <;> norm_num [p4050]
 
+/-- `p4050` is not UC, because it breaks the cross-ratio law. -/
 lemma p4050_not_inUCModel : ¬ InUCModel p4050 := by
   intro huc
   have hcr := antidiag_face_cross_ratio p4050_mem_stdSimplex
@@ -627,12 +692,29 @@ lemma p4050_not_inUCModel : ¬ InUCModel p4050 := by
     (by norm_num [p4050]) (by norm_num [p4050]) (by norm_num [p4050]) (by norm_num [p4050]) huc
   norm_num [p4050] at hcr
 
-/-- **Strict Incompleteness of Evans (2012) Theorem 4.2 for the Binary UC Model**:
-there exists a distribution `p ∈ stdSimplex ℝ (Bool × Bool × Bool)` satisfying
-`EvansTheorem42 p` that does not belong to `InUCModel p`. -/
+/-- **Evans's condition does not characterize the UC model.** Some distribution on the binary
+cube satisfies Evans's condition but is not UC. -/
 theorem evansTheorem42_incomplete_for_UC :
     ∃ p ∈ stdSimplex ℝ (Bool × Bool × Bool), EvansTheorem42 p ∧ ¬ InUCModel p :=
   ⟨p4050, p4050_mem_stdSimplex, p4050_evansTheorem42, p4050_not_inUCModel⟩
+
+/-!
+## The model is not convex
+
+On the anti-diagonal face, the distributions
+
+`a = λμ`, `b = (1 - λ)(1 - μ)`, `c = λ(1 - μ)`, `d = (1 - λ)μ`
+
+are UC for all `λ`, `μ` in `[0, 1]`: let `Z` ignore `X` (always `0` with probability `λ`,
+always `1` otherwise), let `Y = 1 - X` with probability `μ` and `Y = X` otherwise, and let
+`X` be chosen so that `y ≠ z`. These satisfy `a · b = c · d`.
+Taking `λ = μ = 1/2` and `λ = μ = 3/4` gives two UC distributions whose average has
+`a · b = 65/1024` but `c · d = 49/1024`, so the average is not UC.
+
+Intuitively, averaging two populations is the same as adding a hidden coin that says which
+population a unit comes from. That coin affects both `Y` and `Z`, which ties `U₁` to `U₂`,
+and the UC model forbids such a common cause.
+-/
 
 /-- Helper: realize a distribution on the anti-diagonal face `a = λ*μ, b = (1-λ)*(1-μ),
 c = λ*(1-μ), d = (1-λ)*μ` in `InUCModel`. -/
@@ -711,9 +793,8 @@ private lemma antidiag_realizable {lam mu : ℝ}
   cases x <;> cases y <;> cases z <;>
     simp [p, mkRespZ, mkRespY]
 
-/-- **Non-convexity of the binary UC marginal model**:
-there exist two distributions `p₁, p₂ ∈ InUCModel` whose midpoint `(1/2) • p₁ + (1/2) • p₂`
-is not in `InUCModel`. -/
+/-- **The UC model is not convex.** There are two UC distributions on the binary cube whose
+average is not UC. -/
 theorem ucModel_not_convex :
     ¬ Convex ℝ { p : BinCubeDist | InUCModel p } := by
   intro hconv

@@ -7,26 +7,71 @@ import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 /-!
-# Bipartite cut characterization for binary-X UC models
+# Piles and bins: the cut inequalities
 
-When `ValX = Bool` (while `ValY` and `ValZ` remain arbitrary finite nonempty
-types), fixing `(α, β)` in `ucForward α β q` turns feasibility of `q` into a
-real-valued bipartite upper-bounded transportation problem:
-  find `0 ≤ A_{ij} ≤ α_{z₀, z₁} β_{y₀, y₁}` with row sums `p(false, y₀, z₀)`
-  and column sums `∑_{i} C_{ij} - p(true, y₁, z₁)`.
+The previous chapter reduced the UC model to the finite form `p = ucForward α β q`. This
+chapter removes the conditional distributions `q` when `X` is binary, leaving conditions on
+`α` and `β` alone.
 
-This module proves:
-1. `transport_exists_iff_cuts`: the general real-valued Max-Flow Min-Cut
-   feasibility theorem for finite bipartite graphs with upper capacities, proved
-   via `geometric_hahn_banach_closed_point` and a finite threshold decomposition.
-2. `binary_UC_iff_cuts`: `InUCModel p` (for `ValX = Bool`) holds if and only if
-   `p ∈ stdSimplex` and there exist `α ∈ stdSimplex ℝ (Bool → ValZ)`,
-   `β ∈ stdSimplex ℝ (Bool → ValY)` satisfying all `(U₀, U₁)` cut inequalities.
-3. `evans_compatibility_of_inUCBilinear`: formal proof that Evans (2012)
-   Theorem 4.2 compatibility holds for every `ξ : Bool` in any UC distribution.
+## The pouring problem
+
+Fix `α` and `β`. Each pair of response types `(rZ, rY)` is a pile of mass
+`α(rZ) · β(rY)`, and each observed cell is a bin. With `X` binary, the pile `(rZ, rY)` can
+reach exactly two bins:
+
+* the `X = 0` bin `(0, rY(0), rZ(0))`, and
+* the `X = 1` bin `(1, rY(1), rZ(1))`.
+
+Conversely, the two bins determine the pile: `rZ` is fixed by `rZ(0)` and `rZ(1)`, and
+`rY` by `rY(0)` and `rY(1)`. So the piles are the entries of a table whose rows are the
+`X = 0` cells `(y₀, z₀)`, whose columns are the `X = 1` cells `(y₁, z₁)`, and whose entry in
+row `(y₀, z₀)` and column `(y₁, z₁)` has mass `α(z₀, z₁) · β(y₀, y₁)`. Choosing `q` means
+choosing how much of each entry goes to its row's bin; the rest goes to its column's bin.
+The question "is there a `q` with `p = ucForward α β q`?" becomes a *transportation problem
+with capacities*: find a table `A` with `0 ≤ A ≤ (entry masses)`, prescribed row sums (the
+`X = 0` cells of `p`) and prescribed column sums (what the `X = 1` cells of `p` leave over).
+
+## Hall's condition
+
+When can piles be poured to fill every bin exactly? An obvious obstruction is a set of bins
+that some piles cannot escape: if every bin a pile can reach lies in a set `W`, then the
+pile must end up in `W`, so the trapped piles together must weigh no more than `W` holds.
+The max-flow min-cut theorem, here in the form of Hall's marriage condition, says that these
+obstructions are the only ones. A set of bins is a pair `(U₀, U₁)`: a set `U₀` of `(y, z)`
+cells in the `X = 0` arm and a set `U₁` in the `X = 1` arm. A pile is trapped when its
+`X = 0` bin is in `U₀` and its `X = 1` bin is in `U₁`, so the cut inequality reads
+
+`∑ over (y₀, z₀) ∈ U₀ and (y₁, z₁) ∈ U₁ of α(z₀, z₁) · β(y₀, y₁) ≤ ∑ over U₀ of p(0, y, z) + ∑ over U₁ of p(1, y, z)`.
+
+With `Y` and `Z` binary there are four cells per arm, so `2⁴ · 2⁴ = 256` such inequalities.
+
+## Results
+
+1. `transport_exists_iff_cuts`: the max-flow min-cut theorem for real-valued bipartite
+   transportation problems with capacities, for any finite row and column sets.
+2. `binary_transport_iff_cuts`: for fixed `α` and `β`, a suitable `q` exists exactly when all
+   cut inequalities hold.
+3. `binary_UC_iff_cuts`: for binary `X` and any finite `Y` and `Z`, `p` is in the UC model
+   exactly when some `α` and `β` satisfy every cut inequality.
+
+The conditional distributions of `X` have disappeared; what remains is a question about two
+distributions on response types. The cut inequalities are bilinear in `(α, β)`, and the
+existence question over `(α, β)` is what the later chapters study.
 -/
 
 namespace UCConstraints
+
+/-!
+## A threshold decomposition
+
+The proof of the max-flow min-cut theorem below ends with a sum of the form
+`∑ max(uᵢ + vⱼ, 0) · Cᵢⱼ`. To compare it with cut inequalities, each term `max(a - b, 0)` is
+written as a sum over the gaps between consecutive values of a sorted list of thresholds
+that contains `a` and `b`. Each gap contributes its length exactly when it lies between `b`
+and `a`. Summing these "layers" over the gaps turns one inequality into a positive
+combination of cut inequalities, one for each threshold. This is the finite form of the
+layer-cake formula.
+-/
 
 section ThresholdDecomposition
 
@@ -218,14 +263,33 @@ private lemma list_sum_nonpos (L : List ℝ) (hL : ∀ x ∈ L, x ≤ 0) : L.sum
 
 end ThresholdDecomposition
 
+/-!
+## Max-flow min-cut for transportation problems
+
+Rows `i ∈ I` must send out `r i`, columns `j ∈ J` must receive `c j`, and at most `C i j`
+can go from `i` to `j`. Taking a set `S` of rows and a set `T` of columns, whatever the rows
+in `S` send beyond what the columns in `T` can absorb must go along edges from `S` to the
+complement of `T`. This gives the necessary condition
+
+`∑ over S of r i - ∑ over T of c j ≤ ∑ over i ∈ S and j ∉ T of C i j`.
+
+The theorem says it is also sufficient. The proof of sufficiency is by separation. The
+achievable pairs of row and column sums form a compact convex set, the image of a box. If
+`(r, c)` is not in it, the Hahn–Banach theorem gives weights `u` on rows and `v` on columns
+that separate `(r, c)` from that set. The best table for these weights uses full capacity
+where `u i + v j > 0` and nothing elsewhere, and the threshold decomposition splits the
+resulting strict inequality into cut inequalities, one of which must fail.
+-/
+
 section BipartiteTransport
 
 variable {I J : Type} [Fintype I] [Fintype J] [DecidableEq I] [DecidableEq J]
 
-/-- **Max-Flow Min-Cut / Upper-Bounded Bipartite Transportation**:
-Given capacities `C i j ≥ 0` and target row/column marginals `r, c` with `∑ r = ∑ c`,
-there exists `0 ≤ A i j ≤ C i j` realizing `r` and `c` if and only if all subset
-cut inequalities hold. -/
+/-- **Max-flow min-cut for transportation problems.** Given capacities `C i j ≥ 0` and
+row and column totals `r`, `c` with the same sum, there is a table `0 ≤ A i j ≤ C i j` with
+row sums `r` and column sums `c` if and only if every cut inequality holds: for all sets of
+rows `S` and columns `T`, what `S` must send beyond what `T` receives fits through the edges
+from `S` to the complement of `T`. -/
 theorem transport_exists_iff_cuts
     (C : I → J → ℝ) (hC : ∀ i j, 0 ≤ C i j)
     (r : I → ℝ) (c : J → ℝ) (hsum : ∑ i, r i = ∑ j, c j) :
@@ -468,23 +532,33 @@ theorem transport_exists_iff_cuts
 
 end BipartiteTransport
 
+/-!
+## Binary treatment
+
+From here on `X` is `Bool`. A response type for `Z` is then a pair `(Z(0), Z(1))`, built by
+`mkRespZ z₀ z₁`, and similarly for `Y`. The cut inequalities are indexed by pairs `(U₀, U₁)`
+of finite sets of `(y, z)` cells.
+-/
+
 section BinaryUC
 
 variable {ValY ValZ : Type} [Fintype ValY] [Fintype ValZ]
   [DecidableEq ValY] [DecidableEq ValZ]
 
-/-- Helper turning `(z₀, z₁)` into `RespZ Bool ValZ`. -/
+/-- The `Z`-response type with `Z(0) = z₀` and `Z(1) = z₁`. -/
 def mkRespZ (z₀ z₁ : ValZ) : RespZ Bool ValZ := fun b => if b then z₁ else z₀
 
-/-- Helper turning `(y₀, y₁)` into `RespY Bool ValY`. -/
+/-- The `Y`-response type with `Y(0) = y₀` and `Y(1) = y₁`. -/
 def mkRespY (y₀ y₁ : ValY) : RespY Bool ValY := fun b => if b then y₁ else y₀
 
+/-- A `Z`-response type for binary `X` is the same as the pair `(Z(0), Z(1))`. -/
 def respZEquiv : RespZ Bool ValZ ≃ ValZ × ValZ where
   toFun r := (r false, r true)
   invFun p := mkRespZ p.1 p.2
   left_inv r := by funext b; cases b <;> rfl
   right_inv p := by cases p; rfl
 
+/-- A `Y`-response type for binary `X` is the same as the pair `(Y(0), Y(1))`. -/
 def respYEquiv : RespY Bool ValY ≃ ValY × ValY where
   toFun r := (r false, r true)
   invFun p := mkRespY p.1 p.2
@@ -527,9 +601,10 @@ private lemma sum_resp_pair (F : (ValY × ValZ) → (ValY × ValZ) → ℝ) :
     fun _ _ => Finset.sum_comm
   simp_rw [h2]
 
-/-- **Fixed-`(α, β)` Transport Equivalence for Binary `X`**:
-Given fixed `α ∈ stdSimplex ℝ (RespZ Bool ValZ)` and `β ∈ stdSimplex ℝ (RespY Bool ValY)`,
-there exists a stochastic kernel `q` realizing `p` iff all bipartite cut inequalities hold. -/
+/-- **The pouring problem for fixed response-type distributions.** For binary `X` and fixed
+distributions `α`, `β`, there are conditional distributions `q` with `p = ucForward α β q` if
+and only if, for every pair `(U₀, U₁)`, the piles trapped in `U₀` (at `X = 0`) and `U₁`
+(at `X = 1`) weigh no more than `p` puts there. -/
 theorem binary_transport_iff_cuts (p : Bool × ValY × ValZ → ℝ)
     (hp : p ∈ stdSimplex ℝ (Bool × ValY × ValZ))
     (α : RespZ Bool ValZ → ℝ) (hα : α ∈ stdSimplex ℝ (RespZ Bool ValZ))
@@ -816,13 +891,11 @@ theorem binary_transport_iff_cuts (p : Bool × ValY × ValZ → ℝ)
       simp only [c]
       ring
 
-/-- **Exact Cut Characterization for Binary `X`**:
-For `ValX = Bool` and any finite `ValY, ValZ`, a distribution `p ∈ stdSimplex ℝ (Bool × ValY × ValZ)`
-lies in `InUCModel p` if and only if there exist `α ∈ stdSimplex ℝ (RespZ Bool ValZ)` and
-`β ∈ stdSimplex ℝ (RespY Bool ValY)` such that for every pair of subsets
-`U₀ U₁ : Finset (ValY × ValZ)`,
-`∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁, α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1) ≤
-  ∑ yz ∈ U₀, p (false, yz.1, yz.2) + ∑ yz ∈ U₁, p (true, yz.1, yz.2)`. -/
+/-- **The cut characterization.** For binary `X` and any finite `Y`, `Z`, a distribution
+`p` is in the UC model if and only if there are distributions `α` of `Z`-response types and
+`β` of `Y`-response types satisfying every cut inequality: for all sets `U₀`, `U₁` of
+`(y, z)` cells, the mass of the pairs of response types whose `X = 0` cell is in `U₀` and
+whose `X = 1` cell is in `U₁` is at most `p(U₀ at X = 0) + p(U₁ at X = 1)`. -/
 theorem binary_UC_iff_cuts (p : Bool × ValY × ValZ → ℝ)
     (hp : p ∈ stdSimplex ℝ (Bool × ValY × ValZ)) :
     InUCModel p ↔

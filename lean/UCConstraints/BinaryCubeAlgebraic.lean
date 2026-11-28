@@ -5,33 +5,54 @@ Released under Apache 2.0 license as described in the file LICENSE.
 import UCConstraints.BinaryCube
 
 /-!
-# Algebraic Reduction & Exact Orbit-{1, 7} / Orbit-{1, 15, 17} Constraints on `Bool × Bool × Bool`
+# Interventional coordinates and the Orbit-7 cuts
 
-This module formalizes the Step 1 & Step 2 algebraic results on `BinCubeDist`:
+A distribution `α` on the four `Z`-response types has three free numbers. Rather than the
+four masses, this chapter uses coordinates with a causal meaning:
 
-1. **Exact `(a₀, a₁, b₀, b₁, s, t)` reparameterization** (`alphaOf`, `betaOf`,
-   `alphaOf_mem_iff`, `betaOf_mem_iff`, `exists_alphaOf_eq`, `exists_betaOf_eq`):
-   splits `α, β ∈ stdSimplex ℝ (Bool → Bool)` into interventional marginals
-   `(a₀, a₁, b₀, b₁)` and counterfactual couplings `(s, t)`.
-2. **Exact decoupled Orbit-7 cuts (`cut 141` and `cut 143`)** (`uc_orbit7_cut141`,
-   `uc_orbit7_cut143`): proves directly from `binary_UC_iff_cuts` that `cut 141`
-   eliminates `t` identically and `cut 143` eliminates `s` identically.
-3. **Closed-form polynomial constraint `uc_k159_poly`** (from the 5-cut `{1, 7}` IIS
-   `{99, 127, 176, 141, 143}`): eliminates all 6 latent parameters `(a₀, a₁, b₀, b₁, s, t)`
-   without square roots, yielding an explicit polynomial implication purely in `p`.
-4. **Strict incompleteness of `{Orbit 1, Orbit 24}`** (`orbit24_incomplete_for_UC`):
-   an explicit rational distribution `pK159` and one pair `(α, β)` satisfying all 8 Orbit-1
-   cuts and both Orbit-24 cuts (`CutHolds`, `orbit1Pairs`, `orbit24Pairs`), yet failing
-   `InUCModel` by `uc_k159_poly`.
-5. **Closed-form `(s, t)`-eliminated Orbit-{1, 15, 17} (`d175`) constraint** (`uc_d175_cuts`).
+* `a₀ = P(Z(0) = 0)` and `a₁ = P(Z(1) = 0)`, the *interventional marginals*: what the
+  distribution of `Z` would be if everyone were given treatment `0`, or treatment `1`;
+* `s = P(Z(0) = 0, Z(1) = 0)`, the *coupling*: how the two potential outcomes of one unit are
+  related. No experiment that assigns each unit one treatment observes it directly.
+
+Likewise `b₀ = P(Y(0) = 0)`, `b₁ = P(Y(1) = 0)` and `t = P(Y(0) = 0, Y(1) = 0)` describe
+`β`. The four masses are then `s`, `a₀ - s`, `a₁ - s` and `1 - a₀ - a₁ + s`, and `α` is a
+distribution exactly when `s` lies in the Fréchet interval
+`[max(0, a₀ + a₁ - 1), min(a₀, a₁)]` (`alphaOf_mem_iff`).
+
+In these coordinates the cuts sort themselves by what they can see.
+
+* Orbit 1 (Evans's bounds) sees only the interventional marginals of one arm.
+* Orbit 7 cuts see the coupling of one variable but only one arm of the other. Cut 141 traps
+  the piles with `Z(0) = 0` and `Y(1) = Z(1)`; its trapped mass `s · b₁ + (a₀ - s)(1 - b₁)`
+  involves `s` but not `t` (`uc_orbit7_cut141`). Cut 143 is its mirror image, free of `s`
+  (`uc_orbit7_cut143`).
+* Other cuts, such as those of Orbit 24, involve the product `s · t`.
+
+Cut and orbit numbers are those of the R package (`uc_build_cuts()` in
+`r-pkg/R/uc_binary_exact.R`), where the 204 facet cuts are numbered and sorted into 24
+orbits under relabeling `X`, `Y`, `Z` and swapping `Y` with `Z`. Lean does not use that
+enumeration; each theorem below names its cut by the sets `U₀` and `U₁`.
+
+## Results
+
+1. The coordinates (`alphaOf`, `betaOf`), with `alphaOf_mem_iff`, `betaOf_mem_iff`, and the
+   converse that every distribution has this form (`exists_alphaOf_eq`, `exists_betaOf_eq`).
+2. The Orbit-7 cuts 141 and 143.
+3. A polynomial inequality in `p` alone (`uc_k159_poly`), obtained by eliminating all six
+   coordinates from five cuts of Orbits 1 and 7.
+4. A distribution `pK159` and one pair `(α, β)` that satisfy every Orbit-1 and Orbit-24 cut,
+   although `pK159` is not UC (`orbit24_incomplete_for_UC`). So these two orbits, which
+   suffice on the anti-diagonal face, do not characterize the model.
+5. A necessary condition from six cuts of Orbits 1, 15 and 17 (`uc_d175_cuts`).
 -/
 
 namespace UCConstraints
 
 section BinaryCubeAlgebraic
 
-/-- Reparameterize `RespZ Bool Bool → ℝ` by interventional marginals `a₀ = P(Z(0)=0)`,
-`a₁ = P(Z(1)=0)`, and coupling `s = P(Z(0)=0, Z(1)=0)`. -/
+/-- The distribution of `Z`-response types with interventional marginals
+`a₀ = P(Z(0) = 0)`, `a₁ = P(Z(1) = 0)` and coupling `s = P(Z(0) = 0, Z(1) = 0)`. -/
 def alphaOf (a₀ a₁ s : ℝ) : RespZ Bool Bool → ℝ := fun rZ =>
   match rZ false, rZ true with
   | false, false => s
@@ -39,8 +60,8 @@ def alphaOf (a₀ a₁ s : ℝ) : RespZ Bool Bool → ℝ := fun rZ =>
   | false, true  => a₀ - s
   | true,  true  => 1 - a₀ - a₁ + s
 
-/-- Reparameterize `RespY Bool Bool → ℝ` by interventional marginals `b₀ = P(Y(0)=0)`,
-`b₁ = P(Y(1)=0)`, and coupling `t = P(Y(0)=0, Y(1)=0)`. -/
+/-- The distribution of `Y`-response types with interventional marginals
+`b₀ = P(Y(0) = 0)`, `b₁ = P(Y(1) = 0)` and coupling `t = P(Y(0) = 0, Y(1) = 0)`. -/
 def betaOf (b₀ b₁ t : ℝ) : RespY Bool Bool → ℝ := fun rY =>
   match rY false, rY true with
   | false, false => t
@@ -66,6 +87,8 @@ def betaOf (b₀ b₁ t : ℝ) : RespY Bool Bool → ℝ := fun rY =>
       | true,  true  => 1 - b₀ - b₁ + t := by
   simp [betaOf]
 
+/-- `alphaOf a₀ a₁ s` is a distribution exactly when the coupling `s` lies in the Fréchet
+interval `[max(0, a₀ + a₁ - 1), min(a₀, a₁)]`. -/
 theorem alphaOf_mem_iff (a₀ a₁ s : ℝ) :
     alphaOf a₀ a₁ s ∈ stdSimplex ℝ (RespZ Bool Bool) ↔
       0 ≤ s ∧ s ≤ a₀ ∧ s ≤ a₁ ∧ a₀ + a₁ - 1 ≤ s := by
@@ -85,6 +108,8 @@ theorem alphaOf_mem_iff (a₀ a₁ s : ℝ) :
       simp only [respZEquiv, Equiv.coe_fn_symm_mk, alphaOf_mk]
       ring
 
+/-- `betaOf b₀ b₁ t` is a distribution exactly when `t` lies in
+`[max(0, b₀ + b₁ - 1), min(b₀, b₁)]`. -/
 theorem betaOf_mem_iff (b₀ b₁ t : ℝ) :
     betaOf b₀ b₁ t ∈ stdSimplex ℝ (RespY Bool Bool) ↔
       0 ≤ t ∧ t ≤ b₀ ∧ t ≤ b₁ ∧ b₀ + b₁ - 1 ≤ t := by
@@ -104,6 +129,8 @@ theorem betaOf_mem_iff (b₀ b₁ t : ℝ) :
       simp only [respYEquiv, Equiv.coe_fn_symm_mk, betaOf_mk]
       ring
 
+/-- Every distribution of `Z`-response types is `alphaOf a₀ a₁ s` for some admissible
+coordinates. -/
 theorem exists_alphaOf_eq {α : RespZ Bool Bool → ℝ}
     (hα : α ∈ stdSimplex ℝ (RespZ Bool Bool)) :
     ∃ a₀ a₁ s : ℝ,
@@ -132,6 +159,8 @@ theorem exists_alphaOf_eq {α : RespZ Bool Bool → ℝ}
     rw [hrZ]
     cases rZ false <;> cases rZ true <;> (simp [alphaOf_mk, a₀, a₁, s]; try linarith)
 
+/-- Every distribution of `Y`-response types is `betaOf b₀ b₁ t` for some admissible
+coordinates. -/
 theorem exists_betaOf_eq {β : RespY Bool Bool → ℝ}
     (hβ : β ∈ stdSimplex ℝ (RespY Bool Bool)) :
     ∃ b₀ b₁ t : ℝ,
@@ -160,8 +189,16 @@ theorem exists_betaOf_eq {β : RespY Bool Bool → ℝ}
     rw [hrY]
     cases rY false <;> cases rY true <;> (simp [betaOf_mk, b₀, b₁, t]; try linarith)
 
-/-- **Orbit 7 (`cut 141`)**: `U₀ = {(false, false), (true, false)}` (`Z(0) = false`) and
-`U₁ = {(false, false), (true, true)}` (`Y(1) = Z(1)`). Independent of `t`. -/
+/-!
+## The Orbit-7 cuts
+
+Each cut below is stated for coordinates `(a₀, a₁, s, b₀, b₁, t)` that satisfy all cut
+inequalities, which is what `binary_UC_iff_cuts` provides for a UC distribution. Elements of
+`U₀` and `U₁` are `(y, z)` cells.
+-/
+
+/-- **Cut 141 (Orbit 7).** `U₀ = {(0, 0), (1, 0)}` (`Z(0) = 0`) and `U₁ = {(0, 0), (1, 1)}`
+(`Y(1) = Z(1)`). The trapped mass `s · b₁ + (a₀ - s)(1 - b₁)` does not involve `t`. -/
 theorem uc_orbit7_cut141 {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
     (hcuts : ∀ (U₀ U₁ : Finset (Bool × Bool)),
       ∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁,
@@ -182,8 +219,8 @@ theorem uc_orbit7_cut141 {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
   simp only [alphaOf_mk, betaOf_mk] at h
   linarith
 
-/-- **Orbit 7 (`cut 143`)**: `U₀ = {(false, false), (false, true)}` (`Y(0) = false`) and
-`U₁ = {(false, false), (true, true)}` (`Y(1) = Z(1)`). Independent of `s`. -/
+/-- **Cut 143 (Orbit 7).** `U₀ = {(0, 0), (0, 1)}` (`Y(0) = 0`) and `U₁ = {(0, 0), (1, 1)}`
+(`Y(1) = Z(1)`). The trapped mass `t · a₁ + (b₀ - t)(1 - a₁)` does not involve `s`. -/
 theorem uc_orbit7_cut143 {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
     (hcuts : ∀ (U₀ U₁ : Finset (Bool × Bool)),
       ∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁,
@@ -203,6 +240,21 @@ theorem uc_orbit7_cut143 {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
   simp_rw [hU1] at h
   simp only [alphaOf_mk, betaOf_mk] at h
   linarith
+
+/-!
+## A polynomial inequality in `p` alone
+
+Three single-cell bounds (cuts 99, 127 and 176 of Orbit 1) and the two Orbit-7 cuts 141 and
+143 involve all six coordinates. For the distribution `pK159` below they have no common
+solution, and the R analysis finds that no four of them suffice to show this. Eliminating the
+six coordinates from these five inequalities by hand, without square roots, leaves an
+inequality in `p` alone. Write
+`U₁₄₁ = p(0,0,0) + p(0,1,0) + p(1,0,0) + p(1,1,1)` and
+`U₁₄₃ = p(0,0,0) + p(0,0,1) + p(1,0,0) + p(1,1,1)` for the right-hand sides of cuts 141 and
+143. In the regime where `p(1,0,1) > 1/2`, `p(1,1,0) > 0` and both `U₁₄₁` and `U₁₄₃` are
+small (made precise by the hypotheses), every UC distribution satisfies
+`p(0,0,0) · p(1,1,0) ≤ U₁₄₁ · U₁₄₃`.
+-/
 
 /-- **Orbit 1 (`cut 99`)**: `a₀ * b₀ ≥ p (false, false, false)`. -/
 private lemma uc_orbit1_cut99 {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
@@ -300,12 +352,10 @@ private lemma uc_orbit1_cut176 {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
   rw [hLHS, hRHS] at h
   linarith
 
-/-- **Closed-Form Explicit `p`-Only Polynomial Constraint from `{Orbit 1, Orbit 7}` (`k=159` IIS)**:
-Eliminating all 6 latent parameters `(a₀, a₁, b₀, b₁, s, t)` from cuts `{99, 127, 176, 141, 143}`
-without square roots gives the exact polynomial implication:
-whenever `1/2 < p₁₀₁`, `0 < p₁₁₀`, `U₁₄₁ * (1 - p₁₀₁) < p₁₀₁ * p₁₁₀`, and
-`U₁₄₃ * (1 - p₁₀₁) < p₁₀₁ * p₁₁₀`, every distribution in `InUCModel p` satisfies
-`p₀₀₀ * p₁₁₀ ≤ U₁₄₁ * U₁₄₃`. -/
+/-- **A polynomial inequality from Orbits 1 and 7.** If `p` is UC, `p(1,0,1) > 1/2`,
+`p(1,1,0) > 0`, and `U₁₄₁ · (1 - p(1,0,1))` and `U₁₄₃ · (1 - p(1,0,1))` are both less than
+`p(1,0,1) · p(1,1,0)`, then `p(0,0,0) · p(1,1,0) ≤ U₁₄₁ · U₁₄₃`. Here `U₁₄₁` and `U₁₄₃` are
+the right-hand sides of cuts 141 and 143. -/
 theorem uc_k159_poly {p : BinCubeDist}
     (hp : p ∈ stdSimplex ℝ (Bool × Bool × Bool)) (huc : InUCModel p)
     (hp101_gt : 1 / 2 < p (true, false, true))
@@ -441,8 +491,17 @@ theorem uc_k159_poly {p : BinCubeDist}
     mul_le_mul h99 h127 (le_of_lt hp110_pos) (mul_nonneg ha₀.1 hb₀.1)
   exact le_trans hp_mul hmul_ab
 
-/-- Explicit rational distribution `p_k159`:
-`p(0,0,0) = 1/50`, `p(1,1,0) = 1/40`, `p(1,0,1) = 3/5`, `p(0,1,1) = 71/200`, others `0`. -/
+/-!
+## Orbits 1 and 24 are not enough
+
+On the anti-diagonal face, Orbits 1 and 24 already give the cross-ratio law. Off that face
+they do not suffice. The distribution `pK159` satisfies all eight Orbit-1 cuts and both
+Orbit-24 cuts for one pair `(α, β)`, yet it breaks `uc_k159_poly`, so it is not UC. The
+Orbit-7 cuts, which see the coupling of one variable across both arms, are what rule it out.
+-/
+
+/-- The distribution `pK159`: `p(0,0,0) = 1/50`, `p(1,1,0) = 1/40`, `p(1,0,1) = 3/5`,
+`p(0,1,1) = 71/200`, and zero elsewhere. -/
 noncomputable def pK159 : BinCubeDist
   | (false, false, false) => 1 / 50
   | (true, true, false) => 1 / 40
@@ -457,6 +516,7 @@ lemma pK159_mem_stdSimplex : pK159 ∈ stdSimplex ℝ (Bool × Bool × Bool) := 
   · rw [sum_bool_triple]
     norm_num [pK159]
 
+/-- `pK159` satisfies Evans's condition. -/
 lemma pK159_evansTheorem42 : EvansTheorem42 pK159 := by
   rw [evansTheorem42_iff_evansSingleCell pK159_mem_stdSimplex]
   intro ξ
@@ -464,8 +524,9 @@ lemma pK159_evansTheorem42 : EvansTheorem42 pK159 := by
   · refine ⟨1 / 5, by norm_num, 1 / 5, by norm_num, ?_, ?_, ?_, ?_⟩ <;> norm_num [pK159]
   · refine ⟨1 / 5, by norm_num, 4 / 5, by norm_num, ?_, ?_, ?_, ?_⟩ <;> norm_num [pK159]
 
-/-- Explicit `(α, β)` satisfying ALL Orbit-1 (Evans) and Orbit-24 bounds for `pK159`,
-showing `{Orbit 1, Orbit 24}` does not catch `pK159`. -/
+/-- The pair `α = alphaOf (1/5) (1/5) (1/5)`, `β = betaOf (1/5) (4/5) 0` satisfies, for
+`pK159`, the single-cell bounds in both arms and the two Orbit-24 cuts (the `y = z` cells and
+the `y ≠ z` cells). -/
 theorem pK159_passes_evans_and_orbit24 :
     ∃ α ∈ stdSimplex ℝ (RespZ Bool Bool),
     ∃ β ∈ stdSimplex ℝ (RespY Bool Bool),
@@ -509,6 +570,7 @@ theorem pK159_passes_evans_and_orbit24 :
     simp_rw [hnot, betaOf_mk]
     norm_num [pK159]
 
+/-- `pK159` is not UC: it breaks `uc_k159_poly`. -/
 lemma pK159_not_inUCModel : ¬ InUCModel pK159 := by
   intro huc
   have h := uc_k159_poly pK159_mem_stdSimplex huc
@@ -516,15 +578,17 @@ lemma pK159_not_inUCModel : ¬ InUCModel pK159 := by
     (by norm_num [pK159]) (by norm_num [pK159])
   norm_num [pK159] at h
 
-/-- The cut inequality of `binary_UC_iff_cuts` at `(α, β)` for one explicit pair `(U₀, U₁)`
-(elements of `Bool × Bool` are `(y, z)`). -/
+/-- The cut inequality of `binary_UC_iff_cuts` for one pair `(U₀, U₁)` of sets of `(y, z)`
+cells: the piles trapped in `U₀` at `X = 0` and `U₁` at `X = 1` weigh at most what `p` puts
+there. -/
 def CutHolds (p : BinCubeDist) (α : RespZ Bool Bool → ℝ) (β : RespY Bool Bool → ℝ)
     (U₀ U₁ : Finset (Bool × Bool)) : Prop :=
   ∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁, α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1) ≤
     ∑ yz ∈ U₀, p (false, yz.1, yz.2) + ∑ yz ∈ U₁, p (true, yz.1, yz.2)
 
-/-- The 8 Orbit-1 cuts (Evans single-cell bounds): `(univ \ {(y, z)}, univ)` for `X = 0` and
-`(univ, univ \ {(y, z)})` for `X = 1`. These are exactly the Orbit-1 rows of
+/-- The eight Orbit-1 cuts, the single-cell bounds: `(all cells except (y, z), all cells)`
+for `X = 0` and `(all cells, all cells except (y, z))` for `X = 1`. Leaving out the cell
+`(y, z)` in arm `ξ` traps every pile except those that can reach the bin `(ξ, y, z)`. These are exactly the Orbit-1 rows of
 `uc_build_cuts()` in `r-pkg/R/uc_binary_exact.R` (checked by the R test suite). -/
 def orbit1Pairs : List (Finset (Bool × Bool) × Finset (Bool × Bool)) :=
   [({(false, true), (true, false), (true, true)}, Finset.univ),
@@ -536,16 +600,15 @@ def orbit1Pairs : List (Finset (Bool × Bool) × Finset (Bool × Bool)) :=
    (Finset.univ, {(false, false), (false, true), (true, true)}),
    (Finset.univ, {(false, false), (false, true), (true, false)})]
 
-/-- The 2 Orbit-24 cuts: `U₀ = U₁ = {y = z}` and `U₀ = U₁ = {y ≠ z}` (the Orbit-24 rows of
+/-- The two Orbit-24 cuts: `U₀ = U₁ = {y = z}` and `U₀ = U₁ = {y ≠ z}` (the Orbit-24 rows of
 `uc_build_cuts()`). -/
 def orbit24Pairs : List (Finset (Bool × Bool) × Finset (Bool × Bool)) :=
   [({(false, false), (true, true)}, {(false, false), (true, true)}),
    ({(false, true), (true, false)}, {(false, true), (true, false)})]
 
-/-- **Strict Incompleteness of `{Orbit 1 (Evans), Orbit 24}`**:
-there is a distribution (`pK159`) and a single pair `(α, β)` satisfying all 8 Orbit-1 cuts and
-both Orbit-24 cuts, yet the distribution is not in `InUCModel` (it violates the
-`{Orbit 1, Orbit 7}` polynomial constraint `uc_k159_poly`). -/
+/-- **Orbits 1 and 24 do not characterize the model.** There is a distribution, `pK159`,
+and one pair `(α, β)` satisfying all eight Orbit-1 cuts and both Orbit-24 cuts, although the
+distribution is not UC: it breaks the Orbit-1 and Orbit-7 inequality `uc_k159_poly`. -/
 theorem orbit24_incomplete_for_UC :
     ∃ p ∈ stdSimplex ℝ (Bool × Bool × Bool),
       (∃ α ∈ stdSimplex ℝ (RespZ Bool Bool), ∃ β ∈ stdSimplex ℝ (RespY Bool Bool),
@@ -562,10 +625,18 @@ theorem orbit24_incomplete_for_UC :
     simp [CutHolds, Finset.sum_insert, Fintype.sum_prod_type, pK159] <;>
     norm_num
 
-/-- **Orbit-{1, 15, 17} (`d175`) Eliminated Necessary Condition**:
-For every `p ∈ stdSimplex ℝ (Bool × Bool × Bool)` in `InUCModel p`, there exist
-interventional marginals `(a₀, a₁, b₀, b₁)` and couplings `(s, t)` satisfying all three
-Orbit-{15, 17} cuts `{43, 23, 95}` alongside the Evans bounds. -/
+/-!
+## Cuts from Orbits 15 and 17
+
+The last result collects six cuts that the R analysis found to be a minimal infeasible set
+for `d175`, a randomly drawn test distribution: three single-cell bounds and the cuts 43,
+23 and 95 from Orbits 15 and 17. Unlike `uc_k159_poly`, it keeps the coordinates; it states
+that some admissible `(a₀, a₁, s, b₀, b₁, t)` satisfies all six.
+-/
+
+/-- **A necessary condition from Orbits 1, 15 and 17.** For every UC distribution there are
+admissible coordinates `(a₀, a₁, s, b₀, b₁, t)` satisfying three single-cell bounds and the
+cuts 43, 23 and 95. -/
 theorem uc_d175_cuts {p : BinCubeDist}
     (hp : p ∈ stdSimplex ℝ (Bool × Bool × Bool)) (huc : InUCModel p) :
     ∃ a₀ a₁ s b₀ b₁ t : ℝ,

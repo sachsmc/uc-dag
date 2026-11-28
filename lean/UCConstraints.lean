@@ -1,3 +1,5 @@
+import UCConstraints.Guide
+import UCConstraints.Scope
 import UCConstraints.FiniteProb
 import UCConstraints.BilinearReduction
 import UCConstraints.BinaryCuts
