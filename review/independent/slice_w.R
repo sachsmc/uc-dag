@@ -1,4 +1,4 @@
-source(Sys.getenv("UC_MODULE", "../../R/uc_binary_exact.R"))
+if (nzchar(Sys.getenv("UC_MODULE"))) source(Sys.getenv("UC_MODULE")) else pkgload::load_all("../../r-pkg", quiet = TRUE)
 S <- read.csv("reference/slice.csv"); W <- read.csv("reference/slice_w.csv")
 errs <- c(); r6 <- c(); r100 <- c()
 for (k in seq_len(nrow(W))) {

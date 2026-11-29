@@ -1,4 +1,4 @@
-source(Sys.getenv("UC_MODULE", "../../R/uc_binary_exact.R"))
+if (nzchar(Sys.getenv("UC_MODULE"))) source(Sys.getenv("UC_MODULE")) else pkgload::load_all("../../r-pkg", quiet = TRUE)
 cuts <- uc_build_cuts()
 P <- cuts$P; M <- cuts$M
 cat("rows:", nrow(P), " zero rows (unmatched facets):", sum(rowSums(abs(P)) == 0 & rowSums(abs(M)) == 0), "\n")

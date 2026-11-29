@@ -1,4 +1,4 @@
-source(Sys.getenv("UC_MODULE", "../../R/uc_binary_exact.R"))
+if (nzchar(Sys.getenv("UC_MODULE"))) source(Sys.getenv("UC_MODULE")) else pkgload::load_all("../../r-pkg", quiet = TRUE)
 B <- read.csv("reference/boundary_members.csv")
 B <- B[B$status == "member", ]
 r25 <- r200 <- logical(nrow(B))

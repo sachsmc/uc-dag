@@ -1,4 +1,4 @@
-source(Sys.getenv("UC_MODULE", "../../R/uc_binary_exact.R"))
+if (nzchar(Sys.getenv("UC_MODULE"))) source(Sys.getenv("UC_MODULE")) else pkgload::load_all("../../r-pkg", quiet = TRUE)
 td <- uc_sample_true(15L, alpha_shape = 0.3, seed = 7L); p <- td[[12]]$p
 w <- scan("reference/w12.txt", quiet = TRUE)
 # Python TYPES = (r0,r1): (0,0),(1,0),(0,1),(1,1) -- same order as R .uc_rf_pairs()

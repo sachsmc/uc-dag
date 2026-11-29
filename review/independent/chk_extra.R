@@ -1,4 +1,4 @@
-source(Sys.getenv("UC_MODULE", "../../R/uc_binary_exact.R"))
+if (nzchar(Sys.getenv("UC_MODULE"))) source(Sys.getenv("UC_MODULE")) else pkgload::load_all("../../r-pkg", quiet = TRUE)
 set.seed(999)
 draws <- lapply(1:1000, function(k) { p <- rgamma(8, 0.12); p / sum(p) })
 for (k in c(14, 710, 754, 838, 848)) {

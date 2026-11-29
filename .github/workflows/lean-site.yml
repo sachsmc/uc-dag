@@ -1,0 +1,74 @@
+name: Lean book and API documentation
+
+# Builds the Lean project in lean/, audits the proofs, and renders the website
+# (Verso literate book + doc-gen4 API reference). The site is always uploaded as a
+# downloadable artifact. It is published to GitHub Pages from main when the
+# repository variable DEPLOY_PAGES is "true", or by running the workflow manually
+# with deploy = true. Publishing needs Settings → Pages → Source = GitHub Actions.
+
+on:
+  push:
+    branches: [main]
+    paths: ["lean/**", ".github/workflows/lean-site.yml"]
+  pull_request:
+    paths: ["lean/**", ".github/workflows/lean-site.yml"]
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Publish the site to GitHub Pages
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lean-site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lean
+    env:
+      MATHLIB_NO_CACHE_ON_UPDATE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+          build: false
+          test: false
+          use-mathlib-cache: true
+          use-github-cache: true
+      - name: Build, audit and assemble the website
+        run: node scripts/build-web.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uc-constraints-website
+          path: lean/_site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: lean/_site
+
+  deploy:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      ((github.event_name == 'push' && vars.DEPLOY_PAGES == 'true') ||
+       (github.event_name == 'workflow_dispatch' && inputs.deploy))
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: pages

@@ -1,4 +1,4 @@
-source(Sys.getenv("UC_MODULE", "../../R/uc_binary_exact.R"))
+if (nzchar(Sys.getenv("UC_MODULE"))) source(Sys.getenv("UC_MODULE")) else pkgload::load_all("../../r-pkg", quiet = TRUE)
 cat("=== Fig 4.1 Panel A slice ===\n")
 # vignette text: p110 = (1 - eps - 0.05) - x - y; code/plot title use 0.90 - x - y with eps = 0
 x <- 0.45; y <- 0.45

@@ -1,4 +1,4 @@
-source(Sys.getenv("UC_MODULE", "../../R/uc_binary_exact.R"))
+if (nzchar(Sys.getenv("UC_MODULE"))) source(Sys.getenv("UC_MODULE")) else pkgload::load_all("../../r-pkg", quiet = TRUE)
 n_k <- 15; us <- seq(0, 0.05, length.out = n_k); vs <- us; out <- NULL
 for (i in seq_len(n_k)) for (j in seq_len(n_k)) {
   p <- uc_dist(0.02, 0, us[i], 0.025, vs[j], 0.60, 0.355 - us[i] - vs[j], 0)
