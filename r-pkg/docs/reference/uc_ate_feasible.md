@@ -1,0 +1,157 @@
+# Is a given ATE value compatible with the model?
+
+Decides whether some UC realization of `p` (or of a relaxation) has ATE
+exactly `delta`.
+
+## Usage
+
+``` r
+uc_ate_feasible(
+  p,
+  delta,
+  mode = c("full", "relaxation_126", "decoupled_104", "custom"),
+  n_restarts = 25L,
+  seed = 42L,
+  cut_rows = NULL,
+  pure = FALSE,
+  certify = TRUE,
+  exact = FALSE,
+  max_nodes = 20000L,
+  time_limit = Inf,
+  tol_member = 1e-10,
+  tol_prune = 1e-07,
+  escalate = TRUE,
+  escalate_nodes = 5000L,
+  escalate_time = 300
+)
+```
+
+## Arguments
+
+- p:
+
+  Length-8 distribution in canonical order: a numeric vector (for
+  example from
+  [`uc_dist()`](https://sachsmc.github.io/ucdag/reference/uc_dist.md)),
+  or a gmp::bigq vector for an exact rational distribution.
+
+- delta:
+
+  The ATE value to test, in \\\[-1, 1\]\\.
+
+- mode:
+
+  `"full"`, `"relaxation_126"`, `"decoupled_104"` or `"custom"`, as in
+  [`uc_membership_check()`](https://sachsmc.github.io/ucdag/reference/uc_membership_check.md).
+
+- n_restarts:
+
+  Number of Nelder-Mead restarts in the heuristic witness search.
+
+- seed:
+
+  Random seed for the restarts.
+
+- cut_rows:
+
+  Rows of
+  [`uc_build_cuts()`](https://sachsmc.github.io/ucdag/reference/uc_build_cuts.md)
+  for `mode = "custom"`.
+
+- pure:
+
+  If `TRUE`, use only the cuts themselves: Evans 4.2 (which is orbit 1)
+  is still applied when allowed, but not the cross-ratio or
+  `uc_k159_poly` certificates.
+
+- certify:
+
+  If `TRUE`, run
+  [`uc_certify()`](https://sachsmc.github.io/ucdag/reference/uc_certify.md)
+  when the heuristic finds no witness; if `FALSE`, report `"unknown"`
+  instead.
+
+- exact:
+
+  If `TRUE`, skip the floating-point closed-form certificates and run
+  [`uc_certify()`](https://sachsmc.github.io/ucdag/reference/uc_certify.md)
+  in exact rational arithmetic. A gmp::bigq `p` is certified as given.
+
+- max_nodes, time_limit:
+
+  Budget for
+  [`uc_certify()`](https://sachsmc.github.io/ucdag/reference/uc_certify.md).
+
+- tol_member:
+
+  A candidate is accepted as a witness when its a posteriori residual is
+  at most this.
+
+- tol_prune:
+
+  Pruning threshold of
+  [`uc_certify()`](https://sachsmc.github.io/ucdag/reference/uc_certify.md)
+  in floating-point mode.
+
+- escalate:
+
+  If `TRUE`, retry an `"unknown"` result once in exact mode with
+  `tol_prune = 1e-11`.
+
+- escalate_nodes, escalate_time:
+
+  Budget (nodes, seconds) of the escalated run.
+
+## Value
+
+A list with
+
+- `status`: `"feasible"`, `"infeasible"` or `"unknown"`;
+
+- `feasible`: `TRUE`, `FALSE` or `NA`;
+
+- `delta`: the argument;
+
+- `certificate`, `stage`, `margin`, `alpha`, `beta`, `verification`,
+  `distance_lb`, `budget`: as in
+  [`uc_membership_check()`](https://sachsmc.github.io/ucdag/reference/uc_membership_check.md)
+  (`certificate` may also be `"evans"` with stage `"evans_ate_bounds"`
+  when `delta` is outside the Evans ATE interval);
+
+- `ate_witness`: the ATE of the witness, or `NA`.
+
+## Details
+
+The stages parallel
+[`uc_membership_check()`](https://sachsmc.github.io/ucdag/reference/uc_membership_check.md):
+closed-form certificates and the Evans 4.2 interval for the ATE (when
+allowed for the mode), a heuristic witness search with \\P(Y(1) = 0) =
+P(Y(0) = 0) - \delta\\ imposed (Lean:
+`inUCModelATE_iff_4d_t_eliminated`), and then, if `certify = TRUE`,
+[`uc_certify()`](https://sachsmc.github.io/ucdag/reference/uc_certify.md)
+restricted to realizations with ATE `delta`, with the same escalation to
+exact arithmetic. A witness must have ATE within `tol_member` of
+`delta`. `"infeasible"` from the branch-and-bound carries the same
+guarantee as `"non_member"` in
+[`uc_certify()`](https://sachsmc.github.io/ucdag/reference/uc_certify.md):
+rigorous with certificate `"bnb_exact"`, floating-point with `"bnb"`.
+
+## See also
+
+[`uc_ate_bounds()`](https://sachsmc.github.io/ucdag/reference/uc_ate_bounds.md),
+[`uc_ate_gap_certify()`](https://sachsmc.github.io/ucdag/reference/uc_ate_gap_certify.md)
+
+## Examples
+
+``` r
+p4545 <- uc_dist(0, 0, 0.45, 0.05, 0.05, 0.45, 0, 0)
+uc_ate_feasible(p4545, 0)$status
+#> [1] "feasible"
+uc_ate_feasible(p4545, -0.4)[c("status", "certificate")]
+#> $status
+#> [1] "infeasible"
+#> 
+#> $certificate
+#> [1] "bnb"
+#> 
+```

@@ -5,3 +5,5 @@
 .Rproj.user
 *.olean
 r-pkg/vignettes/*.html
+.claude/*
+r-pkg/*.Rproj
