@@ -15,16 +15,19 @@
 #' \eqn{p}: each pair of response types is assigned to \eqn{X = 0} or \eqn{X = 1},
 #' and the assignment reproduces \eqn{p}. By Hall's theorem (max-flow/min-cut),
 #' this transport exists if and only if \eqn{(\alpha, \beta)} satisfies 256
-#' bilinear cut inequalities, of which 204 are facets ([uc_build_cuts()]). Both
-#' equivalences are proved in Lean 4 in the `lean/` directory of the source
-#' repository.
+#' bilinear cut inequalities. Both equivalences (to response-type products and
+#' to all 256 cuts) are proved in Lean 4 in the `lean/` directory of the source
+#' repository; the further reduction from 256 cuts to 204 facets is computed in
+#' R via exact rational facet enumeration (\pkg{rcdd}, see [uc_build_cuts()]).
 #'
 #' The remaining question, whether some \eqn{(\alpha, \beta)} satisfies the
 #' cuts, is non-convex. [uc_certify()] answers it by spatial branch-and-bound
 #' with McCormick relaxations of \eqn{\alpha \beta^\top}: it returns either a
 #' verified witness or a lower bound on the L1 distance from \eqn{p} to the
-#' model. With `exact = TRUE` every pruning step is verified in rational
-#' arithmetic (\pkg{gmp}, \pkg{rcdd}).
+#' model. With `exact = TRUE` every pruning step (above `tol_prune`) is verified
+#' in exact rational arithmetic (\pkg{gmp}, \pkg{rcdd}), certifying
+#' non-membership rigorously, while membership is witnessed in floating point to
+#' within `tol_member`.
 #'
 #' @section Main functions:
 #' * Distributions: [uc_dist()], [uc_dist_from_array()], [uc_idx()],

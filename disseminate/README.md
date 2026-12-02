@@ -1,0 +1,27 @@
+# The unrelated confounding model
+
+This folder is for materials for dissemination of this work to the public, such as presentations and manuscripts. Here is an overview of the content to be disseminated: 
+
+1. Intro: what is the UC model and how can we characterize its observable margin and causal effects?
+2. Why is it challenging? I.e., nonconvex and nonlinear. 
+3. What did we do? 
+  - Initial attempt (`uc-dag-v1`, with Claude Opus 5.5) explored parametric elimination, unions of polytopes, and ATE comparisons, and concluded that a quantifier-free closed-form characterization / global ATE formula is out of reach (this remains true in `uc-dag-hermes`; see `lean/UCConstraints/Scope.lean` and `README.md`).
+  - In `uc-dag-hermes` (with help from Gemini 4 Hydrogen), we instead formalized the exact existentially quantified equivalences in Lean 4 (response-type bilinear reduction, all 256 Hall cuts, interventional–coupling reparameterization, and exact `t`-elimination), computed the 204-facet / 24-orbit / 104-decoupled cut structure in R (`rcdd`), and built a certified per-dataset branch-and-bound solver (`ucbinary`) for membership and ATE bounds.
+  - Went through several rounds of independent review, Opus 5.5, Gemini 4 Neon, and Gemini 4 Hydrogen. 
+  - Manual review and attempt at understanding the results
+4. Results
+  - The bilinear factorization relating the joint distribution to the latent distributions (proved in Lean 4: `inUCModel_iff_inUCBilinear`). 
+  - The reduction using Hall's marriage theorem aka min cut max flow. This states that the model is equivalent to all 256 bilinear cut inequalities (proved in Lean 4: `binary_UC_iff_cuts`). 
+  - Interventional reparameterization in terms of the 4 marginal causal effects and their couplings (proved in Lean 4: `alphaOf_mem_iff`, `betaOf_mem_iff`). 
+  - Elimination of one of the couplings algebraically (`t`-elimination proved in Lean 4: `binary_UC_iff_5d_t_eliminated`; `s`-elimination computed in R).
+  - Symmetries and orbits defined by label swapping operations (24 symmetry orbits, computed in R with `rcdd`).
+  - Reduction of the cut inequalities: 256 cuts to 204 minimal facets and 104 decoupled cuts across 9 orbits (computed in R with `rcdd`, not formalized in Lean).
+  - Deciding membership via spatial branch-and-bound: with `exact = TRUE`, `non_member` is certified rigorously in exact rational arithmetic (for boxes above floating-point `tol_prune`), while `member` is always decided in floating point by witnessing a realization within L1 tolerance `tol_member` (default `1e-10`). 
+  - Some cuts yield symbolic constraints: e.g. Evans' relaxation, the anti-diagonal cross-ratio law, and `uc_k159_poly`. 
+  - Bounds on the ATE. 
+  - Relation to the Manski and Balke-Pearl bounds (note: the Manski $\supseteq$ UC $\supseteq$ IV nesting theorem and the exact Balke-Pearl counterexample under UC currently reside in `../uc-dag-v1/` and need to be ported to `uc-dag-hermes`). 
+  - Applications in epidemiology: proxy of an IV easier to find than an IV or complete mediator. Covariate averaging bounds. 
+  - Future directions: beyond binary, additional proxies, other nonlinear scenarios. 
+  
+  
+  

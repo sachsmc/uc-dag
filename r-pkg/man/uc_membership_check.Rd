@@ -48,8 +48,15 @@ orbit 1) is still applied when allowed, but not the cross-ratio or
 witness; if \code{FALSE}, report \code{"unknown"} instead.}
 
 \item{exact}{If \code{TRUE}, skip the floating-point closed-form certificates and
-run \code{\link[=uc_certify]{uc_certify()}} in exact rational arithmetic. A \link[gmp:bigrational]{gmp::bigq} \code{p} is
-certified as given.}
+verify every branch-and-bound pruning bound in \code{\link[=uc_certify]{uc_certify()}} in exact
+rational arithmetic (for boxes whose floating-point LP bound exceeds
+\code{tol_prune}), making refutation (\code{"non_member"} / \code{"fails"} /
+\code{"infeasible"}) a rigorous proof for the exact rational \code{p} (a
+\link[gmp:bigrational]{gmp::bigq} \code{p} is used as given). Positive verdicts (\code{"member"} /
+\code{"passes"} / \code{"feasible"}) are still witnessed in floating point to within
+L1 tolerance \code{tol_member} (default \code{1e-10}), so a non-UC distribution
+within \code{tol_member} of the model can still return a positive verdict under
+\code{exact = TRUE}.}
 
 \item{max_nodes, time_limit}{Budget for \code{\link[=uc_certify]{uc_certify()}}.}
 
@@ -116,11 +123,12 @@ A failed heuristic search is never reported as non-membership: with
 
 \strong{What the statuses mean.} \code{"member"} means an explicit realization was
 found whose distribution is within L1 distance \code{tol_member} (default
-\code{1e-10}) of \code{p}, checked in floating point. \code{"non_member"} means the
-branch-and-bound discarded every box (or a closed-form certificate failed);
-\code{distance_lb} then bounds the L1 distance from \code{p} to the model from below.
-The certificate field says how reliable this is: \code{"bnb_exact"} is a proof in
-rational arithmetic; \code{"bnb"}, \code{"evans"}, \code{"cross_ratio"} and \code{"k159"} are
+\code{1e-10}) of \code{p}, checked in floating point (even when \code{exact = TRUE}).
+\code{"non_member"} means the branch-and-bound discarded every box (or a
+closed-form certificate failed); \code{distance_lb} then bounds the L1 distance
+from \code{p} to the model from below. The certificate field says how reliable
+this is: \code{"bnb_exact"} is a proof of non-membership in exact rational
+arithmetic; \code{"bnb"}, \code{"evans"}, \code{"cross_ratio"} and \code{"k159"} are
 floating-point computations (reliable up to LP and rounding error).
 
 \strong{Relaxations.} The relaxation modes decide feasibility of a subset of the

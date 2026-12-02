@@ -4,11 +4,11 @@ Certified membership and causal bounds for the binary **unrelated confounding (U
 
 The UC graph (Evans 2012, arXiv:1209.2978, Figure 3) has binary observed variables $(X, Y, Z)$, edges $X \to Y$ and $X \to Z$, and two *independent* latent confounders: $U_1$ of $X$ and $Z$, $U_2$ of $X$ and $Y$. `ucbinary` decides whether a distribution of $(X, Y, Z)$ is compatible with this graph, and bounds the average treatment effect $P(Y(1) = 1) - P(Y(0) = 1)$ over all compatible models. Every answer comes with a certificate:
 
-* **member**: an explicit realization (response-type distributions and treatment assignment) reproducing $p$ to within L1 distance $10^{-10}$;
-* **non_member**: a lower bound on the L1 distance from $p$ to the model, from a spatial branch-and-bound over McCormick relaxations, optionally with every bound verified in exact rational arithmetic (`exact = TRUE`);
+* **member**: an explicit realization (response-type distributions and treatment assignment) reproducing $p$ to within L1 distance `tol_member` ($10^{-10}$), checked in floating point (even when `exact = TRUE`);
+* **non_member**: a lower bound on the L1 distance from $p$ to the model, from a spatial branch-and-bound over McCormick relaxations, optionally with every pruning bound verified in exact rational arithmetic (`exact = TRUE`, certifying non-membership rigorously above `tol_prune`);
 * **unknown**: the search budget ran out (never reported as non-membership).
 
-The reduction behind the solver (UC models ⇔ products of response-type distributions ⇔ 204 bilinear Hall cut inequalities) is proved in Lean 4 in [`../lean/`](../lean).
+The reduction behind the solver (UC models ⇔ products of response-type distributions ⇔ all 256 bilinear Hall cut inequalities) is proved in Lean 4 in [`../lean/`](../lean); the reduction from 256 cuts to 204 facets in 24 symmetry orbits is computed in R via exact rational facet enumeration (`rcdd`).
 
 ## Installation
 

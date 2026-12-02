@@ -48,8 +48,15 @@ orbit 1) is still applied when allowed, but not the cross-ratio or
 witness; if \code{FALSE}, report \code{"unknown"} instead.}
 
 \item{exact}{If \code{TRUE}, skip the floating-point closed-form certificates and
-run \code{\link[=uc_certify]{uc_certify()}} in exact rational arithmetic. A \link[gmp:bigrational]{gmp::bigq} \code{p} is
-certified as given.}
+verify every branch-and-bound pruning bound in \code{\link[=uc_certify]{uc_certify()}} in exact
+rational arithmetic (for boxes whose floating-point LP bound exceeds
+\code{tol_prune}), making refutation (\code{"non_member"} / \code{"fails"} /
+\code{"infeasible"}) a rigorous proof for the exact rational \code{p} (a
+\link[gmp:bigrational]{gmp::bigq} \code{p} is used as given). Positive verdicts (\code{"member"} /
+\code{"passes"} / \code{"feasible"}) are still witnessed in floating point to within
+L1 tolerance \code{tol_member} (default \code{1e-10}), so a non-UC distribution
+within \code{tol_member} of the model can still return a positive verdict under
+\code{exact = TRUE}.}
 
 \item{max_nodes, time_limit}{Budget for \code{\link[=uc_certify]{uc_certify()}}.}
 

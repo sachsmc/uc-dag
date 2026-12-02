@@ -46,7 +46,7 @@ The proofs are `sorry`-free and use only the standard axioms (`[propext, Classic
   - `non_member`, with a lower bound on the L1 distance to the model;
   - `unknown`, when the budget runs out.
 
-  It runs in floating point by default. With `exact = TRUE`, non-membership is proved in rational arithmetic.
+  It runs in floating point by default. With `exact = TRUE`, non-membership is proved in exact rational arithmetic (for boxes above `tol_prune`), while membership is still witnessed in floating point within L1 tolerance `tol_member` (default `1e-10`).
 - `uc_membership_check()`: the user-facing check. It runs the certificates, then a heuristic witness search, then `uc_certify()`. If the result is `unknown`, it retries once in exact mode.
 - ATE: `uc_evans_ate_bounds()`, `uc_ate_feasible()`, `uc_ate_bracket()`, `uc_ate_gap_certify()` and `uc_ate_bounds()`. Together they give inner and outer bounds plus certified gaps.
 - Vignettes:
@@ -55,7 +55,7 @@ The proofs are `sorry`-free and use only the standard axioms (`[propext, Classic
 - `inst/scripts/certify_benchmarks.R`: recomputes the benchmark cache (about an hour).
 - `exploratory/`: the historical exploratory scripts (`01`–`47`). They are not part of the package, and their membership and coverage conclusions are superseded (see `exploratory/EXPLORATORY.md`).
 
-Specificity, meaning how often true UC distributions are rejected, is measured on five test sets in the characterization vignette (§4.4, §5.3). The certified procedure never reports `non_member` for a true UC distribution. The heuristic search alone misses some boundary and face cases.
+Specificity, meaning how often true UC distributions are rejected, is measured on five test sets (917 distributions in total) in the characterization vignette (§4.4, §5.3). On all five test sets (917 distributions), the certified procedure never reports `non_member` for a true UC distribution (default mode uses floating-point LP bounds; in `exact = TRUE` mode, non-membership is proved in exact rational arithmetic for the exact rational distribution). The heuristic search alone misses some boundary and face cases.
 
 ## Quick Verification
 
