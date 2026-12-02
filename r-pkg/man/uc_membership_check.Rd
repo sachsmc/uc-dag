@@ -41,8 +41,8 @@ search.}
 \item{cut_rows}{Rows of \code{\link[=uc_build_cuts]{uc_build_cuts()}} for \code{mode = "custom"}.}
 
 \item{pure}{If \code{TRUE}, use only the cuts themselves: Evans 4.2 (which is
-orbit 1) is still applied when allowed, but not the cross-ratio or
-\code{uc_k159_poly} certificates.}
+orbit 1) is still applied when allowed, but not \code{uc_k159_poly}, the
+cross-ratio law, or the Sihag--Patra--Pan witness (\code{\link[=uc_spp_witness_check]{uc_spp_witness_check()}}).}
 
 \item{certify}{If \code{TRUE}, run \code{\link[=uc_certify]{uc_certify()}} when the heuristic finds no
 witness; if \code{FALSE}, report \code{"unknown"} instead.}
@@ -78,9 +78,10 @@ A list with
 \code{"passes"}, \code{"fails"} or \code{"unknown"} for relaxations;
 \item \code{in_uc} (full mode only): \code{TRUE}, \code{FALSE} or \code{NA};
 \item \code{certificate}: \code{"witness"}, \code{"bnb"}, \code{"bnb_exact"}, \code{"evans"},
-\code{"cross_ratio"}, \code{"k159"}, or \code{NA} when unknown;
+\code{"k159"}, \code{"cross_ratio"}, \code{"spp_w"}, or \code{NA} when unknown;
 \item \code{stage}: a label of the deciding stage, such as \code{"witness:full"},
-\code{"bnb_exact:full"}, \code{"evans_4.2"}, \code{"uc_k159_poly:<symmetry>"} or
+\code{"bnb_exact:full"}, \code{"evans_4.2"}, \code{"uc_k159_poly:<symmetry>"},
+\code{"antidiag_cross_ratio:<symmetry>"}, \code{"spp_witness:<symmetry>"}, or
 \code{"heuristic_only:full"};
 \item \code{margin}: the best merit of the heuristic search (non-negative when it
 found a point satisfying the cuts);
@@ -103,9 +104,9 @@ The check runs in three stages and stops at the first that settles the
 question:
 \enumerate{
 \item \strong{Closed-form certificates} (\code{\link[=uc_evans_bounds]{uc_evans_bounds()}},
-\code{\link[=uc_antidiag_cross_ratio_check]{uc_antidiag_cross_ratio_check()}}, \code{\link[=uc_k159_poly_check]{uc_k159_poly_check()}}), each used only
-when \code{\link[=uc_certificate_allowed]{uc_certificate_allowed()}} permits it for the mode. Skipped when
-\code{exact = TRUE}.
+\code{\link[=uc_k159_poly_check]{uc_k159_poly_check()}}, \code{\link[=uc_antidiag_cross_ratio_check]{uc_antidiag_cross_ratio_check()}},
+\code{\link[=uc_spp_witness_check]{uc_spp_witness_check()}}), each used only when \code{\link[=uc_certificate_allowed]{uc_certificate_allowed()}}
+permits it for the mode. Skipped when \code{exact = TRUE}.
 \item \strong{Heuristic witness search}: Nelder-Mead over the interventional
 marginals in the Evans box, with \eqn{(s, t)} eliminated by
 \code{\link[=uc_exact_st_check]{uc_exact_st_check()}}, followed by alternating LPs. A candidate is
@@ -128,7 +129,7 @@ found whose distribution is within L1 distance \code{tol_member} (default
 closed-form certificate failed); \code{distance_lb} then bounds the L1 distance
 from \code{p} to the model from below. The certificate field says how reliable
 this is: \code{"bnb_exact"} is a proof of non-membership in exact rational
-arithmetic; \code{"bnb"}, \code{"evans"}, \code{"cross_ratio"} and \code{"k159"} are
+arithmetic; \code{"bnb"}, \code{"evans"}, \code{"k159"}, \code{"cross_ratio"} and \code{"spp_w"} are
 floating-point computations (reliable up to LP and rounding error).
 
 \strong{Relaxations.} The relaxation modes decide feasibility of a subset of the
@@ -159,6 +160,10 @@ uc_membership_check(p4050, mode = "evans_only")$status
 Evans, R. J. (2012). Graphical methods for inequality constraints in
 marginalized DAGs. \emph{IEEE International Workshop on Machine Learning for
 Signal Processing}. \doi{10.48550/arXiv.1209.2978}
+
+Sihag, S., Patra, P., and Pan, A. K. (2026). Full characterization of
+classicality in minimal no-input causal network: A noise-robust witness.
+\doi{10.48550/arXiv.2612.00261}
 }
 \seealso{
 \code{\link[=uc_certify]{uc_certify()}} for the solver, \code{\link[=uc_ate_bounds]{uc_ate_bounds()}} for causal

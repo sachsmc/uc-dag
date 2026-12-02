@@ -187,7 +187,7 @@ r$budget[c("nodes", "lps", "seconds")]
 
 `uc_membership_check()` runs three stages and stops at the first that settles the question:
 
-1. **Closed-form certificates**: Evans 4.2 (`uc_evans_bounds()`), the cross-ratio law (`uc_antidiag_cross_ratio_check()`) and the polynomial inequality `uc_k159_poly` (`uc_k159_poly_check()`). They can only refute membership.
+1. **Closed-form certificates**: Evans 4.2 (`uc_evans_bounds()`), the polynomial inequality `uc_k159_poly` (`uc_k159_poly_check()`), the cross-ratio law (`uc_antidiag_cross_ratio_check()`), and the Sihag–Patra–Pan witness (`uc_spp_witness_check()`). They can only refute membership.
 2. **Heuristic witness search**: a fast local search for $(\alpha, \beta)$. A candidate counts only if an explicit transport plan reproduces $p$ to within L1 distance $10^{-10}$, recomputed after the fact. A failed search proves nothing.
 3. **Spatial branch-and-bound** (`uc_certify()`): the space of $(\alpha, \beta)$ is split into boxes. On each box, a linear program bounds the smallest possible L1 distance between $p$ and a distribution that the box can produce (McCormick envelopes replace $\alpha_i \beta_j$ by its convex hull on the box). Boxes whose bound is positive are discarded; the others are split further until a witness turns up or no box is left.
 
@@ -197,7 +197,7 @@ r$budget[c("nodes", "lps", "seconds")]
 |---|---|
 | `status` | `"member"`, `"non_member"` or `"unknown"` (budget exhausted) |
 | `in_uc` | the same as `TRUE` / `FALSE` / `NA` |
-| `certificate` | `"witness"`, `"bnb"`, `"bnb_exact"`, `"evans"`, `"cross_ratio"`, `"k159"`, or `NA` |
+| `certificate` | `"witness"`, `"bnb"`, `"bnb_exact"`, `"evans"`, `"k159"`, `"cross_ratio"`, `"spp_w"`, or `NA` |
 | `stage` | which stage decided, for example `"witness:full"` |
 | `alpha`, `beta`, `verification` | the witness and its check by `uc_verify_witness()` (members) |
 | `distance_lb` | lower bound on the L1 distance from $p$ to the model (branch-and-bound non-members) |
@@ -327,3 +327,5 @@ Evans, R. J. (2012). Graphical methods for inequality constraints in marginalize
 McCormick, G. P. (1976). Computability of global solutions to factorable nonconvex programs: Part I. Convex underestimating problems. *Mathematical Programming*, 10, 147–175.
 
 Neumaier, A. and Shcherbina, O. (2004). Safe bounds in linear and mixed-integer linear programming. *Mathematical Programming*, 99, 283–296.
+
+Sihag, S., Patra, P. and Pan, A. K. (2026). Full characterization of classicality in minimal no-input causal network: A noise-robust witness. arXiv:2612.00261.

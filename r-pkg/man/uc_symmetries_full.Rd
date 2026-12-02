@@ -48,5 +48,5 @@ p[order(g[[2]]$pp)]
 }
 \seealso{
 \code{\link[=uc_symmetries]{uc_symmetries()}}, \code{\link[=uc_build_cuts]{uc_build_cuts()}}, \code{\link[=uc_k159_poly_check]{uc_k159_poly_check()}},
-\code{\link[=uc_antidiag_cross_ratio_check]{uc_antidiag_cross_ratio_check()}}
+\code{\link[=uc_antidiag_cross_ratio_check]{uc_antidiag_cross_ratio_check()}}, \code{\link[=uc_spp_witness_check]{uc_spp_witness_check()}}
 }

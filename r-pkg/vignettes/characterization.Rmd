@@ -100,6 +100,7 @@ print(table(cuts$D0))
 | **Explicit `{Orbit 1, Orbit 7}` Polynomial** | Orbits `{1, 7}` (`5` cuts; exploratory IIS) | `uc_k159_poly` | Eliminates all $6$ latent variables from five cuts without square roots: $p_{000} p_{110} \le U_{141} U_{143}$ in an explicit polynomial regime. |
 | **Incompleteness of `{Orbit 1, Orbit 24}`** | Witness `pK159` | `orbit24_incomplete_for_UC` | One pair $(\alpha, \beta)$ satisfies all 8 Orbit-1 and both Orbit-24 cuts for $p_{K159}$, yet $p_{K159}$ is not UC (refuted by `uc_k159_poly`). |
 | **Singleton & `d175` `{1, 15, 17}` Cuts** | Orbits `14`, `{1, 15, 17}` | `uc_singleton_cut`, `uc_d175_cuts` | All $16$ singleton $1\times 1$ bilinear cuts, and a $6$-cut `{1, 15, 17}` system (exploratory IIS candidate for `d175`), as necessary conditions. |
+| **Sihag–Patra–Pan Witness ($W \ge 0$)** | Full UC model (`64` relabelings) | — (Sihag, Patra & Pan 2026, Thm. 1) | Closed-form nonlinear inequality $W = 2M(R + D - 2p_{101} - 2m) + G^2 \ge 0$ across all $64$ symmetries (`uc_spp_witness_check()`, certificate `"spp_w"`, floating-point); derived from the full model, so permitted only in `full` mode by `uc_certificate_allowed()`. |
 
 ## 4. Geometric Projections & Visualizations
 
@@ -679,3 +680,4 @@ knitr::kable(tbl_iv, caption = "ATE bounds across nested models: Manski >= Evans
 - Evans, R. J. (2012). Graphical methods for inequality constraints in marginalized DAGs. *IEEE International Workshop on Machine Learning for Signal Processing*; arXiv:1209.2978.
 - Manski, C. F. (1990). Nonparametric bounds on treatment effects. *American Economic Review*, 80(2), 319–323.
 - Pearl, J. (1995). On the testability of causal models with latent and instrumental variables. *Proceedings of the 11th Conference on Uncertainty in Artificial Intelligence (UAI)*, 435–443.
+- Sihag, S., Patra, P. and Pan, A. K. (2026). Full characterization of classicality in minimal no-input causal network: A noise-robust witness. arXiv:2612.00261.

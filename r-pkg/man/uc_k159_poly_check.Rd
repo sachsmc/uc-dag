@@ -38,6 +38,6 @@ uc_evans_bounds(p_k159)$ok   # passes Evans 4.2 ...
 uc_k159_poly_check(p_k159)   # ... but is refuted here
 }
 \seealso{
-\code{\link[=uc_antidiag_cross_ratio_check]{uc_antidiag_cross_ratio_check()}}, \code{\link[=uc_certificate_allowed]{uc_certificate_allowed()}},
-\code{\link[=uc_symmetries_full]{uc_symmetries_full()}}
+\code{\link[=uc_antidiag_cross_ratio_check]{uc_antidiag_cross_ratio_check()}}, \code{\link[=uc_spp_witness_check]{uc_spp_witness_check()}},
+\code{\link[=uc_certificate_allowed]{uc_certificate_allowed()}}, \code{\link[=uc_symmetries_full]{uc_symmetries_full()}}
 }

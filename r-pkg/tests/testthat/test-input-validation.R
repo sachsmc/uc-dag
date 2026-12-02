@@ -45,6 +45,7 @@ test_that("p validation rejects malformed distributions across exported function
     expect_error(uc_evans_ate_bounds(bp))
     expect_error(uc_k159_poly_check(bp))
     expect_error(uc_antidiag_cross_ratio_check(bp))
+    expect_error(uc_spp_witness_check(bp))
     expect_error(uc_membership_check(bp))
     expect_error(uc_certify(bp))
     expect_error(uc_exact_st_check(bp, 0.5, 0.5, 0.5, 0.5))
@@ -76,9 +77,10 @@ test_that("p validation rejects malformed distributions across exported function
   p_eps <- c(-1e-15, 1 + 1e-15, 0, 0, 0, 0, 0, 0)
   expect_true(uc_evans_bounds(p_eps)$ok)
 
-  # Valid gmp::bigq is accepted by Evans and ATE gap certification
+  # Valid gmp::bigq is accepted by Evans, SPP witness, and ATE gap certification
   q_4545 <- gmp::as.bigq(c("0", "0", "9/20", "1/20", "1/20", "9/20", "0", "0"))
   expect_true(uc_evans_bounds(q_4545)$ok)
+  expect_true(uc_spp_witness_check(q_4545)$ok)
   expect_equal(uc_ate_gap_certify(q_4545, -0.6, -0.2)$status, "gap")
 
   # Scalar argument checks in ATE helpers

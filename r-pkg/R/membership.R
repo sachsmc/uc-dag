@@ -46,9 +46,9 @@
 #' The check runs in three stages and stops at the first that settles the
 #' question:
 #' 1. **Closed-form certificates** ([uc_evans_bounds()],
-#'    [uc_antidiag_cross_ratio_check()], [uc_k159_poly_check()]), each used only
-#'    when [uc_certificate_allowed()] permits it for the mode. Skipped when
-#'    `exact = TRUE`.
+#'    [uc_k159_poly_check()], [uc_antidiag_cross_ratio_check()],
+#'    [uc_spp_witness_check()]), each used only when [uc_certificate_allowed()]
+#'    permits it for the mode. Skipped when `exact = TRUE`.
 #' 2. **Heuristic witness search**: Nelder-Mead over the interventional
 #'    marginals in the Evans box, with \eqn{(s, t)} eliminated by
 #'    [uc_exact_st_check()], followed by alternating LPs. A candidate is
@@ -70,7 +70,7 @@
 #' closed-form certificate failed); `distance_lb` then bounds the L1 distance
 #' from `p` to the model from below. The certificate field says how reliable
 #' this is: `"bnb_exact"` is a proof of non-membership in exact rational
-#' arithmetic; `"bnb"`, `"evans"`, `"cross_ratio"` and `"k159"` are
+#' arithmetic; `"bnb"`, `"evans"`, `"k159"`, `"cross_ratio"` and `"spp_w"` are
 #' floating-point computations (reliable up to LP and rounding error).
 #'
 #' **Relaxations.** The relaxation modes decide feasibility of a subset of the
@@ -93,8 +93,8 @@
 #' @param seed Random seed for the restarts.
 #' @param cut_rows Rows of [uc_build_cuts()] for `mode = "custom"`.
 #' @param pure If `TRUE`, use only the cuts themselves: Evans 4.2 (which is
-#'   orbit 1) is still applied when allowed, but not the cross-ratio or
-#'   `uc_k159_poly` certificates.
+#'   orbit 1) is still applied when allowed, but not `uc_k159_poly`, the
+#'   cross-ratio law, or the Sihag--Patra--Pan witness ([uc_spp_witness_check()]).
 #' @param certify If `TRUE`, run [uc_certify()] when the heuristic finds no
 #'   witness; if `FALSE`, report `"unknown"` instead.
 #' @param exact If `TRUE`, skip the floating-point closed-form certificates and
@@ -118,9 +118,10 @@
 #'     `"passes"`, `"fails"` or `"unknown"` for relaxations;
 #'   * `in_uc` (full mode only): `TRUE`, `FALSE` or `NA`;
 #'   * `certificate`: `"witness"`, `"bnb"`, `"bnb_exact"`, `"evans"`,
-#'     `"cross_ratio"`, `"k159"`, or `NA` when unknown;
+#'     `"k159"`, `"cross_ratio"`, `"spp_w"`, or `NA` when unknown;
 #'   * `stage`: a label of the deciding stage, such as `"witness:full"`,
-#'     `"bnb_exact:full"`, `"evans_4.2"`, `"uc_k159_poly:<symmetry>"` or
+#'     `"bnb_exact:full"`, `"evans_4.2"`, `"uc_k159_poly:<symmetry>"`,
+#'     `"antidiag_cross_ratio:<symmetry>"`, `"spp_witness:<symmetry>"`, or
 #'     `"heuristic_only:full"`;
 #'   * `margin`: the best merit of the heuristic search (non-negative when it
 #'     found a point satisfying the cuts);
@@ -135,6 +136,10 @@
 #' Evans, R. J. (2012). Graphical methods for inequality constraints in
 #' marginalized DAGs. *IEEE International Workshop on Machine Learning for
 #' Signal Processing*. \doi{10.48550/arXiv.1209.2978}
+#'
+#' Sihag, S., Patra, P., and Pan, A. K. (2026). Full characterization of
+#' classicality in minimal no-input causal network: A noise-robust witness.
+#' \doi{10.48550/arXiv.2612.00261}
 #' @seealso [uc_certify()] for the solver, [uc_ate_bounds()] for causal
 #'   effects, `vignette("getting-started", package = "ucbinary")`
 #' @examples

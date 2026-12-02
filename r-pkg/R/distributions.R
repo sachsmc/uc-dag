@@ -215,7 +215,7 @@ uc_symmetries <- function() {
 #'     \eqn{X}-flip, per-arm \eqn{Y}- and \eqn{Z}-flips, and \eqn{Y \leftrightarrow Z}
 #'     swap.
 #' @seealso [uc_symmetries()], [uc_build_cuts()], [uc_k159_poly_check()],
-#'   [uc_antidiag_cross_ratio_check()]
+#'   [uc_antidiag_cross_ratio_check()], [uc_spp_witness_check()]
 #' @examples
 #' g <- uc_symmetries_full()
 #' length(g)

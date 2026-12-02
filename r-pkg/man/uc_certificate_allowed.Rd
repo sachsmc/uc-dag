@@ -7,7 +7,7 @@
 uc_certificate_allowed(cert, mode = c("full", "relaxation"), cut_rows = NULL)
 }
 \arguments{
-\item{cert}{One of \code{"evans"}, \code{"k159"}, \code{"cross_ratio"}.}
+\item{cert}{One of \code{"evans"}, \code{"k159"}, \code{"cross_ratio"}, \code{"spp_w"}.}
 
 \item{mode}{\code{"full"} (the UC model) or \code{"relaxation"}.}
 
@@ -18,21 +18,23 @@ full mode.}
 \code{TRUE} or \code{FALSE}. An error is raised for an unknown \code{cert}.
 }
 \description{
-The closed-form checks are consequences of particular cuts. When deciding a
-relaxation (a subset of the 204 cuts), a closed-form check may only be used
-to refute \eqn{p} if the cuts it relies on are present.
+The closed-form checks are consequences of particular cuts or of the full
+model. When deciding a relaxation (a subset of the 204 cuts), a closed-form
+check may only be used to refute \eqn{p} if the cuts it relies on are present.
 }
 \details{
 Evans 4.2 is exactly the 8 orbit-1 cuts; \code{uc_k159_poly} uses cuts from
 orbits 1 and 7 and their symmetric images (both orbits are closed under
-\code{\link[=uc_symmetries_full]{uc_symmetries_full()}}); the cross-ratio law is proved from the full
-bilinear model, so it is valid in full mode only. In full mode every
-certificate is allowed.
+\code{\link[=uc_symmetries_full]{uc_symmetries_full()}}); the cross-ratio law and the Sihag--Patra--Pan
+witness (\code{"spp_w"}, \code{\link[=uc_spp_witness_check]{uc_spp_witness_check()}}) are proved from the full model,
+not from a cut subset, so they are valid in full mode only. In full mode
+every certificate is allowed.
 }
 \examples{
 cuts <- uc_build_cuts()
 uc_certificate_allowed("k159", "relaxation", cuts$rows_decoupled_104)
 uc_certificate_allowed("cross_ratio", "relaxation", cuts$rows_relaxation_126)
+uc_certificate_allowed("spp_w", "relaxation", cuts$rows_relaxation_126)
 }
 \seealso{
 \code{\link[=uc_certify]{uc_certify()}}, \code{\link[=uc_membership_check]{uc_membership_check()}}

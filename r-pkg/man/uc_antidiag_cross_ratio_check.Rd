@@ -34,5 +34,6 @@ uc_antidiag_cross_ratio_check(uc_dist(0, 0, 0.45, 0.05, 0.05, 0.45, 0, 0))$ok
 uc_antidiag_cross_ratio_check(uc_dist(0, 0, 0.40, 0.05, 0.05, 0.50, 0, 0))$ok
 }
 \seealso{
-\code{\link[=uc_k159_poly_check]{uc_k159_poly_check()}}, \code{\link[=uc_symmetries_full]{uc_symmetries_full()}}
+\code{\link[=uc_k159_poly_check]{uc_k159_poly_check()}}, \code{\link[=uc_spp_witness_check]{uc_spp_witness_check()}},
+\code{\link[=uc_symmetries_full]{uc_symmetries_full()}}
 }

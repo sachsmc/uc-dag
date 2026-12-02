@@ -35,7 +35,8 @@
 #' * Membership: [uc_membership_check()] (recommended entry point) and the
 #'   underlying solver [uc_certify()].
 #' * Closed-form necessary conditions: [uc_evans_bounds()],
-#'   [uc_k159_poly_check()], [uc_antidiag_cross_ratio_check()].
+#'   [uc_k159_poly_check()], [uc_antidiag_cross_ratio_check()],
+#'   [uc_spp_witness_check()].
 #' * Cut structure: [uc_build_cuts()], [uc_symmetries()],
 #'   [uc_symmetries_full()], [uc_exact_st_check()], [uc_verify_witness()].
 #' * Average treatment effect: [uc_ate_bounds()], [uc_ate_bracket()],
@@ -68,6 +69,10 @@
 #'
 #' Neumaier, A. and Shcherbina, O. (2004). Safe bounds in linear and
 #' mixed-integer linear programming. *Mathematical Programming*, 99, 283--296.
+#'
+#' Sihag, S., Patra, P., and Pan, A. K. (2026). Full characterization of
+#' classicality in minimal no-input causal network: A noise-robust witness.
+#' \doi{10.48550/arXiv.2612.00261}
 #'
 #' @keywords internal
 #' @importFrom stats na.omit optim rexp rgamma rnorm runif

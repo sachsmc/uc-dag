@@ -83,7 +83,7 @@ uc_bench_slice_43 <- function() {
   pts$distance_lb <- vapply(r, function(z) if (is.null(z$distance_lb)) NA_real_ else z$distance_lb, numeric(1))
   # the original vignette classification (heuristic search only, no certification)
   pts$heuristic <- vapply(seq_len(nrow(pts)), function(k) {
-    if (!is.na(pts$certificate[k]) && pts$certificate[k] %in% c("evans", "k159", "cross_ratio")) return(pts$status[k])
+    if (!is.na(pts$certificate[k]) && pts$certificate[k] %in% c("evans", "k159", "cross_ratio", "spp_w")) return(pts$status[k])
     uc_membership_check(pts$p[[k]], n_restarts = heuristic_restarts, certify = FALSE)$status
   }, character(1))
   pts

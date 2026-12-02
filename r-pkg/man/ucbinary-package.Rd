@@ -45,7 +45,8 @@ within \code{tol_member}.
 \item Membership: \code{\link[=uc_membership_check]{uc_membership_check()}} (recommended entry point) and the
 underlying solver \code{\link[=uc_certify]{uc_certify()}}.
 \item Closed-form necessary conditions: \code{\link[=uc_evans_bounds]{uc_evans_bounds()}},
-\code{\link[=uc_k159_poly_check]{uc_k159_poly_check()}}, \code{\link[=uc_antidiag_cross_ratio_check]{uc_antidiag_cross_ratio_check()}}.
+\code{\link[=uc_k159_poly_check]{uc_k159_poly_check()}}, \code{\link[=uc_antidiag_cross_ratio_check]{uc_antidiag_cross_ratio_check()}},
+\code{\link[=uc_spp_witness_check]{uc_spp_witness_check()}}.
 \item Cut structure: \code{\link[=uc_build_cuts]{uc_build_cuts()}}, \code{\link[=uc_symmetries]{uc_symmetries()}},
 \code{\link[=uc_symmetries_full]{uc_symmetries_full()}}, \code{\link[=uc_exact_st_check]{uc_exact_st_check()}}, \code{\link[=uc_verify_witness]{uc_verify_witness()}}.
 \item Average treatment effect: \code{\link[=uc_ate_bounds]{uc_ate_bounds()}}, \code{\link[=uc_ate_bracket]{uc_ate_bracket()}},
@@ -82,6 +83,10 @@ nonconvex programs: Part I. Convex underestimating problems.
 
 Neumaier, A. and Shcherbina, O. (2004). Safe bounds in linear and
 mixed-integer linear programming. \emph{Mathematical Programming}, 99, 283--296.
+
+Sihag, S., Patra, P., and Pan, A. K. (2026). Full characterization of
+classicality in minimal no-input causal network: A noise-robust witness.
+\doi{10.48550/arXiv.2612.00261}
 }
 \seealso{
 Useful links:
