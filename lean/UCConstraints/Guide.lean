@@ -94,6 +94,10 @@ Everything else follows from this picture.
    `IV ⊂ UC ⊂ Merged (Manski)`, Pearl's instrumental inequalities and the Balke–Pearl
    bounds for IV, and a full-support distribution interior to the IV model where the
    Balke–Pearl interval excludes the true UC effect.
+9. **A closed-form witness** (`UCConstraints.BinaryCubeWitness`): the inequality of Sihag,
+   Patra and Pan (2026), a single closed-form necessary condition, `W ≥ 0`
+   (`uc_spp_witness_nonneg`), with the discriminant condition that makes it real
+   (`uc_spp_disc_nonneg`) and the point mass at `p₇ = 1` where the bound is attained.
 
 The chapter `UCConstraints.Scope` says what is proved in Lean and what is computed by the R
 code in `r-pkg/`. In short: Lean proves the exact reductions and the examples. The facet

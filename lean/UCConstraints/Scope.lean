@@ -33,6 +33,10 @@ whose remaining steps are carried out by the R code in `r-pkg/`.
     `p` (`inUCModelATE_iff_inUCBilinearATE`, `inUCModelATE_iff_4d_t_eliminated`), Evans's
     bounds on it (`inUCModelATE_implies_evans`), and the two-point identified set for `p4545`
     (`p4545_ate_iff`, `uc_ate_strictly_tighter_than_evans`).
+  * The closed-form witness of Sihag, Patra and Pan (2026, arXiv:2612.00261) for the binary
+    cube: the discriminant of their Lemma 1 is nonnegative (`uc_spp_disc_nonneg`), their
+    Theorem 1 holds, `0 ≤ W` for every UC distribution (`uc_spp_witness_nonneg`), and the
+    bound is attained at the point mass `p₇ = 1` (`sppW_pointMass`).
   * Relation to the Manski (merged) and binary IV (Balke–Pearl) models: the nesting
     `IV ⊂ UC ⊂ Merged` (`inIVModelATE_implies_inUCModelATE`,
     `inUCModelATE_implies_inMergedModelATE`, `inMergedModelATE_iff_manskiBounds`,

@@ -28,6 +28,7 @@ The proofs are `sorry`-free and use only the standard axioms (`[propext, Classic
 6. `BinaryCubeElimination.lean`: Fourier–Motzkin elimination in one variable, `binary_UC_iff_5d_t_eliminated`, `uc_singleton_cut` and `uc_orbit1_orbit7_4d_necessary`.
 7. `BinaryCubeATE.lean`: the ATE reduction `inUCModelATE_iff_4d_t_eliminated`, the disconnected identified set for `p4545` (`p4545_ate_iff`), and strict tightness over Evans 4.2 (`uc_ate_strictly_tighter_than_evans`).
 8. `ManskiIVComparison.lean`: the strict nesting `IV ⊂ UC ⊂ Merged (Manski)`, sharpness of Manski's bounds (`inMergedModelATE_iff_manskiBounds`), Pearl's instrumental inequalities and all 16 Balke–Pearl bounds under IV (`inIVModel_implies_pearlIV`, `inIVModelATE_implies_balkePearl`), and the full-support counterexample `pStar` showing Balke–Pearl is invalid under UC (`pStar_inIVModelATE_iff`, `pStar_inUCModelATE_iff`, `balkePearl_invalid_under_UC`).
+9. `BinaryCubeWitness.lean`: the closed-form witness of Sihag, Patra and Pan (2026, arXiv:2612.00261). Their Lemma 1, that the discriminant `R² − 4 p₅ p₈` of the witness is nonnegative (`uc_spp_disc_nonneg`), and their Theorem 1, that every binary UC distribution satisfies `W ≥ 0` (`uc_spp_witness_nonneg`). The bound is attained at the point mass `p₇ = 1` (`sppW_pointMass`).
 
 `UCConstraints/Scope.lean` records what is proved and what is computed in R. To build the website, a Verso book plus a doc-gen4 API reference, run `lean/build-web.sh`. `.github/workflows/lean-site.yml` publishes the site to GitHub Pages.
 
