@@ -45,10 +45,10 @@ minor helper lemmas.
 
 Prose is checked against the signature. Never claim more than the Lean statement says.
 
-- Keep apart what Lean proves and what R computes. The facet reduction from 256 to 204
-  cuts, the 24 orbits, the separation of the 104 decoupled cuts, the elimination of `s`
-  and the final search over `(a₀, a₁, b₀, b₁)` are computed in R. Say so whenever they come
-  up, and point to `UCConstraints.Scope`.
+- Keep apart what Lean proves and what R computes. The facet reduction from 256 to 204 cuts,
+  the 24 orbits and the 12 classes of the full order-64 relabeling group, the separation of
+  the 104 decoupled cuts, the elimination of `s` and the final search over `(a₀, a₁, b₀, b₁)`
+  are computed in R. Say so whenever they come up, and point to `UCConstraints.Scope`.
 - Cut and orbit numbers (`cut 141`, `Orbit 7`) are the R package's (`uc_build_cuts()` in
   `r-pkg/R/cuts.R`). Every Lean statement names its cut by `U₀` and `U₁`.
 - A result for one pair `(α, β)` is not a result for all pairs. A necessary condition is not

@@ -14,8 +14,8 @@ This folder is for materials for dissemination of this work to the public, such 
   - The reduction using Hall's marriage theorem aka min cut max flow. This states that the model is equivalent to all 256 bilinear cut inequalities (proved in Lean 4: `binary_UC_iff_cuts`). 
   - Interventional reparameterization in terms of the 4 marginal causal effects and their couplings (proved in Lean 4: `alphaOf_mem_iff`, `betaOf_mem_iff`). 
   - Elimination of one of the couplings algebraically (`t`-elimination proved in Lean 4: `binary_UC_iff_5d_t_eliminated`; `s`-elimination computed in R).
-  - Symmetries and orbits defined by label swapping operations (24 symmetry orbits, computed in R with `rcdd`).
-  - Reduction of the cut inequalities: 256 cuts to 204 minimal facets and 104 decoupled cuts across 9 orbits (computed in R with `rcdd`, not formalized in Lean).
+  - Symmetries and orbits defined by label swapping operations (24 orbits under the order-16 group of global relabelings, 12 classes of the 204 facets under the full order-64 relabeling group, computed in R with `rcdd`).
+  - Reduction of the cut inequalities: 256 cuts to 204 minimal facets (32 trivial, 20 redundant) and 104 decoupled cuts across 9 orbits (a union of whole classes; computed in R with `rcdd`, not formalized in Lean).
   - Deciding membership via spatial branch-and-bound: with `exact = TRUE`, `non_member` is certified rigorously in exact rational arithmetic (for boxes above floating-point `tol_prune`), while `member` is always decided in floating point by witnessing a realization within L1 tolerance `tol_member` (default `1e-10`). 
   - Some cuts yield symbolic constraints: e.g. Evans' relaxation, the anti-diagonal cross-ratio law, and `uc_k159_poly`. 
   - Bounds on the ATE. 

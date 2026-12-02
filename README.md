@@ -32,7 +32,7 @@ The proofs are `sorry`-free and use only the standard axioms (`[propext, Classic
 `UCConstraints/Scope.lean` records what is proved and what is computed in R. To build the website, a Verso book plus a doc-gen4 API reference, run `lean/build-web.sh`. `.github/workflows/lean-site.yml` publishes the site to GitHub Pages.
 
 **Not formalized in Lean (computed in R):**
-- the reduction from 256 cuts to 204 facet cuts, and their 24 symmetry orbits (computed with `rcdd` in exact rational arithmetic and cross-checked by LP);
+- the reduction from 256 cuts to 204 facet cuts (32 trivial, 20 redundant), their 24 symmetry orbits under the order-16 group of global relabelings, and their 12 classes under the full order-64 relabeling group (computed with `rcdd` in exact rational arithmetic and cross-checked by LP);
 - the fact that each of the 104 cuts in the 9 decoupled orbits is free of `s` or of `t`;
 - the elimination of `s` for fixed `(a₀, a₁, b₀, b₁)`;
 - the outer existential over `(a₀, a₁, b₀, b₁)`, which has no closed form.

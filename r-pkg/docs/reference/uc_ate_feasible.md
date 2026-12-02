@@ -37,7 +37,7 @@ uc_ate_feasible(
 
 - delta:
 
-  The ATE value to test, in \\\[-1, 1\]\\.
+  The ATE value to test, in \\(\[-1, 1\]\\).
 
 - mode:
 
@@ -61,8 +61,9 @@ uc_ate_feasible(
 - pure:
 
   If `TRUE`, use only the cuts themselves: Evans 4.2 (which is orbit 1)
-  is still applied when allowed, but not the cross-ratio or
-  `uc_k159_poly` certificates.
+  is still applied when allowed, but not `uc_k159_poly`, the cross-ratio
+  law, or the Sihag–Patra–Pan witness
+  ([`uc_spp_witness_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_spp_witness_check.md)).
 
 - certify:
 
@@ -132,9 +133,15 @@ A list with
 
 The stages parallel
 [`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md):
-closed-form certificates and the Evans 4.2 interval for the ATE (when
-allowed for the mode), a heuristic witness search with \\P(Y(1) = 0) =
-P(Y(0) = 0) - \delta\\ imposed (Lean:
+closed-form certificates
+([`uc_evans_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_bounds.md),
+[`uc_k159_poly_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_k159_poly_check.md),
+[`uc_antidiag_cross_ratio_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_antidiag_cross_ratio_check.md),
+[`uc_spp_witness_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_spp_witness_check.md))
+and the Evans 4.2 interval for the ATE (when
+[`uc_certificate_allowed()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certificate_allowed.md)
+permits them for the mode and `pure = FALSE`), a heuristic witness
+search with \\(P(Y(1) = 0) = P(Y(0) = 0) - \delta\\) imposed (Lean:
 `inUCModelATE_iff_4d_t_eliminated`), and then, if `certify = TRUE`,
 [`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md)
 restricted to realizations with ATE `delta`, with the same escalation to
@@ -143,6 +150,12 @@ exact arithmetic. A witness must have ATE within `tol_member` of
 guarantee as `"non_member"` in
 [`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md):
 rigorous with certificate `"bnb_exact"`, floating-point with `"bnb"`.
+
+## References
+
+Sihag, S., Patra, P., and Pan, A. K. (2026). Full characterization of
+classicality in minimal no-input causal network: A noise-robust witness.
+[doi:10.48550/arXiv.2612.00261](https://doi.org/10.48550/arXiv.2612.00261)
 
 ## See also
 

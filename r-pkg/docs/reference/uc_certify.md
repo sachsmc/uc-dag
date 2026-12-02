@@ -2,7 +2,7 @@
 
 Decides whether `p` is in the UC model (full mode) or satisfies a subset
 of the cuts (relaxation mode), by branch-and-bound over the
-response-type distributions \\(\alpha, \beta)\\. Returns either a
+response-type distributions \\((\alpha, \beta)\\). Returns either a
 verified witness or a lower bound on the distance from `p` to the model.
 
 ## Usage
@@ -46,8 +46,8 @@ uc_certify(
 
 - ate_range:
 
-  Optional `c(lo, hi)`: consider only realizations whose ATE \\P(Y(1)
-  = 1) - P(Y(0) = 1)\\ lies in \\\[lo, hi\]\\.
+  Optional `c(lo, hi)`: consider only realizations whose ATE \\(P(Y(1)
+  = 1) - P(Y(0) = 1)\\) lies in \\(\[lo, hi\]\\).
 
 - max_nodes:
 
@@ -97,7 +97,8 @@ A list with
 
 - `certificate`: how the status was obtained: `"witness"`, `"bnb"`
   (floating-point branch-and-bound), `"bnb_exact"` (exact), `"evans"`,
-  `"cross_ratio"`, `"k159"` (closed-form checks), or `NA` when unknown;
+  `"k159"`, `"cross_ratio"`, `"spp_w"` (closed-form checks), or `NA`
+  when unknown;
 
 - `mode`, `exact`: the arguments;
 
@@ -113,20 +114,20 @@ A list with
 
 ## Details
 
-Each node of the search is a box \\\[\alpha_L, \alpha_U\] \times
-\[\beta_L, \beta_U\]\\. On a box, the product \\M = \alpha \beta^\top\\
-is replaced by its McCormick envelope and a linear program minimizes the
-residual: in full mode the L1 distance between `p` and the distribution
-of a transport plan for \\M\\, in relaxation mode the total violation of
-the cuts in `cut_rows`. If the minimum exceeds the pruning threshold,
-the box contains no realization and is discarded; otherwise the LP
-solution is checked as a candidate and the box is split along the
-coordinate with the largest McCormick gap. The search visits boxes in
-order of their bound.
+Each node of the search is a box \\(\[\alpha_L, \alpha_U\] \times
+\[\beta_L, \beta_U\]\\). On a box, the product \\(M = \alpha
+\beta^\top\\) is replaced by its McCormick envelope and a linear program
+minimizes the residual: in full mode the L1 distance between `p` and the
+distribution of a transport plan for \\(M\\), in relaxation mode the
+total violation of the cuts in `cut_rows`. If the minimum exceeds the
+pruning threshold, the box contains no realization and is discarded;
+otherwise the LP solution is checked as a candidate and the box is split
+along the coordinate with the largest McCormick gap. The search visits
+boxes in order of their bound.
 
 **What is certified.**
 
-- `status = "member"` (or `"passes"`): an explicit \\(\alpha, \beta)\\
+- `status = "member"` (or `"passes"`): an explicit \\((\alpha, \beta)\\)
   (and transport plan) whose residual, recomputed a posteriori in
   floating point, is at most `tol_member`. In full mode this means `p`
   is within L1 distance `tol_member` of a UC distribution. Inaccuracy of
@@ -157,15 +158,16 @@ order of their bound.
 
 With `certificates = TRUE` (and `exact = FALSE`), the closed-form checks
 [`uc_evans_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_bounds.md),
+[`uc_k159_poly_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_k159_poly_check.md),
 [`uc_antidiag_cross_ratio_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_antidiag_cross_ratio_check.md)
 and
-[`uc_k159_poly_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_k159_poly_check.md)
+[`uc_spp_witness_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_spp_witness_check.md)
 are tried first, when
 [`uc_certificate_allowed()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certificate_allowed.md)
 permits them for the mode.
 
-With `ate_range`, only realizations whose ATE \\\beta_3 - \beta_2\\ lies
-in \\\[lo, hi\]\\ count: the ATE constraint is relaxed with slack
+With `ate_range`, only realizations whose ATE \\(\beta_3 - \beta_2\\)
+lies in \\(\[lo, hi\]\\) count: the ATE constraint is relaxed with slack
 variables that are added to the residual, and a witness must satisfy it
 within `tol_member`. A `"non_member"` result then certifies that no
 realization has its ATE in the range.
@@ -184,6 +186,10 @@ nonconvex programs: Part I. Convex underestimating problems.
 Neumaier, A. and Shcherbina, O. (2004). Safe bounds in linear and
 mixed-integer linear programming. *Mathematical Programming*, 99,
 283–296.
+
+Sihag, S., Patra, P., and Pan, A. K. (2026). Full characterization of
+classicality in minimal no-input causal network: A noise-robust witness.
+[doi:10.48550/arXiv.2612.00261](https://doi.org/10.48550/arXiv.2612.00261)
 
 ## See also
 

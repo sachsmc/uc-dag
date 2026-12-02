@@ -1,7 +1,7 @@
 # Verify a candidate realization
 
-Checks a pair of response-type distributions \\(\alpha, \beta)\\ against
-the cuts and by solving the transport problem directly.
+Checks a pair of response-type distributions \\((\alpha, \beta)\\)
+against the cuts and by solving the transport problem directly.
 
 ## Usage
 
@@ -18,12 +18,12 @@ uc_verify_witness(p, alpha, beta, cut_rows = NULL)
 
 - alpha:
 
-  Length-4 distribution of the response function of \\Z\\ (index \\1 +
-  r(0) + 2 r(1)\\).
+  Length-4 distribution of the response function of \\(Z\\) (index
+  \\(1 + r(0) + 2 r(1)\\)).
 
 - beta:
 
-  Length-4 distribution of the response function of \\Y\\.
+  Length-4 distribution of the response function of \\(Y\\).
 
 - cut_rows:
 
@@ -37,16 +37,16 @@ uc_verify_witness(p, alpha, beta, cut_rows = NULL)
 A list with
 
 - `cut_violation`: the largest left-hand side minus right-hand side over
-  the cuts in `cut_rows` (\\\le 0\\ when all hold);
+  the cuts in `cut_rows` (\\(\le 0\\) when all hold);
 
-- `lp_l_inf_error`: \\\max_c \|\hat p_c - p_c\|\\ for the transport plan
-  found (`Inf` if verification failed);
+- `lp_l_inf_error`: \\(\max_c \|\hat p_c - p_c\|\\) for the transport
+  plan found (`Inf` if verification failed);
 
 - `p_hat`: the distribution induced by that transport plan (`NULL` if
   verification failed);
 
-- `q_x0`: the length-16 vector of \\P(X = 0 \mid R_Z = i, R_Y = j)\\ at
-  index \\i + 4(j - 1)\\ (0.5 where \\M\_{ij} = 0\\; `NULL` if
+- `q_x0`: the length-16 vector of \\(P(X = 0 \mid R_Z = i, R_Y = j)\\)
+  at index \\(i + 4(j - 1)\\) (0.5 where \\(M\_{ij} = 0\\); `NULL` if
   verification failed).
 
 If `alpha` or `beta` has no positive entry, `cut_violation` and
@@ -57,9 +57,9 @@ transport LP fails, `lp_l_inf_error` is `Inf` and `p_hat` and `q_x0` are
 ## Details
 
 `alpha` and `beta` are clipped at zero and normalized. The transport LP
-looks for a split of each cell of \\M = \alpha \beta^\top\\ between \\X
-= 0\\ and \\X = 1\\ whose induced distribution `p_hat` is as close to
-`p` as possible in the sup norm (solved with
+looks for a split of each cell of \\(M = \alpha \beta^\top\\) between
+\\(X = 0\\) and \\(X = 1\\) whose induced distribution `p_hat` is as
+close to `p` as possible in the sup norm (solved with
 [`lpSolve::lp()`](https://rdrr.io/pkg/lpSolve/man/lp.html)). The pair is
 a realization of `p` when `cut_violation <= 0` and `lp_l_inf_error` is
 0, both up to floating-point error.

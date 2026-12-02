@@ -1,8 +1,8 @@
 # Balke and Pearl (1997) sharp binary IV bounds on the ATE
 
 Computes the sharp Balke–Pearl (1997) lower and upper bounds on the
-average treatment effect \\P(Y(1) = 1) - P(Y(0) = 1)\\ under the binary
-instrumental-variable model (UC without the edge \\X \to Z\\).
+average treatment effect \\(P(Y(1) = 1) - P(Y(0) = 1)\\) under the
+binary instrumental-variable model (UC without the edge \\(X \to Z\\)).
 
 ## Usage
 
@@ -28,7 +28,7 @@ A list with:
 
 - `ok`:
 
-  Logical (`TRUE` if \\0 \< P(Z = 0) \< 1\\ and Pearl's instrumental
+  Logical (`TRUE` if \\(0 \< P(Z = 0) \< 1\\) and Pearl's instrumental
   inequalities hold within `tol`).
 
 - `ate_lo`, `ate_hi`:
@@ -48,9 +48,9 @@ A list with:
 ## Details
 
 Because the binary IV model is a strict submodel of UC, every
-IV-compatible distribution `p` satisfies \\\[\mathrm{BP}(p)\] \subseteq
-\[\mathrm{UC}(p)\] \subseteq \[\mathrm{Manski}(p)\]\\. However,
-Balke–Pearl bounds are **not** valid under UC when \\X \to Z\\ is
+IV-compatible distribution `p` satisfies \\(\[\mathrm{BP}(p)\] \subseteq
+\[\mathrm{UC}(p)\] \subseteq \[\mathrm{Manski}(p)\]\\). However,
+Balke–Pearl bounds are **not** valid under UC when \\(X \to Z\\) is
 present: at
 `p_star = uc_dist(0.36, 0.01, 0.09, 0.04, 0.04, 0.09, 0.01, 0.36)`,
 Pearl's instrumental inequalities hold strictly (both equal `0.9`) and

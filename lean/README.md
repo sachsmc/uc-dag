@@ -60,8 +60,9 @@ All names are in the namespace `UCConstraints`.
 
 These steps are computed by the R package `ucbinary` in [`../r-pkg/`](../r-pkg) and are not used by any proof:
 
-- the reduction of the 256 cuts to 204 facets, and their 24 symmetry orbits (exact facet
-  enumeration with `rcdd`, cross-checked by LP);
+- the reduction of the 256 cuts to 204 facets, their 24 symmetry orbits under the order-16
+  group of global relabelings, and their 12 classes under the full order-64 relabeling group
+  (exact facet enumeration with `rcdd`, cross-checked by LP);
 - that each of the 104 cuts in the 9 decoupled orbits is free of `s` or of `t` (Lean proves
   the general separation lemmas but does not apply them to those cuts);
 - the elimination of `s` for fixed `(a₀, a₁, b₀, b₁)`, and the final search over

@@ -100,8 +100,8 @@ search.</p></dd>
 
 <dt id="arg-pure">pure<a class="anchor" aria-label="anchor" href="#arg-pure"></a></dt>
 <dd><p>If <code>TRUE</code>, use only the cuts themselves: Evans 4.2 (which is
-orbit 1) is still applied when allowed, but not the cross-ratio or
-<code>uc_k159_poly</code> certificates.</p></dd>
+orbit 1) is still applied when allowed, but not <code>uc_k159_poly</code>, the
+cross-ratio law, or the Sihag–Patra–Pan witness (<code><a href="uc_spp_witness_check.html">uc_spp_witness_check()</a></code>).</p></dd>
 
 
 <dt id="arg-certify">certify<a class="anchor" aria-label="anchor" href="#arg-certify"></a></dt>
@@ -158,8 +158,11 @@ when <code>delta</code> is outside the Evans ATE interval);</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The stages parallel <code><a href="uc_membership_check.html">uc_membership_check()</a></code>: closed-form certificates and
-the Evans 4.2 interval for the ATE (when allowed for the mode), a heuristic
+    <p>The stages parallel <code><a href="uc_membership_check.html">uc_membership_check()</a></code>: closed-form certificates
+(<code><a href="uc_evans_bounds.html">uc_evans_bounds()</a></code>, <code><a href="uc_k159_poly_check.html">uc_k159_poly_check()</a></code>,
+<code><a href="uc_antidiag_cross_ratio_check.html">uc_antidiag_cross_ratio_check()</a></code>, <code><a href="uc_spp_witness_check.html">uc_spp_witness_check()</a></code>) and the Evans
+4.2 interval for the ATE (when <code><a href="uc_certificate_allowed.html">uc_certificate_allowed()</a></code> permits them for
+the mode and <code>pure = FALSE</code>), a heuristic
 witness search with \(P(Y(1) = 0) = P(Y(0) = 0) - \delta\) imposed
 (Lean: <code>inUCModelATE_iff_4d_t_eliminated</code>), and then, if <code>certify = TRUE</code>,
 <code><a href="uc_certify.html">uc_certify()</a></code> restricted to realizations with ATE <code>delta</code>, with the same
@@ -167,6 +170,12 @@ escalation to exact arithmetic. A witness must have ATE within <code>tol_member<
 of <code>delta</code>. <code>"infeasible"</code> from the branch-and-bound carries the same
 guarantee as <code>"non_member"</code> in <code><a href="uc_certify.html">uc_certify()</a></code>: rigorous with certificate
 <code>"bnb_exact"</code>, floating-point with <code>"bnb"</code>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
+    <p>Sihag, S., Patra, P., and Pan, A. K. (2026). Full characterization of
+classicality in minimal no-input causal network: A noise-robust witness.
+<a href="https://doi.org/10.48550/arXiv.2612.00261" class="external-link">doi:10.48550/arXiv.2612.00261</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

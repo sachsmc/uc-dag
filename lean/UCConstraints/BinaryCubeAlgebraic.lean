@@ -30,9 +30,12 @@ In these coordinates the cuts sort themselves by what they can see.
 * Other cuts, such as those of Orbit 24, involve the product `s · t`.
 
 Cut and orbit numbers are those of the R package (`uc_build_cuts()` in
-`r-pkg/R/cuts.R`), where the 204 facet cuts are numbered and sorted into 24
-orbits under relabeling `X`, `Y`, `Z` and swapping `Y` with `Z`. Lean does not use that
-enumeration; each theorem below names its cut by the sets `U₀` and `U₁`.
+`r-pkg/R/cuts.R`), where the 204 facet cuts are numbered and sorted into 24 orbits under a
+global relabeling of `X`, `Y`, `Z` together with the swap of `Y` and `Z`. Flipping `Y`, or
+`Z`, in a single arm of `X` is a symmetry too; these moves generate a group of order 64,
+under which the 204 facets fall into 12 classes, each a union of the 24 orbits (the R
+function `uc_symmetries_full()`). Lean does not use that enumeration; each theorem below
+names its cut by the sets `U₀` and `U₁`.
 
 ## Results
 

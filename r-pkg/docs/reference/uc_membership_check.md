@@ -60,8 +60,9 @@ uc_membership_check(
 - pure:
 
   If `TRUE`, use only the cuts themselves: Evans 4.2 (which is orbit 1)
-  is still applied when allowed, but not the cross-ratio or
-  `uc_k159_poly` certificates.
+  is still applied when allowed, but not `uc_k159_poly`, the cross-ratio
+  law, or the Sihag–Patra–Pan witness
+  ([`uc_spp_witness_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_spp_witness_check.md)).
 
 - certify:
 
@@ -119,10 +120,11 @@ A list with
 - `in_uc` (full mode only): `TRUE`, `FALSE` or `NA`;
 
 - `certificate`: `"witness"`, `"bnb"`, `"bnb_exact"`, `"evans"`,
-  `"cross_ratio"`, `"k159"`, or `NA` when unknown;
+  `"k159"`, `"cross_ratio"`, `"spp_w"`, or `NA` when unknown;
 
 - `stage`: a label of the deciding stage, such as `"witness:full"`,
-  `"bnb_exact:full"`, `"evans_4.2"`, `"uc_k159_poly:<symmetry>"` or
+  `"bnb_exact:full"`, `"evans_4.2"`, `"uc_k159_poly:<symmetry>"`,
+  `"antidiag_cross_ratio:<symmetry>"`, `"spp_witness:<symmetry>"`, or
   `"heuristic_only:full"`;
 
 - `margin`: the best merit of the heuristic search (non-negative when it
@@ -152,14 +154,15 @@ question:
 
 1.  **Closed-form certificates**
     ([`uc_evans_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_bounds.md),
+    [`uc_k159_poly_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_k159_poly_check.md),
     [`uc_antidiag_cross_ratio_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_antidiag_cross_ratio_check.md),
-    [`uc_k159_poly_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_k159_poly_check.md)),
+    [`uc_spp_witness_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_spp_witness_check.md)),
     each used only when
     [`uc_certificate_allowed()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certificate_allowed.md)
     permits it for the mode. Skipped when `exact = TRUE`.
 
 2.  **Heuristic witness search**: Nelder-Mead over the interventional
-    marginals in the Evans box, with \\(s, t)\\ eliminated by
+    marginals in the Evans box, with \\((s, t)\\) eliminated by
     [`uc_exact_st_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_exact_st_check.md),
     followed by alternating LPs. A candidate is accepted only if its
     residual, recomputed from an explicit transport plan (or from the
@@ -183,9 +186,9 @@ found whose distribution is within L1 distance `tol_member` (default
 closed-form certificate failed); `distance_lb` then bounds the L1
 distance from `p` to the model from below. The certificate field says
 how reliable this is: `"bnb_exact"` is a proof of non-membership in
-exact rational arithmetic; `"bnb"`, `"evans"`, `"cross_ratio"` and
-`"k159"` are floating-point computations (reliable up to LP and rounding
-error).
+exact rational arithmetic; `"bnb"`, `"evans"`, `"k159"`, `"cross_ratio"`
+and `"spp_w"` are floating-point computations (reliable up to LP and
+rounding error).
 
 **Relaxations.** The relaxation modes decide feasibility of a subset of
 the 204 cuts in
@@ -204,6 +207,10 @@ Evans, R. J. (2012). Graphical methods for inequality constraints in
 marginalized DAGs. *IEEE International Workshop on Machine Learning for
 Signal Processing*.
 [doi:10.48550/arXiv.1209.2978](https://doi.org/10.48550/arXiv.1209.2978)
+
+Sihag, S., Patra, P., and Pan, A. K. (2026). Full characterization of
+classicality in minimal no-input causal network: A noise-robust witness.
+[doi:10.48550/arXiv.2612.00261](https://doi.org/10.48550/arXiv.2612.00261)
 
 ## See also
 
@@ -237,7 +244,7 @@ uc_membership_check(p4050)[c("status", "certificate", "stage")]
 #> [1] "cross_ratio"
 #> 
 #> $stage
-#> [1] "antidiag_cross_ratio:fx=0,fy=0,fz=0,sw=0"
+#> [1] "antidiag_cross_ratio:fx=0,fy0=0,fy1=0,fz0=0,fz1=0,sw=0"
 #> 
 
 # A relaxation: only orbit 1 (Evans 4.2)

@@ -139,8 +139,8 @@ check before the search.</p></dd>
 <code>"passes"</code>, <code>"fails"</code> or <code>"unknown"</code> in relaxation mode;</p></li>
 <li><p><code>certificate</code>: how the status was obtained: <code>"witness"</code>, <code>"bnb"</code>
 (floating-point branch-and-bound), <code>"bnb_exact"</code> (exact),
-<code>"evans"</code>, <code>"cross_ratio"</code>, <code>"k159"</code> (closed-form checks), or <code>NA</code>
-when unknown;</p></li>
+<code>"evans"</code>, <code>"k159"</code>, <code>"cross_ratio"</code>, <code>"spp_w"</code> (closed-form checks), or
+<code>NA</code> when unknown;</p></li>
 <li><p><code>mode</code>, <code>exact</code>: the arguments;</p></li>
 <li><p><code>distance_lb</code>: for a branch-and-bound non-member, the lower bound on
 the residual described above; otherwise <code>NA</code>;</p></li>
@@ -184,9 +184,9 @@ This typically happens when the distance from <code>p</code> to the model lies
 between <code>tol_member</code> and <code>tol_prune</code>; <code><a href="uc_membership_check.html">uc_membership_check()</a></code> then retries
 in exact mode with a smaller threshold.</p></li>
 </ul><p>With <code>certificates = TRUE</code> (and <code>exact = FALSE</code>), the closed-form checks
-<code><a href="uc_evans_bounds.html">uc_evans_bounds()</a></code>, <code><a href="uc_antidiag_cross_ratio_check.html">uc_antidiag_cross_ratio_check()</a></code> and
-<code><a href="uc_k159_poly_check.html">uc_k159_poly_check()</a></code> are tried first, when <code><a href="uc_certificate_allowed.html">uc_certificate_allowed()</a></code>
-permits them for the mode.</p>
+<code><a href="uc_evans_bounds.html">uc_evans_bounds()</a></code>, <code><a href="uc_k159_poly_check.html">uc_k159_poly_check()</a></code>,
+<code><a href="uc_antidiag_cross_ratio_check.html">uc_antidiag_cross_ratio_check()</a></code> and <code><a href="uc_spp_witness_check.html">uc_spp_witness_check()</a></code> are tried
+first, when <code><a href="uc_certificate_allowed.html">uc_certificate_allowed()</a></code> permits them for the mode.</p>
 <p>With <code>ate_range</code>, only realizations whose ATE \(\beta_3 - \beta_2\) lies
 in \([lo, hi]\) count: the ATE constraint is relaxed with slack variables
 that are added to the residual, and a witness must satisfy it within
@@ -203,6 +203,9 @@ nonconvex programs: Part I. Convex underestimating problems.
 <em>Mathematical Programming</em>, 10, 147–175.</p>
 <p>Neumaier, A. and Shcherbina, O. (2004). Safe bounds in linear and
 mixed-integer linear programming. <em>Mathematical Programming</em>, 99, 283–296.</p>
+<p>Sihag, S., Patra, P., and Pan, A. K. (2026). Full characterization of
+classicality in minimal no-input causal network: A noise-robust witness.
+<a href="https://doi.org/10.48550/arXiv.2612.00261" class="external-link">doi:10.48550/arXiv.2612.00261</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

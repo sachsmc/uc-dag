@@ -1,8 +1,8 @@
 # Symmetries of the binary UC model
 
-The 16 relabelings of \\(X, Y, Z)\\ that map the UC model to itself:
-flips of \\X\\, \\Y\\ and \\Z\\ (\\\mathbb{Z}\_2^3\\) and the swap \\Y
-\leftrightarrow Z\\.
+The 16 relabelings of \\((X, Y, Z)\\) that map the UC model to itself:
+flips of \\(X\\), \\(Y\\) and \\(Z\\) (\\(\mathbb{Z}\_2^3\\)) and the
+swap \\(Y \leftrightarrow Z\\).
 
 ## Usage
 
@@ -14,24 +14,27 @@ uc_symmetries()
 
 A list of 16 elements, each a list with
 
-- `pp`: integer permutation of the 8 cells of \\p\\;
+- `pp`: integer permutation of the 8 cells of \\(p\\);
 
-- `pm`: integer permutation of the 16 cells of \\M\\ (index \\i + 4(j -
-  1)\\ for \\Z\\-type \\i\\ and \\Y\\-type \\j\\);
+- `pm`: integer permutation of the 16 cells of \\(M\\) (index \\(i +
+  4(j - 1)\\) for \\(Z\\)-type \\(i\\) and \\(Y\\)-type \\(j\\));
 
 - `label`: a string `"fx=.,fy=.,fz=.,sw=."` naming the flips and swap.
 
 ## Details
 
 Each element acts on distributions through `pp` and on the 16 cells of
-the response-type table \\M = \alpha \beta^\top\\ through `pm`; the
+the response-type table \\(M = \alpha \beta^\top\\) through `pm`; the
 image of a distribution `p` is `p[order(g$pp)]`. The cut table of
 [`uc_build_cuts()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_build_cuts.md)
-is partitioned into 24 orbits under this group. The result is cached for
-the session.
+is partitioned into 24 orbits under this group. For the full order-64
+relabeling group (adding arm-specific flips of \\(Y\\) and \\(Z\\)), see
+[`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_symmetries_full.md).
+The result is cached for the session.
 
 ## See also
 
+[`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_symmetries_full.md),
 [`uc_build_cuts()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_build_cuts.md)
 
 ## Examples

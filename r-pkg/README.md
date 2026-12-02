@@ -8,7 +8,7 @@ The UC graph (Evans 2012, arXiv:1209.2978, Figure 3) has binary observed variabl
 * **non_member**: a lower bound on the L1 distance from $p$ to the model, from a spatial branch-and-bound over McCormick relaxations, optionally with every pruning bound verified in exact rational arithmetic (`exact = TRUE`, certifying non-membership rigorously above `tol_prune`);
 * **unknown**: the search budget ran out (never reported as non-membership).
 
-The reduction behind the solver (UC models ⇔ products of response-type distributions ⇔ all 256 bilinear Hall cut inequalities) is proved in Lean 4 in the [`lean/` directory](https://github.com/sachsmc/uc-dag-hermes/tree/master/lean); the reduction from 256 cuts to 204 facets in 24 symmetry orbits is computed in R via exact rational facet enumeration (`rcdd`).
+The reduction behind the solver (UC models ⇔ products of response-type distributions ⇔ all 256 bilinear Hall cut inequalities) is proved in Lean 4 in the [`lean/` directory](https://github.com/sachsmc/uc-dag-hermes/tree/master/lean); the reduction from 256 cuts to 204 facets, their 24 orbits under the order-16 group of global relabelings, and their 12 classes under the full order-64 relabeling group, is computed in R via exact rational facet enumeration (`rcdd`).
 
 ## Installation
 

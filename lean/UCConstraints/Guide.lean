@@ -97,8 +97,9 @@ Everything else follows from this picture.
 
 The chapter `UCConstraints.Scope` says what is proved in Lean and what is computed by the R
 code in `r-pkg/`. In short: Lean proves the exact reductions and the examples. The facet
-enumeration of the 256 cuts, the 24 orbits, the separation of the 104 decoupled cuts and the
-final search over `(a₀, a₁, b₀, b₁)` are computed in R.
+enumeration of the 256 cuts, the 24 orbits and the 12 classes of the full order-64 relabeling
+group, the separation of the 104 decoupled cuts and the final search over `(a₀, a₁, b₀, b₁)`
+are computed in R.
 
 ## How to read a Lean statement
 

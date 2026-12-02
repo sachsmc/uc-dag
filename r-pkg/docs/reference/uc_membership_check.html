@@ -101,8 +101,8 @@ search.</p></dd>
 
 <dt id="arg-pure">pure<a class="anchor" aria-label="anchor" href="#arg-pure"></a></dt>
 <dd><p>If <code>TRUE</code>, use only the cuts themselves: Evans 4.2 (which is
-orbit 1) is still applied when allowed, but not the cross-ratio or
-<code>uc_k159_poly</code> certificates.</p></dd>
+orbit 1) is still applied when allowed, but not <code>uc_k159_poly</code>, the
+cross-ratio law, or the Sihag–Patra–Pan witness (<code><a href="uc_spp_witness_check.html">uc_spp_witness_check()</a></code>).</p></dd>
 
 
 <dt id="arg-certify">certify<a class="anchor" aria-label="anchor" href="#arg-certify"></a></dt>
@@ -152,9 +152,10 @@ escalated run.</p></dd>
 <code>"passes"</code>, <code>"fails"</code> or <code>"unknown"</code> for relaxations;</p></li>
 <li><p><code>in_uc</code> (full mode only): <code>TRUE</code>, <code>FALSE</code> or <code>NA</code>;</p></li>
 <li><p><code>certificate</code>: <code>"witness"</code>, <code>"bnb"</code>, <code>"bnb_exact"</code>, <code>"evans"</code>,
-<code>"cross_ratio"</code>, <code>"k159"</code>, or <code>NA</code> when unknown;</p></li>
+<code>"k159"</code>, <code>"cross_ratio"</code>, <code>"spp_w"</code>, or <code>NA</code> when unknown;</p></li>
 <li><p><code>stage</code>: a label of the deciding stage, such as <code>"witness:full"</code>,
-<code>"bnb_exact:full"</code>, <code>"evans_4.2"</code>, <code>"uc_k159_poly:&lt;symmetry&gt;"</code> or
+<code>"bnb_exact:full"</code>, <code>"evans_4.2"</code>, <code>"uc_k159_poly:&lt;symmetry&gt;"</code>,
+<code>"antidiag_cross_ratio:&lt;symmetry&gt;"</code>, <code>"spp_witness:&lt;symmetry&gt;"</code>, or
 <code>"heuristic_only:full"</code>;</p></li>
 <li><p><code>margin</code>: the best merit of the heuristic search (non-negative when it
 found a point satisfying the cuts);</p></li>
@@ -170,9 +171,9 @@ run;</p></li>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The check runs in three stages and stops at the first that settles the
 question:</p><ol><li><p><strong>Closed-form certificates</strong> (<code><a href="uc_evans_bounds.html">uc_evans_bounds()</a></code>,
-<code><a href="uc_antidiag_cross_ratio_check.html">uc_antidiag_cross_ratio_check()</a></code>, <code><a href="uc_k159_poly_check.html">uc_k159_poly_check()</a></code>), each used only
-when <code><a href="uc_certificate_allowed.html">uc_certificate_allowed()</a></code> permits it for the mode. Skipped when
-<code>exact = TRUE</code>.</p></li>
+<code><a href="uc_k159_poly_check.html">uc_k159_poly_check()</a></code>, <code><a href="uc_antidiag_cross_ratio_check.html">uc_antidiag_cross_ratio_check()</a></code>,
+<code><a href="uc_spp_witness_check.html">uc_spp_witness_check()</a></code>), each used only when <code><a href="uc_certificate_allowed.html">uc_certificate_allowed()</a></code>
+permits it for the mode. Skipped when <code>exact = TRUE</code>.</p></li>
 <li><p><strong>Heuristic witness search</strong>: Nelder-Mead over the interventional
 marginals in the Evans box, with \((s, t)\) eliminated by
 <code><a href="uc_exact_st_check.html">uc_exact_st_check()</a></code>, followed by alternating LPs. A candidate is
@@ -192,7 +193,7 @@ found whose distribution is within L1 distance <code>tol_member</code> (default
 closed-form certificate failed); <code>distance_lb</code> then bounds the L1 distance
 from <code>p</code> to the model from below. The certificate field says how reliable
 this is: <code>"bnb_exact"</code> is a proof of non-membership in exact rational
-arithmetic; <code>"bnb"</code>, <code>"evans"</code>, <code>"cross_ratio"</code> and <code>"k159"</code> are
+arithmetic; <code>"bnb"</code>, <code>"evans"</code>, <code>"k159"</code>, <code>"cross_ratio"</code> and <code>"spp_w"</code> are
 floating-point computations (reliable up to LP and rounding error).</p>
 <p><strong>Relaxations.</strong> The relaxation modes decide feasibility of a subset of the
 204 cuts in <code><a href="uc_build_cuts.html">uc_build_cuts()</a></code> instead of the full model, and report
@@ -207,6 +208,9 @@ global random number stream.</p>
     <p>Evans, R. J. (2012). Graphical methods for inequality constraints in
 marginalized DAGs. <em>IEEE International Workshop on Machine Learning for
 Signal Processing</em>. <a href="https://doi.org/10.48550/arXiv.1209.2978" class="external-link">doi:10.48550/arXiv.1209.2978</a></p>
+<p>Sihag, S., Patra, P., and Pan, A. K. (2026). Full characterization of
+classicality in minimal no-input causal network: A noise-robust witness.
+<a href="https://doi.org/10.48550/arXiv.2612.00261" class="external-link">doi:10.48550/arXiv.2612.00261</a></p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -237,7 +241,7 @@ effects, <code><a href="../articles/getting-started.html">vignette("getting-star
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "cross_ratio"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $stage</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "antidiag_cross_ratio:fx=0,fy=0,fz=0,sw=0"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "antidiag_cross_ratio:fx=0,fy0=0,fy1=0,fz0=0,fz1=0,sw=0"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># A relaxation: only orbit 1 (Evans 4.2)</span></span></span>

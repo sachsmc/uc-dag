@@ -292,17 +292,24 @@ such conditions (equivalence with all 256 cuts is proved in Lean:
 and linear in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>.
 <code><a href="../reference/uc_build_cuts.html">uc_build_cuts()</a></code> computes the minimal facet reduction in R
-using exact rational arithmetic (<code>rcdd</code>), yielding 204 facets
-grouped into 24 orbits under the symmetries of the model (flipping the
-labels of
+using exact rational arithmetic (<code>rcdd</code>), yielding 204
+facets. Relabeling the variables gives a group of order 64 (flipping the
+label of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>,
+flipping
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
 or
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>,
-and swapping
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>
+in a single arm, and swapping
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
 with
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>):</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>);
+under it the facets fall into 12 classes (<code>cuts$class12</code>),
+and under the order-16 subgroup of global flips of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>,</mo><mi>Y</mi><mo>,</mo><mi>Z</mi></mrow><annotation encoding="application/x-tex">X, Y, Z</annotation></semantics></math>
+and the swap
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>↔</mo><mi>Z</mi></mrow><annotation encoding="application/x-tex">Y \leftrightarrow Z</annotation></semantics></math>,
+into 24 orbits (<code>cuts$orbit</code>):</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cuts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/uc_build_cuts.html">uc_build_cuts</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">cuts</span><span class="op">$</span><span class="va">P</span><span class="op">)</span>          <span class="co"># right-hand sides: which bins (cells of p)</span></span>
@@ -312,7 +319,11 @@ with
 <span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">cuts</span><span class="op">$</span><span class="va">orbit</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 </span></span>
-<span><span class="co">#&gt;  8  8  8  4 16  2 16  8 16  8  4  8  8  8 16 16  8 16  4  8  4  4  4  2</span></span></code></pre></div>
+<span><span class="co">#&gt;  8  8  8  4 16  2 16  8 16  8  4  8  8  8 16 16  8 16  4  8  4  4  4  2</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">cuts</span><span class="op">$</span><span class="va">class12</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  1  2  3  4  5  6  7  8  9 10 11 12 </span></span>
+<span><span class="co">#&gt;  8 16 16 32  4 16  8  8 16 32 16 32</span></span></code></pre></div>
 <p>Each row
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
 reads
@@ -429,7 +440,7 @@ condition, and is not in the model:</p>
 <span><span class="co">#&gt; [1] "cross_ratio"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $stage</span></span>
-<span><span class="co">#&gt; [1] "antidiag_cross_ratio:fx=0,fy=0,fz=0,sw=0"</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] "antidiag_cross_ratio:fx=0,fy0=0,fy1=0,fz0=0,fz1=0,sw=0"</span></span></code></pre></div>
 <p>Here a closed-form certificate settled it: on this face of the
 simplex, every UC distribution satisfies the cross-ratio law
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>010</mn></msub><mspace width="0.167em"></mspace><msub><mi>p</mi><mn>001</mn></msub><mo>=</mo><msub><mi>p</mi><mn>110</mn></msub><mspace width="0.167em"></mspace><msub><mi>p</mi><mn>101</mn></msub></mrow><annotation encoding="application/x-tex">p_{010}\,p_{001} = p_{110}\,p_{101}</annotation></semantics></math>,
@@ -461,7 +472,7 @@ benchmark of the characterization vignette:</p>
 <span><span class="co">#&gt; [1] 245</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $seconds</span></span>
-<span><span class="co">#&gt; [1] 0.283</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.284</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="how-the-check-works">How the check works<a class="anchor" aria-label="anchor" href="#how-the-check-works"></a>
 </h3>
@@ -470,11 +481,11 @@ first that settles the question:</p>
 <ol style="list-style-type: decimal">
 <li>
 <strong>Closed-form certificates</strong>: Evans 4.2
-(<code><a href="../reference/uc_evans_bounds.html">uc_evans_bounds()</a></code>), the cross-ratio law
-(<code><a href="../reference/uc_antidiag_cross_ratio_check.html">uc_antidiag_cross_ratio_check()</a></code>) and the polynomial
-inequality <code>uc_k159_poly</code>
-(<code><a href="../reference/uc_k159_poly_check.html">uc_k159_poly_check()</a></code>). They can only refute
-membership.</li>
+(<code><a href="../reference/uc_evans_bounds.html">uc_evans_bounds()</a></code>), the polynomial inequality
+<code>uc_k159_poly</code> (<code><a href="../reference/uc_k159_poly_check.html">uc_k159_poly_check()</a></code>), the
+cross-ratio law (<code><a href="../reference/uc_antidiag_cross_ratio_check.html">uc_antidiag_cross_ratio_check()</a></code>), and the
+Sihag–Patra–Pan witness (<code><a href="../reference/uc_spp_witness_check.html">uc_spp_witness_check()</a></code>). They can
+only refute membership.</li>
 <li>
 <strong>Heuristic witness search</strong>: a fast local search for
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>α</mi><mo>,</mo><mi>β</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\alpha, \beta)</annotation></semantics></math>.
@@ -526,8 +537,9 @@ box is left.</li>
 <td><code>certificate</code></td>
 <td>
 <code>"witness"</code>, <code>"bnb"</code>,
-<code>"bnb_exact"</code>, <code>"evans"</code>,
-<code>"cross_ratio"</code>, <code>"k159"</code>, or <code>NA</code>
+<code>"bnb_exact"</code>, <code>"evans"</code>, <code>"k159"</code>,
+<code>"cross_ratio"</code>, <code>"spp_w"</code>, or
+<code>NA</code>
 </td>
 </tr>
 <tr class="even">
@@ -880,6 +892,9 @@ factorable nonconvex programs: Part I. Convex underestimating problems.
 <p>Neumaier, A. and Shcherbina, O. (2004). Safe bounds in linear and
 mixed-integer linear programming. <em>Mathematical Programming</em>, 99,
 283–296.</p>
+<p>Sihag, S., Patra, P. and Pan, A. K. (2026). Full characterization of
+classicality in minimal no-input causal network: A noise-robust witness.
+arXiv:2612.00261.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

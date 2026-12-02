@@ -12,8 +12,8 @@ uc_dist_from_array(arr, tol = 1e-10)
 
 - arr:
 
-  A `2 x 2 x 2` array with `arr[x + 1, y + 1, z + 1]` equal to \\P(X =
-  x, Y = y, Z = z)\\.
+  A `2 x 2 x 2` array with `arr[x + 1, y + 1, z + 1]` equal to \\(P(X =
+  x, Y = y, Z = z)\\).
 
 - tol:
 

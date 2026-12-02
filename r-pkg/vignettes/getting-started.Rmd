@@ -99,13 +99,14 @@ In this realization $Z$ is a fair coin that ignores $X$, the treatment hurts 90%
 
 When can the piles be split to fill the bins? Hall's marriage theorem (equivalently, max-flow/min-cut) gives the answer: for every choice of a set $U_0$ of bins at $X = 0$ and a set $U_1$ of bins at $X = 1$, the piles that *can only* go into $U_0 \cup U_1$ must fit in them:
 $$\sum_{\text{piles } (i,j) \text{ with both destinations in } U_0 \cup U_1} \alpha_i \beta_j \;\le\; \sum_{\text{bins in } U_0 \cup U_1} p(x, y, z).$$
-There are $2^4 \times 2^4 = 256$ such conditions (equivalence with all 256 cuts is proved in Lean: `binary_UC_iff_cuts`). They are bilinear in $(\alpha, \beta)$ and linear in $p$. `uc_build_cuts()` computes the minimal facet reduction in R using exact rational arithmetic (`rcdd`), yielding 204 facets grouped into 24 orbits under the symmetries of the model (flipping the labels of $X$, $Y$ or $Z$, and swapping $Y$ with $Z$):
+There are $2^4 \times 2^4 = 256$ such conditions (equivalence with all 256 cuts is proved in Lean: `binary_UC_iff_cuts`). They are bilinear in $(\alpha, \beta)$ and linear in $p$. `uc_build_cuts()` computes the minimal facet reduction in R using exact rational arithmetic (`rcdd`), yielding 204 facets. Relabeling the variables gives a group of order 64 (flipping the label of $X$, flipping $Y$ or $Z$ in a single arm, and swapping $Y$ with $Z$); under it the facets fall into 12 classes (`cuts$class12`), and under the order-16 subgroup of global flips of $X, Y, Z$ and the swap $Y \leftrightarrow Z$, into 24 orbits (`cuts$orbit`):
 
 ```{r cuts}
 cuts <- uc_build_cuts()
 dim(cuts$P)          # right-hand sides: which bins (cells of p)
 dim(cuts$M)          # left-hand sides: which piles (cells of alpha %o% beta)
 table(cuts$orbit)
+table(cuts$class12)
 ```
 
 Each row $k$ reads $\sum_{i,j} M_{k,\,i+4(j-1)}\, \alpha_i \beta_j \le \sum_c P_{k,c}\, p_c$. For example, the two cuts of orbit 24:
