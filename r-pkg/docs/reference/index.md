@@ -44,7 +44,11 @@
   : Pearl (1995) instrumental-variable inequalities check
 - [`uc_sample_true()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_sample_true.md)
   : Sample distributions from the UC model
+- [`uc_spp_witness_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_spp_witness_check.md)
+  : Sihag–Patra–Pan (2026) nonlinear witness \\(W \ge 0\\)
 - [`uc_symmetries()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_symmetries.md)
   : Symmetries of the binary UC model
+- [`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_symmetries_full.md)
+  : Full order-64 relabeling group of the binary UC model
 - [`uc_verify_witness()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_verify_witness.md)
   : Verify a candidate realization

@@ -24,8 +24,9 @@ flips of \eqn{X}, \eqn{Y} and \eqn{Z} (\eqn{\mathbb{Z}_2^3}) and the swap
 Each element acts on distributions through \code{pp} and on the 16 cells of the
 response-type table \eqn{M = \alpha \beta^\top} through \code{pm}; the image of a
 distribution \code{p} is \code{p[order(g$pp)]}. The cut table of \code{\link[=uc_build_cuts]{uc_build_cuts()}} is
-partitioned into 24 orbits under this group. The result is cached for the
-session.
+partitioned into 24 orbits under this group. For the full order-64 relabeling
+group (adding arm-specific flips of \eqn{Y} and \eqn{Z}), see
+\code{\link[=uc_symmetries_full]{uc_symmetries_full()}}. The result is cached for the session.
 }
 \examples{
 g <- uc_symmetries()
@@ -35,5 +36,5 @@ p <- uc_dist(0.1, 0.2, 0.05, 0.15, 0.1, 0.1, 0.2, 0.1)
 p[order(g[[2]]$pp)]
 }
 \seealso{
-\code{\link[=uc_build_cuts]{uc_build_cuts()}}
+\code{\link[=uc_symmetries_full]{uc_symmetries_full()}}, \code{\link[=uc_build_cuts]{uc_build_cuts()}}
 }

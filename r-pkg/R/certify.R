@@ -315,9 +315,9 @@
 #'   in exact mode with a smaller threshold.
 #'
 #' With `certificates = TRUE` (and `exact = FALSE`), the closed-form checks
-#' [uc_evans_bounds()], [uc_antidiag_cross_ratio_check()] and
-#' [uc_k159_poly_check()] are tried first, when [uc_certificate_allowed()]
-#' permits them for the mode.
+#' [uc_evans_bounds()], [uc_k159_poly_check()],
+#' [uc_antidiag_cross_ratio_check()] and [uc_spp_witness_check()] are tried
+#' first, when [uc_certificate_allowed()] permits them for the mode.
 #'
 #' With `ate_range`, only realizations whose ATE \eqn{\beta_3 - \beta_2} lies
 #' in \eqn{[lo, hi]} count: the ATE constraint is relaxed with slack variables
@@ -355,8 +355,8 @@
 #'     `"passes"`, `"fails"` or `"unknown"` in relaxation mode;
 #'   * `certificate`: how the status was obtained: `"witness"`, `"bnb"`
 #'     (floating-point branch-and-bound), `"bnb_exact"` (exact),
-#'     `"evans"`, `"cross_ratio"`, `"k159"` (closed-form checks), or `NA`
-#'     when unknown;
+#'     `"evans"`, `"k159"`, `"cross_ratio"`, `"spp_w"` (closed-form checks), or
+#'     `NA` when unknown;
 #'   * `mode`, `exact`: the arguments;
 #'   * `distance_lb`: for a branch-and-bound non-member, the lower bound on
 #'     the residual described above; otherwise `NA`;
@@ -376,6 +376,10 @@
 #'
 #' Neumaier, A. and Shcherbina, O. (2004). Safe bounds in linear and
 #' mixed-integer linear programming. *Mathematical Programming*, 99, 283--296.
+#'
+#' Sihag, S., Patra, P., and Pan, A. K. (2026). Full characterization of
+#' classicality in minimal no-input causal network: A noise-robust witness.
+#' \doi{10.48550/arXiv.2612.00261}
 #' @seealso [uc_membership_check()] (recommended entry point, adds a fast
 #'   heuristic witness search and escalation), [uc_ate_gap_certify()]
 #' @examples
@@ -417,10 +421,8 @@ uc_certify <- function(p, mode = c("full", "relaxation"), cut_rows = NULL, ate_r
   }
   if (certificates && !exact) {
     rows_chk <- if (mode == "full") NULL else cut_rows
-    if (uc_certificate_allowed("evans", mode, rows_chk) && !uc_evans_bounds(p)$ok) return(done(no_lab, "evans"))
-    if (uc_certificate_allowed("cross_ratio", mode, rows_chk) && !uc_antidiag_cross_ratio_check(p)$ok)
-      return(done(no_lab, "cross_ratio"))
-    if (uc_certificate_allowed("k159", mode, rows_chk) && !uc_k159_poly_check(p)$ok) return(done(no_lab, "k159"))
+    fc <- .uc_fast_certificates(p, mode, rows_chk)
+    if (!is.null(fc)) return(done(no_lab, fc$certificate))
   }
   prob <- .uc_bnb_problem(p, mode, cut_rows, ate_range, p_exact)
   if (!is.null(ate_range) && exact) {

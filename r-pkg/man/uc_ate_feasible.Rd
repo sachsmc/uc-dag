@@ -41,8 +41,8 @@ search.}
 \item{cut_rows}{Rows of \code{\link[=uc_build_cuts]{uc_build_cuts()}} for \code{mode = "custom"}.}
 
 \item{pure}{If \code{TRUE}, use only the cuts themselves: Evans 4.2 (which is
-orbit 1) is still applied when allowed, but not the cross-ratio or
-\code{uc_k159_poly} certificates.}
+orbit 1) is still applied when allowed, but not \code{uc_k159_poly}, the
+cross-ratio law, or the Sihag--Patra--Pan witness (\code{\link[=uc_spp_witness_check]{uc_spp_witness_check()}}).}
 
 \item{certify}{If \code{TRUE}, run \code{\link[=uc_certify]{uc_certify()}} when the heuristic finds no
 witness; if \code{FALSE}, report \code{"unknown"} instead.}
@@ -89,8 +89,11 @@ Decides whether some UC realization of \code{p} (or of a relaxation) has ATE
 exactly \code{delta}.
 }
 \details{
-The stages parallel \code{\link[=uc_membership_check]{uc_membership_check()}}: closed-form certificates and
-the Evans 4.2 interval for the ATE (when allowed for the mode), a heuristic
+The stages parallel \code{\link[=uc_membership_check]{uc_membership_check()}}: closed-form certificates
+(\code{\link[=uc_evans_bounds]{uc_evans_bounds()}}, \code{\link[=uc_k159_poly_check]{uc_k159_poly_check()}},
+\code{\link[=uc_antidiag_cross_ratio_check]{uc_antidiag_cross_ratio_check()}}, \code{\link[=uc_spp_witness_check]{uc_spp_witness_check()}}) and the Evans
+4.2 interval for the ATE (when \code{\link[=uc_certificate_allowed]{uc_certificate_allowed()}} permits them for
+the mode and \code{pure = FALSE}), a heuristic
 witness search with \eqn{P(Y(1) = 0) = P(Y(0) = 0) - \delta} imposed
 (Lean: \code{inUCModelATE_iff_4d_t_eliminated}), and then, if \code{certify = TRUE},
 \code{\link[=uc_certify]{uc_certify()}} restricted to realizations with ATE \code{delta}, with the same
@@ -103,6 +106,11 @@ guarantee as \code{"non_member"} in \code{\link[=uc_certify]{uc_certify()}}: rig
 p4545 <- uc_dist(0, 0, 0.45, 0.05, 0.05, 0.45, 0, 0)
 uc_ate_feasible(p4545, 0)$status
 uc_ate_feasible(p4545, -0.4)[c("status", "certificate")]
+}
+\references{
+Sihag, S., Patra, P., and Pan, A. K. (2026). Full characterization of
+classicality in minimal no-input causal network: A noise-robust witness.
+\doi{10.48550/arXiv.2612.00261}
 }
 \seealso{
 \code{\link[=uc_ate_bounds]{uc_ate_bounds()}}, \code{\link[=uc_ate_gap_certify]{uc_ate_gap_certify()}}

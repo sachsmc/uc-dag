@@ -65,8 +65,11 @@ uc_evans_ate_bounds <- function(p, tol = 1e-12) {
 #' Decides whether some UC realization of `p` (or of a relaxation) has ATE
 #' exactly `delta`.
 #'
-#' The stages parallel [uc_membership_check()]: closed-form certificates and
-#' the Evans 4.2 interval for the ATE (when allowed for the mode), a heuristic
+#' The stages parallel [uc_membership_check()]: closed-form certificates
+#' ([uc_evans_bounds()], [uc_k159_poly_check()],
+#' [uc_antidiag_cross_ratio_check()], [uc_spp_witness_check()]) and the Evans
+#' 4.2 interval for the ATE (when [uc_certificate_allowed()] permits them for
+#' the mode and `pure = FALSE`), a heuristic
 #' witness search with \eqn{P(Y(1) = 0) = P(Y(0) = 0) - \delta} imposed
 #' (Lean: `inUCModelATE_iff_4d_t_eliminated`), and then, if `certify = TRUE`,
 #' [uc_certify()] restricted to realizations with ATE `delta`, with the same
@@ -88,6 +91,10 @@ uc_evans_ate_bounds <- function(p, tol = 1e-12) {
 #'     (`certificate` may also be `"evans"` with stage `"evans_ate_bounds"`
 #'     when `delta` is outside the Evans ATE interval);
 #'   * `ate_witness`: the ATE of the witness, or `NA`.
+#' @references
+#' Sihag, S., Patra, P., and Pan, A. K. (2026). Full characterization of
+#' classicality in minimal no-input causal network: A noise-robust witness.
+#' \doi{10.48550/arXiv.2612.00261}
 #' @seealso [uc_ate_bounds()], [uc_ate_gap_certify()]
 #' @examples
 #' p4545 <- uc_dist(0, 0, 0.45, 0.05, 0.05, 0.45, 0, 0)

@@ -1,6 +1,6 @@
 # Certify a gap in the ATE identified set
 
-Certifies that no UC realization of `p` has its ATE in \\\[lo, hi\]\\,
+Certifies that no UC realization of `p` has its ATE in \\(\[lo, hi\]\\),
 by running
 [`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md)
 in full mode with `ate_range = c(lo, hi)` and no closed-form

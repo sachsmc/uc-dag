@@ -1,8 +1,8 @@
 # Manski (1990) no-assumption ATE bounds
 
 Computes the sharp no-assumption (merged-model) lower and upper bounds
-on the average treatment effect \\P(Y(1) = 1) - P(Y(0) = 1)\\ for a
-binary distribution `p` on \\(X, Y, Z)\\.
+on the average treatment effect \\(P(Y(1) = 1) - P(Y(0) = 1)\\) for a
+binary distribution `p` on \\((X, Y, Z)\\).
 
 ## Usage
 
@@ -24,10 +24,11 @@ A list with components `ate_lo` and `ate_hi`.
 
 ## Details
 
-In the merged model (where \\U_1\\ and \\U_2\\ are collapsed into a
-single unrestricted latent variable \\U\\), \\Z\\ carries no identifying
-information for the ATE and the sharp interval is \\\[-P(X = 0, Y = 1) -
-P(X = 1, Y = 0),\\ P(X = 0, Y = 0) + P(X = 1, Y = 1)\]\\.
+In the merged model (where \\(U_1\\) and \\(U_2\\) are collapsed into a
+single unrestricted latent variable \\(U\\)), \\(Z\\) carries no
+identifying information for the ATE and the sharp interval is \\(\[-P(X
+= 0, Y = 1) - P(X = 1, Y = 0),\\; P(X = 0, Y = 0) + P(X = 1, Y =
+1)\]\\).
 
 ## See also
 

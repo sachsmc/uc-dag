@@ -86,15 +86,15 @@ A list with
 
 ## Details
 
-A branch-and-bound over \\(\alpha, \beta)\\ optimizes the ATE over the
+A branch-and-bound over \\((\alpha, \beta)\\) optimizes the ATE over the
 McCormick relaxation with the transport constraints imposed exactly.
-Incumbents come from the exact LP with \\\alpha\\ fixed and are verified
-a posteriori, so `inner` is the ATE of a realization (residual at most
-`tol_member`). `outer` is the relaxation bound at termination: no
-realization has a more extreme ATE, up to LP tolerance. The search stops
-when `outer` and `inner` differ by at most `gap_tol` (`complete = TRUE`)
-or when the budget runs out (`complete = FALSE`, and `outer` is the
-bound reached).
+Incumbents come from the exact LP with \\(\alpha\\) fixed and are
+verified a posteriori, so `inner` is the ATE of a realization (residual
+at most `tol_member`). `outer` is the relaxation bound at termination:
+no realization has a more extreme ATE, up to LP tolerance. The search
+stops when `outer` and `inner` differ by at most `gap_tol`
+(`complete = TRUE`) or when the budget runs out (`complete = FALSE`, and
+`outer` is the bound reached).
 
 With `exact = TRUE`, a final exact-arithmetic run of
 [`uc_ate_gap_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_gap_certify.md)

@@ -64,8 +64,8 @@ A list with
 \code{"passes"}, \code{"fails"} or \code{"unknown"} in relaxation mode;
 \item \code{certificate}: how the status was obtained: \code{"witness"}, \code{"bnb"}
 (floating-point branch-and-bound), \code{"bnb_exact"} (exact),
-\code{"evans"}, \code{"cross_ratio"}, \code{"k159"} (closed-form checks), or \code{NA}
-when unknown;
+\code{"evans"}, \code{"k159"}, \code{"cross_ratio"}, \code{"spp_w"} (closed-form checks), or
+\code{NA} when unknown;
 \item \code{mode}, \code{exact}: the arguments;
 \item \code{distance_lb}: for a branch-and-bound non-member, the lower bound on
 the residual described above; otherwise \code{NA};
@@ -120,9 +120,9 @@ in exact mode with a smaller threshold.
 }
 
 With \code{certificates = TRUE} (and \code{exact = FALSE}), the closed-form checks
-\code{\link[=uc_evans_bounds]{uc_evans_bounds()}}, \code{\link[=uc_antidiag_cross_ratio_check]{uc_antidiag_cross_ratio_check()}} and
-\code{\link[=uc_k159_poly_check]{uc_k159_poly_check()}} are tried first, when \code{\link[=uc_certificate_allowed]{uc_certificate_allowed()}}
-permits them for the mode.
+\code{\link[=uc_evans_bounds]{uc_evans_bounds()}}, \code{\link[=uc_k159_poly_check]{uc_k159_poly_check()}},
+\code{\link[=uc_antidiag_cross_ratio_check]{uc_antidiag_cross_ratio_check()}} and \code{\link[=uc_spp_witness_check]{uc_spp_witness_check()}} are tried
+first, when \code{\link[=uc_certificate_allowed]{uc_certificate_allowed()}} permits them for the mode.
 
 With \code{ate_range}, only realizations whose ATE \eqn{\beta_3 - \beta_2} lies
 in \eqn{[lo, hi]} count: the ATE constraint is relaxed with slack variables
@@ -154,6 +154,10 @@ nonconvex programs: Part I. Convex underestimating problems.
 
 Neumaier, A. and Shcherbina, O. (2004). Safe bounds in linear and
 mixed-integer linear programming. \emph{Mathematical Programming}, 99, 283--296.
+
+Sihag, S., Patra, P., and Pan, A. K. (2026). Full characterization of
+classicality in minimal no-input causal network: A noise-robust witness.
+\doi{10.48550/arXiv.2612.00261}
 }
 \seealso{
 \code{\link[=uc_membership_check]{uc_membership_check()}} (recommended entry point, adds a fast

@@ -94,11 +94,30 @@ Everything else follows from this picture.
    `IV ⊂ UC ⊂ Merged (Manski)`, Pearl's instrumental inequalities and the Balke–Pearl
    bounds for IV, and a full-support distribution interior to the IV model where the
    Balke–Pearl interval excludes the true UC effect.
+9. **A closed-form witness** (`UCConstraints.BinaryCubeWitness`): the inequality of Sihag,
+   Patra and Pan (2026), a single closed-form necessary condition, `W ≥ 0`
+   (`uc_spp_witness_nonneg`), with the discriminant condition that makes it real
+   (`uc_spp_disc_nonneg`) and the point mass at `p₇ = 1` where the bound is attained.
 
 The chapter `UCConstraints.Scope` says what is proved in Lean and what is computed by the R
 code in `r-pkg/`. In short: Lean proves the exact reductions and the examples. The facet
-enumeration of the 256 cuts, the 24 orbits, the separation of the 104 decoupled cuts and the
-final search over `(a₀, a₁, b₀, b₁)` are computed in R.
+enumeration of the 256 cuts, the 24 orbits and the 12 classes of the full order-64 relabeling
+group, the separation of the 104 decoupled cuts and the final search over `(a₀, a₁, b₀, b₁)`
+are computed in R.
+
+## Relation to Sihag, Patra and Pan (2026)
+
+Sihag, Patra and Pan (arXiv:2612.00261) give an independent, informal derivation of the same
+binary characterization. Their Theorem 2 — that classicality is equivalent to the existence
+of response-type distributions satisfying the supply–demand (Gale) inequalities — is the same
+statement as `binary_UC_iff_cuts`: their supply–demand system on `K₄,₄` is the `256` cuts cell for cell.
+They prove it on paper for binary variables; here it is proved in Lean, together with the
+general reduction `inUCModel_iff_inUCBilinear`. They group the `224` non-trivial inequalities
+into `15` symmetry classes; `20` of those inequalities are redundant, so the irredundant
+system is the `204` facets of the R code, and their class `C30o` is Evans's Theorem 4.2
+(Orbit 1). Their Theorem 1 gives a further closed-form necessary condition, `W ≥ 0`, which is
+formalized in `UCConstraints.BinaryCubeWitness` (`uc_spp_witness_nonneg`). It is necessary,
+not complete: neither work gives a quantifier-free description of the model.
 
 ## How to read a Lean statement
 

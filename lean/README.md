@@ -55,13 +55,24 @@ All names are in the namespace `UCConstraints`.
 | | For `p4545` the identified set of the effect is `{-4/5, 0}`; Evans's bounds allow `-2/5` | `p4545_ate_iff`, `uc_ate_strictly_tighter_than_evans` |
 | 8. Manski & IV | Nesting `IV ⊂ UC ⊂ Merged (Manski)`, sharpness of Manski bounds, Pearl's IV inequalities and all 16 Balke–Pearl bounds | `inMergedModelATE_iff_manskiBounds`, `inIVModelATE_implies_inUCModelATE`, `inIVModel_implies_pearlIV`, `inIVModelATE_implies_balkePearl` |
 | | Full-support `pStar` is interior to IV (`[11/25, 16/25]`), yet UC realizes all of `[-1/5, 4/5]` including `0` (Balke–Pearl invalid under UC) | `pStar_inIVModelATE_iff`, `pStar_inUCModelATE_iff`, `balkePearl_invalid_under_UC` |
+| 9. Closed-form witness | Sihag–Patra–Pan (arXiv:2612.00261) Lemma 1: the discriminant `R² - 4 p₅ p₈` is nonnegative | `uc_spp_disc_nonneg` |
+| | Their Theorem 1: every binary UC distribution satisfies `W ≥ 0` | `uc_spp_witness_nonneg` |
+| | The bound is attained at the point mass `p₇ = 1` | `sppW_pointMass` |
+
+The binary cut characterization (chapter 3, `binary_UC_iff_cuts`) is the same statement as
+Theorem 2 of Sihag, Patra and Pan ([arXiv:2612.00261](https://arxiv.org/abs/2612.00261)), an
+independent, informal derivation: their supply–demand system on `K₄,₄` is the `256` cuts cell
+for cell. Their Theorem 1 gives a further closed-form necessary condition, `W ≥ 0`,
+formalized in chapter 9. See [`UCConstraints/Guide.lean`](UCConstraints/Guide.lean) for the
+full comparison.
 
 ## What is not formalized
 
 These steps are computed by the R package `ucbinary` in [`../r-pkg/`](../r-pkg) and are not used by any proof:
 
-- the reduction of the 256 cuts to 204 facets, and their 24 symmetry orbits (exact facet
-  enumeration with `rcdd`, cross-checked by LP);
+- the reduction of the 256 cuts to 204 facets, their 24 symmetry orbits under the order-16
+  group of global relabelings, and their 12 classes under the full order-64 relabeling group
+  (exact facet enumeration with `rcdd`, cross-checked by LP);
 - that each of the 104 cuts in the 9 decoupled orbits is free of `s` or of `t` (Lean proves
   the general separation lemmas but does not apply them to those cuts);
 - the elimination of `s` for fixed `(a₀, a₁, b₀, b₁)`, and the final search over
@@ -76,7 +87,7 @@ lake build UCConstraints UCConstraints.Test.Smoke
 lake env lean UCConstraints/Test/Smoke.lean
 ```
 
-`lake build` verifies every proof. The last command prints the logical dependencies of 50
+`lake build` verifies every proof. The last command prints the logical dependencies of 54
 main theorems; each should list only `propext`, `Classical.choice` and `Quot.sound`, the
 three standard ones. No proof is left unfinished. Lean, Mathlib and Verso are pinned to
 `v4.31.0`, with exact revisions in `lake-manifest.json`.
@@ -121,7 +132,7 @@ All links in the site are relative, so it works at a project subpath such as
 |---|---|
 | `UCConstraints.lean` | Root module; imports every chapter |
 | `UCConstraints/Guide.lean`, `Scope.lean` | Reading guide and scope (prose only) |
-| `UCConstraints/*.lean` | The eight chapters |
+| `UCConstraints/*.lean` | The nine chapters |
 | `UCConstraints/Test/Smoke.lean` | `#print axioms` for the main theorems |
 | `literate.toml` | Verso configuration: chapter titles, order, landing page |
 | `build-web.sh`, `scripts/` | Website build, assembly, link check and preview server |

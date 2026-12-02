@@ -1,7 +1,7 @@
 # Certified bounds on the ATE, with certified gaps
 
-Computes the sharp bounds on the average treatment effect \\P(Y(1)
-= 1) - P(Y(0) = 1)\\ under the UC model for a distribution `p`, and
+Computes the sharp bounds on the average treatment effect \\(P(Y(1)
+= 1) - P(Y(0) = 1)\\) under the UC model for a distribution `p`, and
 certifies gaps: intervals of ATE values that no realization attains.
 
 ## Usage

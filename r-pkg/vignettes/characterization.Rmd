@@ -54,7 +54,9 @@ Each step below states which part is proved in Lean (`sorry`-free, using only th
 2. **Transport and cut equivalence (Lean, `BinaryCuts.lean`: `transport_exists_iff_cuts`, `binary_UC_iff_cuts`).**
    By Hall / max-flow duality on the $4 \times 4$ coupling table $M(r_Z, r_Y) = \alpha(r_Z)\beta(r_Y)$, a kernel $q$ transporting $M$ to $p$ exists if and only if, for all $256$ subset pairs $(U_0, U_1)$ of $\{0,1\}^2$,
    $$\sum_{(y_0, z_0) \in U_0}\sum_{(y_1, z_1) \in U_1} \alpha(z_0, z_1)\,\beta(y_0, y_1) \;\le\; \sum_{(y,z)\in U_0} p(0, y, z) + \sum_{(y,z)\in U_1} p(1, y, z).$$
-   **R (`uc_build_cuts`, exact rational facet enumeration with `rcdd`):** the $256$ inequalities reduce to **$204$ facets** in **$24$ symmetry orbits** under $\mathbb{Z}_2^3 \rtimes \mathbb{Z}_2$ (bit-flips of $X, Y, Z$ and the swap $Y \leftrightarrow Z$). An LP cross-check confirms that every facet is one of the 256 cuts, that none is redundant, and that the 204 imply all 256 (`review/independent/chk_cuts.R` in the source repository). This reduction is not formalized in Lean.
+   **R (`uc_build_cuts`, exact rational facet enumeration with `rcdd`):** the $256$ inequalities reduce to **$204$ facets** ($32$ trivial and $20$ redundant). Under the order-$64$ relabeling group of §2.1 they fall into **$12$ classes**; under the subgroup $\mathbb{Z}_2^3 \rtimes \mathbb{Z}_2$ of global bit-flips of $X, Y, Z$ and the swap $Y \leftrightarrow Z$ they fall into **$24$ orbits** (`uc_symmetries()`), which the later sections use. An LP cross-check confirms that every facet is one of the 256 cuts, that none is redundant, and that the 204 imply all 256 (`review/independent/chk_cuts.R` in the source repository). This reduction is not formalized in Lean.
+
+   This is the same statement as Theorem 2 of Sihag, Patra and Pan (2026, arXiv:2612.00261): their classicality criterion — the existence of response-type distributions satisfying the supply–demand (Gale) inequalities — is exactly the existential over $\alpha, \beta$ above, and for binary variables their supply–demand system on $K_{4,4}$ is the $256$ cuts cell for cell. Their proof is a paper argument for finite partitions; here the statement is proved in Lean (`binary_UC_iff_cuts`) on top of the general reduction `inUCModel_iff_inUCBilinear`. See §2.2.
 
 3. **Interventional–coupling reparameterization (Lean, `BinaryCubeAlgebraic.lean`: `alphaOf_mem_iff`, `betaOf_mem_iff`).**
    Write $\alpha$ and $\beta$ in terms of the four interventional marginals $(a_0, a_1, b_0, b_1)$ and two counterfactual couplings $(s, t)$:
@@ -64,7 +66,7 @@ Each step below states which part is proved in Lean (`sorry`-free, using only th
 4. **Elimination of $t$ (Lean, `BinaryCubeElimination.lean`: `binary_UC_iff_5d_t_eliminated`) and of $s$ (R).**
    For fixed $(a_0, a_1, b_0, b_1, s)$ every cut is linear in $t$. Fourier–Motzkin elimination by sign-partitioning (`exists_Icc_linear_cuts_iff`) removes $t$ without divisions, giving an exact characterization in $(a_0, a_1, b_0, b_1, s)$. **R (`uc_exact_st_check`):** for fixed $(a_0, a_1, b_0, b_1)$, the remaining existential over $s$ is decided exactly (up to floating point) by checking the breakpoints and the roots of the pairwise quadratic crossings.
 
-5. **The 104 decoupled cuts (R).** $104$ of the $204$ cuts ($9$ orbits: $\{1, 5, 7, 9, 10, 11, 15, 16, 23\}$) have no $s \cdot t$ term ($D_0 = 0$), and each one's left-hand side is free of $s$ or free of $t$. The $s$ and $t$ bounds therefore separate. That this holds for all 104 is computed in R. Lean provides the general separation lemmas (`exists_decoupled_st_iff`, `exists_decoupled_st_eliminated_iff`) and the 4-cut special case `uc_orbit1_orbit7_4d_necessary`, but does not instantiate the lemmas on the 104 cuts.
+5. **The 104 decoupled cuts (R).** $104$ of the $204$ cuts ($9$ orbits: $\{1, 5, 7, 9, 10, 11, 15, 16, 23\}$, which are six of the twelve classes of §2.1) have no $s \cdot t$ term ($D_0 = 0$), and each one's left-hand side is free of $s$ or free of $t$. The $s$ and $t$ bounds therefore separate. That this holds for all 104 is computed in R. Lean provides the general separation lemmas (`exists_decoupled_st_iff`, `exists_decoupled_st_eliminated_iff`) and the 4-cut special case `uc_orbit1_orbit7_4d_necessary`, but does not instantiate the lemmas on the 104 cuts.
 
 6. **Deciding membership (R, `uc_certify`).** The outer existential has no closed form. R decides it by **spatial branch-and-bound over $(\alpha, \beta)$**:
    - McCormick envelopes relax $M = \alpha \otimes \beta$ on each box, and the transport constraints are kept exactly;
@@ -81,12 +83,58 @@ Each step below states which part is proved in Lean (`sorry`-free, using only th
 ```{r cut-structure}
 cuts <- uc_build_cuts()
 cat("Canonical mixed facets:", nrow(cuts$P), "\n")
-cat("Symmetry orbits       :", length(unique(cuts$orbit)), "\n")
+cat("Orbits (order 16)     :", length(unique(cuts$orbit)), "\n")
+cat("Classes (order 64)    :", length(unique(cuts$class12)), "\n")
 cat("Decoupled cuts (D0=0) :", length(cuts$rows_decoupled_104), "\n")
 cat("Orbit sizes:\n"); print(table(cuts$orbit))
 cat("Table of D0 (s*t coefficients) across all 204 facets:\n")
 print(table(cuts$D0))
 ```
+
+### 2.1 The 256 cuts, the full relabeling group and the 12 classes
+
+Of the $256$ Hall cuts, $32$ are trivial ($31$ have an empty side, and one has both sides full), $204$ are facets, and $20$ are redundant. Every redundant cut has one side equal to all of $P_+$ or all of $P_-$; in complement form it is a sum of Evans single-cell bounds, and the case where the complement is a single cell is $C30o$, which is Evans (2012) Theorem 4.2 itself, i.e. Orbit 1. These 20 cuts form three classes of sizes $8$, $8$ and $4$ ($C30k$, $C30m$, $C30n$ below). Sihag, Patra and Pan (2026) group the $224$ non-trivial inequalities into $15$ symmetry classes $C30a, \dots, C30o$; twelve of those classes are the $204$ facets, and the other three ($C30k$, $C30m$, $C30n$) are the redundant ones.
+
+The relabeling group is larger than the $\mathbb{Z}_2^3 \rtimes \mathbb{Z}_2$ used above. Flipping $Y$ in a single arm, $Y(0) \mapsto 1 - Y(0)$, is also a symmetry of the model, and so is flipping $Z$ in a single arm. Six moves generate the full group — flip $Y(0)$, flip $Y(1)$, flip $Z(0)$, flip $Z(1)$, flip $X$, and swap $Y \leftrightarrow Z$ — and it has order $64$. `uc_symmetries_full()` returns it, and `uc_symmetries()` is its order-$16$ subgroup of global flips. The full group preserves the $256$ cuts and the $204$ facets, and it maps UC distributions to UC distributions. This is the same group of order $64$ used by Sihag, Patra and Pan (2026); their $15$ classes $C30a, \dots, C30o$ are its orbits on the $224$ non-trivial inequalities: twelve of them are the facet classes below, and the other three are the redundant classes above.
+
+Under the full group the $204$ facets fall into **$12$ classes** (`uc_build_cuts()$class12`), each a union of the $24$ orbits. The letters $C30a, \dots, C30o$ are the class names used by Sihag, Patra and Pan (2026); the correspondence is verified in `review/sihag-patra-pan-2026/s1_structure.R`.
+
+```{r cut-classes}
+cls <- do.call(rbind, lapply(sort(unique(cuts$class12)), function(k) {
+  rows <- which(cuts$class12 == k)
+  data.frame(class = as.integer(k),
+             orbits = paste(sort(unique(cuts$orbit[rows])), collapse = ", "),
+             size = length(rows),
+             decoupled = all(cuts$D0[rows] == 0))
+}))
+# Sihag--Patra--Pan letter labels, keyed by the set of order-16 orbits
+# (correspondence verified in review/sihag-patra-pan-2026/s1_structure.R).
+spp <- c("1" = "C30o", "2, 4, 22" = "C30l", "3, 8" = "C30j", "5, 9" = "C30i",
+         "6, 24" = "C30h", "7" = "C30e", "10" = "C30g", "11, 23" = "C30f",
+         "12, 20" = "C30c", "13, 17, 18" = "C30d", "14, 19, 21" = "C30a",
+         "15, 16" = "C30b")
+cls$label <- spp[cls$orbits]
+stopifnot(!anyNA(cls$label), sum(cls$size) == nrow(cuts$P))
+knitr::kable(cls[, c("label", "class", "size", "orbits", "decoupled")],
+             col.names = c("SPP", "class", "size", "orbits", "decoupled"),
+             row.names = FALSE,
+             caption = "The 12 classes of the 204 facets under the order-64 relabeling group.")
+```
+
+Six of the twelve classes — $C30b$, $C30e$, $C30f$, $C30g$, $C30i$, $C30o$ — are exactly the $104$ decoupled cuts of item 5 above. They are a union of whole classes, so being decoupled is a property of the class. The value of $D_0$ is not a class invariant: a per-arm flip acts on $(s, t)$ affinely, for example $s \mapsto a_1 - s$, so the six coupled classes each contain cuts with different values of $D_0$.
+
+The $126$-cut relaxation of §5.2 is **not** closed under the full group. It contains orbits $24$, $17$, $14$ and $21$, but not their partners $6$, $13$, $18$ and $19$, which lie in the same classes ($C30h$, $C30d$ and $C30a$). This asymmetry is a known feature of the relaxation, whose definition is unchanged here. Closing it under the full group adds the remaining cuts of those three classes, giving a symmetric relaxation of `r length(which(cuts$class12 %in% unique(cuts$class12[cuts$rows_relaxation_126])))` cuts.
+
+### 2.2 Relation to Sihag, Patra and Pan (2026)
+
+S. Sihag, P. Patra and A. K. Pan, *Full characterization of classicality in minimal no-input causal network: A noise-robust witness* (arXiv:2612.00261), is an independent, informal derivation of the same binary characterization, together with a new witness. The relation, claim by claim:
+
+1. **Their Theorem 2 is `binary_UC_iff_cuts`.** They prove that classicality is equivalent to the existence of response-type distributions $\alpha, \beta$ satisfying the supply–demand (Gale) inequalities; for binary variables their system is the same as the $256$ cut inequalities of item 2 above, cell for cell. Theirs is a paper proof for binary variables; here the same statement is proved in Lean, together with the general reduction `inUCModel_iff_inUCBilinear`.
+2. **$224$ inequalities, $204$ facets.** They group the $224$ non-trivial inequalities into $15$ symmetry classes. Twenty of them are redundant (sums of Evans single-cell bounds), so the irredundant system is the $204$ facets of §2.1. Their class $C30o$ is Evans (2012) Theorem 4.2 (Orbit 1).
+3. **Their Theorem 1 is the witness $W \ge 0$.** It is a closed-form *necessary* condition, used in `uc_membership_check()` as the fast certificate `uc_spp_witness_check()` (§3), and it is formalized in Lean as `uc_spp_witness_nonneg` (with `uc_spp_disc_nonneg` and `sppW_pointMass`). It is **not** a complete characterization: neither work gives a quantifier-free description of the model.
+4. **Their symmetry group is the full relabeling group.** Their group of order $64$ is the group of §2.1; `uc_symmetries()` is its order-$16$ subgroup.
+
+The verification scripts and their outputs are in `review/sihag-patra-pan-2026/` of the source repository.
 
 ## 3. Analytic Constraints Beyond Evans (2012) Theorem 4.2
 
@@ -100,6 +148,7 @@ print(table(cuts$D0))
 | **Explicit `{Orbit 1, Orbit 7}` Polynomial** | Orbits `{1, 7}` (`5` cuts; exploratory IIS) | `uc_k159_poly` | Eliminates all $6$ latent variables from five cuts without square roots: $p_{000} p_{110} \le U_{141} U_{143}$ in an explicit polynomial regime. |
 | **Incompleteness of `{Orbit 1, Orbit 24}`** | Witness `pK159` | `orbit24_incomplete_for_UC` | One pair $(\alpha, \beta)$ satisfies all 8 Orbit-1 and both Orbit-24 cuts for $p_{K159}$, yet $p_{K159}$ is not UC (refuted by `uc_k159_poly`). |
 | **Singleton & `d175` `{1, 15, 17}` Cuts** | Orbits `14`, `{1, 15, 17}` | `uc_singleton_cut`, `uc_d175_cuts` | All $16$ singleton $1\times 1$ bilinear cuts, and a $6$-cut `{1, 15, 17}` system (exploratory IIS candidate for `d175`), as necessary conditions. |
+| **Sihag–Patra–Pan Witness ($W \ge 0$)** | Full UC model (`64` relabelings) | `uc_spp_witness_nonneg` | Closed-form nonlinear inequality $W = 2M(R + D - 2p_{101} - 2m) + G^2 \ge 0$ across all $64$ symmetries (`uc_spp_witness_check()`, certificate `"spp_w"`, floating-point), from Sihag, Patra & Pan (2026) Thm. 1. Proved in Lean (`BinaryCubeWitness.lean`, with the discriminant bound `uc_spp_disc_nonneg` and sharpness `sppW_pointMass`). Necessary but not complete, and derived from the full model, so permitted only in `full` mode by `uc_certificate_allowed()`. |
 
 ## 4. Geometric Projections & Visualizations
 
@@ -498,7 +547,7 @@ Across the `r n_gaps` certified gaps of §4.4, the number caught by each family 
 - `uc_k159_poly` (closed form): `r cnt[["uc_k159_poly"]]` / `r n_gaps`.
 - `Orbits 1 + 24`: `r cnt[["Orbits 1 + 24"]]` / `r n_gaps`; `Orbits 1 + 7`: `r cnt[["Orbits 1 + 7"]]` / `r n_gaps`.
 - `9` decoupled orbits (`104` cuts): `r cnt[["9 decoupled orbits (104)"]]` / `r n_gaps`; adding Orbit 24 (`106` cuts): `r cnt[["104 + Orbit 24 (106)"]]` / `r n_gaps` (missed: `r miss("104 + Orbit 24 (106)")`).
-- `126`-cut relaxation (`106` + Orbits `{17, 14, 21}`): `r cnt[["126-cut relaxation"]]` / `r n_gaps` (missed: `r miss("126-cut relaxation")`).
+- `126`-cut relaxation (`106` + Orbits `{17, 14, 21}`): `r cnt[["126-cut relaxation"]]` / `r n_gaps` (missed: `r miss("126-cut relaxation")`). It is not closed under the full order-64 relabeling group (§2.1).
 - All `204` cuts (the UC model): `r cnt[["All 204 cuts"]]` / `r n_gaps`. This column uses the transport formulation of `uc_certify()`, the classification of record. In cut form, at the acceptance tolerance $10^{-10}$ on total cut violation, `g74` (L1 distance to UC about $10^{-9}$) cannot be separated from the model, because the two residuals are different measures.
 
 The counts are monotone in the family, as they must be: a superset of cuts catches every gap that a subset catches. `r if (nrow(unk)) paste0(nrow(unk), if (nrow(unk) == 1L) " verdict is" else " verdicts are", " unknown within the search budget and not counted as caught (", unk_txt, ").") else "Every verdict is definite."` For example, `g300` passes the 126-cut relaxation, and its relaxation witness is not a UC realization:
@@ -679,3 +728,4 @@ knitr::kable(tbl_iv, caption = "ATE bounds across nested models: Manski >= Evans
 - Evans, R. J. (2012). Graphical methods for inequality constraints in marginalized DAGs. *IEEE International Workshop on Machine Learning for Signal Processing*; arXiv:1209.2978.
 - Manski, C. F. (1990). Nonparametric bounds on treatment effects. *American Economic Review*, 80(2), 319–323.
 - Pearl, J. (1995). On the testability of causal models with latent and instrumental variables. *Proceedings of the 11th Conference on Uncertainty in Artificial Intelligence (UAI)*, 435–443.
+- Sihag, S., Patra, P. and Pan, A. K. (2026). Full characterization of classicality in minimal no-input causal network: A noise-robust witness. arXiv:2612.00261.

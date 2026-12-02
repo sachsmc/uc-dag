@@ -1,12 +1,12 @@
 # Pearl (1995) instrumental-variable inequalities check
 
-Evaluates Pearl's binary instrumental inequalities for instrument \\Z\\,
-treatment \\X\\, and outcome \\Y\\: \$\$\max_z P(X = x, Y = 0 \mid Z =
-z) + \max_z P(X = x, Y = 1 \mid Z = z) \le 1, \quad x \in \\0, 1\\.\$\$
-For binary \\(Z, X, Y)\\ with \\0 \< P(Z = 0) \< 1\\, these two
-inequalities are necessary and sufficient for membership in the binary
-IV marginal model (Bonet 2001), which is the UC model without the edge
-\\X \to Z\\.
+Evaluates Pearl's binary instrumental inequalities for instrument
+\\(Z\\), treatment \\(X\\), and outcome \\(Y\\): \$\$\max_z P(X = x, Y =
+0 \mid Z = z) + \max_z P(X = x, Y = 1 \mid Z = z) \le 1, \quad x \in
+\\{0, 1\\}.\$\$ For binary \\((Z, X, Y)\\) with \\(0 \< P(Z = 0) \<
+1\\), these two inequalities are necessary and sufficient for membership
+in the binary IV marginal model (Bonet 2001), which is the UC model
+without the edge \\(X \to Z\\).
 
 ## Usage
 
@@ -32,7 +32,7 @@ A list with:
 
 - `ok`:
 
-  Logical (`NA` if \\P(Z = 0) = 0\\ or \\P(Z = 1) = 0\\).
+  Logical (`NA` if \\(P(Z = 0) = 0\\) or \\(P(Z = 1) = 0\\)).
 
 - `values`:
 
@@ -42,7 +42,7 @@ A list with:
 - `pz`:
 
   Named numeric vector `c(z0 = ..., z1 = ...)` of marginal probabilities
-  of \\Z\\.
+  of \\(Z\\).
 
 ## See also
 

@@ -23,11 +23,35 @@ test_that("T8: certificate gating", {
   expect_uc(uc_certificate_allowed("k159", "relaxation", cuts$rows_decoupled_104), "k159 allowed with the 104 cuts")
   expect_uc(!uc_certificate_allowed("cross_ratio", "relaxation", cuts$rows_relaxation_126),
             "cross-ratio is valid in full mode only")
+  expect_uc(!uc_certificate_allowed("spp_w", "relaxation", cuts$rows_relaxation_126),
+            "spp_w is valid in full mode only")
+  expect_uc(!uc_certificate_allowed("spp_w", "relaxation", seq_len(204)),
+            "spp_w is disallowed in relaxation mode even with all 204 cuts")
+  expect_uc(uc_certificate_allowed("spp_w", "full"),
+            "spp_w is allowed in full mode")
   expect_uc(uc_membership_check(p_k159, mode = "custom", cut_rows = rows_o1_24)$status == "passes",
             "pK159 passes the {Orbit 1, Orbit 24} relaxation (k159 must not be applied)")
   # Regression (B3): uc_ate_feasible must not apply Evans ATE bounds when Orbit 1 is absent
   expect_uc(uc_ate_feasible(uc_p4545(), 0.5, mode = "custom", cut_rows = cuts$rows_orbit24)$status == "feasible",
             "uc_ate_feasible gates Evans ATE bounds on Orbit 1 presence")
+
+  # spp_w gating: disallowed in relaxation modes, disabled by pure = TRUE and exact = TRUE
+  g664 <- uc_benchmark_draws()[[664]]
+  expect_uc(!identical(uc_membership_check(g664, mode = "decoupled_104", certify = FALSE)$certificate, "spp_w"),
+            "spp_w is not used in decoupled_104 relaxation mode")
+  expect_uc(!identical(uc_membership_check(g664, mode = "relaxation_126", certify = FALSE)$certificate, "spp_w"),
+            "spp_w is not used in relaxation_126 mode")
+  expect_uc(uc_membership_check(g664, mode = "custom", cut_rows = cuts$rows_evans)$status == "passes",
+            "g664 passes evans_only without spp_w")
+  r_pure <- uc_membership_check(g664, pure = TRUE)
+  expect_uc(r_pure$status == "non_member" && r_pure$certificate == "bnb",
+            "pure = TRUE disables spp_w on g664 (settled by branch-and-bound)")
+  r_ate_spp <- uc_ate_feasible(g664, 0, certify = FALSE)
+  expect_uc(r_ate_spp$status == "infeasible" && identical(r_ate_spp$certificate, "spp_w"),
+            "uc_ate_feasible applies spp_w in full mode when pure = FALSE")
+  r_ate_pure <- uc_ate_feasible(g664, 0, pure = TRUE, certify = FALSE)
+  expect_uc(r_ate_pure$status == "unknown" && !identical(r_ate_pure$certificate, "spp_w"),
+            "pure = TRUE disables spp_w in uc_ate_feasible")
 })
 
 test_that("H2: partial-orbit certificate gating requires full orbit containment", {

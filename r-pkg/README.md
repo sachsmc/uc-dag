@@ -8,7 +8,7 @@ The UC graph (Evans 2012, arXiv:1209.2978, Figure 3) has binary observed variabl
 * **non_member**: a lower bound on the L1 distance from $p$ to the model, from a spatial branch-and-bound over McCormick relaxations, optionally with every pruning bound verified in exact rational arithmetic (`exact = TRUE`, certifying non-membership rigorously above `tol_prune`);
 * **unknown**: the search budget ran out (never reported as non-membership).
 
-The reduction behind the solver (UC models ⇔ products of response-type distributions ⇔ all 256 bilinear Hall cut inequalities) is proved in Lean 4 in the [`lean/` directory](https://github.com/sachsmc/uc-dag-hermes/tree/master/lean); the reduction from 256 cuts to 204 facets in 24 symmetry orbits is computed in R via exact rational facet enumeration (`rcdd`).
+The reduction behind the solver (UC models ⇔ products of response-type distributions ⇔ all 256 bilinear Hall cut inequalities) is proved in Lean 4 in the [`lean/` directory](https://github.com/sachsmc/uc-dag-hermes/tree/master/lean); the reduction from 256 cuts to 204 facets, their 24 orbits under the order-16 group of global relabelings, and their 12 classes under the full order-64 relabeling group, is computed in R via exact rational facet enumeration (`rcdd`).
 
 ## Installation
 
@@ -97,6 +97,10 @@ Rscript tools/check_site_links.R docs
 ```
 
 The `pkgdown site check` workflow (`.github/workflows/pkgdown.yml`) runs those same two steps on every change under `r-pkg/`, so the committed site cannot drift from the sources. `pkgdown::build_site()` needs a recent pandoc (>= 2.11, e.g. 3.x); with an older pandoc the `llms.txt` (`docs/**/*.md`) step fails.
+
+## Related work
+
+The binary characterization this package is built on also appears, independently and informally, as Theorem 2 of S. Sihag, P. Patra and A. K. Pan, *Full characterization of classicality in minimal no-input causal network: A noise-robust witness*, arXiv:2612.00261 (2026). Their supply–demand (Gale) criterion is the same statement as the Lean theorem `binary_UC_iff_cuts`: for binary variables their system is the $256$ cut inequalities, cell for cell. They group the $224$ non-trivial inequalities into $15$ symmetry classes; twenty of them are redundant, so the irredundant system is the $204$ facets computed here, and their class `C30o` is Evans (2012) Theorem 4.2 (Orbit 1). Their symmetry group (order $64$) is the full relabeling group. Their Theorem 1 gives a closed-form necessary condition, `W ≥ 0`, implemented as `uc_spp_witness_check()` and formalized in Lean as `uc_spp_witness_nonneg`; it is not a complete characterization. The claim-by-claim comparison and its verification scripts are kept in `review/sihag-patra-pan-2026/` of the source repository, outside this package.
 
 ## License
 

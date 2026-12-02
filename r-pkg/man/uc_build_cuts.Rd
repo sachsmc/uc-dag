@@ -12,7 +12,9 @@ A list with
 \item \code{P}: \verb{204 x 8} 0/1 matrix of right-hand-side coefficients on \eqn{p};
 \item \code{M}: \verb{204 x 16} 0/1 matrix of left-hand-side coefficients on
 \eqn{\mathrm{vec}(\alpha \beta^\top)};
-\item \code{orbit}: orbit label (1 to 24) of each cut;
+\item \code{orbit}: orbit label (1 to 24) of each cut under \code{\link[=uc_symmetries]{uc_symmetries()}};
+\item \code{class12}: class label (1 to 12) of each cut under
+\code{\link[=uc_symmetries_full]{uc_symmetries_full()}};
 \item \code{D0}: coefficient of \eqn{s t} in each cut;
 \item \code{decoupled_orbits}, \code{relaxation_126_orbits}: orbit labels of the two
 standard relaxations;
@@ -33,13 +35,20 @@ response-type distributions \eqn{\alpha} (for \eqn{Z}) and \eqn{\beta}
 \deqn{\sum_{i,j} M_{k,\,i + 4(j-1)}\, \alpha_i \beta_j \le \sum_c P_{k,c}\, p_c .}
 The cuts are the Hall (max-flow/min-cut) conditions for transporting
 \eqn{\alpha \beta^\top} onto \eqn{p}: of the 256 conditions, one per pair of
-subsets \eqn{(U_0, U_1)} of \eqn{\{0,1\}^2}, 204 are facets. They fall into
-24 orbits under \code{\link[=uc_symmetries]{uc_symmetries()}}.
+subsets \eqn{(U_0, U_1)} of \eqn{\{0,1\}^2}, 32 are trivial, 204 are facets
+and 20 are redundant. In each redundant cut one side is an entire arm
+(\eqn{x = 0} or \eqn{x = 1}); in complement form the cut is a sum of Evans
+single-cell bounds. The 204 facets fall into 24 orbits (\code{orbit}) under the
+global relabeling group \code{\link[=uc_symmetries]{uc_symmetries()}} and 12 classes (\code{class12}) under
+the full order-64 relabeling group \code{\link[=uc_symmetries_full]{uc_symmetries_full()}}, each class a
+union of orbits.
 
 Orbit 1 (8 cuts) is exactly Evans's Theorem 4.2 (\code{\link[=uc_evans_bounds]{uc_evans_bounds()}}). The
 104 cuts of the nine "decoupled" orbits \{1, 5, 7, 9, 10, 11, 15, 16, 23\}
-have no \eqn{s t} term in the parameterization of \code{\link[=uc_exact_st_check]{uc_exact_st_check()}}.
-The 126-cut relaxation adds orbits \{24, 17, 14, 21\}.
+have no \eqn{s t} term in the parameterization of \code{\link[=uc_exact_st_check]{uc_exact_st_check()}}; they
+form six of the twelve classes, so being decoupled is a property of the
+class. The 126-cut relaxation adds orbits \{24, 17, 14, 21\}; it is not a
+union of classes, so it is not closed under the full relabeling group.
 
 The facet enumeration uses \code{\link[rcdd:scdd]{rcdd::scdd()}} and takes under a second; the
 result is cached for the session.
@@ -48,6 +57,7 @@ result is cached for the session.
 cuts <- uc_build_cuts()
 dim(cuts$P)
 table(cuts$orbit)
+table(cuts$class12)
 length(cuts$rows_relaxation_126)
 }
 \references{
@@ -57,5 +67,5 @@ Signal Processing}. \doi{10.48550/arXiv.1209.2978}
 }
 \seealso{
 \code{\link[=uc_membership_check]{uc_membership_check()}} (relaxation modes), \code{\link[=uc_verify_witness]{uc_verify_witness()}},
-\code{\link[=uc_symmetries]{uc_symmetries()}}
+\code{\link[=uc_symmetries]{uc_symmetries()}}, \code{\link[=uc_symmetries_full]{uc_symmetries_full()}}
 }

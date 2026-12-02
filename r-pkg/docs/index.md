@@ -27,48 +27,46 @@ The reduction behind the solver (UC models ⇔ products of response-type
 distributions ⇔ all 256 bilinear Hall cut inequalities) is proved in
 Lean 4 in the [`lean/`
 directory](https://github.com/sachsmc/uc-dag-hermes/tree/master/lean);
-the reduction from 256 cuts to 204 facets in 24 symmetry orbits is
-computed in R via exact rational facet enumeration (`rcdd`).
+the reduction from 256 cuts to 204 facets, their 24 orbits under the
+order-16 group of global relabelings, and their 12 classes under the
+full order-64 relabeling group, is computed in R via exact rational
+facet enumeration (`rcdd`).
 
 ## Installation
 
 From a clone of the repository:
 
-``` r
-
-# install.packages(c("rcdd", "lpSolve", "gmp"))     # dependencies (CRAN)
-install.packages("r-pkg", repos = NULL, type = "source")
-# or, with the vignettes built:
-# devtools::install("r-pkg", build_vignettes = TRUE)
-```
+\
+`# install.packages(c("rcdd", "lpSolve", "gmp"))     # dependencies (CRAN)`\
+[`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(``"r-pkg"``, repos ``=`` ``NULL``, type ``=`` ``"source"``)`\
+`# or, with the vignettes built:`\
+`# devtools::install("r-pkg", build_vignettes = TRUE)`
 
 `rcdd` needs the GMP library (`libgmp-dev` on Debian/Ubuntu, `gmp` on
 Homebrew).
 
 ## Usage
 
-``` r
-
-library(ucbinary)
-
-# A distribution, in the order p000, p100, p010, p110, p001, p101, p011, p111 (pxyz = P(X=x, Y=y, Z=z))
-p <- uc_dist(0, 0, 0.45, 0.05, 0.05, 0.45, 0, 0)
-
-r <- uc_membership_check(p)
-r$status          # "member"
-r$alpha; r$beta   # the witness: response-type distributions of Z and Y
-
-# Passes Evans's Theorem 4.2 but is not in the UC model
-uc_membership_check(uc_dist(0, 0, 0.40, 0.05, 0.05, 0.50, 0, 0))$status   # "non_member"
-
-# An exact rational proof of non-membership
-q <- gmp::as.bigq(c("0", "0", "2/5", "1/20", "1/20", "1/2", "0", "0"))
-uc_certify(q, exact = TRUE)[c("status", "certificate", "distance_lb")]
-
-# ATE bounds: here the identified set is {-0.8, 0}, with a certified gap in between
-b <- uc_ate_bounds(p)
-b$inner; b$certified_gaps; b$disconnected
-```
+\
+[`library`](https://rdrr.io/r/base/library.html)`(`[`ucbinary`](https://sachsmc.github.io/uc-dag-hermes/)`)`\
+\
+`# A distribution, in the order p000, p100, p010, p110, p001, p101, p011, p111 (pxyz = P(X=x, Y=y, Z=z))`\
+`p`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)`(``0``, ``0``, ``0.45``, ``0.05``, ``0.05``, ``0.45``, ``0``, ``0``)`\
+\
+`r`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)`(``p``)`\
+`r``$``status``          ``# "member"`\
+`r``$``alpha``; ``r``$``beta``   ``# the witness: response-type distributions of Z and Y`\
+\
+`# Passes Evans's Theorem 4.2 but is not in the UC model`\
+[`uc_membership_check`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)`(`[`uc_dist`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)`(``0``, ``0``, ``0.40``, ``0.05``, ``0.05``, ``0.50``, ``0``, ``0``)``)``$``status``   ``# "non_member"`\
+\
+`# An exact rational proof of non-membership`\
+`q`` ``<-`` ``gmp``::`[`as.bigq`](https://rdrr.io/pkg/gmp/man/bigrational.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``"0"``, ``"0"``, ``"2/5"``, ``"1/20"``, ``"1/20"``, ``"1/2"``, ``"0"``, ``"0"``)``)`\
+[`uc_certify`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md)`(``q``, exact ``=`` ``TRUE``)``[`[`c`](https://rdrr.io/r/base/c.html)`(``"status"``, ``"certificate"``, ``"distance_lb"``)``]`\
+\
+`# ATE bounds: here the identified set is {-0.8, 0}, with a certified gap in between`\
+`b`` ``<-`` `[`uc_ate_bounds`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bounds.md)`(``p``)`\
+`b``$``inner``; ``b``$``certified_gaps``; ``b``$``disconnected`
 
 Start with the tutorial,
 [`vignette("getting-started", package = "ucbinary")`](https://sachsmc.github.io/uc-dag-hermes/articles/getting-started.md).
@@ -94,12 +92,10 @@ and the certified benchmark results are in
 
 From `r-pkg/`:
 
-``` r
-
-devtools::document()   # regenerate NAMESPACE and man/
-devtools::test()       # fast tests
-devtools::check()      # R CMD check
-```
+\
+`devtools``::`[`document`](https://devtools.r-lib.org/reference/document.html)`(``)``   ``# regenerate NAMESPACE and man/`\
+`devtools``::`[`test`](https://devtools.r-lib.org/reference/test.html)`(``)``       ``# fast tests`\
+`devtools``::`[`check`](https://devtools.r-lib.org/reference/check.html)`(``)``      ``# R CMD check`
 
 ``` bash
 UC_SLOW_TESTS=1 UC_SLOW_FROM_CACHE=1 Rscript -e 'devtools::test(filter = "certified-slow")'  # slow suite on the cached results
@@ -118,11 +114,9 @@ under `docs/` and is served at
 <https://sachsmc.github.io/uc-dag-hermes/>. Rebuild it after changing
 this README, the vignettes, the `R/` roxygen comments, or `man/`:
 
-``` r
-
-# from r-pkg/
-pkgdown::build_site()   # renders the whole site into docs/
-```
+\
+`# from r-pkg/`\
+`pkgdown``::`[`build_site`](https://pkgdown.r-lib.org/reference/build_site.html)`(``)``   ``# renders the whole site into docs/`
 
 Then check it for broken internal links (base R, no dependencies):
 
@@ -136,6 +130,26 @@ site cannot drift from the sources.
 [`pkgdown::build_site()`](https://pkgdown.r-lib.org/reference/build_site.html)
 needs a recent pandoc (\>= 2.11, e.g. 3.x); with an older pandoc the
 `llms.txt` (`docs/**/*.md`) step fails.
+
+## Related work
+
+The binary characterization this package is built on also appears,
+independently and informally, as Theorem 2 of S. Sihag, P. Patra and A.
+K. Pan, *Full characterization of classicality in minimal no-input
+causal network: A noise-robust witness*, arXiv:2612.00261 (2026). Their
+supply–demand (Gale) criterion is the same statement as the Lean theorem
+`binary_UC_iff_cuts`: for binary variables their system is the $`256`$
+cut inequalities, cell for cell. They group the $`224`$ non-trivial
+inequalities into $`15`$ symmetry classes; twenty of them are redundant,
+so the irredundant system is the $`204`$ facets computed here, and their
+class `C30o` is Evans (2012) Theorem 4.2 (Orbit 1). Their symmetry group
+(order $`64`$) is the full relabeling group. Their Theorem 1 gives a
+closed-form necessary condition, `W ≥ 0`, implemented as
+[`uc_spp_witness_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_spp_witness_check.md)
+and formalized in Lean as `uc_spp_witness_nonneg`; it is not a complete
+characterization. The claim-by-claim comparison and its verification
+scripts are kept in `review/sihag-patra-pan-2026/` of the source
+repository, outside this package.
 
 ## License
 

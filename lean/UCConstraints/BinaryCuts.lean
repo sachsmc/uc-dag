@@ -895,7 +895,15 @@ theorem binary_transport_iff_cuts (p : Bool × ValY × ValZ → ℝ)
 `p` is in the UC model if and only if there are distributions `α` of `Z`-response types and
 `β` of `Y`-response types satisfying every cut inequality: for all sets `U₀`, `U₁` of
 `(y, z)` cells, the mass of the pairs of response types whose `X = 0` cell is in `U₀` and
-whose `X = 1` cell is in `U₁` is at most `p(U₀ at X = 0) + p(U₁ at X = 1)`. -/
+whose `X = 1` cell is in `U₁` is at most `p(U₀ at X = 0) + p(U₁ at X = 1)`.
+
+This is the same statement as Theorem 2 of Sihag, Patra and Pan (2026,
+arXiv:2612.00261): their classicality criterion is the existence of response-type
+distributions `α`, `β` satisfying the supply–demand (Gale) inequalities, and for binary
+variables their supply–demand system on `K₄,₄` is exactly the `256` cuts below, cell for cell. Their proof
+is a paper argument for finite partitions; here the statement is proved in Lean, on top of
+the general reduction `inUCModel_iff_inUCBilinear` (`BilinearReduction.lean`), which
+applies to arbitrary finite observed alphabets. -/
 theorem binary_UC_iff_cuts (p : Bool × ValY × ValZ → ℝ)
     (hp : p ∈ stdSimplex ℝ (Bool × ValY × ValZ)) :
     InUCModel p ↔

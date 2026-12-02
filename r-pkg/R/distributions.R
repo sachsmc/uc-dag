@@ -120,15 +120,16 @@ uc_dist_from_array <- function(arr, tol = 1e-10) {
 #' Each element acts on distributions through `pp` and on the 16 cells of the
 #' response-type table \eqn{M = \alpha \beta^\top} through `pm`; the image of a
 #' distribution `p` is `p[order(g$pp)]`. The cut table of [uc_build_cuts()] is
-#' partitioned into 24 orbits under this group. The result is cached for the
-#' session.
+#' partitioned into 24 orbits under this group. For the full order-64 relabeling
+#' group (adding arm-specific flips of \eqn{Y} and \eqn{Z}), see
+#' [uc_symmetries_full()]. The result is cached for the session.
 #'
 #' @return A list of 16 elements, each a list with
 #'   * `pp`: integer permutation of the 8 cells of \eqn{p};
 #'   * `pm`: integer permutation of the 16 cells of \eqn{M} (index
 #'     \eqn{i + 4(j - 1)} for \eqn{Z}-type \eqn{i} and \eqn{Y}-type \eqn{j});
 #'   * `label`: a string `"fx=.,fy=.,fz=.,sw=."` naming the flips and swap.
-#' @seealso [uc_build_cuts()]
+#' @seealso [uc_symmetries_full()], [uc_build_cuts()]
 #' @examples
 #' g <- uc_symmetries()
 #' length(g)
@@ -181,6 +182,93 @@ uc_symmetries <- function() {
     }
   }
   .uc_env$sym_perms <- out
+  out
+}
+
+#' Full order-64 relabeling group of the binary UC model
+#'
+#' The 64 relabelings of \eqn{(X, Y, Z)} that map the binary UC model to
+#' itself: a global flip of \eqn{X}, arm-specific flips of \eqn{Y} (when
+#' \eqn{X = 0} and/or when \eqn{X = 1}) and of \eqn{Z} (when \eqn{X = 0}
+#' and/or when \eqn{X = 1}), and the swap \eqn{Y \leftrightarrow Z}.
+#'
+#' On response functions \eqn{r = (r(0), r(1))}, flipping \eqn{Y} in arm
+#' \eqn{X = 0} acts as \eqn{(r(0), r(1)) \mapsto (1 - r(0), r(1))} (and
+#' analogously for \eqn{X = 1} and for \eqn{Z}), followed by swapping the two
+#' arms when \eqn{X} is flipped and swapping \eqn{Y \leftrightarrow Z} when
+#' `sw = 1`. This order-64 group contains [uc_symmetries()] as the index-4
+#' global-relabeling subgroup (`fy0 = fy1`, `fz0 = fz1`), preserves the 256
+#' Hall cuts and the 204 facets of [uc_build_cuts()] (partitioning the 204
+#' facets into the 12 classes `class12`), and maps UC distributions to UC
+#' distributions.
+#'
+#' Each element uses the same `pp` / `pm` conventions as [uc_symmetries()]:
+#' the image of a distribution `p` is `p[order(g$pp)]`, and the image of a cut
+#' row `(Prow, Mrow)` is `(Prow[order(g$pp)], Mrow[order(g$pm)])`. The result
+#' is cached for the session.
+#'
+#' @return A list of 64 elements, each a list with
+#'   * `pp`: integer permutation of the 8 cells of \eqn{p};
+#'   * `pm`: integer permutation of the 16 cells of \eqn{M} (index
+#'     \eqn{i + 4(j - 1)} for \eqn{Z}-type \eqn{i} and \eqn{Y}-type \eqn{j});
+#'   * `label`: a string `"fx=.,fy0=.,fy1=.,fz0=.,fz1=.,sw=."` naming the
+#'     \eqn{X}-flip, per-arm \eqn{Y}- and \eqn{Z}-flips, and \eqn{Y \leftrightarrow Z}
+#'     swap.
+#' @seealso [uc_symmetries()], [uc_build_cuts()], [uc_k159_poly_check()],
+#'   [uc_antidiag_cross_ratio_check()], [uc_spp_witness_check()]
+#' @examples
+#' g <- uc_symmetries_full()
+#' length(g)
+#' g[[2]]$label
+#' p <- uc_dist(0.1, 0.2, 0.05, 0.15, 0.1, 0.1, 0.2, 0.1)
+#' p[order(g[[2]]$pp)]
+#' @export
+uc_symmetries_full <- function() {
+  if (!is.null(.uc_env$sym_perms_full)) return(.uc_env$sym_perms_full)
+  rf <- .uc_rf_pairs()
+  perm_p <- function(fx, fy0, fy1, fz0, fz1, swap_yz) {
+    pp <- integer(8)
+    for (x in 0:1) for (y in 0:1) for (z in 0:1) {
+      ny <- if ((x == 0L && fy0) || (x == 1L && fy1)) 1L - y else y
+      nz <- if ((x == 0L && fz0) || (x == 1L && fz1)) 1L - z else z
+      nx <- if (fx) 1L - x else x
+      if (swap_yz) { tmp <- ny; ny <- nz; nz <- tmp }
+      pp[uc_idx(x, y, z)] <- uc_idx(nx, ny, nz)
+    }
+    pp
+  }
+  perm_rf <- function(fx, f0, f1) {
+    pr <- integer(4)
+    for (i in 1:4) {
+      b0 <- rf$b0[i]; b1 <- rf$b1[i]
+      if (f0) b0 <- 1L - b0
+      if (f1) b1 <- 1L - b1
+      if (fx) { tmp <- b0; b0 <- b1; b1 <- tmp }
+      pr[i] <- 1L + b0 + 2L * b1
+    }
+    pr
+  }
+  perm_M <- function(fx, fy0, fy1, fz0, fz1, swap_yz) {
+    pz <- perm_rf(fx, fz0, fz1); py <- perm_rf(fx, fy0, fy1)
+    pm <- integer(16)
+    for (i in 1:4) for (j in 1:4) {
+      ni <- if (swap_yz) py[j] else pz[i]
+      nj <- if (swap_yz) pz[i] else py[j]
+      pm[i + 4L * (j - 1L)] <- ni + 4L * (nj - 1L)
+    }
+    pm
+  }
+  out <- list()
+  for (fx in c(FALSE, TRUE)) for (fy0 in c(FALSE, TRUE)) for (fy1 in c(FALSE, TRUE)) {
+    for (fz0 in c(FALSE, TRUE)) for (fz1 in c(FALSE, TRUE)) for (sw in c(FALSE, TRUE)) {
+      out[[length(out) + 1L]] <- list(
+        pp = perm_p(fx, fy0, fy1, fz0, fz1, sw),
+        pm = perm_M(fx, fy0, fy1, fz0, fz1, sw),
+        label = sprintf("fx=%d,fy0=%d,fy1=%d,fz0=%d,fz1=%d,sw=%d", fx, fy0, fy1, fz0, fz1, sw)
+      )
+    }
+  }
+  .uc_env$sym_perms_full <- out
   out
 }
 

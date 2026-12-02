@@ -99,13 +99,14 @@ In this realization $Z$ is a fair coin that ignores $X$, the treatment hurts 90%
 
 When can the piles be split to fill the bins? Hall's marriage theorem (equivalently, max-flow/min-cut) gives the answer: for every choice of a set $U_0$ of bins at $X = 0$ and a set $U_1$ of bins at $X = 1$, the piles that *can only* go into $U_0 \cup U_1$ must fit in them:
 $$\sum_{\text{piles } (i,j) \text{ with both destinations in } U_0 \cup U_1} \alpha_i \beta_j \;\le\; \sum_{\text{bins in } U_0 \cup U_1} p(x, y, z).$$
-There are $2^4 \times 2^4 = 256$ such conditions (equivalence with all 256 cuts is proved in Lean: `binary_UC_iff_cuts`). They are bilinear in $(\alpha, \beta)$ and linear in $p$. `uc_build_cuts()` computes the minimal facet reduction in R using exact rational arithmetic (`rcdd`), yielding 204 facets grouped into 24 orbits under the symmetries of the model (flipping the labels of $X$, $Y$ or $Z$, and swapping $Y$ with $Z$):
+There are $2^4 \times 2^4 = 256$ such conditions (equivalence with all 256 cuts is proved in Lean: `binary_UC_iff_cuts`). They are bilinear in $(\alpha, \beta)$ and linear in $p$. `uc_build_cuts()` computes the minimal facet reduction in R using exact rational arithmetic (`rcdd`), yielding 204 facets. Relabeling the variables gives a group of order 64 (flipping the label of $X$, flipping $Y$ or $Z$ in a single arm, and swapping $Y$ with $Z$); under it the facets fall into 12 classes (`cuts$class12`), and under the order-16 subgroup of global flips of $X, Y, Z$ and the swap $Y \leftrightarrow Z$, into 24 orbits (`cuts$orbit`):
 
 ```{r cuts}
 cuts <- uc_build_cuts()
 dim(cuts$P)          # right-hand sides: which bins (cells of p)
 dim(cuts$M)          # left-hand sides: which piles (cells of alpha %o% beta)
 table(cuts$orbit)
+table(cuts$class12)
 ```
 
 Each row $k$ reads $\sum_{i,j} M_{k,\,i+4(j-1)}\, \alpha_i \beta_j \le \sum_c P_{k,c}\, p_c$. For example, the two cuts of orbit 24:
@@ -187,7 +188,7 @@ r$budget[c("nodes", "lps", "seconds")]
 
 `uc_membership_check()` runs three stages and stops at the first that settles the question:
 
-1. **Closed-form certificates**: Evans 4.2 (`uc_evans_bounds()`), the cross-ratio law (`uc_antidiag_cross_ratio_check()`) and the polynomial inequality `uc_k159_poly` (`uc_k159_poly_check()`). They can only refute membership.
+1. **Closed-form certificates**: Evans 4.2 (`uc_evans_bounds()`), the polynomial inequality `uc_k159_poly` (`uc_k159_poly_check()`), the cross-ratio law (`uc_antidiag_cross_ratio_check()`), and the Sihag–Patra–Pan witness (`uc_spp_witness_check()`). They can only refute membership.
 2. **Heuristic witness search**: a fast local search for $(\alpha, \beta)$. A candidate counts only if an explicit transport plan reproduces $p$ to within L1 distance $10^{-10}$, recomputed after the fact. A failed search proves nothing.
 3. **Spatial branch-and-bound** (`uc_certify()`): the space of $(\alpha, \beta)$ is split into boxes. On each box, a linear program bounds the smallest possible L1 distance between $p$ and a distribution that the box can produce (McCormick envelopes replace $\alpha_i \beta_j$ by its convex hull on the box). Boxes whose bound is positive are discarded; the others are split further until a witness turns up or no box is left.
 
@@ -197,7 +198,7 @@ r$budget[c("nodes", "lps", "seconds")]
 |---|---|
 | `status` | `"member"`, `"non_member"` or `"unknown"` (budget exhausted) |
 | `in_uc` | the same as `TRUE` / `FALSE` / `NA` |
-| `certificate` | `"witness"`, `"bnb"`, `"bnb_exact"`, `"evans"`, `"cross_ratio"`, `"k159"`, or `NA` |
+| `certificate` | `"witness"`, `"bnb"`, `"bnb_exact"`, `"evans"`, `"k159"`, `"cross_ratio"`, `"spp_w"`, or `NA` |
 | `stage` | which stage decided, for example `"witness:full"` |
 | `alpha`, `beta`, `verification` | the witness and its check by `uc_verify_witness()` (members) |
 | `distance_lb` | lower bound on the L1 distance from $p$ to the model (branch-and-bound non-members) |
@@ -327,3 +328,5 @@ Evans, R. J. (2012). Graphical methods for inequality constraints in marginalize
 McCormick, G. P. (1976). Computability of global solutions to factorable nonconvex programs: Part I. Convex underestimating problems. *Mathematical Programming*, 10, 147–175.
 
 Neumaier, A. and Shcherbina, O. (2004). Safe bounds in linear and mixed-integer linear programming. *Mathematical Programming*, 99, 283–296.
+
+Sihag, S., Patra, P. and Pan, A. K. (2026). Full characterization of classicality in minimal no-input causal network: A noise-robust witness. arXiv:2612.00261.
