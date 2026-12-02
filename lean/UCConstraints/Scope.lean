@@ -7,7 +7,7 @@ whose remaining steps are carried out by the R code in `r-pkg/`.
 
 ## Proved in Lean
 
-* **The reduction to response types**, for any finite `X`, `Y`, `Z`
+* **The reduction to response types**, for any finite `X`, `Y`, `Z` with `X` nonempty
   (`inUCModel_iff_inUCBilinear`). The unobserved variables may take values in arbitrary
   measurable spaces with arbitrary probability measures.
 * **A real-valued max-flow min-cut theorem** for bipartite transportation problems with
@@ -59,8 +59,9 @@ the independent cross-checks in `review/independent/`. No Lean proof depends on 
 
 ## Modeling choices
 
-* The observed variables take finitely many values. The binary chapters take `X`, `Y`, `Z`
-  in `Bool`; the cut characterization needs only `X` binary.
+* The observed variables take finitely many values (with `X` nonempty in the reduction
+  theorem `inUCModel_iff_inUCBilinear`). The binary chapters take `X`, `Y`, `Z` in `Bool`;
+  the cut characterization needs only `X` binary.
 * The unobserved variables `U₁` and `U₂` are independent and otherwise unrestricted. `X`
   depends on both; `Z` on `X` and `U₁`; `Y` on `X` and `U₂`. Each mechanism is a measurable
   function, so the model is deterministic given `(U₁, U₂)`; any extra randomness of `X` can be

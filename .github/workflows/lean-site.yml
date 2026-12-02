@@ -2,13 +2,13 @@ name: Lean book and API documentation
 
 # Builds the Lean project in lean/, audits the proofs, and renders the website
 # (Verso literate book + doc-gen4 API reference). The site is always uploaded as a
-# downloadable artifact. It is published to GitHub Pages from main when the
+# downloadable artifact. It is published to GitHub Pages from master when the
 # repository variable DEPLOY_PAGES is "true", or by running the workflow manually
 # with deploy = true. Publishing needs Settings → Pages → Source = GitHub Actions.
 
 on:
   push:
-    branches: [main]
+    branches: [master]
     paths: ["lean/**", ".github/workflows/lean-site.yml"]
   pull_request:
     paths: ["lean/**", ".github/workflows/lean-site.yml"]
@@ -22,13 +22,19 @@ on:
 permissions:
   contents: read
 
+# Cancel superseded pull-request builds, but never cancel an in-flight build/deploy
+# on master (push or manual dispatch) — a cancelled run would abort a live deployment.
 concurrency:
   group: lean-site-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     defaults:
       run:
         working-directory: lean
@@ -52,13 +58,20 @@ jobs:
         with:
           name: uc-constraints-website
           path: lean/_site
-      - uses: actions/upload-pages-artifact@v3
+      # Pages setup and artifact staging only make sense where a deployment can
+      # follow, so skip them for pull-request builds.
+      - name: Configure GitHub Pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v5
+      - name: Upload GitHub Pages artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
         with:
           path: lean/_site
 
   deploy:
     if: >-
-      github.ref == 'refs/heads/main' &&
+      github.ref == 'refs/heads/master' &&
       ((github.event_name == 'push' && vars.DEPLOY_PAGES == 'true') ||
        (github.event_name == 'workflow_dispatch' && inputs.deploy))
     needs: build

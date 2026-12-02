@@ -30,18 +30,21 @@ In the language of the reading guide, `(rZ, rY)` is a pile of mass `α(rZ) · β
 
 `p(x, y, z) = ∑ over (rZ, rY) with rZ(x) = z and rY(x) = y of α(rZ) · β(rY) · q (rZ, rY) x`.
 
-The main theorem, `inUCModel_iff_inUCBilinear`, says that this finite description is exact.
-A distribution `p` comes from some measurable UC structural model if and only if
-`p = ucForward α β q` for some distributions `α`, `β` and conditional distributions `q`.
-The model is *bilinear*, rather than linear, because `α` and `β` multiply: this product is
-how the independence of `U₁` and `U₂` enters, and it is the source of everything nonlinear
-in the later chapters. In a model of c-degree 1 the response types would have an
-unrestricted joint distribution, and the observed distribution would be linear in it. Here
-`X` has two independent unobserved parents (c-degree 2), the response types of `Z` and `Y`
-must be independent, and their joint distribution is a product.
+The main theorem, `inUCModel_iff_inUCBilinear`, says that for any finite observed types
+`ValX`, `ValY`, `ValZ` with `ValX` nonempty, this finite description characterizes the
+model: a distribution `p` comes from some measurable UC structural model (with unobserved
+variables in arbitrary measurable spaces) if and only if `p = ucForward α β q` for some
+distributions `α`, `β` and conditional distributions `q`. The model is *bilinear*, rather
+than linear, because `α` and `β` multiply: this product is how the independence of `U₁` and
+`U₂` enters, and it is the source of everything nonlinear in the later chapters. In a model
+of c-degree 1 the response types would have an unrestricted joint distribution, and the
+observed distribution would be linear in it. Here `X` has two independent unobserved parents
+(c-degree 2), the response types of `Z` and `Y` must be independent, and their joint
+distribution is a product.
 
-The chapter works for arbitrary finite types `ValX`, `ValY`, `ValZ`. Later chapters
-specialize to binary `X`, and then to binary `Y` and `Z`.
+The chapter works for arbitrary finite types `ValX`, `ValY`, `ValZ`, with `ValX` nonempty
+for the reduction theorem (`inUCModel_to_inUCBilinear`, `inUCModel_iff_inUCBilinear`). Later
+chapters specialize to binary `X`, and then to binary `Y` and `Z`.
 -/
 
 open MeasureTheory
@@ -272,8 +275,9 @@ private lemma measureReal_iUnion_fintype {Ω ι : Type*} [MeasurableSpace Ω] [F
   · intro i
     exact measure_ne_top μ (S i)
 
-/-- **From structural models to response types.** The observed distribution of every UC
-structural model, whatever its unobserved spaces, has the form `ucForward α β q`. -/
+/-- **From structural models to response types.** For finite observed types `ValX`, `ValY`,
+`ValZ` with `ValX` nonempty, the observed distribution of every UC structural model,
+whatever its unobserved spaces, has the form `ucForward α β q`. -/
 theorem inUCModel_to_inUCBilinear {p : ValX × ValY × ValZ → ℝ}
     (hp : InUCModel p) : InUCBilinear p := by
   rcases hp with ⟨M, rfl⟩
@@ -540,8 +544,9 @@ theorem inUCBilinear_to_inUCModel {p : ValX × ValY × ValZ → ℝ}
     rw [hpull, sum_piProdDist_eval_eq q (fun r => (hq r).2) (rZ, rY) x]
   · simp only [hcond, ↓reduceIte, and_false, Finset.sum_const_zero]
 
-/-- **The reduction to response types.** A distribution is in the UC marginal model if and
-only if it has the finite form `ucForward α β q`. -/
+/-- **The reduction to response types.** For finite observed types `ValX`, `ValY`, `ValZ`
+with `ValX` nonempty, a distribution is in the UC marginal model if and only if it has the
+finite form `ucForward α β q`. -/
 theorem inUCModel_iff_inUCBilinear {p : ValX × ValY × ValZ → ℝ} :
     InUCModel p ↔ InUCBilinear p :=
   ⟨inUCModel_to_inUCBilinear, inUCBilinear_to_inUCModel⟩

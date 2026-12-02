@@ -69,9 +69,10 @@ Everything else follows from this picture.
 
 1. **Finite probability** (`UCConstraints.FiniteProb`): distributions on finite sets as points
    of the probability simplex, and the product constructions used later.
-2. **From structural models to response types** (`UCConstraints.BilinearReduction`): any UC
-   model, with unobserved variables in arbitrary measurable spaces, is equivalent to the
-   finite description `p = ucForward α β q` (`inUCModel_iff_inUCBilinear`).
+2. **From structural models to response types** (`UCConstraints.BilinearReduction`): for any
+   finite observed variables `(X, Y, Z)` with `X` nonempty, any UC model—with unobserved
+   variables in arbitrary measurable spaces—is equivalent to the finite description
+   `p = ucForward α β q` (`inUCModel_iff_inUCBilinear`).
 3. **Piles and bins: the cut inequalities** (`UCConstraints.BinaryCuts`): a real-valued
    max-flow min-cut theorem (`transport_exists_iff_cuts`), and its consequence for binary
    `X`: membership holds exactly when some `α`, `β` satisfy every cut

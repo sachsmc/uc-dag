@@ -39,11 +39,11 @@ All names are in the namespace `UCConstraints`.
 
 | Chapter | Result | Lean |
 |---|---|---|
-| 2. Response types | A distribution comes from some UC structural model, with unobserved variables in arbitrary measurable spaces, iff it is `ucForward α β q` for finite response-type distributions `α`, `β` and conditional distributions `q` of `X` | `inUCModel_iff_inUCBilinear` |
+| 2. Response types | For finite observed types (with `X` nonempty), a distribution comes from some UC structural model, with unobserved variables in arbitrary measurable spaces, iff it is `ucForward α β q` for finite response-type distributions `α`, `β` and conditional distributions `q` of `X` | `inUCModel_iff_inUCBilinear` |
 | 3. Cut inequalities | Max-flow min-cut for real-valued bipartite transportation problems with capacities | `transport_exists_iff_cuts` |
 | | For binary `X` and finite `Y`, `Z`: `p` is UC iff some `α`, `β` satisfy every cut inequality | `binary_UC_iff_cuts` |
 | 4. Binary cube | Evans's Theorem 4.2 condition is equivalent to the eight single-cell bounds, and every UC distribution satisfies it | `evansTheorem42_iff_evansSingleCell`, `inUCModel_implies_evansTheorem42` |
-| | The Orbit-24 cut, and the cross-ratio law `ab = cd` on the anti-diagonal face | `uc_orbit24_diag_le`, `antidiag_face_cross_ratio` |
+| | The Orbit-24 cut, and the cross-ratio law `ab = cd` on the anti-diagonal face (when the four remaining cells are positive) | `uc_orbit24_diag_le`, `antidiag_face_cross_ratio` |
 | | `p4050` satisfies Evans's condition but is not UC | `evansTheorem42_incomplete_for_UC` |
 | | The UC model is not convex | `ucModel_not_convex` |
 | 5. Coordinates | `α`, `β` in terms of interventional marginals `a₀, a₁, b₀, b₁` and couplings `s, t` | `alphaOf_mem_iff`, `betaOf_mem_iff` |
@@ -103,12 +103,12 @@ megabytes.
 ### Publishing on GitHub Pages
 
 The workflow [`../.github/workflows/lean-site.yml`](../.github/workflows/lean-site.yml) runs
-the same build from this subdirectory on pushes to `main` and on pull requests that touch
-`lean/`, and uploads the site as an artifact. To publish it:
+the same build from this subdirectory on pushes to `master` (the default branch) and on pull
+requests that touch `lean/`, and uploads the site as an artifact. To publish it:
 
 1. In the repository settings, set **Pages → Source** to **GitHub Actions**.
 2. Either set the repository variable `DEPLOY_PAGES` to `true` to publish on every push to
-   `main`, or run the workflow by hand from `main` with **deploy** checked.
+   `master`, or run the workflow by hand from `master` with **deploy** checked.
 
 All links in the site are relative, so it works at a project subpath such as
 `https://<user>.github.io/<repo>/`.

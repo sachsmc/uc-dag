@@ -6,7 +6,7 @@ output:
   html_document:
     toc: true
     toc_depth: 3
-    number_sections: true
+    number_sections: false
     theme: flatly
 vignette: >
   %\VignetteIndexEntry{Characterization of the binary UC model}
@@ -93,12 +93,13 @@ print(table(cuts$D0))
 | Result | Scope / Orbits | Lean 4 Theorem | What it Proves |
 |---|---|---|---|
 | **Evans Theorem 4.2 = Orbit 1** | Orbit `1` (`8` cuts) | `evansTheorem42_iff_evansSingleCell`, `inUCModel_implies_evansTheorem42` | Equivalent to the single-cell interventional inequalities $p(\xi, y, z) \le P(Z(\xi)=z)\,P(Y(\xi)=y)$ (`4` per $\xi$). |
-| **Orbit 24 Bound & Cross-Ratio Law** | Orbits `{1, 24}` | `uc_orbit24_diag_le`, `antidiag_face_cross_ratio` | On the anti-diagonal face $\{010, 001, 110, 101\}$ with $a,b,c,d > 0$, UC forces $a b = c d$. |
+| **Orbit 24 Diagonal Bound** | Orbit `24` | `uc_orbit24_diag_le` | Bounds the matching-response mass across both arms: $\sum_r \alpha(r)\beta(r) \le p_{000} + p_{011} + p_{100} + p_{111}$. |
+| **Anti-Diagonal Cross-Ratio Law** | Full UC model (bilinear) | `antidiag_face_cross_ratio` | On the anti-diagonal face $\{010, 001, 110, 101\}$ with $a,b,c,d > 0$, UC forces $a b = c d$ (proved from the full bilinear model, not an orbit subset; permitted only in `full` mode by `uc_certificate_allowed()`). |
 | **Incompleteness of Evans 4.2** | Witness `p4050` | `evansTheorem42_incomplete_for_UC` | $p_{4050} = (0, 0, 0.40, 0.05, 0.05, 0.50, 0, 0)$ passes Evans 4.2 yet violates $a b = c d$. |
 | **Non-Convexity of UC Model** | Midpoint on face | `ucModel_not_convex` | The midpoint of two UC-realizable anti-diagonal distributions violates $a b = c d$. |
-| **Explicit `{Orbit 1, Orbit 7}` Polynomial** | Orbits `{1, 7}` (`5`-cut IIS) | `uc_k159_poly` | Eliminates all $6$ latent variables without square roots: $p_{000} p_{110} \le U_{141} U_{143}$ in an explicit polynomial regime. |
+| **Explicit `{Orbit 1, Orbit 7}` Polynomial** | Orbits `{1, 7}` (`5` cuts; exploratory IIS) | `uc_k159_poly` | Eliminates all $6$ latent variables from five cuts without square roots: $p_{000} p_{110} \le U_{141} U_{143}$ in an explicit polynomial regime. |
 | **Incompleteness of `{Orbit 1, Orbit 24}`** | Witness `pK159` | `orbit24_incomplete_for_UC` | One pair $(\alpha, \beta)$ satisfies all 8 Orbit-1 and both Orbit-24 cuts for $p_{K159}$, yet $p_{K159}$ is not UC (refuted by `uc_k159_poly`). |
-| **Singleton & `d175` `{1, 15, 17}` Cuts** | Orbits `14`, `{1, 15, 17}` | `uc_singleton_cut`, `uc_d175_cuts` | All $16$ singleton $1\times 1$ bilinear cuts, and the $6$-cut `{1, 15, 17}` IIS system, as necessary conditions. |
+| **Singleton & `d175` `{1, 15, 17}` Cuts** | Orbits `14`, `{1, 15, 17}` | `uc_singleton_cut`, `uc_d175_cuts` | All $16$ singleton $1\times 1$ bilinear cuts, and a $6$-cut `{1, 15, 17}` system (exploratory IIS candidate for `d175`), as necessary conditions. |
 
 ## 4. Geometric Projections & Visualizations
 

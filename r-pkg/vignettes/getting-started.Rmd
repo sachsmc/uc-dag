@@ -305,20 +305,20 @@ uc_ate_gap_certify(p, -0.79, -0.01, exact = TRUE)$status
 
 ## 8. Runtime expectations
 
-Typical times on a laptop (they vary with the distribution):
+Run times on a laptop depend strongly on the distribution. Distributions well inside the model, or clearly outside it, are settled in seconds. Distributions on or near the boundary of the model (or of the ATE range) can take far longer, because the branch-and-bound must close a very small gap:
 
-| task | typical time |
-|---|---|
-| first call of any solver (`uc_build_cuts()`, cached afterwards) | < 1 s |
-| refutation by a closed-form certificate | milliseconds |
-| member, found by the heuristic search | 0.1 to 1 s |
-| non-member by floating-point branch-and-bound | 1 to 10 s |
-| `exact = TRUE` membership | 1 to 30 s |
-| near-boundary case settled by escalation (`g74`) | about 10 s |
-| `uc_ate_bracket()`, one side | 0.2 to 5 s (exact: up to a few times longer) |
-| `uc_ate_bounds()` | 5 to 20 s, mostly the grid scan |
+| task | typical (interior) distribution | hard (boundary / near-boundary) distribution |
+|---|---|---|
+| first call of any solver (`uc_build_cuts()`, cached afterwards) | < 1 s | < 1 s |
+| refutation by a closed-form certificate | milliseconds | milliseconds |
+| member, found by the heuristic search | 0.1 to 1 s | longer if the heuristic misses and branch-and-bound must find the witness |
+| non-member by floating-point branch-and-bound | 1 to 10 s | tens of seconds to several minutes, or `max_nodes` / `time_limit` reached |
+| `exact = TRUE` membership | 1 to 30 s | several minutes, or `max_nodes` / `time_limit` reached |
+| near-boundary case settled by escalation (`g74`) | (not applicable) | about 10 s |
+| `uc_ate_bracket()`, one side | 0.2 to 5 s (exact: up to a few times longer) | tens of seconds to several minutes (one random draw took about 276 s), or `max_nodes` / `time_limit` reached |
+| `uc_ate_bounds()` | 5 to 20 s, mostly the grid scan | several minutes (the same draw took about 279 s), dominated by the brackets, or `max_nodes` reached |
 
-When the budget (`max_nodes`, `time_limit`) runs out, the answer is `"unknown"` rather than a guess; `budget$open_nodes` and `budget$min_open_bound` show how far the search got. The certified classification of all 1000 benchmark draws, two slices of the simplex and five specificity sets, recomputed by `inst/scripts/certify_benchmarks.R`, takes about an hour.
+The hard column is not hypothetical: the ninth draw of `uc_sample_true(12, 0.35, seed = 8)` needed about 4.5 minutes (276 s) for a single `uc_ate_bracket()` side and about the same (279 s) for the whole `uc_ate_bounds()` call. To cap the cost, lower `max_nodes`, or set `time_limit` in seconds (`uc_certify()`, `uc_membership_check()`, `uc_ate_feasible()`, `uc_ate_bracket()`, `uc_ate_gap_certify()`; the default is `Inf`; `uc_ate_bounds()` takes only `max_nodes`). When the budget (`max_nodes`, `time_limit`) runs out, the answer is `"unknown"` (or, for a bracket, `complete = FALSE` with a valid but wider outer bound) rather than a guess; `budget$open_nodes` and `budget$min_open_bound` show how far the search got. The certified classification of all 1000 benchmark draws, two slices of the simplex and five specificity sets, recomputed by `inst/scripts/certify_benchmarks.R`, takes about an hour.
 
 ## References
 
