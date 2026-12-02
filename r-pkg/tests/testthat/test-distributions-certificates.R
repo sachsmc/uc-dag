@@ -71,3 +71,42 @@ test_that("closed-form checks validate p and raise informative errors on invalid
   expect_true(uc_k159_poly_check(q)$ok)
   expect_true(uc_antidiag_cross_ratio_check(q)$ok)
 })
+
+test_that("uc_k159_poly_check and uc_antidiag_cross_ratio_check iterate over all 64 images", {
+  # Existing examples
+  p_k159 <- uc_pk159()
+  rk <- uc_k159_poly_check(p_k159)
+  expect_false(rk$ok)
+  expect_match(rk$symmetry, "^fx=[01],fy0=[01],fy1=[01],fz0=[01],fz1=[01],sw=[01]$")
+
+  r45 <- uc_antidiag_cross_ratio_check(uc_p4545())
+  expect_true(r45$ok)
+  expect_null(r45$symmetry)
+
+  p_4050 <- uc_dist(0, 0, 0.40, 0.05, 0.05, 0.50, 0, 0)
+  r40 <- uc_antidiag_cross_ratio_check(p_4050)
+  expect_false(r40$ok)
+  expect_match(r40$symmetry, "^fx=[01],fy0=[01],fy1=[01],fz0=[01],fz1=[01],sw=[01]$")
+
+  # Reference dataset: 33 certified non-members and 619 certified members
+  ref <- system.file("extdata", "reference", package = "ucbinary")
+  d <- merge(
+    read.csv(file.path(ref, "dists.csv"), stringsAsFactors = FALSE),
+    read.csv(file.path(ref, "classification.csv"), stringsAsFactors = FALSE),
+    by = "name"
+  )
+  P <- as.matrix(d[, c("p000", "p100", "p010", "p110", "p001", "p101", "p011", "p111")])
+  P <- P / rowSums(P)
+  nm <- d$status == "non_member"
+  mem <- d$status == "member"
+  expect_equal(sum(nm), 33L)
+  expect_equal(sum(mem), 619L)
+
+  k159_ok <- apply(P, 1L, function(p) uc_k159_poly_check(p)$ok)
+  expect_gte(sum(!k159_ok[nm]), 7L)
+  expect_equal(sum(!k159_ok[mem]), 0L)
+
+  cr_ok <- apply(P, 1L, function(p) uc_antidiag_cross_ratio_check(p)$ok)
+  expect_gte(sum(!cr_ok[nm]), 2L)
+  expect_equal(sum(!cr_ok[mem]), 0L)
+})

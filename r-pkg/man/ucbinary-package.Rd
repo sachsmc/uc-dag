@@ -47,7 +47,7 @@ underlying solver \code{\link[=uc_certify]{uc_certify()}}.
 \item Closed-form necessary conditions: \code{\link[=uc_evans_bounds]{uc_evans_bounds()}},
 \code{\link[=uc_k159_poly_check]{uc_k159_poly_check()}}, \code{\link[=uc_antidiag_cross_ratio_check]{uc_antidiag_cross_ratio_check()}}.
 \item Cut structure: \code{\link[=uc_build_cuts]{uc_build_cuts()}}, \code{\link[=uc_symmetries]{uc_symmetries()}},
-\code{\link[=uc_exact_st_check]{uc_exact_st_check()}}, \code{\link[=uc_verify_witness]{uc_verify_witness()}}.
+\code{\link[=uc_symmetries_full]{uc_symmetries_full()}}, \code{\link[=uc_exact_st_check]{uc_exact_st_check()}}, \code{\link[=uc_verify_witness]{uc_verify_witness()}}.
 \item Average treatment effect: \code{\link[=uc_ate_bounds]{uc_ate_bounds()}}, \code{\link[=uc_ate_bracket]{uc_ate_bracket()}},
 \code{\link[=uc_ate_feasible]{uc_ate_feasible()}}, \code{\link[=uc_ate_gap_certify]{uc_ate_gap_certify()}}, \code{\link[=uc_evans_ate_bounds]{uc_evans_ate_bounds()}}.
 }

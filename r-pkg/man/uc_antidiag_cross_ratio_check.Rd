@@ -20,7 +20,7 @@ On a face of the simplex where the four "diagonal" cells
 cells \eqn{a = p_{010}}, \eqn{b = p_{001}}, \eqn{c = p_{110}},
 \eqn{d = p_{101}} are positive, every UC distribution satisfies
 \eqn{ab = cd} (Lean: \code{antidiag_face_cross_ratio}). The check is applied to
-all 16 images of \code{p} under \code{\link[=uc_symmetries]{uc_symmetries()}}.
+all 64 images of \code{p} under \code{\link[=uc_symmetries_full]{uc_symmetries_full()}}.
 }
 \details{
 The law is derived from the full bilinear model, not from a subset of the
@@ -34,5 +34,5 @@ uc_antidiag_cross_ratio_check(uc_dist(0, 0, 0.45, 0.05, 0.05, 0.45, 0, 0))$ok
 uc_antidiag_cross_ratio_check(uc_dist(0, 0, 0.40, 0.05, 0.05, 0.50, 0, 0))$ok
 }
 \seealso{
-\code{\link[=uc_k159_poly_check]{uc_k159_poly_check()}}
+\code{\link[=uc_k159_poly_check]{uc_k159_poly_check()}}, \code{\link[=uc_symmetries_full]{uc_symmetries_full()}}
 }
