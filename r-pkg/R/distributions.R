@@ -150,6 +150,32 @@ uc_symmetries <- function() {
   out
 }
 
+# Draw a length-4 Dirichlet(shape, ..., shape) simplex vector without
+# zero-sum underflow at small shape or overflow at huge shape.
+.uc_rdirichlet4 <- function(shape) {
+  x <- rgamma(4L, shape)
+  s <- sum(x)
+  if (is.finite(s) && s >= .Machine$double.xmin) return(x / s)
+  if (shape < 1) {
+    # Exact log-space fallback: Gamma(shape) =d Gamma(shape + 1) * Exp(1)^(-1/shape).
+    # Subtract min(e) before dividing by shape so at least one log_g entry is finite
+    # even for arbitrarily small positive shape.
+    y <- rgamma(4L, shape + 1)
+    while (any(!is.finite(y) | y <= 0)) y <- rgamma(4L, shape + 1)
+    e <- rexp(4L)
+    e <- e - min(e)
+    log_g <- log(y) - e / shape
+    g <- exp(log_g - max(log_g))
+    return(g / sum(g))
+  }
+  # Huge-shape overflow fallback: Gamma(shape, 1) / shape = 1 + Z / sqrt(shape) + O(1/shape).
+  z <- rnorm(4L)
+  g <- pmax(0, 1 + z / sqrt(shape))
+  s <- sum(g)
+  if (!is.finite(s) || s <= 0) return(rep(0.25, 4L))
+  g / s
+}
+
 #' Sample distributions from the UC model
 #'
 #' Draws structural models with the UC graph and returns the distributions
@@ -174,12 +200,15 @@ uc_symmetries <- function() {
 #' d$ate
 #' @export
 uc_sample_true <- function(n = 1L, alpha_shape = 0.2, seed = NULL) {
+  if (!is.numeric(alpha_shape) || length(alpha_shape) != 1L || !is.finite(alpha_shape) || alpha_shape <= 0) {
+    stop("alpha_shape must be a single positive finite number.")
+  }
   if (!is.null(seed)) set.seed(seed)
   rf <- .uc_rf_pairs()
   draws <- vector("list", n)
   for (k in seq_len(n)) {
-    al <- rgamma(4, alpha_shape); al <- al / sum(al)
-    be <- rgamma(4, alpha_shape); be <- be / sum(be)
+    al <- .uc_rdirichlet4(alpha_shape)
+    be <- .uc_rdirichlet4(alpha_shape)
     px_mat <- matrix(runif(16), 4, 4)
     p_true <- numeric(8)
     for (rz in 1:4) for (ry in 1:4) {
