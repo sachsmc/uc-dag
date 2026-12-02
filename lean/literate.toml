@@ -28,6 +28,7 @@ description = "A Lean 4 characterization of the distributions compatible with th
   "UCConstraints.BinaryCubeAlgebraic",
   "UCConstraints.BinaryCubeElimination",
   "UCConstraints.BinaryCubeATE",
+  "UCConstraints.ManskiIVComparison",
   "UCConstraints.Scope",
 ]
 
@@ -55,6 +56,9 @@ title = "6. Eliminating a coupling: Fourier–Motzkin"
 
 [modules."UCConstraints.BinaryCubeATE"]
 title = "7. The average treatment effect"
+
+[modules."UCConstraints.ManskiIVComparison"]
+title = "8. Manski and Balke–Pearl bounds"
 
 [modules."UCConstraints.Scope"]
 title = "Scope: proved in Lean, computed in R"

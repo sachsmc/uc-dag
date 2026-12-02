@@ -14,6 +14,8 @@
   : ATE of a response-type distribution
 - [`uc_ate_gap_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_gap_certify.md)
   : Certify a gap in the ATE identified set
+- [`uc_balke_pearl_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_balke_pearl_bounds.md)
+  : Balke and Pearl (1997) sharp binary IV bounds on the ATE
 - [`uc_build_cuts()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_build_cuts.md)
   : The 204 cut inequalities of the binary UC model
 - [`uc_certificate_allowed()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certificate_allowed.md)
@@ -34,8 +36,12 @@
   : Index of a cell of the binary cube
 - [`uc_k159_poly_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_k159_poly_check.md)
   : Closed-form polynomial inequality from orbits 1 and 7
+- [`uc_manski_ate_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_manski_ate_bounds.md)
+  : Manski (1990) no-assumption ATE bounds
 - [`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
   : Certified UC membership check
+- [`uc_pearl_iv_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_pearl_iv_check.md)
+  : Pearl (1995) instrumental-variable inequalities check
 - [`uc_sample_true()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_sample_true.md)
   : Sample distributions from the UC model
 - [`uc_symmetries()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_symmetries.md)

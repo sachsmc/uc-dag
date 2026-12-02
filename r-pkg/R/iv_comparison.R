@@ -1,0 +1,180 @@
+# Comparison helpers for the three nested models on binary (X, Y, Z):
+#   IV (Balke-Pearl)  subset  UC  subset  Merged (Manski).
+
+#' Manski (1990) no-assumption ATE bounds
+#'
+#' Computes the sharp no-assumption (merged-model) lower and upper bounds on
+#' the average treatment effect \eqn{P(Y(1) = 1) - P(Y(0) = 1)} for a binary
+#' distribution \code{p} on \eqn{(X, Y, Z)}.
+#'
+#' In the merged model (where \eqn{U_1} and \eqn{U_2} are collapsed into a
+#' single unrestricted latent variable \eqn{U}), \eqn{Z} carries no identifying
+#' information for the ATE and the sharp interval is
+#' \eqn{[-P(X = 0, Y = 1) - P(X = 1, Y = 0),\; P(X = 0, Y = 0) + P(X = 1, Y = 1)]}.
+#'
+#' @param p Numeric (or \code{gmp::bigq}) probability vector of length 8 in
+#'   canonical order.
+#' @return A list with components \code{ate_lo} and \code{ate_hi}.
+#' @seealso \code{\link{uc_evans_ate_bounds}}, \code{\link{uc_ate_bounds}},
+#'   \code{\link{uc_balke_pearl_bounds}}
+#' @export
+#' @examples
+#' p_star <- uc_dist(0.36, 0.01, 0.09, 0.04, 0.04, 0.09, 0.01, 0.36)
+#' uc_manski_ate_bounds(p_star)
+uc_manski_ate_bounds <- function(p) {
+  p <- .uc_validate_p(p)
+  p00 <- p[uc_idx(0L, 0L, 0L)] + p[uc_idx(0L, 0L, 1L)]
+  p01 <- p[uc_idx(0L, 1L, 0L)] + p[uc_idx(0L, 1L, 1L)]
+  p10 <- p[uc_idx(1L, 0L, 0L)] + p[uc_idx(1L, 0L, 1L)]
+  p11 <- p[uc_idx(1L, 1L, 0L)] + p[uc_idx(1L, 1L, 1L)]
+  list(ate_lo = -p01 - p10, ate_hi = p00 + p11)
+}
+
+# Helper returning conditional probabilities P(X = x, Y = y | Z = z) and P(Z = z).
+.uc_cond_xy_given_z <- function(p) {
+  pz0 <- p[uc_idx(0L, 0L, 0L)] + p[uc_idx(0L, 1L, 0L)] +
+    p[uc_idx(1L, 0L, 0L)] + p[uc_idx(1L, 1L, 0L)]
+  pz1 <- p[uc_idx(0L, 0L, 1L)] + p[uc_idx(0L, 1L, 1L)] +
+    p[uc_idx(1L, 0L, 1L)] + p[uc_idx(1L, 1L, 1L)]
+  pz <- c(z0 = pz0, z1 = pz1)
+  if (pz0 <= 0 || pz1 <= 0) {
+    return(list(defined = FALSE, pz = pz, cond = NULL))
+  }
+  cond <- array(0, dim = c(2L, 2L, 2L))
+  for (x in 0:1) {
+    for (y in 0:1) {
+      cond[y + 1L, x + 1L, 1L] <- p[uc_idx(x, y, 0L)] / pz0
+      cond[y + 1L, x + 1L, 2L] <- p[uc_idx(x, y, 1L)] / pz1
+    }
+  }
+  list(defined = TRUE, pz = pz, cond = cond)
+}
+
+#' Pearl (1995) instrumental-variable inequalities check
+#'
+#' Evaluates Pearl's binary instrumental inequalities for instrument \eqn{Z},
+#' treatment \eqn{X}, and outcome \eqn{Y}:
+#' \deqn{\max_z P(X = x, Y = 0 \mid Z = z) + \max_z P(X = x, Y = 1 \mid Z = z) \le 1, \quad x \in \{0, 1\}.}
+#' For binary \eqn{(Z, X, Y)} with \eqn{0 < P(Z = 0) < 1}, these two
+#' inequalities are necessary and sufficient for membership in the binary IV
+#' marginal model (Bonet 2001), which is the UC model without the edge
+#' \eqn{X \to Z}.
+#'
+#' @param p Numeric (or \code{gmp::bigq}) probability vector of length 8 in
+#'   canonical order.
+#' @param tol Numerical tolerance for the inequality \code{<= 1 + tol}.
+#' @return A list with:
+#'   \describe{
+#'     \item{\code{ok}}{Logical (\code{NA} if \eqn{P(Z = 0) = 0} or \eqn{P(Z = 1) = 0}).}
+#'     \item{\code{values}}{Named numeric vector \code{c(x0 = ..., x1 = ...)} of
+#'       the two instrumental inequality sums.}
+#'     \item{\code{pz}}{Named numeric vector \code{c(z0 = ..., z1 = ...)} of
+#'       marginal probabilities of \eqn{Z}.}
+#'   }
+#' @seealso \code{\link{uc_balke_pearl_bounds}}, \code{\link{uc_membership_check}}
+#' @export
+#' @examples
+#' # Counterexample p*: interior to the binary IV model (both inequalities = 0.9)
+#' p_star <- uc_dist(0.36, 0.01, 0.09, 0.04, 0.04, 0.09, 0.01, 0.36)
+#' uc_pearl_iv_check(p_star)
+#'
+#' # p_uc_not_iv: in UC but violates Pearl's IV inequality at X = 1 (4/3 > 1)
+#' p_uc_not_iv <- uc_dist(0.25, 0.25, 0.25, 0, 0, 0, 0, 0.25)
+#' uc_pearl_iv_check(p_uc_not_iv)
+uc_pearl_iv_check <- function(p, tol = 1e-12) {
+  p <- .uc_validate_p(p)
+  info <- .uc_cond_xy_given_z(p)
+  if (!info$defined) {
+    return(list(ok = NA, values = c(x0 = NA_real_, x1 = NA_real_), pz = info$pz))
+  }
+  q <- info$cond
+  v0 <- max(q[1L, 1L, 1L], q[1L, 1L, 2L]) + max(q[2L, 1L, 1L], q[2L, 1L, 2L])
+  v1 <- max(q[1L, 2L, 1L], q[1L, 2L, 2L]) + max(q[2L, 2L, 1L], q[2L, 2L, 2L])
+  vals <- c(x0 = v0, x1 = v1)
+  list(ok = all(vals <= 1 + tol), values = vals, pz = info$pz)
+}
+
+#' Balke and Pearl (1997) sharp binary IV bounds on the ATE
+#'
+#' Computes the sharp Balke–Pearl (1997) lower and upper bounds on the average
+#' treatment effect \eqn{P(Y(1) = 1) - P(Y(0) = 1)} under the binary
+#' instrumental-variable model (UC without the edge \eqn{X \to Z}).
+#'
+#' Because the binary IV model is a strict submodel of UC, every IV-compatible
+#' distribution \code{p} satisfies
+#' \eqn{[\mathrm{BP}(p)] \subseteq [\mathrm{UC}(p)] \subseteq [\mathrm{Manski}(p)]}.
+#' However, Balke–Pearl bounds are **not** valid under UC when \eqn{X \to Z} is
+#' present: at \code{p_star = uc_dist(0.36, 0.01, 0.09, 0.04, 0.04, 0.09, 0.01, 0.36)},
+#' Pearl's instrumental inequalities hold strictly (both equal \code{0.9}) and
+#' the Balke–Pearl interval is \code{[0.44, 0.64]}, yet \code{p_star} is
+#' generated by a UC model with true ATE \code{0} (and UC allows the full
+#' Manski interval \code{[-0.2, 0.8]}).
+#'
+#' @param p Numeric (or \code{gmp::bigq}) probability vector of length 8 in
+#'   canonical order.
+#' @param tol Numerical tolerance for Pearl's IV compatibility check.
+#' @return A list with:
+#'   \describe{
+#'     \item{\code{ok}}{Logical (\code{TRUE} if \eqn{0 < P(Z = 0) < 1} and
+#'       Pearl's instrumental inequalities hold within \code{tol}).}
+#'     \item{\code{ate_lo}, \code{ate_hi}}{Sharp Balke–Pearl lower and upper
+#'       bounds when \code{ok} is \code{TRUE}; \code{NA_real_} otherwise.}
+#'     \item{\code{iv_ineq}}{The two Pearl instrumental inequality values from
+#'       \code{\link{uc_pearl_iv_check}}.}
+#'     \item{\code{pz}}{Marginal probabilities \code{c(z0 = ..., z1 = ...)}.}
+#'   }
+#' @seealso \code{\link{uc_pearl_iv_check}}, \code{\link{uc_manski_ate_bounds}},
+#'   \code{\link{uc_ate_bounds}}
+#' @export
+#' @examples
+#' p_star <- uc_dist(0.36, 0.01, 0.09, 0.04, 0.04, 0.09, 0.01, 0.36)
+#' uc_balke_pearl_bounds(p_star)
+#' uc_manski_ate_bounds(p_star)
+uc_balke_pearl_bounds <- function(p, tol = 1e-12) {
+  p <- .uc_validate_p(p)
+  info <- .uc_cond_xy_given_z(p)
+  if (!info$defined) {
+    return(list(
+      ok = FALSE,
+      ate_lo = NA_real_,
+      ate_hi = NA_real_,
+      iv_ineq = c(x0 = NA_real_, x1 = NA_real_),
+      pz = info$pz
+    ))
+  }
+  q <- info$cond
+  P <- function(y, x, z) q[y + 1L, x + 1L, z + 1L]
+  v0 <- max(P(0L, 0L, 0L), P(0L, 0L, 1L)) + max(P(1L, 0L, 0L), P(1L, 0L, 1L))
+  v1 <- max(P(0L, 1L, 0L), P(0L, 1L, 1L)) + max(P(1L, 1L, 0L), P(1L, 1L, 1L))
+  iv_ineq <- c(x0 = v0, x1 = v1)
+  if (!all(iv_ineq <= 1 + tol)) {
+    return(list(
+      ok = FALSE,
+      ate_lo = NA_real_,
+      ate_hi = NA_real_,
+      iv_ineq = iv_ineq,
+      pz = info$pz
+    ))
+  }
+  lo <- max(
+    P(1L, 1L, 1L) + P(0L, 0L, 0L) - 1,
+    P(1L, 1L, 0L) + P(0L, 0L, 1L) - 1,
+    P(1L, 1L, 0L) - P(1L, 1L, 1L) - P(1L, 0L, 1L) - P(0L, 1L, 0L) - P(1L, 0L, 0L),
+    P(1L, 1L, 1L) - P(1L, 1L, 0L) - P(1L, 0L, 0L) - P(0L, 1L, 1L) - P(1L, 0L, 1L),
+    -P(0L, 1L, 1L) - P(1L, 0L, 1L),
+    -P(0L, 1L, 0L) - P(1L, 0L, 0L),
+    P(0L, 0L, 1L) - P(0L, 1L, 1L) - P(1L, 0L, 1L) - P(0L, 1L, 0L) - P(0L, 0L, 0L),
+    P(0L, 0L, 0L) - P(0L, 1L, 0L) - P(1L, 0L, 0L) - P(0L, 1L, 1L) - P(0L, 0L, 1L)
+  )
+  hi <- min(
+    1 - P(0L, 1L, 1L) - P(1L, 0L, 0L),
+    1 - P(0L, 1L, 0L) - P(1L, 0L, 1L),
+    -P(0L, 1L, 0L) + P(0L, 1L, 1L) + P(0L, 0L, 1L) + P(1L, 1L, 0L) + P(0L, 0L, 0L),
+    -P(0L, 1L, 1L) + P(1L, 1L, 1L) + P(0L, 0L, 1L) + P(0L, 1L, 0L) + P(0L, 0L, 0L),
+    P(1L, 1L, 1L) + P(0L, 0L, 1L),
+    P(1L, 1L, 0L) + P(0L, 0L, 0L),
+    -P(1L, 0L, 1L) + P(1L, 1L, 1L) + P(0L, 0L, 1L) + P(1L, 1L, 0L) + P(1L, 0L, 0L),
+    -P(1L, 0L, 0L) + P(1L, 1L, 0L) + P(0L, 0L, 0L) + P(1L, 1L, 1L) + P(1L, 0L, 1L)
+  )
+  list(ok = TRUE, ate_lo = lo, ate_hi = hi, iv_ineq = iv_ineq, pz = info$pz)
+}

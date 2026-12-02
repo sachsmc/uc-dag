@@ -7,3 +7,4 @@ import UCConstraints.BinaryCube
 import UCConstraints.BinaryCubeAlgebraic
 import UCConstraints.BinaryCubeElimination
 import UCConstraints.BinaryCubeATE
+import UCConstraints.ManskiIVComparison

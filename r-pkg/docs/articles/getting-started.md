@@ -293,7 +293,7 @@ r$budget[c("nodes", "lps", "seconds")]
 #> [1] 245
 #> 
 #> $seconds
-#> [1] 0.328
+#> [1] 0.283
 ```
 
 ### How the check works

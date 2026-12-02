@@ -33,6 +33,15 @@ whose remaining steps are carried out by the R code in `r-pkg/`.
     `p` (`inUCModelATE_iff_inUCBilinearATE`, `inUCModelATE_iff_4d_t_eliminated`), Evans's
     bounds on it (`inUCModelATE_implies_evans`), and the two-point identified set for `p4545`
     (`p4545_ate_iff`, `uc_ate_strictly_tighter_than_evans`).
+  * Relation to the Manski (merged) and binary IV (Balke–Pearl) models: the nesting
+    `IV ⊂ UC ⊂ Merged` (`inIVModelATE_implies_inUCModelATE`,
+    `inUCModelATE_implies_inMergedModelATE`, `inMergedModelATE_iff_manskiBounds`,
+    `inUCModelATE_implies_manskiBounds`), Pearl's instrumental inequalities and all sixteen
+    Balke–Pearl bounds under IV (`inIVModel_implies_pearlIV`,
+    `inIVModelATE_implies_balkePearl`), strictness witnesses (`inUCModel_pUCNotIV`,
+    `not_inIVModel_pUCNotIV`, `inMergedModel_pNotUC`, `not_inUCModel_pNotUC`,
+    `uc_ate_strictly_tighter_than_manski`), and the full-support counterexample `pStar`
+    (`pStar_inIVModelATE_iff`, `pStar_inUCModelATE_iff`, `balkePearl_invalid_under_UC`).
 
 ## Computed in R, not formalized
 

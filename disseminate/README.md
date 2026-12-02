@@ -19,7 +19,7 @@ This folder is for materials for dissemination of this work to the public, such 
   - Deciding membership via spatial branch-and-bound: with `exact = TRUE`, `non_member` is certified rigorously in exact rational arithmetic (for boxes above floating-point `tol_prune`), while `member` is always decided in floating point by witnessing a realization within L1 tolerance `tol_member` (default `1e-10`). 
   - Some cuts yield symbolic constraints: e.g. Evans' relaxation, the anti-diagonal cross-ratio law, and `uc_k159_poly`. 
   - Bounds on the ATE. 
-  - Relation to the Manski and Balke-Pearl bounds (note: the Manski $\supseteq$ UC $\supseteq$ IV nesting theorem and the exact Balke-Pearl counterexample under UC currently reside in `../uc-dag-v1/` and need to be ported to `uc-dag-hermes`). 
+  - Relation to the Manski and Balke-Pearl bounds: strict nesting $\mathrm{IV} \subsetneq \mathrm{UC} \subsetneq \mathrm{Merged\ (Manski)}$ and the full-support counterexample $p^*$ (interior to the IV model with Pearl inequalities $9/10 < 1$, Balke–Pearl interval $[11/25, 16/25]$, yet UC identified set $[-1/5, 4/5]$ containing the true ATE $= 0$), proved end-to-end in Lean 4 (`lean/UCConstraints/ManskiIVComparison.lean`: `inMergedModelATE_iff_manskiBounds`, `inIVModelATE_implies_balkePearl`, `pStar_inIVModelATE_iff`, `pStar_inUCModelATE_iff`, `balkePearl_invalid_under_UC`) and implemented in `ucbinary` (`uc_manski_ate_bounds()`, `uc_pearl_iv_check()`, `uc_balke_pearl_bounds()`, vignette §6.3). 
   - Applications in epidemiology: proxy of an IV easier to find than an IV or complete mediator. Covariate averaging bounds. 
   - Future directions: beyond binary, additional proxies, other nonlinear scenarios. 
   

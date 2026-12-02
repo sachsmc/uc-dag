@@ -27,6 +27,7 @@ The proofs are `sorry`-free and use only the standard axioms (`[propext, Classic
 5. `BinaryCubeAlgebraic.lean`: the `(a₀, a₁, b₀, b₁, s, t)` reparameterization, the decoupled Orbit-7 cuts, `uc_k159_poly`, `orbit24_incomplete_for_UC` and `uc_d175_cuts`.
 6. `BinaryCubeElimination.lean`: Fourier–Motzkin elimination in one variable, `binary_UC_iff_5d_t_eliminated`, `uc_singleton_cut` and `uc_orbit1_orbit7_4d_necessary`.
 7. `BinaryCubeATE.lean`: the ATE reduction `inUCModelATE_iff_4d_t_eliminated`, the disconnected identified set for `p4545` (`p4545_ate_iff`), and strict tightness over Evans 4.2 (`uc_ate_strictly_tighter_than_evans`).
+8. `ManskiIVComparison.lean`: the strict nesting `IV ⊂ UC ⊂ Merged (Manski)`, sharpness of Manski's bounds (`inMergedModelATE_iff_manskiBounds`), Pearl's instrumental inequalities and all 16 Balke–Pearl bounds under IV (`inIVModel_implies_pearlIV`, `inIVModelATE_implies_balkePearl`), and the full-support counterexample `pStar` showing Balke–Pearl is invalid under UC (`pStar_inIVModelATE_iff`, `pStar_inUCModelATE_iff`, `balkePearl_invalid_under_UC`).
 
 `UCConstraints/Scope.lean` records what is proved and what is computed in R. To build the website, a Verso book plus a doc-gen4 API reference, run `lean/build-web.sh`. `.github/workflows/lean-site.yml` publishes the site to GitHub Pages.
 
@@ -48,7 +49,7 @@ The proofs are `sorry`-free and use only the standard axioms (`[propext, Classic
 
   It runs in floating point by default. With `exact = TRUE`, non-membership is proved in exact rational arithmetic (for boxes above `tol_prune`), while membership is still witnessed in floating point within L1 tolerance `tol_member` (default `1e-10`).
 - `uc_membership_check()`: the user-facing check. It runs the certificates, then a heuristic witness search, then `uc_certify()`. If the result is `unknown`, it retries once in exact mode.
-- ATE: `uc_evans_ate_bounds()`, `uc_ate_feasible()`, `uc_ate_bracket()`, `uc_ate_gap_certify()` and `uc_ate_bounds()`. Together they give inner and outer bounds plus certified gaps.
+- ATE & model comparisons: `uc_evans_ate_bounds()`, `uc_manski_ate_bounds()`, `uc_pearl_iv_check()`, `uc_balke_pearl_bounds()`, `uc_ate_feasible()`, `uc_ate_bracket()`, `uc_ate_gap_certify()` and `uc_ate_bounds()`. Together they compare Manski, Evans, UC (inner/outer bounds plus certified gaps), and binary IV (Balke–Pearl) bounds.
 - Vignettes:
   - `vignette("getting-started", package = "ucbinary")` is a tutorial.
   - `vignette("characterization", package = "ucbinary")` gives the mathematical summary, how the R results correspond to the Lean theorems, and the certified benchmarks. It reads `inst/extdata/uc_benchmarks.rds`; set `UC_RECOMPUTE=1` to recompute.

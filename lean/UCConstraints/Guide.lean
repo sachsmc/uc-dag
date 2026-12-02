@@ -90,6 +90,10 @@ Everything else follows from this picture.
 7. **The average treatment effect** (`UCConstraints.BinaryCubeATE`): the same reduction for
    the set of treatment effects compatible with `p`, and an example where that set is two
    points.
+8. **Manski and Balke–Pearl bounds** (`UCConstraints.ManskiIVComparison`): the nesting
+   `IV ⊂ UC ⊂ Merged (Manski)`, Pearl's instrumental inequalities and the Balke–Pearl
+   bounds for IV, and a full-support distribution interior to the IV model where the
+   Balke–Pearl interval excludes the true UC effect.
 
 The chapter `UCConstraints.Scope` says what is proved in Lean and what is computed by the R
 code in `r-pkg/`. In short: Lean proves the exact reductions and the examples. The facet

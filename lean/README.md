@@ -26,7 +26,7 @@ this order:
    model and the picture used throughout: response types are piles of sand, observed cells
    are bins, and a distribution is in the model when the piles can be poured into the bins.
 2. The chapters, from [`FiniteProb`](UCConstraints/FiniteProb.lean) to
-   [`BinaryCubeATE`](UCConstraints/BinaryCubeATE.lean).
+   [`ManskiIVComparison`](UCConstraints/ManskiIVComparison.lean).
 3. [`UCConstraints/Scope.lean`](UCConstraints/Scope.lean): what is proved in Lean and what
    is computed in R.
 
@@ -53,6 +53,8 @@ All names are in the namespace `UCConstraints`.
 | | A necessary condition in `(a₀, a₁, b₀, b₁)` from four Orbit-7 cuts | `uc_orbit1_orbit7_4d_necessary` |
 | 7. Treatment effect | The same reductions for the average treatment effect | `inUCModelATE_iff_inUCBilinearATE`, `inUCModelATE_iff_4d_t_eliminated`, `inUCModelATE_implies_evans` |
 | | For `p4545` the identified set of the effect is `{-4/5, 0}`; Evans's bounds allow `-2/5` | `p4545_ate_iff`, `uc_ate_strictly_tighter_than_evans` |
+| 8. Manski & IV | Nesting `IV ⊂ UC ⊂ Merged (Manski)`, sharpness of Manski bounds, Pearl's IV inequalities and all 16 Balke–Pearl bounds | `inMergedModelATE_iff_manskiBounds`, `inIVModelATE_implies_inUCModelATE`, `inIVModel_implies_pearlIV`, `inIVModelATE_implies_balkePearl` |
+| | Full-support `pStar` is interior to IV (`[11/25, 16/25]`), yet UC realizes all of `[-1/5, 4/5]` including `0` (Balke–Pearl invalid under UC) | `pStar_inIVModelATE_iff`, `pStar_inUCModelATE_iff`, `balkePearl_invalid_under_UC` |
 
 ## What is not formalized
 
@@ -74,7 +76,7 @@ lake build UCConstraints UCConstraints.Test.Smoke
 lake env lean UCConstraints/Test/Smoke.lean
 ```
 
-`lake build` verifies every proof. The last command prints the logical dependencies of 34
+`lake build` verifies every proof. The last command prints the logical dependencies of 50
 main theorems; each should list only `propext`, `Classical.choice` and `Quot.sound`, the
 three standard ones. No proof is left unfinished. Lean, Mathlib and Verso are pinned to
 `v4.31.0`, with exact revisions in `lake-manifest.json`.
@@ -119,7 +121,7 @@ All links in the site are relative, so it works at a project subpath such as
 |---|---|
 | `UCConstraints.lean` | Root module; imports every chapter |
 | `UCConstraints/Guide.lean`, `Scope.lean` | Reading guide and scope (prose only) |
-| `UCConstraints/*.lean` | The seven chapters |
+| `UCConstraints/*.lean` | The eight chapters |
 | `UCConstraints/Test/Smoke.lean` | `#print axioms` for the main theorems |
 | `literate.toml` | Verso configuration: chapter titles, order, landing page |
 | `build-web.sh`, `scripts/` | Website build, assembly, link check and preview server |

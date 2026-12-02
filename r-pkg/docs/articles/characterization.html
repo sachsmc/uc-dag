@@ -1377,6 +1377,196 @@ with Evans Theorem 4.2 bounds.
 <div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></code></pre></div>
 </div>
+<div class="section level3">
+<h3 id="relation-to-the-manski-and-balkepearl-bounds">6.3 Relation to the Manski and Balke–Pearl Bounds<a class="anchor" aria-label="anchor" href="#relation-to-the-manski-and-balkepearl-bounds"></a>
+</h3>
+<p>The binary UC model sits strictly between two classical causal models
+on the same variables
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo>,</mo><mi>Z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(X, Y, Z)</annotation></semantics></math>
+(formalized end-to-end in Lean 4 in
+<code>UCConstraints/ManskiIVComparison.lean</code>):</p>
+<ul>
+<li>
+<strong>Merged (Manski) model:</strong> merges
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>U</mi><mn>1</mn></msub><mo>,</mo><msub><mi>U</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(U_1, U_2)</annotation></semantics></math>
+into a single unrestricted latent
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>→</mo><mo stretchy="false" form="prefix">{</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo>,</mo><mi>Z</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">U \to \{X, Y, Z\}</annotation></semantics></math>.
+It imposes no constraints on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+(<code>inMergedModel_iff_mem_stdSimplex</code>), and its sharp ATE
+identified set is Manski’s (1990) no-assumption interval
+(<code><a href="../reference/uc_manski_ate_bounds.html">uc_manski_ate_bounds()</a></code>, Lean:
+<code>inMergedModelATE_iff_manskiBounds</code>).</li>
+<li>
+<strong>Binary IV (Balke–Pearl) model:</strong> removes the edge
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>→</mo><mi>Z</mi></mrow><annotation encoding="application/x-tex">X \to Z</annotation></semantics></math>
+from UC, so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>
+is determined by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>U</mi><mn>1</mn></msub><annotation encoding="application/x-tex">U_1</annotation></semantics></math>
+alone and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>⟂</mo><mspace width="-0.167em"></mspace><mspace width="-0.167em"></mspace><mspace width="-0.167em"></mspace><mo>⟂</mo><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>Y</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">Z \perp\!\!\!\perp (Y(0), Y(1))</annotation></semantics></math>.
+Its observable constraints are Pearl’s (1995) instrumental inequalities
+(<code><a href="../reference/uc_pearl_iv_check.html">uc_pearl_iv_check()</a></code>, Lean:
+<code>inIVModel_implies_pearlIV</code>, complete in the binary case by
+Bonet 2001), and its sharp ATE bounds are the 16-term Balke–Pearl (1997)
+bounds (<code><a href="../reference/uc_balke_pearl_bounds.html">uc_balke_pearl_bounds()</a></code>, Lean:
+<code>inIVModelATE_implies_balkePearl</code>).</li>
+</ul>
+<p>Because removing
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>→</mo><mi>Z</mi></mrow><annotation encoding="application/x-tex">X \to Z</annotation></semantics></math>
+restricts UC and merging
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>U</mi><mn>1</mn></msub><mo>,</mo><msub><mi>U</mi><mn>2</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(U_1, U_2)</annotation></semantics></math>
+relaxes it,
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>ℳ</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">V</mi></mrow></msub><mo>⊊</mo><msub><mi>ℳ</mi><mrow><mi mathvariant="normal">U</mi><mi mathvariant="normal">C</mi></mrow></msub><mo>⊊</mo><msub><mi mathvariant="normal">Δ</mi><mn>7</mn></msub><mo>,</mo><mspace width="2.0em"></mspace><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">P</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>⊆</mo><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">U</mi><mi mathvariant="normal">C</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mo>⊆</mo><mo stretchy="false" form="prefix">[</mo><mrow><mi mathvariant="normal">M</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">n</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">k</mi><mi mathvariant="normal">i</mi></mrow><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">]</mo><mspace width="1.0em"></mspace><mrow><mtext mathvariant="normal">for every </mtext><mspace width="0.333em"></mspace></mrow><mi>p</mi><mo>∈</mo><msub><mi>ℳ</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">V</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathcal{M}_{\mathrm{IV}} \subsetneq \mathcal{M}_{\mathrm{UC}} \subsetneq \Delta_7, \qquad [\mathrm{BP}(p)] \subseteq [\mathrm{UC}(p)] \subseteq [\mathrm{Manski}(p)] \quad \text{for every } p \in \mathcal{M}_{\mathrm{IV}}.</annotation></semantics></math>
+Strictness of both marginal inclusions is witnessed by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>2</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>4</mn><mo>∈</mo><msub><mi>ℳ</mi><mrow><mi mathvariant="normal">U</mi><mi mathvariant="normal">C</mi></mrow></msub><mo>\</mo><msub><mi>ℳ</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">V</mi></mrow></msub></mrow><annotation encoding="application/x-tex">p_2 = (1,1,1,0,0,0,0,1)/4 \in \mathcal{M}_{\mathrm{UC}} \setminus \mathcal{M}_{\mathrm{IV}}</annotation></semantics></math>
+(Pearl’s
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">X = 1</annotation></semantics></math>
+inequality equals
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>/</mi><mn>3</mn><mo>&gt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">4/3 &gt; 1</annotation></semantics></math>;
+Lean: <code>inUCModel_pUCNotIV</code>,
+<code>not_inIVModel_pUCNotIV</code>) and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>3</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mi>/</mi><mn>2</mn><mo>∈</mo><msub><mi mathvariant="normal">Δ</mi><mn>7</mn></msub><mo>\</mo><msub><mi>ℳ</mi><mrow><mi mathvariant="normal">U</mi><mi mathvariant="normal">C</mi></mrow></msub></mrow><annotation encoding="application/x-tex">p_3 = (1,0,0,0,0,0,1,0)/2 \in \Delta_7 \setminus \mathcal{M}_{\mathrm{UC}}</annotation></semantics></math>
+(<code>inMergedModel_pNotUC</code>,
+<code>not_inUCModel_pNotUC</code>).</p>
+<p>Crucially, <strong>Balke–Pearl bounds are not valid under UC, even
+when the observed distribution is strictly interior to the IV
+model</strong> (Lean: <code>balkePearl_invalid_under_UC</code>).
+Consider the full-support distribution
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>p</mi><mo>*</mo></msup><annotation encoding="application/x-tex">p^*</annotation></semantics></math>
+generated by
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>10</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>8</mn><mi>/</mi><mn>10</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>10</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\alpha = (1/10, 0, 8/10, 1/10)</annotation></semantics></math>
+(so
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">Z(x) = x</annotation></semantics></math>
+for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>80</mn><mi>%</mi></mrow><annotation encoding="application/x-tex">80\%</annotation></semantics></math>
+of units),
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>Y</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>∼</mo><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">r</mi><mi mathvariant="normal">n</mi></mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">Y(0) = Y(1) \sim \mathrm{Bern}(1/2)</annotation></semantics></math>
+(true ATE
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">= 0</annotation></semantics></math>),
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mn>1</mn><mo>∣</mo><mi>Y</mi><mo>≡</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>4</mn><mi>/</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">P(X = 1 \mid Y \equiv 1) = 4/5</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mn>1</mn><mo>∣</mo><mi>Y</mi><mo>≡</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mi>/</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">P(X = 1 \mid Y \equiv 0) = 1/5</annotation></semantics></math>:
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mspace width="0.167em"></mspace><msup><mi>p</mi><mo>*</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>:</mo><mspace width="1.0em"></mspace><mn>000</mn><mo>:</mo><mn>36</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>100</mn><mo>:</mo><mn>1</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>010</mn><mo>:</mo><mn>9</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>110</mn><mo>:</mo><mn>4</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>001</mn><mo>:</mo><mn>4</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>101</mn><mo>:</mo><mn>9</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>011</mn><mo>:</mo><mn>1</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>111</mn><mo>:</mo><mn>36</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">100\,p^*(x,y,z): \quad 000{:}36,\; 100{:}1,\; 010{:}9,\; 110{:}4,\; 001{:}4,\; 101{:}9,\; 011{:}1,\; 111{:}36.</annotation></semantics></math>
+At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>p</mi><mo>*</mo></msup><annotation encoding="application/x-tex">p^*</annotation></semantics></math>,
+both of Pearl’s instrumental inequalities equal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mi>/</mi><mn>10</mn><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">9/10 &lt; 1</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>p</mi><mo>*</mo></msup><mo>∈</mo><msub><mi>ℳ</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">V</mi></mrow></msub></mrow><annotation encoding="application/x-tex">p^* \in \mathcal{M}_{\mathrm{IV}}</annotation></semantics></math>,
+so no test of the IV model can reject it at any sample size; the sharp
+IV (Balke–Pearl) identified set is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>11</mn><mi>/</mi><mn>25</mn><mo>,</mo><mn>16</mn><mi>/</mi><mn>25</mn><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>0.44</mn><mo>,</mo><mn>0.64</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[11/25, 16/25] = [0.44, 0.64]</annotation></semantics></math>
+(<code>pStar_inIVModelATE_iff</code>), strictly excluding the true UC
+effect
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\delta = 0</annotation></semantics></math>,
+whereas the exact UC identified set is the entire Manski interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>1</mn><mi>/</mi><mn>5</mn><mo>,</mo><mn>4</mn><mi>/</mi><mn>5</mn><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>0.20</mn><mo>,</mo><mn>0.80</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-1/5, 4/5] = [-0.20, 0.80]</annotation></semantics></math>
+(<code>pStar_inUCModelATE_iff</code>). Conversely, on the interior
+IV-compatible showcase distribution
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">p(0,y,z) = 1/8</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.3</mn></mrow><annotation encoding="application/x-tex">p(1,1,0) = 0.3</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">p(1,0,1) = 0.2</annotation></semantics></math>),
+all three intervals are strictly nested: Balke–Pearl
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0.0404</mn><mo>,</mo><mn>0.0606</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0.0404, 0.0606]</annotation></semantics></math><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>⊊</mo><annotation encoding="application/x-tex">\subsetneq</annotation></semantics></math>
+UC
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>⊊</mo><annotation encoding="application/x-tex">\subsetneq</annotation></semantics></math>
+Evans
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>0.25</mn><mo>,</mo><mn>0.35</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-0.25, 0.35]</annotation></semantics></math><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>⊊</mo><annotation encoding="application/x-tex">\subsetneq</annotation></semantics></math>
+Manski
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>0.45</mn><mo>,</mo><mn>0.55</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-0.45, 0.55]</annotation></semantics></math>.</p>
+<div class="sourceCode" id="cb53"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">p_star</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/uc_dist.html">uc_dist</a></span><span class="op">(</span><span class="fl">0.36</span>, <span class="fl">0.01</span>, <span class="fl">0.09</span>, <span class="fl">0.04</span>, <span class="fl">0.04</span>, <span class="fl">0.09</span>, <span class="fl">0.01</span>, <span class="fl">0.36</span><span class="op">)</span></span>
+<span><span class="va">p_show</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/uc_dist.html">uc_dist</a></span><span class="op">(</span><span class="fl">0.125</span>, <span class="fl">0</span>, <span class="fl">0.125</span>, <span class="fl">0.3</span>, <span class="fl">0.125</span>, <span class="fl">0.2</span>, <span class="fl">0.125</span>, <span class="fl">0</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">show_lo</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/uc_ate_bracket.html">uc_ate_bracket</a></span><span class="op">(</span><span class="va">p_show</span>, <span class="st">"lower"</span>, gap_tol <span class="op">=</span> <span class="fl">5e-3</span>, max_nodes <span class="op">=</span> <span class="fl">1500L</span><span class="op">)</span></span>
+<span><span class="va">show_hi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/uc_ate_bracket.html">uc_ate_bracket</a></span><span class="op">(</span><span class="va">p_show</span>, <span class="st">"upper"</span>, gap_tol <span class="op">=</span> <span class="fl">5e-3</span>, max_nodes <span class="op">=</span> <span class="fl">1500L</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">tbl_iv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  Distribution <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"showcase"</span>, <span class="st">"p* (true ATE = 0)"</span><span class="op">)</span>,</span>
+<span>  Manski <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"[%.3f, %.3f]"</span>, <span class="fu"><a href="../reference/uc_manski_ate_bounds.html">uc_manski_ate_bounds</a></span><span class="op">(</span><span class="va">p_show</span><span class="op">)</span><span class="op">$</span><span class="va">ate_lo</span>, <span class="fu"><a href="../reference/uc_manski_ate_bounds.html">uc_manski_ate_bounds</a></span><span class="op">(</span><span class="va">p_show</span><span class="op">)</span><span class="op">$</span><span class="va">ate_hi</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"[%.3f, %.3f]"</span>, <span class="fu"><a href="../reference/uc_manski_ate_bounds.html">uc_manski_ate_bounds</a></span><span class="op">(</span><span class="va">p_star</span><span class="op">)</span><span class="op">$</span><span class="va">ate_lo</span>, <span class="fu"><a href="../reference/uc_manski_ate_bounds.html">uc_manski_ate_bounds</a></span><span class="op">(</span><span class="va">p_star</span><span class="op">)</span><span class="op">$</span><span class="va">ate_hi</span><span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  Evans <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"[%.3f, %.3f]"</span>, <span class="fu"><a href="../reference/uc_evans_ate_bounds.html">uc_evans_ate_bounds</a></span><span class="op">(</span><span class="va">p_show</span><span class="op">)</span><span class="op">$</span><span class="va">ate_lo</span>, <span class="fu"><a href="../reference/uc_evans_ate_bounds.html">uc_evans_ate_bounds</a></span><span class="op">(</span><span class="va">p_show</span><span class="op">)</span><span class="op">$</span><span class="va">ate_hi</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"[%.3f, %.3f]"</span>, <span class="fu"><a href="../reference/uc_evans_ate_bounds.html">uc_evans_ate_bounds</a></span><span class="op">(</span><span class="va">p_star</span><span class="op">)</span><span class="op">$</span><span class="va">ate_lo</span>, <span class="fu"><a href="../reference/uc_evans_ate_bounds.html">uc_evans_ate_bounds</a></span><span class="op">(</span><span class="va">p_star</span><span class="op">)</span><span class="op">$</span><span class="va">ate_hi</span><span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  UC_sharp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"lo in [%.4f, %.4f], hi in [%.4f, %.4f]"</span>, <span class="va">show_lo</span><span class="op">$</span><span class="va">outer</span>, <span class="va">show_lo</span><span class="op">$</span><span class="va">inner</span>, <span class="va">show_hi</span><span class="op">$</span><span class="va">inner</span>, <span class="va">show_hi</span><span class="op">$</span><span class="va">outer</span><span class="op">)</span>,</span>
+<span>    <span class="st">"[-0.200, 0.800] (exact, Lean)"</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  Balke_Pearl <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"[%.4f, %.4f]"</span>, <span class="fu"><a href="../reference/uc_balke_pearl_bounds.html">uc_balke_pearl_bounds</a></span><span class="op">(</span><span class="va">p_show</span><span class="op">)</span><span class="op">$</span><span class="va">ate_lo</span>, <span class="fu"><a href="../reference/uc_balke_pearl_bounds.html">uc_balke_pearl_bounds</a></span><span class="op">(</span><span class="va">p_show</span><span class="op">)</span><span class="op">$</span><span class="va">ate_hi</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"[%.4f, %.4f]"</span>, <span class="fu"><a href="../reference/uc_balke_pearl_bounds.html">uc_balke_pearl_bounds</a></span><span class="op">(</span><span class="va">p_star</span><span class="op">)</span><span class="op">$</span><span class="va">ate_lo</span>, <span class="fu"><a href="../reference/uc_balke_pearl_bounds.html">uc_balke_pearl_bounds</a></span><span class="op">(</span><span class="va">p_star</span><span class="op">)</span><span class="op">$</span><span class="va">ate_hi</span><span class="op">)</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  Pearl_IV_max <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.3f, %.3f"</span>, <span class="fu"><a href="../reference/uc_pearl_iv_check.html">uc_pearl_iv_check</a></span><span class="op">(</span><span class="va">p_show</span><span class="op">)</span><span class="op">$</span><span class="va">values</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fu"><a href="../reference/uc_pearl_iv_check.html">uc_pearl_iv_check</a></span><span class="op">(</span><span class="va">p_show</span><span class="op">)</span><span class="op">$</span><span class="va">values</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.3f, %.3f"</span>, <span class="fu"><a href="../reference/uc_pearl_iv_check.html">uc_pearl_iv_check</a></span><span class="op">(</span><span class="va">p_star</span><span class="op">)</span><span class="op">$</span><span class="va">values</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fu"><a href="../reference/uc_pearl_iv_check.html">uc_pearl_iv_check</a></span><span class="op">(</span><span class="va">p_star</span><span class="op">)</span><span class="op">$</span><span class="va">values</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">tbl_iv</span>, caption <span class="op">=</span> <span class="st">"ATE bounds across nested models: Manski &gt;= Evans &gt;= UC &gt;= Balke-Pearl (on IV-compatible p), and p* where Balke-Pearl excludes the true UC ATE = 0."</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<caption>ATE bounds across nested models: Manski &gt;= Evans &gt;= UC
+&gt;= Balke-Pearl (on IV-compatible p), and p* where Balke-Pearl
+excludes the true UC ATE = 0.</caption>
+<colgroup>
+<col width="13%">
+<col width="12%">
+<col width="12%">
+<col width="37%">
+<col width="13%">
+<col width="10%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Distribution</th>
+<th align="left">Manski</th>
+<th align="left">Evans</th>
+<th align="left">UC_sharp</th>
+<th align="left">Balke_Pearl</th>
+<th align="left">Pearl_IV_max</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">showcase</td>
+<td align="left">[-0.450, 0.550]</td>
+<td align="left">[-0.250, 0.350]</td>
+<td align="left">lo in [-0.0875, -0.0833], hi in [0.1093, 0.1139]</td>
+<td align="left">[0.0404, 0.0606]</td>
+<td align="left">0.556, 0.990</td>
+</tr>
+<tr class="even">
+<td align="left">p* (true ATE = 0)</td>
+<td align="left">[-0.200, 0.800]</td>
+<td align="left">[-0.200, 0.800]</td>
+<td align="left">[-0.200, 0.800] (exact, Lean)</td>
+<td align="left">[0.4400, 0.6400]</td>
+<td align="left">0.900, 0.900</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="section level2">
+<h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+</h2>
+<ul>
+<li>Balke, A. and Pearl, J. (1997). Bounds on treatment effects from
+studies with imperfect compliance. <em>Journal of the American
+Statistical Association</em>, 92(439), 1171–1176.</li>
+<li>Bonet, B. (2001). Instrumentality tests revisited. <em>Proceedings
+of the 17th Conference on Uncertainty in Artificial Intelligence
+(UAI)</em>, 48–55.</li>
+<li>Evans, R. J. (2012). Graphical methods for inequality constraints in
+marginalized DAGs. <em>IEEE International Workshop on Machine Learning
+for Signal Processing</em>; arXiv:1209.2978.</li>
+<li>Manski, C. F. (1990). Nonparametric bounds on treatment effects.
+<em>American Economic Review</em>, 80(2), 319–323.</li>
+<li>Pearl, J. (1995). On the testability of causal models with latent
+and instrumental variables. <em>Proceedings of the 11th Conference on
+Uncertainty in Artificial Intelligence (UAI)</em>, 435–443.</li>
+</ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
