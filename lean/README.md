@@ -39,11 +39,11 @@ All names are in the namespace `UCConstraints`.
 
 | Chapter | Result | Lean |
 |---|---|---|
-| 2. Response types | A distribution comes from some UC structural model, with unobserved variables in arbitrary measurable spaces, iff it is `ucForward α β q` for finite response-type distributions `α`, `β` and conditional distributions `q` of `X` | `inUCModel_iff_inUCBilinear` |
+| 2. Response types | For finite observed types (with `X` nonempty), a distribution comes from some UC structural model, with unobserved variables in arbitrary measurable spaces, iff it is `ucForward α β q` for finite response-type distributions `α`, `β` and conditional distributions `q` of `X` | `inUCModel_iff_inUCBilinear` |
 | 3. Cut inequalities | Max-flow min-cut for real-valued bipartite transportation problems with capacities | `transport_exists_iff_cuts` |
 | | For binary `X` and finite `Y`, `Z`: `p` is UC iff some `α`, `β` satisfy every cut inequality | `binary_UC_iff_cuts` |
 | 4. Binary cube | Evans's Theorem 4.2 condition is equivalent to the eight single-cell bounds, and every UC distribution satisfies it | `evansTheorem42_iff_evansSingleCell`, `inUCModel_implies_evansTheorem42` |
-| | The Orbit-24 cut, and the cross-ratio law `ab = cd` on the anti-diagonal face | `uc_orbit24_diag_le`, `antidiag_face_cross_ratio` |
+| | The Orbit-24 cut, and the cross-ratio law `ab = cd` on the anti-diagonal face (when the four remaining cells are positive) | `uc_orbit24_diag_le`, `antidiag_face_cross_ratio` |
 | | `p4050` satisfies Evans's condition but is not UC | `evansTheorem42_incomplete_for_UC` |
 | | The UC model is not convex | `ucModel_not_convex` |
 | 5. Coordinates | `α`, `β` in terms of interventional marginals `a₀, a₁, b₀, b₁` and couplings `s, t` | `alphaOf_mem_iff`, `betaOf_mem_iff` |

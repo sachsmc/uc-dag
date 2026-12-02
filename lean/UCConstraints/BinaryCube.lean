@@ -22,8 +22,9 @@ seven-dimensional simplex on the eight cells `(x, y, z)`. Each response type is 
 2. **A cut across both arms.** The Orbit-24 cut takes the cells with `y = z` in both arms. The
    piles trapped there are those with `rY = rZ` (`uc_orbit24_diag_le`).
 3. **The cross-ratio law.** If the four cells with `y = z` are empty, the Orbit-24 cut forces
-   every pile with `rY = rZ` to be empty. The four remaining cells must then satisfy
-   `p(0,1,0) · p(0,0,1) = p(1,1,0) · p(1,0,1)` (`antidiag_face_cross_ratio`).
+   every pile with `rY = rZ` to be empty. Whenever the four remaining cells `a = p(0,1,0)`,
+   `b = p(0,0,1)`, `c = p(1,1,0)` and `d = p(1,0,1)` are positive (`a, b, c, d > 0`), they
+   must satisfy `a · b = c · d` (`antidiag_face_cross_ratio`).
 4. **Evans's condition is not enough.** The distribution `p4050` satisfies Evans's condition
    but breaks the cross-ratio law, so it is not UC (`evansTheorem42_incomplete_for_UC`).
 5. **The model is not convex** (`ucModel_not_convex`). Two UC distributions on the

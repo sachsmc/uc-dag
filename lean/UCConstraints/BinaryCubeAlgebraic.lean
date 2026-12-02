@@ -246,9 +246,10 @@ theorem uc_orbit7_cut143 {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
 
 Three single-cell bounds (cuts 99, 127 and 176 of Orbit 1) and the two Orbit-7 cuts 141 and
 143 involve all six coordinates. For the distribution `pK159` below they have no common
-solution, and the R analysis finds that no four of them suffice to show this. Eliminating the
-six coordinates from these five inequalities by hand, without square roots, leaves an
-inequality in `p` alone. Write
+solution (the exploratory R scripts in `r-pkg/exploratory/` select these five cuts as a
+candidate minimal infeasible subset for `pK159`; minimality is not proved in Lean or
+re-verified in the package test suite). Eliminating the six coordinates from these five
+inequalities by hand, without square roots, leaves an inequality in `p` alone. Write
 `U₁₄₁ = p(0,0,0) + p(0,1,0) + p(1,0,0) + p(1,1,1)` and
 `U₁₄₃ = p(0,0,0) + p(0,0,1) + p(1,0,0) + p(1,1,1)` for the right-hand sides of cuts 141 and
 143. In the regime where `p(1,0,1) > 1/2`, `p(1,1,0) > 0` and both `U₁₄₁` and `U₁₄₃` are
@@ -628,10 +629,12 @@ theorem orbit24_incomplete_for_UC :
 /-!
 ## Cuts from Orbits 15 and 17
 
-The last result collects six cuts that the R analysis found to be a minimal infeasible set
-for `d175`, a randomly drawn test distribution: three single-cell bounds and the cuts 43,
-23 and 95 from Orbits 15 and 17. Unlike `uc_k159_poly`, it keeps the coordinates; it states
-that some admissible `(a₀, a₁, s, b₀, b₁, t)` satisfies all six.
+The last result collects six cuts: three single-cell bounds and cuts 43, 23 and 95 from
+Orbits 15 and 17. These six cuts come from the exploratory R scripts in `r-pkg/exploratory/`
+as a candidate minimal infeasible subset for a randomly drawn distribution `d175` (that
+minimality claim is exploratory only and is not proved in Lean or re-verified in the package
+test suite). Unlike `uc_k159_poly`, the theorem keeps the coordinates; it states that some
+admissible `(a₀, a₁, s, b₀, b₁, t)` satisfies all six cuts.
 -/
 
 /-- **A necessary condition from Orbits 1, 15 and 17.** For every UC distribution there are
