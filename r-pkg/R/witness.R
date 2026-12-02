@@ -22,13 +22,17 @@
 #'   * `cut_violation`: the largest left-hand side minus right-hand side over
 #'     the cuts in `cut_rows` (\eqn{\le 0} when all hold);
 #'   * `lp_l_inf_error`: \eqn{\max_c |\hat p_c - p_c|} for the transport plan
-#'     found (`Inf` if the LP failed);
-#'   * `p_hat`: the distribution induced by that transport plan;
+#'     found (`Inf` if verification failed);
+#'   * `p_hat`: the distribution induced by that transport plan (`NULL` if
+#'     verification failed);
 #'   * `q_x0`: the length-16 vector of \eqn{P(X = 0 \mid R_Z = i, R_Y = j)}
-#'     at index \eqn{i + 4(j - 1)} (0.5 where \eqn{M_{ij} = 0}).
+#'     at index \eqn{i + 4(j - 1)} (0.5 where \eqn{M_{ij} = 0}; `NULL` if
+#'     verification failed).
 #'
 #'   If `alpha` or `beta` has no positive entry, `cut_violation` and
-#'   `lp_l_inf_error` are `Inf` and `q` is `NULL`.
+#'   `lp_l_inf_error` are `Inf` and `p_hat` and `q_x0` are `NULL`. If the
+#'   transport LP fails, `lp_l_inf_error` is `Inf` and `p_hat` and `q_x0` are
+#'   `NULL`.
 #' @seealso [uc_membership_check()], which returns this verification for
 #'   its witness.
 #' @examples
@@ -46,7 +50,7 @@ uc_verify_witness <- function(p, alpha, beta, cut_rows = NULL) {
   alpha <- pmax(0, as.numeric(alpha))
   beta <- pmax(0, as.numeric(beta))
   if (sum(alpha) <= 0 || sum(beta) <= 0) {
-    return(list(cut_violation = Inf, lp_l_inf_error = Inf, q = NULL))
+    return(list(cut_violation = Inf, lp_l_inf_error = Inf, p_hat = NULL, q_x0 = NULL))
   }
   alpha <- alpha / sum(alpha)
   beta <- beta / sum(beta)
@@ -90,7 +94,7 @@ uc_verify_witness <- function(p, alpha, beta, cut_rows = NULL) {
     if (sol$status == 0L) break
   }
   if (sol$status != 0L) {
-    return(list(cut_violation = cut_viol, lp_l_inf_error = Inf, q = NULL))
+    return(list(cut_violation = cut_viol, lp_l_inf_error = Inf, p_hat = NULL, q_x0 = NULL))
   }
   w0 <- pmin(M_vec, pmax(0, sol$solution[1:16]))
   w1 <- pmax(0, M_vec - w0)

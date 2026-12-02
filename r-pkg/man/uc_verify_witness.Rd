@@ -23,14 +23,18 @@ A list with
 \item \code{cut_violation}: the largest left-hand side minus right-hand side over
 the cuts in \code{cut_rows} (\eqn{\le 0} when all hold);
 \item \code{lp_l_inf_error}: \eqn{\max_c |\hat p_c - p_c|} for the transport plan
-found (\code{Inf} if the LP failed);
-\item \code{p_hat}: the distribution induced by that transport plan;
+found (\code{Inf} if verification failed);
+\item \code{p_hat}: the distribution induced by that transport plan (\code{NULL} if
+verification failed);
 \item \code{q_x0}: the length-16 vector of \eqn{P(X = 0 \mid R_Z = i, R_Y = j)}
-at index \eqn{i + 4(j - 1)} (0.5 where \eqn{M_{ij} = 0}).
+at index \eqn{i + 4(j - 1)} (0.5 where \eqn{M_{ij} = 0}; \code{NULL} if
+verification failed).
 }
 
 If \code{alpha} or \code{beta} has no positive entry, \code{cut_violation} and
-\code{lp_l_inf_error} are \code{Inf} and \code{q} is \code{NULL}.
+\code{lp_l_inf_error} are \code{Inf} and \code{p_hat} and \code{q_x0} are \code{NULL}. If the
+transport LP fails, \code{lp_l_inf_error} is \code{Inf} and \code{p_hat} and \code{q_x0} are
+\code{NULL}.
 }
 \description{
 Checks a pair of response-type distributions \eqn{(\alpha, \beta)} against
