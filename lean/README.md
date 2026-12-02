@@ -59,6 +59,13 @@ All names are in the namespace `UCConstraints`.
 | | Their Theorem 1: every binary UC distribution satisfies `W ≥ 0` | `uc_spp_witness_nonneg` |
 | | The bound is attained at the point mass `p₇ = 1` | `sppW_pointMass` |
 
+The binary cut characterization (chapter 3, `binary_UC_iff_cuts`) is the same statement as
+Theorem 2 of Sihag, Patra and Pan ([arXiv:2612.00261](https://arxiv.org/abs/2612.00261)), an
+independent, informal derivation: their supply–demand system on `K₄,₄` is the `256` cuts cell
+for cell. Their Theorem 1 gives a further closed-form necessary condition, `W ≥ 0`,
+formalized in chapter 9. See [`UCConstraints/Guide.lean`](UCConstraints/Guide.lean) for the
+full comparison.
+
 ## What is not formalized
 
 These steps are computed by the R package `ucbinary` in [`../r-pkg/`](../r-pkg) and are not used by any proof:

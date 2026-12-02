@@ -129,7 +129,8 @@ for
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>∣</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>R</mi><mi>Z</mi></msub><mo>,</mo><msub><mi>R</mi><mi>Y</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">X \mid (R_Z, R_Y)</annotation></semantics></math>,
 such that
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><munder><mo>∑</mo><mrow><msub><mi>r</mi><mi>Z</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>z</mi><mo>,</mo><mspace width="0.167em"></mspace><msub><mi>r</mi><mi>Y</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>y</mi></mrow></munder><mi>α</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>r</mi><mi>Z</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>β</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>r</mi><mi>Y</mi></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>r</mi><mi>Z</mi></msub><mo>,</mo><msub><mi>r</mi><mi>Y</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">p(x, y, z) = \sum_{r_Z(x)=z,\, r_Y(x)=y} \alpha(r_Z)\,\beta(r_Y)\,q(r_Z, r_Y)(x).</annotation></semantics></math></p></li>
-<li><p><strong>Transport and cut equivalence (Lean,
+<li>
+<p><strong>Transport and cut equivalence (Lean,
 <code>BinaryCuts.lean</code>: <code>transport_exists_iff_cuts</code>,
 <code>binary_UC_iff_cuts</code>).</strong> By Hall / max-flow duality on
 the
@@ -173,7 +174,21 @@ orbits</strong> (<code><a href="../reference/uc_symmetries.html">uc_symmetries()
 use. An LP cross-check confirms that every facet is one of the 256 cuts,
 that none is redundant, and that the 204 imply all 256
 (<code>review/independent/chk_cuts.R</code> in the source repository).
-This reduction is not formalized in Lean.</p></li>
+This reduction is not formalized in Lean.</p>
+<p>This is the same statement as Theorem 2 of Sihag, Patra and Pan
+(2026, arXiv:2612.00261): their classicality criterion — the existence
+of response-type distributions satisfying the supply–demand (Gale)
+inequalities — is exactly the existential over
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>,</mo><mi>β</mi></mrow><annotation encoding="application/x-tex">\alpha, \beta</annotation></semantics></math>
+above, and for binary variables their supply–demand system on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn></mrow></msub><annotation encoding="application/x-tex">K_{4,4}</annotation></semantics></math>
+is the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>256</mn><annotation encoding="application/x-tex">256</annotation></semantics></math>
+cuts cell for cell. Their proof is a paper argument for finite
+partitions; here the statement is proved in Lean
+(<code>binary_UC_iff_cuts</code>) on top of the general reduction
+<code>inUCModel_iff_inUCBilinear</code>. See §2.2.</p>
+</li>
 <li><p><strong>Interventional–coupling reparameterization (Lean,
 <code>BinaryCubeAlgebraic.lean</code>: <code>alphaOf_mem_iff</code>,
 <code>betaOf_mem_iff</code>).</strong> Write
@@ -323,7 +338,9 @@ are redundant. Every redundant cut has one side equal to all of
 or all of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mo>−</mo></msub><annotation encoding="application/x-tex">P_-</annotation></semantics></math>;
 in complement form it is a sum of Evans single-cell bounds, and the case
-where the complement is a single cell is Orbit 1 itself. These 20 cuts
+where the complement is a single cell is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mn>30</mn><mi>o</mi></mrow><annotation encoding="application/x-tex">C30o</annotation></semantics></math>,
+which is Evans (2012) Theorem 4.2 itself, i.e. Orbit 1. These 20 cuts
 form three classes of sizes
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>8</mn><annotation encoding="application/x-tex">8</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>8</mn><annotation encoding="application/x-tex">8</annotation></semantics></math>
@@ -332,7 +349,19 @@ and
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mn>30</mn><mi>k</mi></mrow><annotation encoding="application/x-tex">C30k</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mn>30</mn><mi>m</mi></mrow><annotation encoding="application/x-tex">C30m</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mn>30</mn><mi>n</mi></mrow><annotation encoding="application/x-tex">C30n</annotation></semantics></math>
-below).</p>
+below). Sihag, Patra and Pan (2026) group the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>224</mn><annotation encoding="application/x-tex">224</annotation></semantics></math>
+non-trivial inequalities into
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>15</mn><annotation encoding="application/x-tex">15</annotation></semantics></math>
+symmetry classes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mn>30</mn><mi>a</mi><mo>,</mo><mi>…</mi><mo>,</mo><mi>C</mi><mn>30</mn><mi>o</mi></mrow><annotation encoding="application/x-tex">C30a, \dots, C30o</annotation></semantics></math>;
+twelve of those classes are the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>204</mn><annotation encoding="application/x-tex">204</annotation></semantics></math>
+facets, and the other three
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mn>30</mn><mi>k</mi></mrow><annotation encoding="application/x-tex">C30k</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mn>30</mn><mi>m</mi></mrow><annotation encoding="application/x-tex">C30m</annotation></semantics></math>,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mn>30</mn><mi>n</mi></mrow><annotation encoding="application/x-tex">C30n</annotation></semantics></math>)
+are the redundant ones.</p>
 <p>The relabeling group is larger than the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="double-struck">ℤ</mi><mn>2</mn><mn>3</mn></msubsup><mo>⋊</mo><msub><mi mathvariant="double-struck">ℤ</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\mathbb{Z}_2^3 \rtimes \mathbb{Z}_2</annotation></semantics></math>
 used above. Flipping
@@ -362,7 +391,18 @@ subgroup of global flips. The full group preserves the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>256</mn><annotation encoding="application/x-tex">256</annotation></semantics></math>
 cuts and the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>204</mn><annotation encoding="application/x-tex">204</annotation></semantics></math>
-facets, and it maps UC distributions to UC distributions.</p>
+facets, and it maps UC distributions to UC distributions. This is the
+same group of order
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>64</mn><annotation encoding="application/x-tex">64</annotation></semantics></math>
+used by Sihag, Patra and Pan (2026); their
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>15</mn><annotation encoding="application/x-tex">15</annotation></semantics></math>
+classes
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mn>30</mn><mi>a</mi><mo>,</mo><mi>…</mi><mo>,</mo><mi>C</mi><mn>30</mn><mi>o</mi></mrow><annotation encoding="application/x-tex">C30a, \dots, C30o</annotation></semantics></math>
+are its orbits on the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>224</mn><annotation encoding="application/x-tex">224</annotation></semantics></math>
+non-trivial inequalities, which merge into the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>12</mn><annotation encoding="application/x-tex">12</annotation></semantics></math>
+facet classes below.</p>
 <p>Under the full group the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>204</mn><annotation encoding="application/x-tex">204</annotation></semantics></math>
 facets fall into
@@ -534,6 +574,63 @@ This asymmetry is a known feature of the relaxation, whose definition is
 unchanged here. Closing it under the full group adds the remaining cuts
 of those three classes, giving a symmetric relaxation of 156 cuts.</p>
 </div>
+<div class="section level3">
+<h3 id="relation-to-sihag-patra-and-pan-2026">2.2 Relation to Sihag, Patra and Pan (2026)<a class="anchor" aria-label="anchor" href="#relation-to-sihag-patra-and-pan-2026"></a>
+</h3>
+<p>S. Sihag, P. Patra and A. K. Pan, <em>Full characterization of
+classicality in minimal no-input causal network: A noise-robust
+witness</em> (arXiv:2612.00261), is an independent, informal derivation
+of the same binary characterization, together with a new witness. The
+relation, claim by claim:</p>
+<ol style="list-style-type: decimal">
+<li>
+<strong>Their Theorem 2 is <code>binary_UC_iff_cuts</code>.</strong>
+They prove that classicality is equivalent to the existence of
+response-type distributions
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>,</mo><mi>β</mi></mrow><annotation encoding="application/x-tex">\alpha, \beta</annotation></semantics></math>
+satisfying the supply–demand (Gale) inequalities; for binary variables
+their system is the same as the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>256</mn><annotation encoding="application/x-tex">256</annotation></semantics></math>
+cut inequalities of item 2 above, cell for cell. Theirs is a paper proof
+for binary variables; here the same statement is proved in Lean,
+together with the general reduction
+<code>inUCModel_iff_inUCBilinear</code>.</li>
+<li>
+<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>224</mn><annotation encoding="application/x-tex">224</annotation></semantics></math>
+inequalities,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>204</mn><annotation encoding="application/x-tex">204</annotation></semantics></math>
+facets.</strong> They group the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>224</mn><annotation encoding="application/x-tex">224</annotation></semantics></math>
+non-trivial inequalities into
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>15</mn><annotation encoding="application/x-tex">15</annotation></semantics></math>
+symmetry classes. Twenty of them are redundant (sums of Evans
+single-cell bounds), so the irredundant system is the
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>204</mn><annotation encoding="application/x-tex">204</annotation></semantics></math>
+facets of §2.1. Their class
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mn>30</mn><mi>o</mi></mrow><annotation encoding="application/x-tex">C30o</annotation></semantics></math>
+is Evans (2012) Theorem 4.2 (Orbit 1).</li>
+<li>
+<strong>Their Theorem 1 is the witness
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">W \ge 0</annotation></semantics></math>.</strong>
+It is a closed-form <em>necessary</em> condition, used in
+<code><a href="../reference/uc_membership_check.html">uc_membership_check()</a></code> as the fast certificate
+<code><a href="../reference/uc_spp_witness_check.html">uc_spp_witness_check()</a></code> (§3), and it is formalized in Lean
+as <code>uc_spp_witness_nonneg</code> (with
+<code>uc_spp_disc_nonneg</code> and <code>sppW_pointMass</code>). It is
+<strong>not</strong> a complete characterization: neither work gives a
+quantifier-free description of the model.</li>
+<li>
+<strong>Their symmetry group is the full relabeling group.</strong>
+Their group of order
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>64</mn><annotation encoding="application/x-tex">64</annotation></semantics></math>
+is the <span class="math inline">$\S2.1$</span> group;
+<code><a href="../reference/uc_symmetries.html">uc_symmetries()</a></code> is its
+order-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>16</mn><annotation encoding="application/x-tex">16</annotation></semantics></math>
+subgroup.</li>
+</ol>
+<p>The verification scripts and their outputs are in
+<code>review/sihag-patra-pan-2026/</code> of the source repository.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="analytic-constraints-beyond-evans-2012-theorem-4-2">3. Analytic Constraints Beyond Evans (2012) Theorem 4.2<a class="anchor" aria-label="anchor" href="#analytic-constraints-beyond-evans-2012-theorem-4-2"></a>
@@ -651,14 +748,17 @@ bilinear cuts, and a
 <td><strong>Sihag–Patra–Pan Witness
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">W \ge 0</annotation></semantics></math>)</strong></td>
 <td>Full UC model (<code>64</code> relabelings)</td>
-<td>— (Sihag, Patra &amp; Pan 2026, Thm. 1)</td>
+<td><code>uc_spp_witness_nonneg</code></td>
 <td>Closed-form nonlinear inequality
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>W</mi><mo>=</mo><mn>2</mn><mi>M</mi><mo stretchy="false" form="prefix">(</mo><mi>R</mi><mo>+</mo><mi>D</mi><mo>−</mo><mn>2</mn><msub><mi>p</mi><mn>101</mn></msub><mo>−</mo><mn>2</mn><mi>m</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><msup><mi>G</mi><mn>2</mn></msup><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">W = 2M(R + D - 2p_{101} - 2m) + G^2 \ge 0</annotation></semantics></math>
 across all
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>64</mn><annotation encoding="application/x-tex">64</annotation></semantics></math>
 symmetries (<code><a href="../reference/uc_spp_witness_check.html">uc_spp_witness_check()</a></code>, certificate
-<code>"spp_w"</code>, floating-point); derived from the full model, so
-permitted only in <code>full</code> mode by
+<code>"spp_w"</code>, floating-point), from Sihag, Patra &amp; Pan
+(2026) Thm. 1. Proved in Lean (<code>BinaryCubeWitness.lean</code>, with
+the discriminant bound <code>uc_spp_disc_nonneg</code> and sharpness
+<code>sppW_pointMass</code>). Necessary but not complete, and derived
+from the full model, so permitted only in <code>full</code> mode by
 <code><a href="../reference/uc_certificate_allowed.html">uc_certificate_allowed()</a></code>.</td>
 </tr>
 </tbody>
