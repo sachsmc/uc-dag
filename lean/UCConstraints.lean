@@ -8,3 +8,4 @@ import UCConstraints.BinaryCubeAlgebraic
 import UCConstraints.BinaryCubeElimination
 import UCConstraints.BinaryCubeATE
 import UCConstraints.ManskiIVComparison
+import UCConstraints.BinaryCubeWitness

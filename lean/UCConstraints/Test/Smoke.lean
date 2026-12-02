@@ -50,3 +50,7 @@ import UCConstraints
 #print axioms UCConstraints.pStar_inIVModelATE_iff
 #print axioms UCConstraints.pStar_inUCModelATE_iff
 #print axioms UCConstraints.balkePearl_invalid_under_UC
+#print axioms UCConstraints.uc_spp_disc_nonneg
+#print axioms UCConstraints.uc_spp_witness_nonneg
+#print axioms UCConstraints.sppW_bilinear_nonneg
+#print axioms UCConstraints.sppW_pointMass
