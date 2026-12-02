@@ -68,7 +68,7 @@ S. Sihag, P. Patra and A. K. Pan, *Full characterization of classicality in mini
 - **Their Theorem 1 is the witness `W ≥ 0`.** It is a closed-form necessary condition, used in `uc_membership_check()` as the fast certificate `uc_spp_witness_check()` (certificate `"spp_w"`), and formalized in Lean as `uc_spp_witness_nonneg` (with `uc_spp_disc_nonneg` and `sppW_pointMass` in `lean/UCConstraints/BinaryCubeWitness.lean`). It is **not** a complete characterization: neither work gives a quantifier-free description of the model.
 - **Their symmetry group (order 64) is the full relabeling group** of the $256$ cuts and $204$ facets; `uc_symmetries()` is its order-$16$ subgroup of global flips.
 
-The claim-by-claim comparison, with its verification scripts, is kept outside this branch, in `review/sihag-patra-pan-2026/` of the source repository.
+The claim-by-claim comparison, with its verification scripts and outputs, is in [`review/sihag-patra-pan-2026/`](review/sihag-patra-pan-2026/README.md).
 
 ## Quick Verification
 
