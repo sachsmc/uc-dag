@@ -25,7 +25,7 @@ uc_ate_bracket(
 
   Length-8 distribution in canonical order: a numeric vector (for
   example from
-  [`uc_dist()`](https://sachsmc.github.io/ucdag/reference/uc_dist.md)),
+  [`uc_dist()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)),
   or a gmp::bigq vector for an exact rational distribution.
 
 - side:
@@ -60,7 +60,7 @@ uc_ate_bracket(
 
   Optional starting realization `list(alpha = , beta = )`, for example
   from
-  [`uc_membership_check()`](https://sachsmc.github.io/ucdag/reference/uc_membership_check.md).
+  [`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md).
 
 ## Value
 
@@ -84,28 +84,28 @@ A list with
 
 ## Details
 
-A branch-and-bound over \\(\alpha, \beta)\\ optimizes the ATE over the
+A branch-and-bound over \\((\alpha, \beta)\\) optimizes the ATE over the
 McCormick relaxation with the transport constraints imposed exactly.
-Incumbents come from the exact LP with \\\alpha\\ fixed and are verified
-a posteriori, so `inner` is the ATE of a realization (residual at most
-`tol_member`). `outer` is the relaxation bound at termination: no
-realization has a more extreme ATE, up to LP tolerance. The search stops
-when `outer` and `inner` differ by at most `gap_tol` (`complete = TRUE`)
-or when the budget runs out (`complete = FALSE`, and `outer` is the
-bound reached).
+Incumbents come from the exact LP with \\(\alpha\\) fixed and are
+verified a posteriori, so `inner` is the ATE of a realization (residual
+at most `tol_member`). `outer` is the relaxation bound at termination:
+no realization has a more extreme ATE, up to LP tolerance. The search
+stops when `outer` and `inner` differ by at most `gap_tol`
+(`complete = TRUE`) or when the budget runs out (`complete = FALSE`, and
+`outer` is the bound reached).
 
 With `exact = TRUE`, a final exact-arithmetic run of
-[`uc_ate_gap_certify()`](https://sachsmc.github.io/ucdag/reference/uc_ate_gap_certify.md)
+[`uc_ate_gap_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_gap_certify.md)
 proves that no realization has an ATE beyond `outer_exact` (`outer`
 widened by `gap_tol`).
 
 The function assumes that `p` is in the model; use
-[`uc_ate_bounds()`](https://sachsmc.github.io/ucdag/reference/uc_ate_bounds.md),
+[`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bounds.md),
 which checks membership first, otherwise.
 
 ## See also
 
-[`uc_ate_bounds()`](https://sachsmc.github.io/ucdag/reference/uc_ate_bounds.md)
+[`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bounds.md)
 
 ## Examples
 

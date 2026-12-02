@@ -12,8 +12,8 @@ uc_dist_from_array(arr, tol = 1e-10)
 
 - arr:
 
-  A `2 x 2 x 2` array with `arr[x + 1, y + 1, z + 1]` equal to \\P(X =
-  x, Y = y, Z = z)\\.
+  A `2 x 2 x 2` array with `arr[x + 1, y + 1, z + 1]` equal to \\(P(X =
+  x, Y = y, Z = z)\\).
 
 - tol:
 
@@ -22,11 +22,11 @@ uc_dist_from_array(arr, tol = 1e-10)
 ## Value
 
 Numeric vector of length 8 in canonical order, as from
-[`uc_dist()`](https://sachsmc.github.io/ucdag/reference/uc_dist.md).
+[`uc_dist()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md).
 
 ## See also
 
-[`uc_dist()`](https://sachsmc.github.io/ucdag/reference/uc_dist.md)
+[`uc_dist()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)
 
 ## Examples
 

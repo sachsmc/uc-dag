@@ -42,11 +42,12 @@
 #'
 #' **What the statuses mean.** `"member"` means an explicit realization was
 #' found whose distribution is within L1 distance `tol_member` (default
-#' `1e-10`) of `p`, checked in floating point. `"non_member"` means the
-#' branch-and-bound discarded every box (or a closed-form certificate failed);
-#' `distance_lb` then bounds the L1 distance from `p` to the model from below.
-#' The certificate field says how reliable this is: `"bnb_exact"` is a proof in
-#' rational arithmetic; `"bnb"`, `"evans"`, `"cross_ratio"` and `"k159"` are
+#' `1e-10`) of `p`, checked in floating point (even when `exact = TRUE`).
+#' `"non_member"` means the branch-and-bound discarded every box (or a
+#' closed-form certificate failed); `distance_lb` then bounds the L1 distance
+#' from `p` to the model from below. The certificate field says how reliable
+#' this is: `"bnb_exact"` is a proof of non-membership in exact rational
+#' arithmetic; `"bnb"`, `"evans"`, `"cross_ratio"` and `"k159"` are
 #' floating-point computations (reliable up to LP and rounding error).
 #'
 #' **Relaxations.** The relaxation modes decide feasibility of a subset of the
@@ -74,8 +75,15 @@
 #' @param certify If `TRUE`, run [uc_certify()] when the heuristic finds no
 #'   witness; if `FALSE`, report `"unknown"` instead.
 #' @param exact If `TRUE`, skip the floating-point closed-form certificates and
-#'   run [uc_certify()] in exact rational arithmetic. A [gmp::bigq] `p` is
-#'   certified as given.
+#'   verify every branch-and-bound pruning bound in [uc_certify()] in exact
+#'   rational arithmetic (for boxes whose floating-point LP bound exceeds
+#'   `tol_prune`), making refutation (`"non_member"` / `"fails"` /
+#'   `"infeasible"`) a rigorous proof for the exact rational `p` (a
+#'   [gmp::bigq] `p` is used as given). Positive verdicts (`"member"` /
+#'   `"passes"` / `"feasible"`) are still witnessed in floating point to within
+#'   L1 tolerance `tol_member` (default `1e-10`), so a non-UC distribution
+#'   within `tol_member` of the model can still return a positive verdict under
+#'   `exact = TRUE`.
 #' @param max_nodes,time_limit Budget for [uc_certify()].
 #' @param tol_prune Pruning threshold of [uc_certify()] in floating-point mode.
 #' @param escalate If `TRUE`, retry an `"unknown"` result once in exact mode

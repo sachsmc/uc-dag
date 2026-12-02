@@ -1,7 +1,8 @@
 # Evans (2012) Theorem 4.2 compatibility check
 
 Closed-form check of the necessary condition of Evans (2012, Theorem
-4.2) for the UC graph, and the resulting intervals for \\P(Y(x) = 0)\\.
+4.2) for the UC graph, and the resulting intervals for \\(P(Y(x) =
+0)\\).
 
 ## Usage
 
@@ -14,7 +15,7 @@ uc_evans_bounds(p, tol = 1e-12)
 - p:
 
   Length-8 distribution in canonical order (see
-  [`uc_dist()`](https://sachsmc.github.io/ucdag/reference/uc_dist.md)).
+  [`uc_dist()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)).
 
 - tol:
 
@@ -22,20 +23,20 @@ uc_evans_bounds(p, tol = 1e-12)
 
 ## Value
 
-A list with `ok` (`TRUE` if the condition holds for both \\\xi = 0,
-1\\), and `x0`, `x1`: `NULL` if the condition fails for that \\\xi\\,
+A list with `ok` (`TRUE` if the condition holds for both \\(\xi = 0,
+1\\)), and `x0`, `x1`: `NULL` if the condition fails for that \\(\xi\\),
 otherwise a list with `b_lo`, `b_hi` (the feasible interval for
-\\P(Y(\xi) = 0)\\) and `p00`, `p01`, `p10`, `p11`, the cells \\p(\xi, y,
-z)\\ indexed by \\yz\\.
+\\(P(Y(\xi) = 0)\\)) and `p00`, `p01`, `p10`, `p11`, the cells \\(p(\xi,
+y, z)\\) indexed by \\(yz\\).
 
 ## Details
 
-For each \\\xi \in \\0, 1\\\\, the condition requires an interval of
-values \\b = P(Y(\xi) = 0)\\ compatible with the four cells \\p(\xi, y,
-z)\\: \\b\\ must lie between \\P(X = \xi, Y = 0)\\ and \\1 - P(X = \xi,
-Y = 1)\\ and between the roots of two quadratics. The condition is
-equivalent to the 8 cuts of orbit 1 of
-[`uc_build_cuts()`](https://sachsmc.github.io/ucdag/reference/uc_build_cuts.md).
+For each \\(\xi \in \\{0, 1\\}\\), the condition requires an interval of
+values \\(b = P(Y(\xi) = 0)\\) compatible with the four cells \\(p(\xi,
+y, z)\\): \\(b\\) must lie between \\(P(X = \xi, Y = 0)\\) and \\(1 -
+P(X = \xi, Y = 1)\\) and between the roots of two quadratics. The
+condition is equivalent to the 8 cuts of orbit 1 of
+[`uc_build_cuts()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_build_cuts.md).
 It is necessary for UC membership but not sufficient.
 
 ## References
@@ -47,8 +48,8 @@ Signal Processing*.
 
 ## See also
 
-[`uc_evans_ate_bounds()`](https://sachsmc.github.io/ucdag/reference/uc_evans_ate_bounds.md),
-[`uc_membership_check()`](https://sachsmc.github.io/ucdag/reference/uc_membership_check.md)
+[`uc_evans_ate_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_ate_bounds.md),
+[`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
 with `mode = "evans_only"`
 
 ## Examples

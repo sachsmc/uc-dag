@@ -1,6 +1,6 @@
 # Index of a cell of the binary cube
 
-Position of \\P(X = x, Y = y, Z = z)\\ in the canonical length-8
+Position of \\(P(X = x, Y = y, Z = z)\\) in the canonical length-8
 distribution vector.
 
 ## Usage
@@ -22,11 +22,11 @@ Integer vector of indices in `1:8`.
 ## Details
 
 The canonical order is `p000, p100, p010, p110, p001, p101, p011, p111`
-(\\x\\ varies fastest), so the index is \\1 + x + 2y + 4z\\.
+(\\(x\\) varies fastest), so the index is \\(1 + x + 2y + 4z\\).
 
 ## See also
 
-[`uc_dist()`](https://sachsmc.github.io/ucdag/reference/uc_dist.md)
+[`uc_dist()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)
 
 ## Examples
 

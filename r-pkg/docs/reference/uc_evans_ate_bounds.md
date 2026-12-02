@@ -1,9 +1,10 @@
 # Evans (2012) bounds on the ATE
 
 Closed-form outer bounds on the ATE implied by Evans's Theorem 4.2: the
-interval \\\[b_0^{lo} - b_1^{hi},\\ b_0^{hi} - b_1^{lo}\]\\, where
-\\\[b\_\xi^{lo}, b\_\xi^{hi}\]\\ is the range of \\P(Y(\xi) = 0)\\ from
-[`uc_evans_bounds()`](https://sachsmc.github.io/ucdag/reference/uc_evans_bounds.md).
+interval \\(\[b_0^{lo} - b_1^{hi},\\ b_0^{hi} - b_1^{lo}\]\\), where
+\\(\[b\_\xi^{lo}, b\_\xi^{hi}\]\\) is the range of \\(P(Y(\xi) = 0)\\)
+from
+[`uc_evans_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_bounds.md).
 
 ## Usage
 
@@ -16,7 +17,7 @@ uc_evans_ate_bounds(p, tol = 1e-12)
 - p:
 
   Length-8 distribution in canonical order (see
-  [`uc_dist()`](https://sachsmc.github.io/ucdag/reference/uc_dist.md)).
+  [`uc_dist()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)).
 
 - tol:
 
@@ -25,14 +26,14 @@ uc_evans_ate_bounds(p, tol = 1e-12)
 ## Value
 
 A list with `ok` (whether Evans 4.2 holds), `ate_lo`, `ate_hi`, and
-`b0_range`, `b1_range` (the ranges of \\P(Y(0) = 0)\\ and \\P(Y(1) =
-0)\\); the bounds are `NA` when `ok` is `FALSE`.
+`b0_range`, `b1_range` (the ranges of \\(P(Y(0) = 0)\\) and \\(P(Y(1) =
+0)\\)); the bounds are `NA` when `ok` is `FALSE`.
 
 ## Details
 
 These bounds are valid for the UC model but generally not sharp: the UC
 identified set can be strictly smaller and need not be an interval (see
-[`uc_ate_bounds()`](https://sachsmc.github.io/ucdag/reference/uc_ate_bounds.md)).
+[`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bounds.md)).
 
 ## References
 
@@ -43,7 +44,7 @@ Signal Processing*.
 
 ## See also
 
-[`uc_ate_bounds()`](https://sachsmc.github.io/ucdag/reference/uc_ate_bounds.md)
+[`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bounds.md)
 for the sharp UC bounds
 
 ## Examples

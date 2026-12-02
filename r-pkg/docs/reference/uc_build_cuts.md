@@ -1,8 +1,8 @@
 # The 204 cut inequalities of the binary UC model
 
 Enumerates, in exact rational arithmetic, the facets of the transport
-polytope that involve both \\p\\ and the response-type table \\M\\, and
-groups them into symmetry orbits.
+polytope that involve both \\(p\\) and the response-type table \\(M\\),
+and groups them into symmetry orbits.
 
 ## Usage
 
@@ -14,14 +14,14 @@ uc_build_cuts()
 
 A list with
 
-- `P`: `204 x 8` 0/1 matrix of right-hand-side coefficients on \\p\\;
+- `P`: `204 x 8` 0/1 matrix of right-hand-side coefficients on \\(p\\);
 
 - `M`: `204 x 16` 0/1 matrix of left-hand-side coefficients on
-  \\\mathrm{vec}(\alpha \beta^\top)\\;
+  \\(\mathrm{vec}(\alpha \beta^\top)\\);
 
 - `orbit`: orbit label (1 to 24) of each cut;
 
-- `D0`: coefficient of \\s t\\ in each cut;
+- `D0`: coefficient of \\(s t\\) in each cut;
 
 - `decoupled_orbits`, `relaxation_126_orbits`: orbit labels of the two
   standard relaxations;
@@ -32,21 +32,21 @@ A list with
 
 ## Details
 
-A distribution \\p\\ is in the UC model if and only if there are
-response-type distributions \\\alpha\\ (for \\Z\\) and \\\beta\\ (for
-\\Y\\) such that, for every cut \\k\\, \$\$\sum\_{i,j} M\_{k,\\i +
-4(j-1)}\\ \alpha_i \beta_j \le \sum_c P\_{k,c}\\ p_c .\$\$ The cuts are
-the Hall (max-flow/min-cut) conditions for transporting \\\alpha
-\beta^\top\\ onto \\p\\: of the 256 conditions, one per pair of subsets
-\\(U_0, U_1)\\ of \\\\0,1\\^2\\, 204 are facets. They fall into 24
-orbits under
-[`uc_symmetries()`](https://sachsmc.github.io/ucdag/reference/uc_symmetries.md).
+A distribution \\(p\\) is in the UC model if and only if there are
+response-type distributions \\(\alpha\\) (for \\(Z\\)) and \\(\beta\\)
+(for \\(Y\\)) such that, for every cut \\(k\\), \$\$\sum\_{i,j}
+M\_{k,\\,i + 4(j-1)}\\, \alpha_i \beta_j \le \sum_c P\_{k,c}\\, p_c
+.\$\$ The cuts are the Hall (max-flow/min-cut) conditions for
+transporting \\(\alpha \beta^\top\\) onto \\(p\\): of the 256
+conditions, one per pair of subsets \\((U_0, U_1)\\) of
+\\(\\{0,1\\}^2\\), 204 are facets. They fall into 24 orbits under
+[`uc_symmetries()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_symmetries.md).
 
 Orbit 1 (8 cuts) is exactly Evans's Theorem 4.2
-([`uc_evans_bounds()`](https://sachsmc.github.io/ucdag/reference/uc_evans_bounds.md)).
+([`uc_evans_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_bounds.md)).
 The 104 cuts of the nine "decoupled" orbits {1, 5, 7, 9, 10, 11, 15, 16,
-23} have no \\s t\\ term in the parameterization of
-[`uc_exact_st_check()`](https://sachsmc.github.io/ucdag/reference/uc_exact_st_check.md).
+23} have no \\(s t\\) term in the parameterization of
+[`uc_exact_st_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_exact_st_check.md).
 The 126-cut relaxation adds orbits {24, 17, 14, 21}.
 
 The facet enumeration uses
@@ -62,10 +62,10 @@ Signal Processing*.
 
 ## See also
 
-[`uc_membership_check()`](https://sachsmc.github.io/ucdag/reference/uc_membership_check.md)
+[`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
 (relaxation modes),
-[`uc_verify_witness()`](https://sachsmc.github.io/ucdag/reference/uc_verify_witness.md),
-[`uc_symmetries()`](https://sachsmc.github.io/ucdag/reference/uc_symmetries.md)
+[`uc_verify_witness()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_verify_witness.md),
+[`uc_symmetries()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_symmetries.md)
 
 ## Examples
 

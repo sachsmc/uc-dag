@@ -2,7 +2,7 @@
 
 Decides whether `p` is in the UC model (full mode) or satisfies a subset
 of the cuts (relaxation mode), by branch-and-bound over the
-response-type distributions \\(\alpha, \beta)\\. Returns either a
+response-type distributions \\((\alpha, \beta)\\). Returns either a
 verified witness or a lower bound on the distance from `p` to the model.
 
 ## Usage
@@ -30,7 +30,7 @@ uc_certify(
 
   Length-8 distribution in canonical order: a numeric vector (for
   example from
-  [`uc_dist()`](https://sachsmc.github.io/ucdag/reference/uc_dist.md)),
+  [`uc_dist()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)),
   or a gmp::bigq vector for an exact rational distribution.
 
 - mode:
@@ -41,13 +41,13 @@ uc_certify(
 - cut_rows:
 
   Rows of
-  [`uc_build_cuts()`](https://sachsmc.github.io/ucdag/reference/uc_build_cuts.md)
+  [`uc_build_cuts()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_build_cuts.md)
   for relaxation mode; ignored in full mode.
 
 - ate_range:
 
-  Optional `c(lo, hi)`: consider only realizations whose ATE \\P(Y(1)
-  = 1) - P(Y(0) = 1)\\ lies in \\\[lo, hi\]\\.
+  Optional `c(lo, hi)`: consider only realizations whose ATE \\(P(Y(1)
+  = 1) - P(Y(0) = 1)\\) lies in \\(\[lo, hi\]\\).
 
 - max_nodes:
 
@@ -113,20 +113,20 @@ A list with
 
 ## Details
 
-Each node of the search is a box \\\[\alpha_L, \alpha_U\] \times
-\[\beta_L, \beta_U\]\\. On a box, the product \\M = \alpha \beta^\top\\
-is replaced by its McCormick envelope and a linear program minimizes the
-residual: in full mode the L1 distance between `p` and the distribution
-of a transport plan for \\M\\, in relaxation mode the total violation of
-the cuts in `cut_rows`. If the minimum exceeds the pruning threshold,
-the box contains no realization and is discarded; otherwise the LP
-solution is checked as a candidate and the box is split along the
-coordinate with the largest McCormick gap. The search visits boxes in
-order of their bound.
+Each node of the search is a box \\(\[\alpha_L, \alpha_U\] \times
+\[\beta_L, \beta_U\]\\). On a box, the product \\(M = \alpha
+\beta^\top\\) is replaced by its McCormick envelope and a linear program
+minimizes the residual: in full mode the L1 distance between `p` and the
+distribution of a transport plan for \\(M\\), in relaxation mode the
+total violation of the cuts in `cut_rows`. If the minimum exceeds the
+pruning threshold, the box contains no realization and is discarded;
+otherwise the LP solution is checked as a candidate and the box is split
+along the coordinate with the largest McCormick gap. The search visits
+boxes in order of their bound.
 
 **What is certified.**
 
-- `status = "member"` (or `"passes"`): an explicit \\(\alpha, \beta)\\
+- `status = "member"` (or `"passes"`): an explicit \\((\alpha, \beta)\\)
   (and transport plan) whose residual, recomputed a posteriori in
   floating point, is at most `tol_member`. In full mode this means `p`
   is within L1 distance `tol_member` of a UC distribution. Inaccuracy of
@@ -152,20 +152,20 @@ order of their bound.
 - `status = "unknown"`: the budget (`max_nodes`, `time_limit`) ran out.
   This typically happens when the distance from `p` to the model lies
   between `tol_member` and `tol_prune`;
-  [`uc_membership_check()`](https://sachsmc.github.io/ucdag/reference/uc_membership_check.md)
+  [`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
   then retries in exact mode with a smaller threshold.
 
 With `certificates = TRUE` (and `exact = FALSE`), the closed-form checks
-[`uc_evans_bounds()`](https://sachsmc.github.io/ucdag/reference/uc_evans_bounds.md),
-[`uc_antidiag_cross_ratio_check()`](https://sachsmc.github.io/ucdag/reference/uc_antidiag_cross_ratio_check.md)
+[`uc_evans_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_bounds.md),
+[`uc_antidiag_cross_ratio_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_antidiag_cross_ratio_check.md)
 and
-[`uc_k159_poly_check()`](https://sachsmc.github.io/ucdag/reference/uc_k159_poly_check.md)
+[`uc_k159_poly_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_k159_poly_check.md)
 are tried first, when
-[`uc_certificate_allowed()`](https://sachsmc.github.io/ucdag/reference/uc_certificate_allowed.md)
+[`uc_certificate_allowed()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certificate_allowed.md)
 permits them for the mode.
 
-With `ate_range`, only realizations whose ATE \\\beta_3 - \beta_2\\ lies
-in \\\[lo, hi\]\\ count: the ATE constraint is relaxed with slack
+With `ate_range`, only realizations whose ATE \\(\beta_3 - \beta_2\\)
+lies in \\(\[lo, hi\]\\) count: the ATE constraint is relaxed with slack
 variables that are added to the residual, and a witness must satisfy it
 within `tol_member`. A `"non_member"` result then certifies that no
 realization has its ATE in the range.
@@ -187,10 +187,10 @@ mixed-integer linear programming. *Mathematical Programming*, 99,
 
 ## See also
 
-[`uc_membership_check()`](https://sachsmc.github.io/ucdag/reference/uc_membership_check.md)
+[`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
 (recommended entry point, adds a fast heuristic witness search and
 escalation),
-[`uc_ate_gap_certify()`](https://sachsmc.github.io/ucdag/reference/uc_ate_gap_certify.md)
+[`uc_ate_gap_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_gap_certify.md)
 
 ## Examples
 

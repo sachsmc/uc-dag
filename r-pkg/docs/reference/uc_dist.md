@@ -13,7 +13,7 @@ uc_dist(p000, p100, p010, p110, p001, p101, p011, p111, tol = 1e-10)
 
 - p000, p100, p010, p110, p001, p101, p011, p111:
 
-  Cell probabilities \\P(X = x, Y = y, Z = z)\\, named `pxyz`.
+  Cell probabilities \\(P(X = x, Y = y, Z = z)\\), named `pxyz`.
 
 - tol:
 
@@ -27,14 +27,14 @@ not a probability distribution.
 
 ## Details
 
-Entries in \\\[-\\`tol`\\, 0)\\ are set to zero and the vector is
+Entries in \\(\[-\\)`tol`\\(, 0)\\) are set to zero and the vector is
 renormalized to sum to one.
 
 ## See also
 
-[`uc_dist_from_array()`](https://sachsmc.github.io/ucdag/reference/uc_dist_from_array.md),
-[`uc_idx()`](https://sachsmc.github.io/ucdag/reference/uc_idx.md),
-[`uc_membership_check()`](https://sachsmc.github.io/ucdag/reference/uc_membership_check.md)
+[`uc_dist_from_array()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist_from_array.md),
+[`uc_idx()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_idx.md),
+[`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
 
 ## Examples
 

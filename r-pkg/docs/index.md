@@ -13,87 +13,87 @@ models. Every answer comes with a certificate:
 
 - **member**: an explicit realization (response-type distributions and
   treatment assignment) reproducing $`p`$ to within L1 distance
-  $`10^{-10}`$;
+  `tol_member` ($`10^{-10}`$), checked in floating point (even when
+  `exact = TRUE`);
 - **non_member**: a lower bound on the L1 distance from $`p`$ to the
   model, from a spatial branch-and-bound over McCormick relaxations,
-  optionally with every bound verified in exact rational arithmetic
-  (`exact = TRUE`);
+  optionally with every pruning bound verified in exact rational
+  arithmetic (`exact = TRUE`, certifying non-membership rigorously above
+  `tol_prune`);
 - **unknown**: the search budget ran out (never reported as
   non-membership).
 
 The reduction behind the solver (UC models ⇔ products of response-type
-distributions ⇔ 204 bilinear Hall cut inequalities) is proved in Lean 4
-in [`../lean/`](https://sachsmc.github.io/lean).
+distributions ⇔ all 256 bilinear Hall cut inequalities) is proved in
+Lean 4 in the [`lean/`
+directory](https://github.com/sachsmc/uc-dag-hermes/tree/master/lean);
+the reduction from 256 cuts to 204 facets in 24 symmetry orbits is
+computed in R via exact rational facet enumeration (`rcdd`).
 
 ## Installation
 
 From a clone of the repository:
 
-``` r
-
-# install.packages(c("rcdd", "lpSolve", "gmp"))     # dependencies (CRAN)
-install.packages("r-pkg", repos = NULL, type = "source")
-# or, with the vignettes built:
-# devtools::install("r-pkg", build_vignettes = TRUE)
-```
+\
+`# install.packages(c("rcdd", "lpSolve", "gmp"))     # dependencies (CRAN)`\
+[`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(``"r-pkg"``, repos ``=`` ``NULL``, type ``=`` ``"source"``)`\
+`# or, with the vignettes built:`\
+`# devtools::install("r-pkg", build_vignettes = TRUE)`
 
 `rcdd` needs the GMP library (`libgmp-dev` on Debian/Ubuntu, `gmp` on
 Homebrew).
 
 ## Usage
 
-``` r
-
-library(ucbinary)
-
-# A distribution, in the order p000, p100, p010, p110, p001, p101, p011, p111 (pxyz = P(X=x, Y=y, Z=z))
-p <- uc_dist(0, 0, 0.45, 0.05, 0.05, 0.45, 0, 0)
-
-r <- uc_membership_check(p)
-r$status          # "member"
-r$alpha; r$beta   # the witness: response-type distributions of Z and Y
-
-# Passes Evans's Theorem 4.2 but is not in the UC model
-uc_membership_check(uc_dist(0, 0, 0.40, 0.05, 0.05, 0.50, 0, 0))$status   # "non_member"
-
-# An exact rational proof of non-membership
-q <- gmp::as.bigq(c("0", "0", "2/5", "1/20", "1/20", "1/2", "0", "0"))
-uc_certify(q, exact = TRUE)[c("status", "certificate", "distance_lb")]
-
-# ATE bounds: here the identified set is {-0.8, 0}, with a certified gap in between
-b <- uc_ate_bounds(p)
-b$inner; b$certified_gaps; b$disconnected
-```
+\
+[`library`](https://rdrr.io/r/base/library.html)`(`[`ucbinary`](https://sachsmc.github.io/uc-dag-hermes/)`)`\
+\
+`# A distribution, in the order p000, p100, p010, p110, p001, p101, p011, p111 (pxyz = P(X=x, Y=y, Z=z))`\
+`p`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)`(``0``, ``0``, ``0.45``, ``0.05``, ``0.05``, ``0.45``, ``0``, ``0``)`\
+\
+`r`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)`(``p``)`\
+`r``$``status``          ``# "member"`\
+`r``$``alpha``; ``r``$``beta``   ``# the witness: response-type distributions of Z and Y`\
+\
+`# Passes Evans's Theorem 4.2 but is not in the UC model`\
+[`uc_membership_check`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)`(`[`uc_dist`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)`(``0``, ``0``, ``0.40``, ``0.05``, ``0.05``, ``0.50``, ``0``, ``0``)``)``$``status``   ``# "non_member"`\
+\
+`# An exact rational proof of non-membership`\
+`q`` ``<-`` ``gmp``::`[`as.bigq`](https://rdrr.io/pkg/gmp/man/bigrational.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``"0"``, ``"0"``, ``"2/5"``, ``"1/20"``, ``"1/20"``, ``"1/2"``, ``"0"``, ``"0"``)``)`\
+[`uc_certify`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md)`(``q``, exact ``=`` ``TRUE``)``[`[`c`](https://rdrr.io/r/base/c.html)`(``"status"``, ``"certificate"``, ``"distance_lb"``)``]`\
+\
+`# ATE bounds: here the identified set is {-0.8, 0}, with a certified gap in between`\
+`b`` ``<-`` `[`uc_ate_bounds`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bounds.md)`(``p``)`\
+`b``$``inner``; ``b``$``certified_gaps``; ``b``$``disconnected`
 
 Start with the tutorial,
-[`vignette("getting-started", package = "ucbinary")`](https://sachsmc.github.io/ucdag/articles/getting-started.md).
+[`vignette("getting-started", package = "ucbinary")`](https://sachsmc.github.io/uc-dag-hermes/articles/getting-started.md).
 The mathematical background, the correspondence with the Lean theorems,
 and the certified benchmark results are in
-[`vignette("characterization", package = "ucbinary")`](https://sachsmc.github.io/ucdag/articles/characterization.md).
+[`vignette("characterization", package = "ucbinary")`](https://sachsmc.github.io/uc-dag-hermes/articles/characterization.md).
 
 ## Layout
 
 | path | contents |
 |----|----|
-| `R/` | package code: distributions and symmetries, the 204 cuts, closed-form certificates, $`(s, t)`$ elimination, witness verification, branch-and-bound ([`uc_certify()`](https://sachsmc.github.io/ucdag/reference/uc_certify.md)), membership, ATE |
+| `R/` | package code: distributions and symmetries, the 204 cuts, closed-form certificates, $`(s, t)`$ elimination, witness verification, branch-and-bound ([`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md)), membership, ATE |
 | `man/` | generated by roxygen2 ([`roxygen2::roxygenise()`](https://roxygen2.r-lib.org/reference/roxygenize.html)) |
-| `tests/testthat/` | fast suite (about 2 minutes); `test-certified-slow.R` runs only with `UC_SLOW_TESTS=1` |
+| `tests/testthat/` | fast suite (about 5 to 10 minutes on a laptop; a measured [`devtools::test()`](https://devtools.r-lib.org/reference/test.html) run took 6.5 minutes); `test-certified-slow.R` runs only with `UC_SLOW_TESTS=1` |
 | `vignettes/` | `getting-started.Rmd` (tutorial), `characterization.Rmd` (technical) |
 | `inst/extdata/uc_benchmarks.rds` | certified benchmark results read by the technical vignette and the slow tests |
 | `inst/extdata/reference/` | copies of the independent reference results from `../review/independent/reference/` used by the slow tests |
 | `inst/scripts/certify_benchmarks.R` | recomputes `uc_benchmarks.rds` (about an hour) |
+| `tools/check_site_links.R` | checks the built pkgdown site in `docs/` for broken internal links (base R only) |
 | `exploratory/` | the historical exploratory scripts; not part of the package (see `exploratory/EXPLORATORY.md`) |
 
 ## Development
 
 From `r-pkg/`:
 
-``` r
-
-devtools::document()   # regenerate NAMESPACE and man/
-devtools::test()       # fast tests
-devtools::check()      # R CMD check
-```
+\
+`devtools``::`[`document`](https://devtools.r-lib.org/reference/document.html)`(``)``   ``# regenerate NAMESPACE and man/`\
+`devtools``::`[`test`](https://devtools.r-lib.org/reference/test.html)`(``)``       ``# fast tests`\
+`devtools``::`[`check`](https://devtools.r-lib.org/reference/check.html)`(``)``      ``# R CMD check`
 
 ``` bash
 UC_SLOW_TESTS=1 UC_SLOW_FROM_CACHE=1 Rscript -e 'devtools::test(filter = "certified-slow")'  # slow suite on the cached results
@@ -104,6 +104,30 @@ Rscript inst/scripts/certify_benchmarks.R                                       
 The scripts in `../review/independent/` load the package source with
 `pkgload::load_all("../../r-pkg")`; set `UC_MODULE` to a file to source
 something else instead.
+
+## Documentation site
+
+The rendered [pkgdown](https://pkgdown.r-lib.org) site is committed
+under `docs/` and is served at
+<https://sachsmc.github.io/uc-dag-hermes/>. Rebuild it after changing
+this README, the vignettes, the `R/` roxygen comments, or `man/`:
+
+\
+`# from r-pkg/`\
+`pkgdown``::`[`build_site`](https://pkgdown.r-lib.org/reference/build_site.html)`(``)``   ``# renders the whole site into docs/`
+
+Then check it for broken internal links (base R, no dependencies):
+
+``` bash
+Rscript tools/check_site_links.R docs
+```
+
+The `pkgdown site check` workflow (`.github/workflows/pkgdown.yml`) runs
+those same two steps on every change under `r-pkg/`, so the committed
+site cannot drift from the sources.
+[`pkgdown::build_site()`](https://pkgdown.r-lib.org/reference/build_site.html)
+needs a recent pandoc (\>= 2.11, e.g. 3.x); with an older pandoc the
+`llms.txt` (`docs/**/*.md`) step fails.
 
 ## License
 

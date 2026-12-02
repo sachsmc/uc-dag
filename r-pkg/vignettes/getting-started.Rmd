@@ -99,7 +99,7 @@ In this realization $Z$ is a fair coin that ignores $X$, the treatment hurts 90%
 
 When can the piles be split to fill the bins? Hall's marriage theorem (equivalently, max-flow/min-cut) gives the answer: for every choice of a set $U_0$ of bins at $X = 0$ and a set $U_1$ of bins at $X = 1$, the piles that *can only* go into $U_0 \cup U_1$ must fit in them:
 $$\sum_{\text{piles } (i,j) \text{ with both destinations in } U_0 \cup U_1} \alpha_i \beta_j \;\le\; \sum_{\text{bins in } U_0 \cup U_1} p(x, y, z).$$
-There are $2^4 \times 2^4 = 256$ such conditions, and 204 of them are facets (Lean: `binary_UC_iff_cuts`). They are bilinear in $(\alpha, \beta)$ and linear in $p$. `uc_build_cuts()` enumerates them in exact arithmetic and groups them into 24 orbits under the symmetries of the model (flipping the labels of $X$, $Y$ or $Z$, and swapping $Y$ with $Z$):
+There are $2^4 \times 2^4 = 256$ such conditions (equivalence with all 256 cuts is proved in Lean: `binary_UC_iff_cuts`). They are bilinear in $(\alpha, \beta)$ and linear in $p$. `uc_build_cuts()` computes the minimal facet reduction in R using exact rational arithmetic (`rcdd`), yielding 204 facets grouped into 24 orbits under the symmetries of the model (flipping the labels of $X$, $Y$ or $Z$, and swapping $Y$ with $Z$):
 
 ```{r cuts}
 cuts <- uc_build_cuts()
@@ -205,9 +205,9 @@ r$budget[c("nodes", "lps", "seconds")]
 
 ### What "certified" means
 
-* **`"member"`** always comes with an explicit realization $(\alpha, \beta, P(X \mid \text{types}))$ whose distribution is within L1 distance `tol_member` $= 10^{-10}$ of $p$, checked in floating point. It is a numerical witness, not an exact one.
+* **`"member"`** always comes with an explicit realization $(\alpha, \beta, P(X \mid \text{types}))$ whose distribution is within L1 distance `tol_member` $= 10^{-10}$ of $p$, checked in floating point (even when `exact = TRUE`). It is a numerical witness, not an exact one.
 * **`"non_member"` with `certificate = "bnb"`** means every box was discarded because its LP bound exceeded `tol_prune` $= 10^{-7}$. This is reliable up to the accuracy of the floating-point LP solver. `distance_lb` is the smallest bound among the discarded boxes: no UC distribution lies closer to $p$ in L1 distance.
-* **`exact = TRUE`** re-derives every discarding bound in rational arithmetic (a Lagrangian bound from the LP duals, with an exact rational LP solve as fallback), so `certificate = "bnb_exact"` is a proof. Pass the distribution as a `gmp::bigq` vector to certify exactly that rational distribution; a double-precision $p$ is converted to the rational number it represents.
+* **`exact = TRUE`** re-derives every discarding bound (above `tol_prune`) in exact rational arithmetic (a Lagrangian bound from the LP duals, with an exact rational LP solve as fallback), so `certificate = "bnb_exact"` is a rigorous proof of non-membership (while `"member"` remains a floating-point witness within `tol_member`). Pass the distribution as a `gmp::bigq` vector to certify non-membership for that exact rational distribution; a double-precision $p$ is converted to the rational number it represents.
 
 ```{r exact}
 q4050 <- gmp::as.bigq(c("0", "0", "2/5", "1/20", "1/20", "1/2", "0", "0"))

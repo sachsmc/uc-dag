@@ -4,11 +4,11 @@ Certified membership and causal bounds for the binary **unrelated confounding (U
 
 The UC graph (Evans 2012, arXiv:1209.2978, Figure 3) has binary observed variables $(X, Y, Z)$, edges $X \to Y$ and $X \to Z$, and two *independent* latent confounders: $U_1$ of $X$ and $Z$, $U_2$ of $X$ and $Y$. `ucbinary` decides whether a distribution of $(X, Y, Z)$ is compatible with this graph, and bounds the average treatment effect $P(Y(1) = 1) - P(Y(0) = 1)$ over all compatible models. Every answer comes with a certificate:
 
-* **member**: an explicit realization (response-type distributions and treatment assignment) reproducing $p$ to within L1 distance $10^{-10}$;
-* **non_member**: a lower bound on the L1 distance from $p$ to the model, from a spatial branch-and-bound over McCormick relaxations, optionally with every bound verified in exact rational arithmetic (`exact = TRUE`);
+* **member**: an explicit realization (response-type distributions and treatment assignment) reproducing $p$ to within L1 distance `tol_member` ($10^{-10}$), checked in floating point (even when `exact = TRUE`);
+* **non_member**: a lower bound on the L1 distance from $p$ to the model, from a spatial branch-and-bound over McCormick relaxations, optionally with every pruning bound verified in exact rational arithmetic (`exact = TRUE`, certifying non-membership rigorously above `tol_prune`);
 * **unknown**: the search budget ran out (never reported as non-membership).
 
-The reduction behind the solver (UC models ⇔ products of response-type distributions ⇔ 204 bilinear Hall cut inequalities) is proved in Lean 4 in [`../lean/`](../lean).
+The reduction behind the solver (UC models ⇔ products of response-type distributions ⇔ all 256 bilinear Hall cut inequalities) is proved in Lean 4 in the [`lean/` directory](https://github.com/sachsmc/uc-dag-hermes/tree/master/lean); the reduction from 256 cuts to 204 facets in 24 symmetry orbits is computed in R via exact rational facet enumeration (`rcdd`).
 
 ## Installation
 
@@ -60,6 +60,7 @@ Start with the tutorial, `vignette("getting-started", package = "ucbinary")`. Th
 | `inst/extdata/uc_benchmarks.rds` | certified benchmark results read by the technical vignette and the slow tests |
 | `inst/extdata/reference/` | copies of the independent reference results from `../review/independent/reference/` used by the slow tests |
 | `inst/scripts/certify_benchmarks.R` | recomputes `uc_benchmarks.rds` (about an hour) |
+| `tools/check_site_links.R` | checks the built pkgdown site in `docs/` for broken internal links (base R only) |
 | `exploratory/` | the historical exploratory scripts; not part of the package (see `exploratory/EXPLORATORY.md`) |
 
 ## Development
@@ -79,6 +80,23 @@ Rscript inst/scripts/certify_benchmarks.R                                       
 ```
 
 The scripts in `../review/independent/` load the package source with `pkgload::load_all("../../r-pkg")`; set `UC_MODULE` to a file to source something else instead.
+
+## Documentation site
+
+The rendered [pkgdown](https://pkgdown.r-lib.org) site is committed under `docs/` and is served at <https://sachsmc.github.io/uc-dag-hermes/>. Rebuild it after changing this README, the vignettes, the `R/` roxygen comments, or `man/`:
+
+```r
+# from r-pkg/
+pkgdown::build_site()   # renders the whole site into docs/
+```
+
+Then check it for broken internal links (base R, no dependencies):
+
+```bash
+Rscript tools/check_site_links.R docs
+```
+
+The `pkgdown site check` workflow (`.github/workflows/pkgdown.yml`) runs those same two steps on every change under `r-pkg/`, so the committed site cannot drift from the sources. `pkgdown::build_site()` needs a recent pandoc (>= 2.11, e.g. 3.x); with an older pandoc the `llms.txt` (`docs/**/*.md`) step fails.
 
 ## License
 

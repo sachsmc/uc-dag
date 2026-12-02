@@ -1,7 +1,7 @@
 # Certified bounds on the ATE, with certified gaps
 
-Computes the sharp bounds on the average treatment effect \\P(Y(1)
-= 1) - P(Y(0) = 1)\\ under the UC model for a distribution `p`, and
+Computes the sharp bounds on the average treatment effect \\(P(Y(1)
+= 1) - P(Y(0) = 1)\\) under the UC model for a distribution `p`, and
 certifies gaps: intervals of ATE values that no realization attains.
 
 ## Usage
@@ -24,7 +24,7 @@ uc_ate_bounds(
 
   Length-8 distribution in canonical order: a numeric vector (for
   example from
-  [`uc_dist()`](https://sachsmc.github.io/ucdag/reference/uc_dist.md)),
+  [`uc_dist()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)),
   or a gmp::bigq vector for an exact rational distribution.
 
 - grid_n:
@@ -57,7 +57,7 @@ uc_ate_bounds(
 A list with
 
 - `status`, `in_uc`: the membership of `p`, as in
-  [`uc_membership_check()`](https://sachsmc.github.io/ucdag/reference/uc_membership_check.md);
+  [`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md);
   the remaining fields are `NA` or empty unless `status` is `"member"`;
 
 - `evans_bounds`: the Evans 4.2 ATE interval;
@@ -81,7 +81,7 @@ A list with
 - `connectedness`: always `"not_certified"` (see Details);
 
 - `grid`, `grid_status`, `feasible`: the grid values, their
-  [`uc_ate_feasible()`](https://sachsmc.github.io/ucdag/reference/uc_ate_feasible.md)
+  [`uc_ate_feasible()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_feasible.md)
   status, and whether each is `"feasible"`;
 
 - `witnesses`: the realizations attaining the lower and upper inner
@@ -90,16 +90,16 @@ A list with
 ## Details
 
 The steps are: Evans 4.2 bounds
-([`uc_evans_ate_bounds()`](https://sachsmc.github.io/ucdag/reference/uc_evans_ate_bounds.md));
+([`uc_evans_ate_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_ate_bounds.md));
 a membership check
-([`uc_membership_check()`](https://sachsmc.github.io/ucdag/reference/uc_membership_check.md)),
+([`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)),
 stopping if `p` is not a member; an upper and a lower bracket
-([`uc_ate_bracket()`](https://sachsmc.github.io/ucdag/reference/uc_ate_bracket.md));
+([`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bracket.md));
 then a grid of `grid_n` ATE values between the inner bounds (plus 0 when
 it lies inside), each tested with
-[`uc_ate_feasible()`](https://sachsmc.github.io/ucdag/reference/uc_ate_feasible.md).
+[`uc_ate_feasible()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_feasible.md).
 Each run of consecutive infeasible grid values is submitted to
-[`uc_ate_gap_certify()`](https://sachsmc.github.io/ucdag/reference/uc_ate_gap_certify.md),
+[`uc_ate_gap_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_gap_certify.md),
 first widened to the neighbouring feasible values (less `gap_tol`),
 then, if that fails, as the run itself.
 
@@ -118,10 +118,10 @@ Signal Processing*.
 
 ## See also
 
-[`uc_ate_bracket()`](https://sachsmc.github.io/ucdag/reference/uc_ate_bracket.md),
-[`uc_ate_feasible()`](https://sachsmc.github.io/ucdag/reference/uc_ate_feasible.md),
-[`uc_ate_gap_certify()`](https://sachsmc.github.io/ucdag/reference/uc_ate_gap_certify.md),
-[`uc_evans_ate_bounds()`](https://sachsmc.github.io/ucdag/reference/uc_evans_ate_bounds.md)
+[`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bracket.md),
+[`uc_ate_feasible()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_feasible.md),
+[`uc_ate_gap_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_gap_certify.md),
+[`uc_evans_ate_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_ate_bounds.md)
 
 ## Examples
 
