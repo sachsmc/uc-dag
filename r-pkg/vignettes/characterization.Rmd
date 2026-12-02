@@ -6,7 +6,7 @@ output:
   html_document:
     toc: true
     toc_depth: 3
-    number_sections: true
+    number_sections: false
     theme: flatly
 vignette: >
   %\VignetteIndexEntry{Characterization of the binary UC model}
