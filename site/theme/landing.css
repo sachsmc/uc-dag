@@ -1,0 +1,107 @@
+/* The overview page (site root). Uses the tokens in tokens.css. */
+html { background: var(--uc-bg); }
+body {
+  margin: 0;
+  background: var(--uc-bg);
+  color: var(--uc-fg);
+  font: var(--uc-font-size)/var(--uc-line-height) var(--uc-font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: var(--uc-accent-soft); }
+a { color: var(--uc-link); text-decoration-thickness: from-font; text-underline-offset: .15em; }
+a:hover { color: var(--uc-accent-hover); }
+
+.uc-topbar { position: sticky; top: 0; z-index: 10; }
+
+.uc-landing { max-width: var(--uc-measure); margin: 0 auto; padding: 0 1.25rem 4rem; }
+
+.uc-hero { padding: 3.5rem 0 1.5rem; border-bottom: 1px solid var(--uc-border); }
+.uc-eyebrow {
+  margin: 0 0 .6rem;
+  color: var(--uc-accent);
+  font-size: .8rem;
+  font-weight: 650;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.uc-hero h1 {
+  margin: 0 0 .8rem;
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+  font-weight: var(--uc-heading-weight);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+.uc-lead { margin: 0 0 2rem; color: var(--uc-fg-muted); font-size: 1.12rem; max-width: 40rem; }
+
+.uc-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.uc-card {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  padding: 1.1rem 1.2rem 1.15rem;
+  border: 1px solid var(--uc-border);
+  border-radius: var(--uc-radius-lg);
+  background: var(--uc-bg-subtle);
+  color: var(--uc-fg);
+  text-decoration: none;
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+.uc-card:hover { color: var(--uc-fg); border-color: var(--uc-accent); box-shadow: var(--uc-shadow); transform: translateY(-1px); }
+.uc-card:focus-visible { outline: 2px solid var(--uc-focus); outline-offset: 2px; }
+.uc-card-kicker { color: var(--uc-fg-subtle); font-size: .78rem; font-weight: 650; letter-spacing: .05em; text-transform: uppercase; }
+.uc-card-title { font-size: 1.15rem; font-weight: var(--uc-heading-weight); }
+.uc-card-title code { font-size: .95em; background: none; padding: 0; color: var(--uc-accent); }
+.uc-card-text { color: var(--uc-fg-muted); font-size: .94rem; }
+.uc-card-more { margin-top: auto; padding-top: .4rem; color: var(--uc-accent); font-size: .9rem; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .uc-card { transition: none; } .uc-card:hover { transform: none; } }
+
+/* The README */
+.uc-readme { padding-top: 1rem; }
+.uc-readme h2, .uc-readme h3, .uc-readme h4 {
+  font-weight: var(--uc-heading-weight);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  scroll-margin-top: calc(var(--uc-nav-height) + 1rem);
+}
+.uc-readme h2 { font-size: 1.45rem; margin: 2.4rem 0 .8rem; padding-bottom: .35rem; border-bottom: 1px solid var(--uc-border); }
+.uc-readme h3 { font-size: 1.15rem; margin: 1.8rem 0 .6rem; }
+.uc-readme h4 { font-size: 1rem; margin: 1.4rem 0 .5rem; }
+.uc-readme p, .uc-readme ul, .uc-readme ol { margin: 0 0 1rem; }
+.uc-readme li { margin: .25rem 0; }
+.uc-readme li > ul, .uc-readme li > ol { margin: .25rem 0 0; }
+.uc-readme code {
+  font-family: var(--uc-font-mono);
+  font-size: .86em;
+  color: var(--uc-code-fg);
+  background: var(--uc-code-inline-bg);
+  padding: .1em .32em;
+  border-radius: 4px;
+}
+.uc-readme a code { color: inherit; }
+.uc-readme pre {
+  margin: 0 0 1.2rem;
+  padding: .85rem 1rem;
+  overflow-x: auto;
+  background: var(--uc-code-bg);
+  border: 1px solid var(--uc-border);
+  border-radius: var(--uc-radius);
+  font: .86rem/1.55 var(--uc-font-mono);
+}
+.uc-readme pre code { background: none; padding: 0; font-size: inherit; }
+.uc-readme table { width: 100%; margin: 0 0 1.2rem; border-collapse: collapse; font-size: .94rem; }
+.uc-readme th, .uc-readme td { padding: .5rem .6rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--uc-border); }
+.uc-readme th { font-weight: 620; border-bottom-color: var(--uc-border-strong); }
+.uc-readme blockquote { margin: 0 0 1rem; padding-left: 1rem; border-left: 3px solid var(--uc-border-strong); color: var(--uc-fg-muted); }
+.uc-readme math[display="block"] { display: block; margin: 1rem 0; padding: .15rem 0; overflow-x: auto; overflow-y: hidden; }
+.uc-readme hr { border: 0; border-top: 1px solid var(--uc-border); margin: 2rem 0; }
+
+.uc-footer {
+  max-width: var(--uc-measure);
+  margin: 0 auto;
+  padding: 1.2rem 1.25rem 2.5rem;
+  border-top: 1px solid var(--uc-border);
+  color: var(--uc-fg-subtle);
+  font-size: .85rem;
+}
+.uc-footer a { color: var(--uc-fg-muted); }

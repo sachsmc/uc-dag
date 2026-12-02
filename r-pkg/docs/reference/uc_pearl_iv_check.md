@@ -46,8 +46,8 @@ A list with:
 
 ## See also
 
-[`uc_balke_pearl_bounds`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_balke_pearl_bounds.md),
-[`uc_membership_check`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
+[`uc_balke_pearl_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_balke_pearl_bounds.md),
+[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)
 
 ## Examples
 

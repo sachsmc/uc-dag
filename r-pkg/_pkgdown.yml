@@ -1,12 +1,25 @@
+url: https://sachsmc.github.io/uc-dag/r/
+
+# The look is shared with the overview page and the Lean book. Colours, fonts and the
+# light/dark/auto control come from site/theme/ (copied into pkgdown/extra.css and
+# pkgdown/extra.js by `node site/sync-theme.mjs`); only Bootstrap defaults are set here.
 template:
   bootstrap: 5
-  bootswatch: lux
+  light-switch: true
+  theme: github-light
+  theme-dark: github-dark
   bslib:
-    pkgdown-nav-height: 100px
-
-url: https://sachsmc.github.io/uc-dag-hermes/
+    primary: "#1e5d70"
+    base_font: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif'
+    heading_font: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif'
+    code_font: 'ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", "Liberation Mono", monospace'
+    headings-font-weight: 620
+    pkgdown-nav-height: 57px
+  includes:
+    # The navbar follows the page's colour mode instead of pkgdown's fixed light navbar.
+    after_navbar: '<script>document.currentScript.closest("nav").removeAttribute("data-bs-theme")</script>'
 
 navbar:
   structure:
     left:  [intro, reference, articles, news]
-    right: [search, github]
+    right: [search]

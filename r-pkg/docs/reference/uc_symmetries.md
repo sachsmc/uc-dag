@@ -26,16 +26,16 @@ A list of 16 elements, each a list with
 Each element acts on distributions through `pp` and on the 16 cells of
 the response-type table \\(M = \alpha \beta^\top\\) through `pm`; the
 image of a distribution `p` is `p[order(g$pp)]`. The cut table of
-[`uc_build_cuts()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_build_cuts.md)
+[`uc_build_cuts()`](https://sachsmc.github.io/uc-dag/r/reference/uc_build_cuts.md)
 is partitioned into 24 orbits under this group. For the full order-64
 relabeling group (adding arm-specific flips of \\(Y\\) and \\(Z\\)), see
-[`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_symmetries_full.md).
+[`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries_full.md).
 The result is cached for the session.
 
 ## See also
 
-[`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_symmetries_full.md),
-[`uc_build_cuts()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_build_cuts.md)
+[`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries_full.md),
+[`uc_build_cuts()`](https://sachsmc.github.io/uc-dag/r/reference/uc_build_cuts.md)
 
 ## Examples
 

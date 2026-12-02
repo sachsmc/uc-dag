@@ -29,7 +29,7 @@ minus the probability that it hurts.
 
 ## See also
 
-[`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bounds.md)
+[`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bounds.md)
 
 ## Examples
 

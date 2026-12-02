@@ -8,7 +8,7 @@ The UC graph (Evans 2012, arXiv:1209.2978, Figure 3) has binary observed variabl
 * **non_member**: a lower bound on the L1 distance from $p$ to the model, from a spatial branch-and-bound over McCormick relaxations, optionally with every pruning bound verified in exact rational arithmetic (`exact = TRUE`, certifying non-membership rigorously above `tol_prune`);
 * **unknown**: the search budget ran out (never reported as non-membership).
 
-The reduction behind the solver (UC models ⇔ products of response-type distributions ⇔ all 256 bilinear Hall cut inequalities) is proved in Lean 4 in the [`lean/` directory](https://github.com/sachsmc/uc-dag-hermes/tree/master/lean); the reduction from 256 cuts to 204 facets, their 24 orbits under the order-16 group of global relabelings, and their 12 classes under the full order-64 relabeling group, is computed in R via exact rational facet enumeration (`rcdd`).
+The reduction behind the solver (UC models ⇔ products of response-type distributions ⇔ all 256 bilinear Hall cut inequalities) is proved in Lean 4 in the [`lean/` directory](https://github.com/sachsmc/uc-dag/tree/master/lean); the reduction from 256 cuts to 204 facets, their 24 orbits under the order-16 group of global relabelings, and their 12 classes under the full order-64 relabeling group, is computed in R via exact rational facet enumeration (`rcdd`).
 
 ## Installation
 
@@ -83,7 +83,7 @@ The scripts in `../review/independent/` load the package source with `pkgload::l
 
 ## Documentation site
 
-The rendered [pkgdown](https://pkgdown.r-lib.org) site is committed under `docs/` and is served at <https://sachsmc.github.io/uc-dag-hermes/>. Rebuild it after changing this README, the vignettes, the `R/` roxygen comments, or `man/`:
+The rendered [pkgdown](https://pkgdown.r-lib.org) site is committed under `docs/` and is served at <https://sachsmc.github.io/uc-dag/r/>, as part of the project website (with the overview page and the Lean book; see `../site/README.md`). Its look is shared with the other two sites: the styles and the light / dark / auto control come from `../site/theme/`, copied into `pkgdown/extra.css` and `pkgdown/extra.js` by `node ../site/sync-theme.mjs` (do not edit those two files by hand). Rebuild the site after changing this README, the vignettes, the `R/` roxygen comments, `man/`, or the theme:
 
 ```r
 # from r-pkg/

@@ -1,12 +1,12 @@
 # Getting started with ucbinary
 
 \
-[`library`](https://rdrr.io/r/base/library.html)`(`[`ucbinary`](https://sachsmc.github.io/uc-dag-hermes/)`)`
+[`library`](https://rdrr.io/r/base/library.html)`(`[`ucbinary`](https://sachsmc.github.io/uc-dag/r/)`)`
 
 This vignette explains what the package computes and how to read its
 output. The mathematical background, the formal (Lean 4) proofs, and the
 certified benchmark results are in
-[`vignette("characterization", package = "ucbinary")`](https://sachsmc.github.io/uc-dag-hermes/articles/characterization.md).
+[`vignette("characterization", package = "ucbinary")`](https://sachsmc.github.io/uc-dag/r/articles/characterization.md).
 
 ## 1. The unrelated confounding model
 
@@ -57,7 +57,7 @@ and $`\beta`$ that of Y-types, a unit has types $`(i, j)`$ with
 probability $`\alpha_i \beta_j`$. The ATE depends only on $`\beta`$: it
 is $`\beta_3 - \beta_2`$, the probability of “help” minus the
 probability of “hurt”
-([`uc_ate_from_beta()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_from_beta.md)).
+([`uc_ate_from_beta()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_from_beta.md)).
 
 The treatment $`X`$ may depend on both latent variables, so it may
 depend on the pair of types in any way. A useful picture:
@@ -74,14 +74,14 @@ $`p`$ is in the UC model if and only if, for some $`\alpha`$ and
 $`\beta`$, the piles can be split so that every bin is filled exactly.
 
 Here is a realization of the distribution `anti_45_45`, found by
-[`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
+[`uc_membership_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)
 (Section 4). The table lists the non-empty piles, the two bins each can
 go to, and the share sent to $`X = 0`$:
 
 \
-`p`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)`(``p000 ``=`` ``0``, p100 ``=`` ``0``, p010 ``=`` ``0.45``, p110 ``=`` ``0.05``,`\
+`p`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)`(``p000 ``=`` ``0``, p100 ``=`` ``0``, p010 ``=`` ``0.45``, p110 ``=`` ``0.05``,`\
 `             p001 ``=`` ``0.05``, p101 ``=`` ``0.45``, p011 ``=`` ``0``, p111 ``=`` ``0``)`\
-`r`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)`(``p``)`\
+`r`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``p``)`\
 `alpha`` ``<-`` ``r``$``alpha``; ``beta`` ``<-`` ``r``$``beta`\
 `q_x0`` ``<-`` ``r``$``verification``$``q_x0``            ``# P(X = 0 | Z-type i, Y-type j), at index i + 4 (j - 1)`\
 \
@@ -122,7 +122,7 @@ the piles that *can only* go into $`U_0 \cup U_1`$ must fit in them:
 There are $`2^4 \times 2^4 = 256`$ such conditions (equivalence with all
 256 cuts is proved in Lean: `binary_UC_iff_cuts`). They are bilinear in
 $`(\alpha, \beta)`$ and linear in $`p`$.
-[`uc_build_cuts()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_build_cuts.md)
+[`uc_build_cuts()`](https://sachsmc.github.io/uc-dag/r/reference/uc_build_cuts.md)
 computes the minimal facet reduction in R using exact rational
 arithmetic (`rcdd`), yielding 204 facets. Relabeling the variables gives
 a group of order 64 (flipping the label of $`X`$, flipping $`Y`$ or
@@ -132,7 +132,7 @@ subgroup of global flips of $`X, Y, Z`$ and the swap
 $`Y \leftrightarrow Z`$, into 24 orbits (`cuts$orbit`):
 
 \
-`cuts`` ``<-`` `[`uc_build_cuts`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_build_cuts.md)`(``)`\
+`cuts`` ``<-`` `[`uc_build_cuts`](https://sachsmc.github.io/uc-dag/r/reference/uc_build_cuts.md)`(``)`\
 [`dim`](https://rdrr.io/r/base/dim.html)`(``cuts``$``P``)``          ``# right-hand sides: which bins (cells of p)`\
 `#> [1] 204   8`\
 [`dim`](https://rdrr.io/r/base/dim.html)`(``cuts``$``M``)``          ``# left-hand sides: which piles (cells of alpha %o% beta)`\
@@ -169,7 +169,7 @@ most $`P(Y = Z)`$. The second says the same for the bins with
 $`y \ne z`$, which receive for sure only the piles where the type of
 $`Z`$ is the complement of the type of $`Y`$. The 8 cuts of orbit 1 are
 exactly Evans’s Theorem 4.2
-([`uc_evans_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_bounds.md)).
+([`uc_evans_bounds()`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_bounds.md)).
 The difficulty is the existential quantifier: $`p`$ is in the model if
 *some* $`(\alpha, \beta)`$ satisfies all 204 cuts, and the cuts are not
 convex in $`(\alpha, \beta)`$.
@@ -179,30 +179,30 @@ convex in $`(\alpha, \beta)`$.
 A distribution is a numeric vector of length 8 in the order
 `p000, p100, p010, p110, p001, p101, p011, p111`, where `pxyz`
 $`= P(X = x, Y = y, Z = z)`$. Build one with
-[`uc_dist()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)
+[`uc_dist()`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)
 (which validates it), from a `2 x 2 x 2` array with
-[`uc_dist_from_array()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist_from_array.md),
+[`uc_dist_from_array()`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist_from_array.md),
 and look up cells with
-[`uc_idx()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_idx.md):
+[`uc_idx()`](https://sachsmc.github.io/uc-dag/r/reference/uc_idx.md):
 
 \
-`p``[`[`uc_idx`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_idx.md)`(``x ``=`` ``0``, y ``=`` ``1``, z ``=`` ``0``)``]`\
+`p``[`[`uc_idx`](https://sachsmc.github.io/uc-dag/r/reference/uc_idx.md)`(``x ``=`` ``0``, y ``=`` ``1``, z ``=`` ``0``)``]`\
 `#> [1] 0.45`\
 \
 `arr`` ``<-`` `[`array`](https://rdrr.io/r/base/array.html)`(``0``, dim ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``2``, ``2``, ``2``)``)``      ``# arr[x + 1, y + 1, z + 1]`\
 `arr``[``1``, ``2``, ``1``]`` ``<-`` ``0.45``; ``arr``[``2``, ``2``, ``1``]`` ``<-`` ``0.05``; ``arr``[``1``, ``1``, ``2``]`` ``<-`` ``0.05``; ``arr``[``2``, ``1``, ``2``]`` ``<-`` ``0.45`\
-[`all.equal`](https://rdrr.io/r/base/all.equal.html)`(`[`uc_dist_from_array`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist_from_array.md)`(``arr``)``, ``p``)`\
+[`all.equal`](https://rdrr.io/r/base/all.equal.html)`(`[`uc_dist_from_array`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist_from_array.md)`(``arr``)``, ``p``)`\
 `#> [1] TRUE`
 
 From data, tabulate the three variables:
 
 \
-`truth`` ``<-`` `[`uc_sample_true`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_sample_true.md)`(``3``, alpha_shape ``=`` ``0.3``, seed ``=`` ``7``)``[[``3``]``]``   ``# a model with the UC graph`\
+`truth`` ``<-`` `[`uc_sample_true`](https://sachsmc.github.io/uc-dag/r/reference/uc_sample_true.md)`(``3``, alpha_shape ``=`` ``0.3``, seed ``=`` ``7``)``[[``3``]``]``   ``# a model with the UC graph`\
 `n`` ``<-`` ``5000`\
 `cells`` ``<-`` `[`sample`](https://rdrr.io/r/base/sample.html)`(``8``, ``n``, replace ``=`` ``TRUE``, prob ``=`` ``truth``$``p``)`\
 `d`` ``<-`` `[`data.frame`](https://rdrr.io/r/base/data.frame.html)`(``x ``=`` ``(``cells`` ``-`` ``1``)`` `[`%%`](https://rdrr.io/r/base/Arithmetic.html)` ``2``, y ``=`` ``(``(``cells`` ``-`` ``1``)`` `[`%/%`](https://rdrr.io/r/base/Arithmetic.html)` ``2``)`` `[`%%`](https://rdrr.io/r/base/Arithmetic.html)` ``2``, z ``=`` ``(``cells`` ``-`` ``1``)`` `[`%/%`](https://rdrr.io/r/base/Arithmetic.html)` ``4``)`\
 `tab`` ``<-`` `[`table`](https://rdrr.io/r/base/table.html)`(`[`factor`](https://rdrr.io/r/base/factor.html)`(``d``$``x``, ``0``:``1``)``, `[`factor`](https://rdrr.io/r/base/factor.html)`(``d``$``y``, ``0``:``1``)``, `[`factor`](https://rdrr.io/r/base/factor.html)`(``d``$``z``, ``0``:``1``)``)`\
-`p_hat`` ``<-`` `[`uc_dist_from_array`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist_from_array.md)`(``tab`` ``/`` ``n``)`\
+`p_hat`` ``<-`` `[`uc_dist_from_array`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist_from_array.md)`(``tab`` ``/`` ``n``)`\
 [`round`](https://rdrr.io/r/base/Round.html)`(`[`rbind`](https://rdrr.io/r/base/cbind.html)`(``truth ``=`` ``truth``$``p``, estimate ``=`` ``p_hat``)``, ``3``)`\
 `#>          p000  p100  p010  p110  p001  p101  p011  p111`\
 `#> truth    0.11 0.018 0.133 0.599 0.088 0.001 0.016 0.034`\
@@ -215,13 +215,13 @@ test.
 
 ## 4. Checking membership
 
-[`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
+[`uc_membership_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)
 is the main entry point. It returns a list; the most important fields
 are `status`, `certificate` and, depending on the answer, a witness or a
 distance bound.
 
 \
-`r`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)`(``p``)`\
+`r`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``p``)`\
 `r``$``status`\
 `#> [1] "member"`\
 `r``$``certificate`\
@@ -237,10 +237,10 @@ distance bound.
 in the model:
 
 \
-`p4050`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)`(``0``, ``0``, ``0.40``, ``0.05``, ``0.05``, ``0.50``, ``0``, ``0``)`\
-[`uc_evans_bounds`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_bounds.md)`(``p4050``)``$``ok`\
+`p4050`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)`(``0``, ``0``, ``0.40``, ``0.05``, ``0.05``, ``0.50``, ``0``, ``0``)`\
+[`uc_evans_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_bounds.md)`(``p4050``)``$``ok`\
 `#> [1] TRUE`\
-`r`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)`(``p4050``)`\
+`r`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``p4050``)`\
 `r``[`[`c`](https://rdrr.io/r/base/c.html)`(``"status"``, ``"certificate"``, ``"stage"``)``]`\
 `#> $status`\
 `#> [1] "non_member"`\
@@ -265,7 +265,7 @@ benchmark of the characterization vignette:
 `g300`` ``<-`` ``draws``[[``300``]``]`\
 [`signif`](https://rdrr.io/r/base/Round.html)`(``g300``, ``3``)`\
 `#> [1] 1.26e-05 1.10e-01 4.67e-02 5.92e-03 5.54e-01 4.11e-03 7.42e-04 2.79e-01`\
-`r`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)`(``g300``)`\
+`r`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``g300``)`\
 `r``[`[`c`](https://rdrr.io/r/base/c.html)`(``"status"``, ``"certificate"``, ``"distance_lb"``)``]`\
 `#> $status`\
 `#> [1] "non_member"`\
@@ -283,28 +283,28 @@ benchmark of the characterization vignette:
 `#> [1] 245`\
 `#> `\
 `#> $seconds`\
-`#> [1] 0.356`
+`#> [1] 0.288`
 
 ### How the check works
 
-[`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
+[`uc_membership_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)
 runs three stages and stops at the first that settles the question:
 
 1.  **Closed-form certificates**: Evans 4.2
-    ([`uc_evans_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_bounds.md)),
+    ([`uc_evans_bounds()`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_bounds.md)),
     the polynomial inequality `uc_k159_poly`
-    ([`uc_k159_poly_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_k159_poly_check.md)),
+    ([`uc_k159_poly_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_k159_poly_check.md)),
     the cross-ratio law
-    ([`uc_antidiag_cross_ratio_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_antidiag_cross_ratio_check.md)),
+    ([`uc_antidiag_cross_ratio_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_antidiag_cross_ratio_check.md)),
     and the Sihag–Patra–Pan witness
-    ([`uc_spp_witness_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_spp_witness_check.md)).
+    ([`uc_spp_witness_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_spp_witness_check.md)).
     They can only refute membership.
 2.  **Heuristic witness search**: a fast local search for
     $`(\alpha, \beta)`$. A candidate counts only if an explicit
     transport plan reproduces $`p`$ to within L1 distance $`10^{-10}`$,
     recomputed after the fact. A failed search proves nothing.
 3.  **Spatial branch-and-bound**
-    ([`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md)):
+    ([`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md)):
     the space of $`(\alpha, \beta)`$ is split into boxes. On each box, a
     linear program bounds the smallest possible L1 distance between
     $`p`$ and a distribution that the box can produce (McCormick
@@ -320,9 +320,9 @@ runs three stages and stops at the first that settles the question:
 | `in_uc` | the same as `TRUE` / `FALSE` / `NA` |
 | `certificate` | `"witness"`, `"bnb"`, `"bnb_exact"`, `"evans"`, `"k159"`, `"cross_ratio"`, `"spp_w"`, or `NA` |
 | `stage` | which stage decided, for example `"witness:full"` |
-| `alpha`, `beta`, `verification` | the witness and its check by [`uc_verify_witness()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_verify_witness.md) (members) |
+| `alpha`, `beta`, `verification` | the witness and its check by [`uc_verify_witness()`](https://sachsmc.github.io/uc-dag/r/reference/uc_verify_witness.md) (members) |
 | `distance_lb` | lower bound on the L1 distance from $`p`$ to the model (branch-and-bound non-members) |
-| `budget` | nodes, LPs and seconds used by [`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md) |
+| `budget` | nodes, LPs and seconds used by [`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md) |
 
 ### What “certified” means
 
@@ -349,7 +349,7 @@ runs three stages and stops at the first that settles the question:
 
 \
 `q4050`` ``<-`` ``gmp``::`[`as.bigq`](https://rdrr.io/pkg/gmp/man/bigrational.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``"0"``, ``"0"``, ``"2/5"``, ``"1/20"``, ``"1/20"``, ``"1/2"``, ``"0"``, ``"0"``)``)`\
-`r`` ``<-`` `[`uc_certify`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md)`(``q4050``, exact ``=`` ``TRUE``)`\
+`r`` ``<-`` `[`uc_certify`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md)`(``q4050``, exact ``=`` ``TRUE``)`\
 `r``[`[`c`](https://rdrr.io/r/base/c.html)`(``"status"``, ``"certificate"``, ``"distance_lb"``)``]`\
 `#> $status`\
 `#> [1] "non_member"`\
@@ -364,7 +364,7 @@ runs three stages and stops at the first that settles the question:
   between $`10^{-10}`$ and $`10^{-7}`$ can be neither accepted nor
   refuted at the default tolerances, and the floating-point search ends
   with `"unknown"`.
-  [`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
+  [`uc_membership_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)
   then retries once in exact arithmetic with a $`10^{-11}`$ pruning
   threshold (`escalate = TRUE`, the default). Benchmark draw `g74` is
   such a case; it takes about 10 seconds, so here we only show its
@@ -377,8 +377,8 @@ runs three stages and stops at the first that settles the question:
 `#> 49  g74 non_member   bnb_exact 2.88079e-10`
 
 \
-[`uc_membership_check`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)`(``draws``[[``74``]``]``, max_nodes ``=`` ``500L``)``                   ``# non_member, bnb_exact`\
-[`uc_membership_check`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)`(``draws``[[``74``]``]``, max_nodes ``=`` ``500L``, escalate ``=`` ``FALSE``)`` ``# unknown`
+[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``draws``[[``74``]``]``, max_nodes ``=`` ``500L``)``                   ``# non_member, bnb_exact`\
+[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``draws``[[``74``]``]``, max_nodes ``=`` ``500L``, escalate ``=`` ``FALSE``)`` ``# unknown`
 
 ## 5. Relaxations
 
@@ -400,7 +400,7 @@ the 126-cut relaxation and Evans 4.2 yet is not in the model:
 
 \
 [`sapply`](https://rdrr.io/r/base/lapply.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``"evans_only"``, ``"decoupled_104"``, ``"relaxation_126"``, ``"full"``)``,`\
-`       ``function``(``m``)`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)`(``g300``, mode ``=`` ``m``)``$``status``)`\
+`       ``function``(``m``)`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``g300``, mode ``=`` ``m``)``$``status``)`\
 `#>     evans_only  decoupled_104 relaxation_126           full `\
 `#>       "passes"       "passes"       "passes"   "non_member"`
 
@@ -410,10 +410,10 @@ set. For instance `pK159` passes orbits 1 and 24 together but fails once
 orbit 7 is added:
 
 \
-`pK159`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)`(``1``/``50``, ``0``, ``0``, ``1``/``40``, ``0``, ``3``/``5``, ``71``/``200``, ``0``)`\
+`pK159`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)`(``1``/``50``, ``0``, ``0``, ``1``/``40``, ``0``, ``3``/``5``, ``71``/``200``, ``0``)`\
 `o`` ``<-`` ``cuts``$``orbit`\
-[`c`](https://rdrr.io/r/base/c.html)`(``orbits_1_24 ``=`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)`(``pK159``, mode ``=`` ``"custom"``, cut_rows ``=`` `[`which`](https://rdrr.io/r/base/which.html)`(``o`` `[`%in%`](https://rdrr.io/r/base/match.html)` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``24``)``)``, pure ``=`` ``TRUE``)``$``status``,`\
-`  orbits_1_7 ``=`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)`(``pK159``, mode ``=`` ``"custom"``, cut_rows ``=`` `[`which`](https://rdrr.io/r/base/which.html)`(``o`` `[`%in%`](https://rdrr.io/r/base/match.html)` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``7``)``)``, pure ``=`` ``TRUE``)``$``status``)`\
+[`c`](https://rdrr.io/r/base/c.html)`(``orbits_1_24 ``=`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``pK159``, mode ``=`` ``"custom"``, cut_rows ``=`` `[`which`](https://rdrr.io/r/base/which.html)`(``o`` `[`%in%`](https://rdrr.io/r/base/match.html)` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``24``)``)``, pure ``=`` ``TRUE``)``$``status``,`\
+`  orbits_1_7 ``=`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``pK159``, mode ``=`` ``"custom"``, cut_rows ``=`` `[`which`](https://rdrr.io/r/base/which.html)`(``o`` `[`%in%`](https://rdrr.io/r/base/match.html)` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``7``)``)``, pure ``=`` ``TRUE``)``$``status``)`\
 `#> orbits_1_24  orbits_1_7 `\
 `#>    "passes"     "fails"`
 
@@ -425,18 +425,18 @@ ones. For the sampled model of Section 3:
 
 \
 `p_true`` ``<-`` ``truth``$``p`\
-[`unlist`](https://rdrr.io/r/base/unlist.html)`(`[`uc_evans_ate_bounds`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_ate_bounds.md)`(``p_true``)``[`[`c`](https://rdrr.io/r/base/c.html)`(``"ate_lo"``, ``"ate_hi"``)``]``)`\
+[`unlist`](https://rdrr.io/r/base/unlist.html)`(`[`uc_evans_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_ate_bounds.md)`(``p_true``)``[`[`c`](https://rdrr.io/r/base/c.html)`(``"ate_lo"``, ``"ate_hi"``)``]``)`\
 `#>     ate_lo     ate_hi `\
 `#> -0.1683873  0.8316127`
 
-[`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bracket.md)
+[`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md)
 brackets the largest (or smallest) ATE between an **inner** value,
 attained by a verified realization, and an **outer** value, which no
 realization exceeds (up to LP tolerance):
 
 \
-`up`` ``<-`` `[`uc_ate_bracket`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bracket.md)`(``p_true``, ``"upper"``)`\
-`lo`` ``<-`` `[`uc_ate_bracket`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bracket.md)`(``p_true``, ``"lower"``)`\
+`up`` ``<-`` `[`uc_ate_bracket`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md)`(``p_true``, ``"upper"``)`\
+`lo`` ``<-`` `[`uc_ate_bracket`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md)`(``p_true``, ``"lower"``)`\
 [`rbind`](https://rdrr.io/r/base/cbind.html)`(``lower ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``inner ``=`` ``lo``$``inner``, outer ``=`` ``lo``$``outer``)``,`\
 `      upper ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``inner ``=`` ``up``$``inner``, outer ``=`` ``up``$``outer``)``)`\
 `#>             inner       outer`\
@@ -449,13 +449,13 @@ The sharp UC bounds lie within `gap_tol` ($`10^{-4}`$) of the inner
 values. The upper bound agrees with Evans’s, but the lower bound is much
 tighter; the true ATE of the generating model lies between them, as it
 must. With `exact = TRUE`,
-[`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bracket.md)
+[`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md)
 also proves in rational arithmetic that no realization lies beyond
 `outer_exact`.
 
-[`uc_ate_feasible()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_feasible.md)
+[`uc_ate_feasible()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_feasible.md)
 asks whether one particular ATE value is possible, and
-[`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bounds.md)
+[`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bounds.md)
 combines everything: it checks membership, computes both brackets, scans
 a grid of ATE values in between, and tries to certify the infeasible
 stretches as gaps.
@@ -466,7 +466,7 @@ For `anti_45_45` the Evans bounds are $`[-0.8, 0]`$, but under the UC
 model the ATE can only be $`-0.8`$ or $`0`$:
 
 \
-`b`` ``<-`` `[`uc_ate_bounds`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bounds.md)`(``p``, grid_n ``=`` ``9``)`\
+`b`` ``<-`` `[`uc_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bounds.md)`(``p``, grid_n ``=`` ``9``)`\
 `b``$``evans_bounds`\
 `#> [1] -0.8  0.0`\
 `b``$``inner`\
@@ -489,7 +489,7 @@ model the ATE can only be $`-0.8`$ or $`0`$:
 `#> [1] TRUE`
 
 `certified_gaps` lists intervals that
-[`uc_ate_gap_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_gap_certify.md)
+[`uc_ate_gap_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_gap_certify.md)
 has shown contain no attainable ATE: no realization of `anti_45_45` has
 an ATE in $`[-0.7999, -0.0001]`$. Because a gap lies strictly between
 two attained values, `disconnected` is `TRUE`: the identified set is not
@@ -499,13 +499,13 @@ stretches between grid points are tested.) Single values can be checked
 directly:
 
 \
-[`sapply`](https://rdrr.io/r/base/lapply.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``-``0.8``, ``-``0.4``, ``0``)``, ``function``(``delta``)`` `[`uc_ate_feasible`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_feasible.md)`(``p``, ``delta``)``$``status``)`\
+[`sapply`](https://rdrr.io/r/base/lapply.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``-``0.8``, ``-``0.4``, ``0``)``, ``function``(``delta``)`` `[`uc_ate_feasible`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_feasible.md)`(``p``, ``delta``)``$``status``)`\
 `#> [1] "feasible"   "infeasible" "feasible"`
 
 To make the gap a proof, use exact arithmetic:
 
 \
-[`uc_ate_gap_certify`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_gap_certify.md)`(``p``, ``-``0.79``, ``-``0.01``, exact ``=`` ``TRUE``)``$``status`\
+[`uc_ate_gap_certify`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_gap_certify.md)`(``p``, ``-``0.79``, ``-``0.01``, exact ``=`` ``TRUE``)``$``status`\
 `#> [1] "gap"`
 
 ## 8. Runtime expectations
@@ -518,29 +518,29 @@ small gap:
 
 | task | typical (interior) distribution | hard (boundary / near-boundary) distribution |
 |----|----|----|
-| first call of any solver ([`uc_build_cuts()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_build_cuts.md), cached afterwards) | \< 1 s | \< 1 s |
+| first call of any solver ([`uc_build_cuts()`](https://sachsmc.github.io/uc-dag/r/reference/uc_build_cuts.md), cached afterwards) | \< 1 s | \< 1 s |
 | refutation by a closed-form certificate | milliseconds | milliseconds |
 | member, found by the heuristic search | 0.1 to 1 s | longer if the heuristic misses and branch-and-bound must find the witness |
 | non-member by floating-point branch-and-bound | 1 to 10 s | tens of seconds to several minutes, or `max_nodes` / `time_limit` reached |
 | `exact = TRUE` membership | 1 to 30 s | several minutes, or `max_nodes` / `time_limit` reached |
 | near-boundary case settled by escalation (`g74`) | (not applicable) | about 10 s |
-| [`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bracket.md), one side | 0.2 to 5 s (exact: up to a few times longer) | tens of seconds to several minutes (one random draw took about 276 s), or `max_nodes` / `time_limit` reached |
-| [`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bounds.md) | 5 to 20 s, mostly the grid scan | several minutes (the same draw took about 279 s), dominated by the brackets, or `max_nodes` reached |
+| [`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md), one side | 0.2 to 5 s (exact: up to a few times longer) | tens of seconds to several minutes (one random draw took about 276 s), or `max_nodes` / `time_limit` reached |
+| [`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bounds.md) | 5 to 20 s, mostly the grid scan | several minutes (the same draw took about 279 s), dominated by the brackets, or `max_nodes` reached |
 
 The hard column is not hypothetical: the ninth draw of
 `uc_sample_true(12, 0.35, seed = 8)` needed about 4.5 minutes (276 s)
 for a single
-[`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bracket.md)
+[`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md)
 side and about the same (279 s) for the whole
-[`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bounds.md)
+[`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bounds.md)
 call. To cap the cost, lower `max_nodes`, or set `time_limit` in seconds
-([`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md),
-[`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md),
-[`uc_ate_feasible()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_feasible.md),
-[`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bracket.md),
-[`uc_ate_gap_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_gap_certify.md);
+([`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md),
+[`uc_membership_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md),
+[`uc_ate_feasible()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_feasible.md),
+[`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md),
+[`uc_ate_gap_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_gap_certify.md);
 the default is `Inf`;
-[`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bounds.md)
+[`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bounds.md)
 takes only `max_nodes`). When the budget (`max_nodes`, `time_limit`)
 runs out, the answer is `"unknown"` (or, for a bracket,
 `complete = FALSE` with a valid but wider outer bound) rather than a

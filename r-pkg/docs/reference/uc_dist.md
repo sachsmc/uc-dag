@@ -32,9 +32,9 @@ renormalized to sum to one.
 
 ## See also
 
-[`uc_dist_from_array()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist_from_array.md),
-[`uc_idx()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_idx.md),
-[`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
+[`uc_dist_from_array()`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist_from_array.md),
+[`uc_idx()`](https://sachsmc.github.io/uc-dag/r/reference/uc_idx.md),
+[`uc_membership_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)
 
 ## Examples
 

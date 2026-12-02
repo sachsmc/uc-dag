@@ -24,7 +24,7 @@ uc_certificate_allowed(cert, mode = c("full", "relaxation"), cut_rows = NULL)
 - cut_rows:
 
   Rows of
-  [`uc_build_cuts()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_build_cuts.md)
+  [`uc_build_cuts()`](https://sachsmc.github.io/uc-dag/r/reference/uc_build_cuts.md)
   in the relaxation; ignored in full mode.
 
 ## Value
@@ -35,16 +35,16 @@ uc_certificate_allowed(cert, mode = c("full", "relaxation"), cut_rows = NULL)
 
 Evans 4.2 is exactly the 8 orbit-1 cuts; `uc_k159_poly` uses cuts from
 orbits 1 and 7 and their symmetric images (both orbits are closed under
-[`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_symmetries_full.md));
+[`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries_full.md));
 the cross-ratio law and the Sihag–Patra–Pan witness (`"spp_w"`,
-[`uc_spp_witness_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_spp_witness_check.md))
+[`uc_spp_witness_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_spp_witness_check.md))
 are proved from the full model, not from a cut subset, so they are valid
 in full mode only. In full mode every certificate is allowed.
 
 ## See also
 
-[`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md),
-[`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
+[`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md),
+[`uc_membership_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)
 
 ## Examples
 

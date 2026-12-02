@@ -15,7 +15,7 @@ uc_exact_st_check(p, a0, a1, b0, b1, cut_rows = NULL, tol = 1e-10)
 - p:
 
   Length-8 distribution in canonical order (see
-  [`uc_dist()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)).
+  [`uc_dist()`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)).
 
 - a0, a1:
 
@@ -28,7 +28,7 @@ uc_exact_st_check(p, a0, a1, b0, b1, cut_rows = NULL, tol = 1e-10)
 - cut_rows:
 
   Rows of
-  [`uc_build_cuts()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_build_cuts.md)
+  [`uc_build_cuts()`](https://sachsmc.github.io/uc-dag/r/reference/uc_build_cuts.md)
   to impose; `NULL` for all 204.
 
 - tol:
@@ -64,14 +64,14 @@ sign, and the roots of the pairwise crossings of the \\(t\\)-bounds
 The algorithm is exact, but it runs in floating point: a cut counts as
 satisfied when its slack is at least `-tol`. It is a building block of
 the heuristic witness search in
-[`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md);
+[`uc_membership_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md);
 it does not decide membership on its own, since \\((a_0, a_1, b_0,
 b_1)\\) must also be found.
 
 ## See also
 
-[`uc_build_cuts()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_build_cuts.md),
-[`uc_evans_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_bounds.md)
+[`uc_build_cuts()`](https://sachsmc.github.io/uc-dag/r/reference/uc_build_cuts.md),
+[`uc_evans_bounds()`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_bounds.md)
 (whose intervals bound \\(b_0, b_1\\))
 
 ## Examples

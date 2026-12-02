@@ -17,9 +17,9 @@ Description: Decides whether a distribution of three binary variables (X, Y, Z)
     certified bounds and certified gaps for the average treatment effect of X on
     Y.
 License: GPL (>= 2)
-URL: https://sachsmc.github.io/uc-dag-hermes/,
-    https://github.com/sachsmc/uc-dag-hermes
-BugReports: https://github.com/sachsmc/uc-dag-hermes/issues
+URL: https://sachsmc.github.io/uc-dag/r/,
+    https://github.com/sachsmc/uc-dag
+BugReports: https://github.com/sachsmc/uc-dag/issues
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
 Imports:

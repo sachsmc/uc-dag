@@ -39,7 +39,7 @@ A list with:
 - `iv_ineq`:
 
   The two Pearl instrumental inequality values from
-  [`uc_pearl_iv_check`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_pearl_iv_check.md).
+  [`uc_pearl_iv_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_pearl_iv_check.md).
 
 - `pz`:
 
@@ -60,9 +60,9 @@ a UC model with true ATE `0` (and UC allows the full Manski interval
 
 ## See also
 
-[`uc_pearl_iv_check`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_pearl_iv_check.md),
-[`uc_manski_ate_bounds`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_manski_ate_bounds.md),
-[`uc_ate_bounds`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bounds.md)
+[`uc_pearl_iv_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_pearl_iv_check.md),
+[`uc_manski_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_manski_ate_bounds.md),
+[`uc_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bounds.md)
 
 ## Examples
 

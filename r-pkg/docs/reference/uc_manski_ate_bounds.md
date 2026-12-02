@@ -32,9 +32,9 @@ identifying information for the ATE and the sharp interval is \\(\[-P(X
 
 ## See also
 
-[`uc_evans_ate_bounds`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_ate_bounds.md),
-[`uc_ate_bounds`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bounds.md),
-[`uc_balke_pearl_bounds`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_balke_pearl_bounds.md)
+[`uc_evans_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_ate_bounds.md),
+[`uc_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bounds.md),
+[`uc_balke_pearl_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_balke_pearl_bounds.md)
 
 ## Examples
 

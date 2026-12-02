@@ -58,7 +58,7 @@ computed in R.
     the subgroup $`\mathbb{Z}_2^3 \rtimes \mathbb{Z}_2`$ of global
     bit-flips of $`X, Y, Z`$ and the swap $`Y \leftrightarrow Z`$ they
     fall into **$`24`$ orbits**
-    ([`uc_symmetries()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_symmetries.md)),
+    ([`uc_symmetries()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries.md)),
     which the later sections use. An LP cross-check confirms that every
     facet is one of the 256 cuts, that none is redundant, and that the
     204 imply all 256 (`review/independent/chk_cuts.R` in the source
@@ -129,15 +129,15 @@ computed in R.
     By default the bounds are floating-point LPs (pruning threshold
     $`10^{-7}`$). With `exact = TRUE`, every pruning bound is re-derived
     in rational arithmetic, so `non_member` is rigorous.
-    [`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
+    [`uc_membership_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)
     first runs fast certificates and a heuristic witness search, then
-    [`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md);
+    [`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md);
     if that returns `unknown`, it retries once in exact mode with a
     $`10^{-11}`$ threshold. A failed heuristic search is never reported
     as non-membership.
 
 \
-`cuts`` ``<-`` `[`uc_build_cuts`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_build_cuts.md)`(``)`\
+`cuts`` ``<-`` `[`uc_build_cuts`](https://sachsmc.github.io/uc-dag/r/reference/uc_build_cuts.md)`(``)`\
 [`cat`](https://rdrr.io/r/base/cat.html)`(``"Canonical mixed facets:"``, `[`nrow`](https://rdrr.io/r/base/nrow.html)`(``cuts``$``P``)``, ``"\n"``)`
 
     ## Canonical mixed facets: 204
@@ -199,9 +199,9 @@ single arm, $`Y(0) \mapsto 1 - Y(0)`$, is also a symmetry of the model,
 and so is flipping $`Z`$ in a single arm. Six moves generate the full
 group — flip $`Y(0)`$, flip $`Y(1)`$, flip $`Z(0)`$, flip $`Z(1)`$, flip
 $`X`$, and swap $`Y \leftrightarrow Z`$ — and it has order $`64`$.
-[`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_symmetries_full.md)
+[`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries_full.md)
 returns it, and
-[`uc_symmetries()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_symmetries.md)
+[`uc_symmetries()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries.md)
 is its order-$`16`$ subgroup of global flips. The full group preserves
 the $`256`$ cuts and the $`204`$ facets, and it maps UC distributions to
 UC distributions. This is the same group of order $`64`$ used by Sihag,
@@ -294,16 +294,16 @@ claim by claim:
     $`C30o`$ is Evans (2012) Theorem 4.2 (Orbit 1).
 3.  **Their Theorem 1 is the witness $`W \ge 0`$.** It is a closed-form
     *necessary* condition, used in
-    [`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
+    [`uc_membership_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)
     as the fast certificate
-    [`uc_spp_witness_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_spp_witness_check.md)
+    [`uc_spp_witness_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_spp_witness_check.md)
     (§3), and it is formalized in Lean as `uc_spp_witness_nonneg` (with
     `uc_spp_disc_nonneg` and `sppW_pointMass`). It is **not** a complete
     characterization: neither work gives a quantifier-free description
     of the model.
 4.  **Their symmetry group is the full relabeling group.** Their group
     of order $`64`$ is the group of §2.1;
-    [`uc_symmetries()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_symmetries.md)
+    [`uc_symmetries()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries.md)
     is its order-$`16`$ subgroup.
 
 The verification scripts and their outputs are in
@@ -315,20 +315,20 @@ The verification scripts and their outputs are in
 |----|----|----|----|
 | **Evans Theorem 4.2 = Orbit 1** | Orbit `1` (`8` cuts) | `evansTheorem42_iff_evansSingleCell`, `inUCModel_implies_evansTheorem42` | Equivalent to the single-cell interventional inequalities $`p(\xi, y, z) \le P(Z(\xi)=z)\,P(Y(\xi)=y)`$ (`4` per $`\xi`$). |
 | **Orbit 24 Diagonal Bound** | Orbit `24` | `uc_orbit24_diag_le` | Bounds the matching-response mass across both arms: $`\sum_r \alpha(r)\beta(r) \le p_{000} + p_{011} + p_{100} + p_{111}`$. |
-| **Anti-Diagonal Cross-Ratio Law** | Full UC model (bilinear) | `antidiag_face_cross_ratio` | On the anti-diagonal face $`\{010, 001, 110, 101\}`$ with $`a,b,c,d > 0`$, UC forces $`a b = c d`$ (proved from the full bilinear model, not an orbit subset; permitted only in `full` mode by [`uc_certificate_allowed()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certificate_allowed.md)). |
+| **Anti-Diagonal Cross-Ratio Law** | Full UC model (bilinear) | `antidiag_face_cross_ratio` | On the anti-diagonal face $`\{010, 001, 110, 101\}`$ with $`a,b,c,d > 0`$, UC forces $`a b = c d`$ (proved from the full bilinear model, not an orbit subset; permitted only in `full` mode by [`uc_certificate_allowed()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certificate_allowed.md)). |
 | **Incompleteness of Evans 4.2** | Witness `p4050` | `evansTheorem42_incomplete_for_UC` | $`p_{4050} = (0, 0, 0.40, 0.05, 0.05, 0.50, 0, 0)`$ passes Evans 4.2 yet violates $`a b = c d`$. |
 | **Non-Convexity of UC Model** | Midpoint on face | `ucModel_not_convex` | The midpoint of two UC-realizable anti-diagonal distributions violates $`a b = c d`$. |
 | **Explicit `{Orbit 1, Orbit 7}` Polynomial** | Orbits `{1, 7}` (`5` cuts; exploratory IIS) | `uc_k159_poly` | Eliminates all $`6`$ latent variables from five cuts without square roots: $`p_{000} p_{110} \le U_{141} U_{143}`$ in an explicit polynomial regime. |
 | **Incompleteness of `{Orbit 1, Orbit 24}`** | Witness `pK159` | `orbit24_incomplete_for_UC` | One pair $`(\alpha, \beta)`$ satisfies all 8 Orbit-1 and both Orbit-24 cuts for $`p_{K159}`$, yet $`p_{K159}`$ is not UC (refuted by `uc_k159_poly`). |
 | **Singleton & `d175` `{1, 15, 17}` Cuts** | Orbits `14`, `{1, 15, 17}` | `uc_singleton_cut`, `uc_d175_cuts` | All $`16`$ singleton $`1\times 1`$ bilinear cuts, and a $`6`$-cut `{1, 15, 17}` system (exploratory IIS candidate for `d175`), as necessary conditions. |
-| **Sihag–Patra–Pan Witness ($`W \ge 0`$)** | Full UC model (`64` relabelings) | `uc_spp_witness_nonneg` | Closed-form nonlinear inequality $`W = 2M(R + D - 2p_{101} - 2m) + G^2 \ge 0`$ across all $`64`$ symmetries ([`uc_spp_witness_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_spp_witness_check.md), certificate `"spp_w"`, floating-point), from Sihag, Patra & Pan (2026) Thm. 1. Proved in Lean (`BinaryCubeWitness.lean`, with the discriminant bound `uc_spp_disc_nonneg` and sharpness `sppW_pointMass`). Necessary but not complete, and derived from the full model, so permitted only in `full` mode by [`uc_certificate_allowed()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certificate_allowed.md). |
+| **Sihag–Patra–Pan Witness ($`W \ge 0`$)** | Full UC model (`64` relabelings) | `uc_spp_witness_nonneg` | Closed-form nonlinear inequality $`W = 2M(R + D - 2p_{101} - 2m) + G^2 \ge 0`$ across all $`64`$ symmetries ([`uc_spp_witness_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_spp_witness_check.md), certificate `"spp_w"`, floating-point), from Sihag, Patra & Pan (2026) Thm. 1. Proved in Lean (`BinaryCubeWitness.lean`, with the discriminant bound `uc_spp_disc_nonneg` and sharpness `sppW_pointMass`). Necessary but not complete, and derived from the full model, so permitted only in `full` mode by [`uc_certificate_allowed()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certificate_allowed.md). |
 
 ## 4. Geometric Projections & Visualizations
 
 To build geometric intuition, we plot four projections computed with
 `ucbinary`. Every UC / non-UC classification in these figures is
 certified by
-[`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md)
+[`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md)
 and precomputed by `inst/scripts/certify_benchmarks.R`.
 
 ### 4.1 2D Observable Slices: Non-Convexity and the Evans 4.2 Gap
@@ -364,7 +364,7 @@ symmetric diagonal mass $`p_{000} = p_{111} = \varepsilon / 2`$
 `gx`` ``<-`` `[`seq`](https://rdrr.io/r/base/seq.html)`(``0``, ``0.95``, by ``=`` ``0.005``)`\
 `ev_ok`` ``<-`` `[`outer`](https://rdrr.io/r/base/outer.html)`(``gx``, ``gx``, `[`Vectorize`](https://rdrr.io/r/base/Vectorize.html)`(``function``(``x``, ``y``)`` ``{`\
 `  ``if`` ``(``x`` ``+`` ``y`` ``>`` ``0.95`` ``+`` ``1e-12``)`` `[`return`](https://rdrr.io/r/base/function.html)`(``NA_real_``)`\
-`  `[`as.numeric`](https://rdrr.io/r/base/numeric.html)`(`[`uc_evans_bounds`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_bounds.md)`(`[`c`](https://rdrr.io/r/base/c.html)`(``0``, ``0``, ``x``, ``0.95`` ``-`` ``x`` ``-`` ``y``, ``0.05``, ``y``, ``0``, ``0``)``)``$``ok``)`\
+`  `[`as.numeric`](https://rdrr.io/r/base/numeric.html)`(`[`uc_evans_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_bounds.md)`(`[`c`](https://rdrr.io/r/base/c.html)`(``0``, ``0``, ``x``, ``0.95`` ``-`` ``x`` ``-`` ``y``, ``0.05``, ``y``, ``0``, ``0``)``)``$``ok``)`\
 `}``)``)`\
 [`image`](https://rdrr.io/r/graphics/image.html)`(``gx``, ``gx``, ``ev_ok``, col ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"#FFFFFF"``, ``"#D6E4F0"``)``, breaks ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``-``0.5``, ``0.5``, ``1.5``)``, add ``=`` ``TRUE``)`\
 [`polygon`](https://rdrr.io/r/graphics/polygon.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``0``, ``0.95``, ``0``)``, `[`c`](https://rdrr.io/r/base/c.html)`(``0``, ``0``, ``0.95``)``, border ``=`` ``"#3B5B8C"``, lwd ``=`` ``1.6``)`\
@@ -430,9 +430,9 @@ with 6 restarts; 29 of the 31 points it shaded as non-UC are in fact UC
 “crescent” it showed was an artifact of the search. The current
 heuristic search alone, at 6 restarts, still finds no witness for 30 of
 the certified-UC points, which is why
-[`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
+[`uc_membership_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)
 falls back to
-[`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md).
+[`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md).
 
 ### 4.2 Inside Quantifier Elimination: The $`(s, t)`$ Coupling Polytope by Orbit
 
@@ -457,7 +457,7 @@ Lean theorem `uc_k159_poly`.
 
 \
 `plot_st_slice`` ``<-`` ``function``(``p``, ``a0``, ``a1``, ``b0``, ``b1``, ``title_txt``, ``s_lim``, ``t_lim``)`` ``{`\
-`  ``cuts`` ``<-`` `[`uc_build_cuts`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_build_cuts.md)`(``)`\
+`  ``cuts`` ``<-`` `[`uc_build_cuts`](https://sachsmc.github.io/uc-dag/r/reference/uc_build_cuts.md)`(``)`\
 `  ``v_st`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``-``1``, ``-``1``, ``1``)`\
 `  ``al0`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``0``, ``a1``, ``a0``, ``1`` ``-`` ``a0`` ``-`` ``a1``)``; ``be0`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``0``, ``b1``, ``b0``, ``1`` ``-`` ``b0`` ``-`` ``b1``)`\
 `  ``A0`` ``<-`` `[`as.numeric`](https://rdrr.io/r/base/numeric.html)`(``cuts``$``M`` `[`%*%`](https://rdrr.io/r/base/matmult.html)` `[`as.numeric`](https://rdrr.io/r/base/numeric.html)`(`[`outer`](https://rdrr.io/r/base/outer.html)`(``al0``, ``be0``)``)``)`\
@@ -530,7 +530,7 @@ Lean theorem `uc_k159_poly`.
 `    `[`contour`](https://rdrr.io/r/graphics/contour.html)`(``sg``, ``tg``, ``zz``, levels ``=`` ``0``, add ``=`` ``TRUE``, col ``=`` ``"#8E44AD"``, lwd ``=`` ``1.4``, lty ``=`` ``4``, drawlabels ``=`` ``FALSE``)`\
 `  ``}`\
 \
-`  ``res`` ``<-`` `[`uc_exact_st_check`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_exact_st_check.md)`(``p``, ``a0``, ``a1``, ``b0``, ``b1``)`\
+`  ``res`` ``<-`` `[`uc_exact_st_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_exact_st_check.md)`(``p``, ``a0``, ``a1``, ``b0``, ``b1``)`\
 `  ``if`` ``(``res``$``ok``)`` ``{`\
 `    `[`points`](https://rdrr.io/r/graphics/points.html)`(``res``$``s``, ``res``$``t``, pch ``=`` ``19``, col ``=`` ``"#145A32"``, cex ``=`` ``1.3``)`\
 `    `[`text`](https://rdrr.io/r/graphics/text.html)`(``res``$``s``, ``res``$``t``, `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``" (s*=%.2f, t*=%.2f)"``, ``res``$``s``, ``res``$``t``)``, pos ``=`` ``4``, cex ``=`` ``0.78``, col ``=`` ``"#145A32"``, font ``=`` ``2``)`\
@@ -538,8 +538,8 @@ Lean theorem `uc_k159_poly`.
 `}`\
 \
 `op`` ``<-`` `[`par`](https://rdrr.io/r/graphics/par.html)`(``mfrow ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``, mar ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``4.3``, ``4.3``, ``3.2``, ``1.0``)``, bg ``=`` ``"white"``)`\
-`p_ok``   ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)`(``0.02``, ``0``, ``0.04``, ``0.025``, ``0.04``, ``0.60``, ``0.275``, ``0``)`\
-`p_k159`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)`(``1``/``50``, ``0``, ``0``, ``1``/``40``, ``0``, ``3``/``5``, ``71``/``200``, ``0``)`\
+`p_ok``   ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)`(``0.02``, ``0``, ``0.04``, ``0.025``, ``0.04``, ``0.60``, ``0.275``, ``0``)`\
+`p_k159`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)`(``1``/``50``, ``0``, ``0``, ``1``/``40``, ``0``, ``3``/``5``, ``71``/``200``, ``0``)`\
 \
 `plot_st_slice``(``p_ok``, ``0.15``, ``0.20``, ``0.15``, ``0.80``,`\
 `              ``"UC-Realizable p_ok at (0.15, 0.20, 0.15, 0.80)"``,`\
@@ -643,7 +643,7 @@ distributions.
 2.  **Certified classification.** 643 of the 1,000 draws pass Evans 4.2.
     Each of them, together with the hand-built `anti_40_50` and
     `p_diag`, is classified by
-    [`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md).
+    [`uc_membership_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md).
     That gives **32 certified gaps**: distributions that pass Evans 4.2
     but are not UC.
 3.  **History.** The first version of this benchmark screened candidates
@@ -655,7 +655,7 @@ distributions.
     the most delicate: its distance lies between the witness tolerance
     ($`10^{-10}`$) and the default pruning threshold ($`10^{-7}`$). The
     floating-point search therefore returns `unknown`, and
-    [`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
+    [`uc_membership_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)
     escalates to exact rational arithmetic, which certifies a distance
     of at least 2.88e-10. (The floating-point independent check in
     `review/independent/` had first classified `g74` as UC, on the
@@ -766,7 +766,7 @@ for $`q`$). CAD’s cost grows doubly exponentially in the number of
 variables. The reduction chain of §2 eliminates $`q`$ (cuts), then $`t`$
 (Fourier–Motzkin), then $`s`$ (for fixed $`(a_0, a_1, b_0, b_1)`$),
 leaving a 4-dimensional existential question, which
-[`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md)
+[`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md)
 decides. The closed-form IIS rules use no latent variables, but they are
 necessary conditions only, not a characterization.
 
@@ -816,8 +816,8 @@ side certificates).
 
 \
 `# 1. UC-realizable anti-diagonal distribution: p010 * p001 = 0.45 * 0.05 = p110 * p101 = 0.05 * 0.45`\
-`p_4545`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)`(``0``, ``0``, ``0.45``, ``0.05``, ``0.05``, ``0.45``, ``0``, ``0``)`\
-`res_4545`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)`(``p_4545``)`\
+`p_4545`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)`(``0``, ``0``, ``0.45``, ``0.05``, ``0.05``, ``0.45``, ``0``, ``0``)`\
+`res_4545`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``p_4545``)`\
 [`cat`](https://rdrr.io/r/base/cat.html)`(``"anti_45_45:"``, ``res_4545``$``status``, ``"| witness LP realization error:"``,`\
 `    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"%.2e"``, ``res_4545``$``verification``$``lp_l_inf_error``)``, ``"\n"``)`
 
@@ -835,9 +835,9 @@ side certificates).
 
 \
 `# 2. Refuted by the anti-diagonal cross-ratio law (passes Evans 4.2!)`\
-`p_4050`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)`(``0``, ``0``, ``0.40``, ``0.05``, ``0.05``, ``0.50``, ``0``, ``0``)`\
-`r_4050`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)`(``p_4050``)`\
-[`cat`](https://rdrr.io/r/base/cat.html)`(``"\nanti_40_50 Evans 4.2 ok:"``, `[`uc_evans_bounds`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_bounds.md)`(``p_4050``)``$``ok``, ``"| status:"``, ``r_4050``$``status``,`\
+`p_4050`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)`(``0``, ``0``, ``0.40``, ``0.05``, ``0.05``, ``0.50``, ``0``, ``0``)`\
+`r_4050`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``p_4050``)`\
+[`cat`](https://rdrr.io/r/base/cat.html)`(``"\nanti_40_50 Evans 4.2 ok:"``, `[`uc_evans_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_bounds.md)`(``p_4050``)``$``ok``, ``"| status:"``, ``r_4050``$``status``,`\
 `    ``"| certificate:"``, ``r_4050``$``certificate``, ``"\n"``)`
 
     ## 
@@ -845,9 +845,9 @@ side certificates).
 
 \
 `# 3. Lean witness pK159: passes Evans 4.2 AND Orbit 24, refuted by uc_k159_poly`\
-`p_k159`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)`(``1``/``50``, ``0``, ``0``, ``1``/``40``, ``0``, ``3``/``5``, ``71``/``200``, ``0``)`\
-`res_k159`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)`(``p_k159``)`\
-[`cat`](https://rdrr.io/r/base/cat.html)`(``"\npK159 Evans 4.2 ok:"``, `[`uc_evans_bounds`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_bounds.md)`(``p_k159``)``$``ok``, ``"| status:"``, ``res_k159``$``status``,`\
+`p_k159`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)`(``1``/``50``, ``0``, ``0``, ``1``/``40``, ``0``, ``3``/``5``, ``71``/``200``, ``0``)`\
+`res_k159`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``p_k159``)`\
+[`cat`](https://rdrr.io/r/base/cat.html)`(``"\npK159 Evans 4.2 ok:"``, `[`uc_evans_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_bounds.md)`(``p_k159``)``$``ok``, ``"| status:"``, ``res_k159``$``status``,`\
 `    ``"| certificate:"``, ``res_k159``$``certificate``, ``"\n"``)`
 
     ## 
@@ -855,7 +855,7 @@ side certificates).
 
 \
 `# 4. The same, certified by branch-and-bound alone in exact rational arithmetic`\
-`r_exact`` ``<-`` `[`uc_certify`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md)`(``gmp``::`[`as.bigq`](https://rdrr.io/pkg/gmp/man/bigrational.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``"1/50"``, ``"0"``, ``"0"``, ``"1/40"``, ``"0"``, ``"3/5"``, ``"71/200"``, ``"0"``)``)``, exact ``=`` ``TRUE``)`\
+`r_exact`` ``<-`` `[`uc_certify`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md)`(``gmp``::`[`as.bigq`](https://rdrr.io/pkg/gmp/man/bigrational.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``"1/50"``, ``"0"``, ``"0"``, ``"1/40"``, ``"0"``, ``"3/5"``, ``"71/200"``, ``"0"``)``)``, exact ``=`` ``TRUE``)`\
 [`cat`](https://rdrr.io/r/base/cat.html)`(``"pK159 exact branch-and-bound:"``, ``r_exact``$``status``, ``"| certified L1 distance >="``,`\
 `    `[`signif`](https://rdrr.io/r/base/Round.html)`(``r_exact``$``distance_lb``, ``3``)``, ``"\n"``)`
 
@@ -877,7 +877,7 @@ Across the 32 certified gaps of §4.4, the number caught by each family
   group (§2.1).
 - All `204` cuts (the UC model): 32 / 32. This column uses the transport
   formulation of
-  [`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md),
+  [`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md),
   the classification of record. In cut form, at the acceptance tolerance
   $`10^{-10}`$ on total cut violation, `g74` (L1 distance to UC about
   $`10^{-9}`$) cannot be separated from the model, because the two
@@ -893,8 +893,8 @@ relaxation witness is not a UC realization:
 [`set.seed`](https://rdrr.io/r/base/Random.html)`(``999``)`\
 `draws`` ``<-`` `[`lapply`](https://rdrr.io/r/base/lapply.html)`(``1``:``1000``, ``function``(``k``)`` ``{`` ``p`` ``<-`` `[`rgamma`](https://rdrr.io/r/stats/GammaDist.html)`(``8``, ``0.12``)``; ``p`` ``/`` `[`sum`](https://rdrr.io/r/base/sum.html)`(``p``)`` ``}``)`\
 `g300`` ``<-`` ``draws``[[``300``]``]`\
-`r_rel`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)`(``g300``, mode ``=`` ``"relaxation_126"``)`\
-`r_full`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)`(``g300``)`\
+`r_rel`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``g300``, mode ``=`` ``"relaxation_126"``)`\
+`r_full`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``g300``)`\
 [`cat`](https://rdrr.io/r/base/cat.html)`(``"g300 relaxation_126:"``, ``r_rel``$``status``,`\
 `    ``"| transport LP error of its witness ="``, `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"%.6f"``, ``r_rel``$``verification``$``lp_l_inf_error``)``, ``"\n"``)`
 
@@ -916,7 +916,7 @@ The table reports, for five sets of true UC distributions:
   at 6 and 25 restarts (and at 200 for the near-boundary set S4).
 
 The sets are: **S1**, 200
-[`uc_sample_true()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_sample_true.md)
+[`uc_sample_true()`](https://sachsmc.github.io/uc-dag/r/reference/uc_sample_true.md)
 draws (interior kernels); **S2**, 300 draws with deterministic 0/1
 kernels; **S3**, 100 draws on faces (exact zeros in $`\alpha`$,
 $`\beta`$); **S4**, 26 near-boundary points, one per original benchmark
@@ -940,8 +940,8 @@ model; **S5**, the certified-UC points of the two slices in §4.
 A small live check:
 
 \
-`true_draws`` ``<-`` `[`uc_sample_true`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_sample_true.md)`(``30L``, alpha_shape ``=`` ``0.2``, seed ``=`` ``321``)`\
-`st`` ``<-`` `[`vapply`](https://rdrr.io/r/base/lapply.html)`(``true_draws``, ``function``(``d``)`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)`(``d``$``p``)``$``status``, `[`character`](https://rdrr.io/r/base/character.html)`(``1``)``)`\
+`true_draws`` ``<-`` `[`uc_sample_true`](https://sachsmc.github.io/uc-dag/r/reference/uc_sample_true.md)`(``30L``, alpha_shape ``=`` ``0.2``, seed ``=`` ``321``)`\
+`st`` ``<-`` `[`vapply`](https://rdrr.io/r/base/lapply.html)`(``true_draws``, ``function``(``d``)`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``d``$``p``)``$``status``, `[`character`](https://rdrr.io/r/base/character.html)`(``1``)``)`\
 [`print`](https://rdrr.io/r/base/print.html)`(`[`table`](https://rdrr.io/r/base/table.html)`(``st``)``)`
 
     ## st
@@ -975,7 +975,7 @@ $`b_1 = P(Y(1) = 0)`$), this is (`BinaryCubeATE.lean`: `ateOf_betaOf`)
   $`(a_0, a_1, b_0, s)`$ satisfies the division-free Fourier–Motzkin
   cuts with $`b_1 = b_0 - \delta`$.
 - **Computation (R).**
-  - [`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bracket.md)
+  - [`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md)
     brackets the largest and the smallest ATE by branch-and-bound. The
     **inner** value is attained by a verified realization; the **outer**
     value is a relaxation bound that no realization exceeds (rigorous
@@ -984,7 +984,7 @@ $`b_1 = P(Y(1) = 0)`$), this is (`BinaryCubeATE.lean`: `ateOf_betaOf`)
   - `uc_ate_feasible(p, delta)` decides a single $`\delta`$.
   - `uc_ate_gap_certify(p, lo, hi)` certifies that no realization has an
     ATE in $`[lo, hi]`$.
-  - [`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bounds.md)
+  - [`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bounds.md)
     combines the two brackets with gap certification on a grid. It
     reports `disconnected = TRUE` only when a certified gap lies between
     two witnessed values. Connectedness itself is not certified.
@@ -1101,17 +1101,17 @@ the same variables $`(X, Y, Z)`$ (formalized end-to-end in Lean 4 in
   unrestricted latent $`U \to \{X, Y, Z\}`$. It imposes no constraints
   on $`p`$ (`inMergedModel_iff_mem_stdSimplex`), and its sharp ATE
   identified set is Manski’s (1990) no-assumption interval
-  ([`uc_manski_ate_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_manski_ate_bounds.md),
+  ([`uc_manski_ate_bounds()`](https://sachsmc.github.io/uc-dag/r/reference/uc_manski_ate_bounds.md),
   Lean: `inMergedModelATE_iff_manskiBounds`).
 - **Binary IV (Balke–Pearl) model:** removes the edge $`X \to Z`$ from
   UC, so $`Z`$ is determined by $`U_1`$ alone and
   $`Z \perp\!\!\!\perp (Y(0), Y(1))`$. Its observable constraints are
   Pearl’s (1995) instrumental inequalities
-  ([`uc_pearl_iv_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_pearl_iv_check.md),
+  ([`uc_pearl_iv_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_pearl_iv_check.md),
   Lean: `inIVModel_implies_pearlIV`, complete in the binary case by
   Bonet 2001), and its sharp ATE bounds are the 16-term
   Balke–Pearl (1997) bounds
-  ([`uc_balke_pearl_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_balke_pearl_bounds.md),
+  ([`uc_balke_pearl_bounds()`](https://sachsmc.github.io/uc-dag/r/reference/uc_balke_pearl_bounds.md),
   Lean: `inIVModelATE_implies_balkePearl`).
 
 Because removing $`X \to Z`$ restricts UC and merging $`(U_1, U_2)`$
@@ -1150,33 +1150,33 @@ $`\subsetneq`$ Evans $`[-0.25, 0.35]`$$`\subsetneq`$ Manski
 $`[-0.45, 0.55]`$.
 
 \
-`p_star`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)`(``0.36``, ``0.01``, ``0.09``, ``0.04``, ``0.04``, ``0.09``, ``0.01``, ``0.36``)`\
-`p_show`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)`(``0.125``, ``0``, ``0.125``, ``0.3``, ``0.125``, ``0.2``, ``0.125``, ``0``)`\
+`p_star`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)`(``0.36``, ``0.01``, ``0.09``, ``0.04``, ``0.04``, ``0.09``, ``0.01``, ``0.36``)`\
+`p_show`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)`(``0.125``, ``0``, ``0.125``, ``0.3``, ``0.125``, ``0.2``, ``0.125``, ``0``)`\
 \
-`show_lo`` ``<-`` `[`uc_ate_bracket`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bracket.md)`(``p_show``, ``"lower"``, gap_tol ``=`` ``5e-3``, max_nodes ``=`` ``1500L``)`\
-`show_hi`` ``<-`` `[`uc_ate_bracket`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bracket.md)`(``p_show``, ``"upper"``, gap_tol ``=`` ``5e-3``, max_nodes ``=`` ``1500L``)`\
+`show_lo`` ``<-`` `[`uc_ate_bracket`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md)`(``p_show``, ``"lower"``, gap_tol ``=`` ``5e-3``, max_nodes ``=`` ``1500L``)`\
+`show_hi`` ``<-`` `[`uc_ate_bracket`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md)`(``p_show``, ``"upper"``, gap_tol ``=`` ``5e-3``, max_nodes ``=`` ``1500L``)`\
 \
 `tbl_iv`` ``<-`` `[`data.frame`](https://rdrr.io/r/base/data.frame.html)`(`\
 `  Distribution ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"showcase"``, ``"p* (true ATE = 0)"``)``,`\
 `  Manski ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(`\
-`    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"[%.3f, %.3f]"``, `[`uc_manski_ate_bounds`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_manski_ate_bounds.md)`(``p_show``)``$``ate_lo``, `[`uc_manski_ate_bounds`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_manski_ate_bounds.md)`(``p_show``)``$``ate_hi``)``,`\
-`    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"[%.3f, %.3f]"``, `[`uc_manski_ate_bounds`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_manski_ate_bounds.md)`(``p_star``)``$``ate_lo``, `[`uc_manski_ate_bounds`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_manski_ate_bounds.md)`(``p_star``)``$``ate_hi``)`\
+`    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"[%.3f, %.3f]"``, `[`uc_manski_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_manski_ate_bounds.md)`(``p_show``)``$``ate_lo``, `[`uc_manski_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_manski_ate_bounds.md)`(``p_show``)``$``ate_hi``)``,`\
+`    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"[%.3f, %.3f]"``, `[`uc_manski_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_manski_ate_bounds.md)`(``p_star``)``$``ate_lo``, `[`uc_manski_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_manski_ate_bounds.md)`(``p_star``)``$``ate_hi``)`\
 `  ``)``,`\
 `  Evans ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(`\
-`    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"[%.3f, %.3f]"``, `[`uc_evans_ate_bounds`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_ate_bounds.md)`(``p_show``)``$``ate_lo``, `[`uc_evans_ate_bounds`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_ate_bounds.md)`(``p_show``)``$``ate_hi``)``,`\
-`    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"[%.3f, %.3f]"``, `[`uc_evans_ate_bounds`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_ate_bounds.md)`(``p_star``)``$``ate_lo``, `[`uc_evans_ate_bounds`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_ate_bounds.md)`(``p_star``)``$``ate_hi``)`\
+`    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"[%.3f, %.3f]"``, `[`uc_evans_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_ate_bounds.md)`(``p_show``)``$``ate_lo``, `[`uc_evans_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_ate_bounds.md)`(``p_show``)``$``ate_hi``)``,`\
+`    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"[%.3f, %.3f]"``, `[`uc_evans_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_ate_bounds.md)`(``p_star``)``$``ate_lo``, `[`uc_evans_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_ate_bounds.md)`(``p_star``)``$``ate_hi``)`\
 `  ``)``,`\
 `  UC_sharp ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(`\
 `    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"lo in [%.4f, %.4f], hi in [%.4f, %.4f]"``, ``show_lo``$``outer``, ``show_lo``$``inner``, ``show_hi``$``inner``, ``show_hi``$``outer``)``,`\
 `    ``"[-0.200, 0.800] (exact, Lean)"`\
 `  ``)``,`\
 `  Balke_Pearl ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(`\
-`    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"[%.4f, %.4f]"``, `[`uc_balke_pearl_bounds`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_balke_pearl_bounds.md)`(``p_show``)``$``ate_lo``, `[`uc_balke_pearl_bounds`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_balke_pearl_bounds.md)`(``p_show``)``$``ate_hi``)``,`\
-`    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"[%.4f, %.4f]"``, `[`uc_balke_pearl_bounds`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_balke_pearl_bounds.md)`(``p_star``)``$``ate_lo``, `[`uc_balke_pearl_bounds`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_balke_pearl_bounds.md)`(``p_star``)``$``ate_hi``)`\
+`    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"[%.4f, %.4f]"``, `[`uc_balke_pearl_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_balke_pearl_bounds.md)`(``p_show``)``$``ate_lo``, `[`uc_balke_pearl_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_balke_pearl_bounds.md)`(``p_show``)``$``ate_hi``)``,`\
+`    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"[%.4f, %.4f]"``, `[`uc_balke_pearl_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_balke_pearl_bounds.md)`(``p_star``)``$``ate_lo``, `[`uc_balke_pearl_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_balke_pearl_bounds.md)`(``p_star``)``$``ate_hi``)`\
 `  ``)``,`\
 `  Pearl_IV_max ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(`\
-`    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"%.3f, %.3f"``, `[`uc_pearl_iv_check`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_pearl_iv_check.md)`(``p_show``)``$``values``[``1``]``, `[`uc_pearl_iv_check`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_pearl_iv_check.md)`(``p_show``)``$``values``[``2``]``)``,`\
-`    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"%.3f, %.3f"``, `[`uc_pearl_iv_check`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_pearl_iv_check.md)`(``p_star``)``$``values``[``1``]``, `[`uc_pearl_iv_check`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_pearl_iv_check.md)`(``p_star``)``$``values``[``2``]``)`\
+`    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"%.3f, %.3f"``, `[`uc_pearl_iv_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_pearl_iv_check.md)`(``p_show``)``$``values``[``1``]``, `[`uc_pearl_iv_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_pearl_iv_check.md)`(``p_show``)``$``values``[``2``]``)``,`\
+`    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"%.3f, %.3f"``, `[`uc_pearl_iv_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_pearl_iv_check.md)`(``p_star``)``$``values``[``1``]``, `[`uc_pearl_iv_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_pearl_iv_check.md)`(``p_star``)``$``values``[``2``]``)`\
 `  ``)`\
 `)`\
 `knitr``::`[`kable`](https://rdrr.io/pkg/knitr/man/kable.html)`(``tbl_iv``, caption ``=`` ``"ATE bounds across nested models: Manski >= Evans >= UC >= Balke-Pearl (on IV-compatible p), and p* where Balke-Pearl excludes the true UC ATE = 0."``)`

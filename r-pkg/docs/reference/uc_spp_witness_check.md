@@ -3,7 +3,7 @@
 Checks the closed-form necessary condition \\(W \ge 0\\) of Sihag,
 Patra, and Pan (2026, Theorem 1) across all 64 symmetric images of `p`
 under
-[`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_symmetries_full.md).
+[`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries_full.md).
 
 ## Usage
 
@@ -16,7 +16,7 @@ uc_spp_witness_check(p, tol = 1e-12)
 - p:
 
   Length-8 distribution in canonical order (see
-  [`uc_dist()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)).
+  [`uc_dist()`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)).
 
 - tol:
 
@@ -30,12 +30,12 @@ A list with
   -\mathrm{tol}\\);
 
 - `value`: the minimum of \\(W\\) over the 64 images in
-  [`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_symmetries_full.md)
+  [`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries_full.md)
   (`-Inf` if Lemma 1 fails on some image);
 
 - `symmetry`: the label of the minimizing (or Lemma-1-violating) image
   in
-  [`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_symmetries_full.md)
+  [`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries_full.md)
   when `ok` is `FALSE`, or `NULL` when `ok` is `TRUE`.
 
 ## Details
@@ -56,7 +56,7 @@ witness value is `-Inf` and the check returns `ok = FALSE`. Otherwise
 when `value < -tol`. Like the other closed-form checks, this is a
 floating-point (not exact) certificate. Because \\(W\\) is derived from
 the full UC model rather than a subset of the 204 cuts,
-[`uc_certificate_allowed()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certificate_allowed.md)
+[`uc_certificate_allowed()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certificate_allowed.md)
 permits it in full mode only.
 
 ## References
@@ -67,11 +67,11 @@ classicality in minimal no-input causal network: A noise-robust witness.
 
 ## See also
 
-[`uc_evans_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_bounds.md),
-[`uc_k159_poly_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_k159_poly_check.md),
-[`uc_antidiag_cross_ratio_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_antidiag_cross_ratio_check.md),
-[`uc_certificate_allowed()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certificate_allowed.md),
-[`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_symmetries_full.md)
+[`uc_evans_bounds()`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_bounds.md),
+[`uc_k159_poly_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_k159_poly_check.md),
+[`uc_antidiag_cross_ratio_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_antidiag_cross_ratio_check.md),
+[`uc_certificate_allowed()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certificate_allowed.md),
+[`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries_full.md)
 
 ## Examples
 

@@ -57,10 +57,76 @@ const RESOURCES = ["README.md", "docs/prose-style.md", "UCConstraints/Test/Smoke
   "lake-manifest.json", "lean-toolchain"];
 const DEPENDENCIES = "Mathlib|Init|Lean|Std|Lake|Batteries|Aesop|Qq|ProofWidgets|ImportGraph|LeanSearchClient|Plausible";
 
+// The shared design of the project website (site/theme/ at the repository root): colours,
+// fonts and the light / dark / auto control used by all three sites.
+const THEME = join(root, "..", "site", "theme");
+const themeFile = name => readFileSync(join(THEME, name), "utf8");
+// Sets the colour mode before the page is painted, so dark mode does not flash white.
+const themeInit = () => `<script>${themeFile("theme-init.js").trim()}</script>`;
+const withThemeInit = html => html.includes("data-uc-theme-init") ? html :
+  html.replace(/<head\b[^>]*>/i, head => `${head}${themeInit().replace("<script>", "<script data-uc-theme-init>")}`);
+
+function splitSelectors(list) {
+  const parts = [];
+  let depth = 0, start = 0;
+  for (let i = 0; i < list.length; i++) {
+    if (list[i] === "(") depth++;
+    else if (list[i] === ")") depth--;
+    else if (list[i] === "," && depth === 0) { parts.push(list.slice(start, i)); start = i + 1; }
+  }
+  parts.push(list.slice(start));
+  return parts.map(s => s.trim()).filter(Boolean);
+}
+
+// Verso's literate.css switches to its dark palette with @media (prefers-color-scheme: dark).
+// The website lets the reader override the system setting, so those rules are rewritten to
+// apply under :root[data-theme="dark"] instead (navigation.css then maps them onto the
+// shared palette).
+export function scopeDarkMedia(css, scope = ':root[data-theme="dark"]') {
+  const open = /@media\s*\(\s*prefers-color-scheme\s*:\s*dark\s*\)\s*\{/g;
+  let out = "", from = 0;
+  for (let m = open.exec(css); m; m = open.exec(css)) {
+    let depth = 1, i = open.lastIndex;
+    for (; i < css.length && depth > 0; i++) {
+      if (css[i] === "{") depth++;
+      else if (css[i] === "}") depth--;
+    }
+    if (depth !== 0) throw new Error("Unbalanced braces in a prefers-color-scheme block");
+    const inner = css.slice(open.lastIndex, i - 1).replace(/\/\*[\s\S]*?\*\//g, "");
+    if (inner.includes("@")) throw new Error("Nested at-rule in a prefers-color-scheme block");
+    const scoped = inner.replace(/([^{}]+)\{([^{}]*)\}/g, (_, selectors, body) => {
+      const list = splitSelectors(selectors).map(s =>
+        s === ":root" ? scope : s.startsWith(":root") ? scope + s.slice(5) : `${scope} ${s}`);
+      return `${list.join(",\n")} {${body}}\n`;
+    });
+    out += css.slice(from, m.index) + scoped;
+    from = i;
+    open.lastIndex = i;
+  }
+  return out + css.slice(from);
+}
+
+// doc-gen4's own colour-scheme script stores "system" and runs a picker of its own. It is
+// replaced by one that only follows the shared preference, in the navigation frame too.
+const DOCGEN_COLOR_SCHEME = `// Replaced by lean/scripts/assemble-web.mjs. The colour mode is chosen in the top bar
+// (site/theme/theme.js); this keeps doc-gen4's navigation frame in step with it.
+const apply = () => {
+  let t = null;
+  try { t = localStorage.getItem("theme"); } catch (e) { /* storage disabled */ }
+  if (t === "system") t = "auto";
+  const mode = t === "light" || t === "dark" ? t : (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  document.documentElement.setAttribute("data-theme", mode);
+  document.documentElement.setAttribute("data-bs-theme", mode);
+};
+apply();
+addEventListener("storage", apply);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", apply);
+`;
+
 function page(title, depth, body) {
   const up = "../".repeat(depth);
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">` +
-    `<title>${escape(title)} · UC model</title><link rel="stylesheet" href="${up}navigation.css"><script src="${up}navigation.js" defer></script></head>` +
+    `${themeInit()}<title>${escape(title)} · UC model</title><link rel="stylesheet" href="${up}navigation.css"><script src="${up}navigation.js" defer></script></head>` +
     `<body><main class="uc-plain">${body}</main></body></html>`;
 }
 
@@ -70,14 +136,20 @@ export async function assemble(book, api, record = {}) {
   const site = join(root, "_site");
   cleanOutput(site);
   cpSync(book, site, { recursive: true });
-  for (const name of ["navigation.js", "navigation.css"]) cpSync(join(root, "site-assets", name), join(site, name));
+  // The shared theme goes in front of the book's own top-bar code and styles.
+  writeFileSync(join(site, "navigation.css"),
+    themeFile("tokens.css") + "\n" + readFileSync(join(root, "site-assets", "navigation.css"), "utf8"));
+  writeFileSync(join(site, "navigation.js"),
+    themeFile("theme.js") + "\n" + readFileSync(join(root, "site-assets", "navigation.js"), "utf8"));
+  const literateCss = join(site, "literate.css");
+  if (existsSync(literateCss)) writeFileSync(literateCss, scopeDarkMedia(readFileSync(literateCss, "utf8")));
 
-  // Book pages: drop oversized goal states.
+  // Book pages: drop oversized goal states; set the colour mode before first paint.
   let kept = 0, dropped = 0;
   for (const file of files(site).filter(x => x.endsWith(".html"))) {
     const slim = slimTacticStates(readFileSync(file, "utf8"));
     kept += slim.kept; dropped += slim.dropped;
-    writeFileSync(file, slim.html);
+    writeFileSync(file, withThemeInit(slim.html));
   }
   console.log(`Goal states: kept ${kept}, replaced ${dropped} larger than ${TACTIC_STATE_LIMIT / 1000} kB.`);
 
@@ -91,12 +163,13 @@ export async function assemble(book, api, record = {}) {
   if (api) {
     cpSync(api, join(site, "docs"), { recursive: true });
     for (const file of files(join(site, "docs")).filter(x => x.endsWith(".trace") || x.endsWith(".hash"))) rmSync(file);
+    writeFileSync(join(site, "docs", "color-scheme.js"), DOCGEN_COLOR_SCHEME);
     for (const file of files(join(site, "docs")).filter(x => x.endsWith(".html"))) {
-      let html = readFileSync(file, "utf8");
+      let html = withThemeInit(readFileSync(file, "utf8"));
       const rel = relative(join(site, "docs"), file).split(sep).join("/");
-      if (rel !== "navbar.html") {
-        html = html.replace(/<\/head>/i, `<link rel="stylesheet" href="${relativeAsset(file, "navigation.css", html)}"><script src="${relativeAsset(file, "navigation.js", html)}" defer></script></head>`);
-      }
+      // Every page gets the shared styles; the navigation frame (navbar.html) gets no top bar.
+      const scriptTag = rel === "navbar.html" ? "" : `<script src="${relativeAsset(file, "navigation.js", html)}" defer></script>`;
+      html = html.replace(/<\/head>/i, `<link rel="stylesheet" href="${relativeAsset(file, "navigation.css", html)}">${scriptTag}</head>`);
       // "source" links of project modules point to the literate chapter.
       const module = rel.replace(/\.html$/, "");
       if (module === "UCConstraints" || module.startsWith("UCConstraints/")) {

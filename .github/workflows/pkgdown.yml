@@ -1,18 +1,20 @@
 name: pkgdown site check
 
 # Rebuilds the committed pkgdown site (r-pkg/docs/) and checks it for broken
-# internal links, so the checked-in site cannot drift from the sources. This
-# workflow only *checks* the site; it does not publish. The Lean literate site
-# is published separately by lean-site.yml.
+# internal links, so the checked-in site cannot drift from the sources. It also
+# checks that the pkgdown copy of the shared website theme (site/theme/ →
+# r-pkg/pkgdown/extra.css, extra.js) is up to date. This workflow only *checks*
+# the site; pages.yml publishes it, with the Lean book, at
+# https://sachsmc.github.io/uc-dag/r/.
 #
-# Rebuild locally with:  Rscript -e 'pkgdown::build_site()'   (from r-pkg/)
+# Rebuild locally with:  node site/sync-theme.mjs && (cd r-pkg && Rscript -e 'pkgdown::build_site()')
 
 on:
   push:
     branches: [master]
-    paths: ["r-pkg/**", ".github/workflows/pkgdown.yml"]
+    paths: ["r-pkg/**", "site/theme/**", ".github/workflows/pkgdown.yml"]
   pull_request:
-    paths: ["r-pkg/**", ".github/workflows/pkgdown.yml"]
+    paths: ["r-pkg/**", "site/theme/**", ".github/workflows/pkgdown.yml"]
   workflow_dispatch:
 
 permissions:
@@ -30,6 +32,13 @@ jobs:
       R_KEEP_PKG_SOURCE: yes
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check that the pkgdown copy of the shared theme is up to date
+        run: node site/sync-theme.mjs --check
 
       - uses: r-lib/actions/setup-pandoc@v2
 

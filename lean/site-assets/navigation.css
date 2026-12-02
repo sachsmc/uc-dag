@@ -1,3 +1,170 @@
+/* The Lean book (Verso) and its API reference (doc-gen4) mapped onto the shared design
+   tokens. scripts/assemble-web.mjs prepends ../site/theme/tokens.css to this file when it
+   copies it into _site/, so every --uc-* variable below is defined there. */
+
+/* ---------------------------------------------------------------- Verso book */
+:root,
+:root[data-theme] {
+  --verso-code-font-family: var(--uc-font-mono);
+  --verso-text-font-family: var(--uc-font-sans);
+  --verso-structure-font-family: var(--uc-font-sans);
+
+  --verso-text-color: var(--uc-fg);
+  --verso-structure-color: var(--uc-fg);
+  --verso-background-color: var(--uc-bg);
+  --verso-surface-color: var(--uc-bg-subtle);
+  --verso-border-color: var(--uc-border);
+  --verso-link-color: var(--uc-link);
+  --verso-link-visited-color: var(--uc-link);
+  --verso-link-hover-bg: var(--uc-accent-soft);
+  --verso-muted-color: var(--uc-fg-muted);
+  --verso-current-bg: var(--uc-accent-soft);
+  --verso-current-fg: var(--uc-accent);
+  --verso-breadcrumb-color: var(--uc-fg-muted);
+  --verso-selected-color: var(--uc-accent-soft);
+
+  --verso-code-box-background-color: var(--uc-code-bg);
+  --verso-code-box-border-color: var(--uc-border);
+  --verso-blockquote-border-color: var(--uc-border-strong);
+  --verso-blockquote-color: var(--uc-fg-muted);
+  --verso-inline-code-bg: var(--uc-code-inline-bg);
+  --verso-docstring-border-color: var(--uc-border);
+  --verso-imports-summary-color: var(--uc-fg-muted);
+  --verso-output-color: var(--uc-fg-muted);
+
+  --verso-copy-button-bg: var(--uc-bg);
+  --verso-copy-button-border: var(--uc-border);
+  --verso-copy-button-color: var(--uc-fg-muted);
+  --verso-copy-button-hover-bg: var(--uc-bg-muted);
+  --verso-copy-button-copied-color: var(--uc-ok);
+
+  --verso-hamburger-bg: var(--uc-bg);
+  --verso-hamburger-border: var(--uc-border);
+  --verso-hamburger-bar-color: var(--uc-fg);
+
+  --verso-warning-color: var(--uc-warn-bg);
+  --verso-error-color: var(--uc-error);
+  --verso-warning-indicator-color: var(--uc-warn);
+  --verso-error-indicator-color: var(--uc-error);
+  --verso-info-indicator-color: var(--uc-accent);
+
+  --verso-code-color: var(--uc-code-fg);
+  --verso-code-keyword-color: var(--uc-code-keyword);
+  --verso-code-const-color: var(--uc-code-const);
+  --verso-code-var-color: var(--uc-code-var);
+}
+
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+::selection { background: var(--uc-accent-soft); }
+a { text-decoration-thickness: from-font; text-underline-offset: .15em; }
+
+/* Headings: sentence case, one weight, as on the other two sites */
+.code-content > .verso-text.mod-doc h1, .code-content > .md-text.mod-doc h1,
+.code-content > .verso-text.mod-doc h2, .code-content > .md-text.mod-doc h2,
+.code-content > .verso-text.mod-doc h3, .code-content > .md-text.mod-doc h3,
+.landing-page h1, main.uc-plain h1, main.uc-plain h2 {
+  font-weight: var(--uc-heading-weight);
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  color: var(--uc-fg);
+}
+
+/* Sidebar: the current chapter is a quiet accent, not a solid block */
+.module-tree .current { border-radius: var(--uc-radius); font-weight: 550; }
+.module-tree .leaf a { color: var(--uc-fg-muted); }
+.module-tree .leaf a:hover { color: var(--uc-fg); }
+.module-tree .current a, .module-tree .current a:hover { color: var(--uc-accent); }
+.module-tree .nav-title, .module-tree .nav-title a { color: var(--uc-fg); }
+.page-toc a { color: var(--uc-fg-muted); }
+.page-toc a:hover { color: var(--uc-fg); }
+.breadcrumbs { font-family: var(--uc-font-sans); }
+.code-box { border-radius: var(--uc-radius-lg); }
+
+/* Hovers, goal states and messages: Verso hard-codes light greys and a navy dark mode */
+.tippy-box[data-theme~="lean"], .tippy-box[data-theme~="error"], .tippy-box[data-theme~="warning"],
+.tippy-box[data-theme~="info"], .tippy-box[data-theme~="tactic"], .tippy-box[data-theme~="message"],
+:root[data-theme] .tippy-box[data-theme~="lean"], :root[data-theme] .tippy-box[data-theme~="error"],
+:root[data-theme] .tippy-box[data-theme~="warning"], :root[data-theme] .tippy-box[data-theme~="info"],
+:root[data-theme] .tippy-box[data-theme~="tactic"] {
+  background-color: var(--uc-bg);
+  color: var(--uc-fg);
+  border-color: var(--uc-border-strong);
+  box-shadow: var(--uc-shadow);
+}
+.tippy-box > .tippy-arrow::before, :root[data-theme] .tippy-box > .tippy-arrow::before { border-color: var(--uc-border-strong); }
+.hl.lean.popup, :root[data-theme] .hl.lean.popup { background-color: var(--uc-bg); color: var(--uc-fg); }
+.hl.lean .hover-info, .hl.lean .hover-info code,
+:root[data-theme] .hl.lean .hover-info, :root[data-theme] .hl.lean .hover-info code { color: var(--uc-fg); }
+.hl.lean .token .hover-info, .hl.lean .has-info .hover-info { background-color: var(--uc-bg); border-color: var(--uc-border-strong); }
+.hl.lean .hover-info .sep, :root[data-theme] .hl.lean .hover-info .sep { border-top-color: var(--uc-border); }
+.hl.lean .hover-info.messages > code.error, .hl.lean .hover-info.messages > code.warning,
+.hl.lean .hover-info.messages > code.information,
+:root[data-theme] .hl.lean .hover-info.messages > code.error,
+:root[data-theme] .hl.lean .hover-info.messages > code.warning,
+:root[data-theme] .hl.lean .hover-info.messages > code.information { background-color: var(--uc-bg-subtle); }
+.hl.lean .tactic-state, .hl.lean.popup .tactic-state,
+:root[data-theme] .hl.lean .tactic-state, :root[data-theme] .hl.lean.popup .tactic-state {
+  background-color: var(--uc-bg-subtle);
+  color: var(--uc-fg);
+  border-color: var(--uc-border-strong);
+  font-family: var(--uc-font-sans);
+  border-radius: var(--uc-radius);
+}
+@media (hover: hover) {
+  .hl.lean .token.binding-hl, .hl.lean .literal:hover, .hl.lean .token.typed:hover,
+  :root[data-theme] .hl.lean .token.binding-hl, :root[data-theme] .hl.lean .literal:hover,
+  :root[data-theme] .hl.lean .token.typed:hover { background-color: var(--uc-bg-muted); }
+}
+.hl.lean .tactic:has(.tactic-toggle:not(:checked)) > label:hover,
+:root[data-theme] .hl.lean .tactic:has(.tactic-toggle:not(:checked)) > label:hover { background-color: var(--uc-bg-muted); }
+
+/* Goal states too large for the website (see scripts/assemble-web.mjs). */
+.tactic-state-omitted { display: block; padding: .3em .5em; font-family: var(--uc-font-sans); font-style: italic; color: var(--uc-fg-muted); }
+
+/* ------------------------------------------------------- doc-gen4 API reference */
+:root[data-theme="light"], :root[data-theme="dark"] {
+  --header-bg: var(--uc-bg);
+  --body-bg: var(--uc-bg);
+  --code-bg: var(--uc-code-bg);
+  --text-color: var(--uc-fg);
+  --link-color: var(--uc-link);
+  --hamburger-bg-color: var(--uc-bg-subtle);
+  --hamburger-border-color: var(--uc-border);
+  --tags-border-color: var(--uc-border-strong);
+}
+body.uc-api { font-family: var(--uc-font-sans); }
+/* doc-gen4 asks for Lato and JuliaMono; use the shared system stacks instead (this also
+   reaches the navigation frame, navbar.html, which loads this stylesheet). */
+body, h1, h2, h3, h4, h5, h6, input, button, select, textarea { font-family: var(--uc-font-sans); }
+code, pre, kbd, .fn, .decl_header, .decl_type { font-family: var(--uc-font-mono); }
+body.uc-api > header { border-bottom: 1px solid var(--uc-border); }
+body.uc-api > header h1, body.uc-api > header h2 { font-weight: var(--uc-heading-weight); letter-spacing: -0.01em; }
+#search_form input {
+  background: var(--uc-bg-subtle);
+  color: var(--uc-fg);
+  border: 1px solid var(--uc-border);
+  border-radius: 999px;
+  padding: .3rem .85rem;
+  font-size: .88rem;
+}
+#search_form input:focus { outline: none; border-color: var(--uc-focus); box-shadow: 0 0 0 3px var(--uc-accent-soft); }
+#search_form button {
+  background: var(--uc-bg);
+  color: var(--uc-fg);
+  border: 1px solid var(--uc-border);
+  border-radius: 999px;
+  padding: .3rem .85rem;
+  font-size: .85rem;
+  cursor: pointer;
+}
+#search_form button:hover { background: var(--uc-bg-muted); }
+body.uc-api h1, body.uc-api h2, body.uc-api h3 { font-weight: var(--uc-heading-weight); letter-spacing: -0.01em; }
+/* The colour mode is chosen in the top bar; hide doc-gen4's own picker. */
+#settings, #color-theme-switcher { display: none !important; }
+
+/* ------------------------------------------------------------- the top bar */
+/* Shared look: .uc-topbar in tokens.css. These rules undo doc-gen4's styles for <nav>
+   and place the bar above the book's own layout. */
 #project-navigation {
   position: relative;
   float: none;
@@ -8,27 +175,17 @@
   margin: 0;
   overflow: visible;
   grid-column: 1 / -1;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .6rem 1.3rem;
-  padding: .8rem 1.3rem;
-  border-bottom: 1px solid #8294a455;
-  font: 500 .9rem/1.4 system-ui, sans-serif;
+  z-index: 50;
 }
-body.uc-api > header { top: var(--project-navigation-height, 5rem); }
-body.uc-api > nav.nav { top: var(--project-navigation-height, 5rem); }
+body.uc-api > header { top: var(--project-navigation-height, 3.5rem); }
+body.uc-api > nav.nav { top: var(--project-navigation-height, 3.5rem); }
 body > .layout { height: calc(100dvh - var(--project-navigation-height, 0px)); }
 @media (max-width: 768px) {
   body:not(.uc-api) #project-navigation { padding-left: 4rem; }
 }
-#project-navigation a { color: inherit; text-decoration: none; }
-#project-navigation a:hover, #project-navigation a:focus-visible { text-decoration: underline; }
-#project-navigation a:first-child { font-weight: 700; margin-right: auto; }
-@media print { #project-navigation { display: none; } }
-
-/* Goal states too large for the website (see scripts/assemble-web.mjs). */
-.tactic-state-omitted { display: block; padding: .3em .5em; font-family: system-ui, sans-serif; font-style: italic; opacity: .8; }
 
 /* Plain pages generated by the build (resources). */
-main.uc-plain { max-width: 55rem; margin: 3rem auto; padding: 0 1rem; font: 1rem/1.65 system-ui, sans-serif; }
+body:has(main.uc-plain) { margin: 0; background: var(--uc-bg); color: var(--uc-fg); }
+main.uc-plain { max-width: var(--uc-measure); margin: 3rem auto; padding: 0 1.25rem; font: 1rem/1.65 var(--uc-font-sans); }
+main.uc-plain a { color: var(--uc-link); }
+main.uc-plain code { font-family: var(--uc-font-mono); background: var(--uc-code-inline-bg); padding: .1em .3em; border-radius: 4px; font-size: .88em; }

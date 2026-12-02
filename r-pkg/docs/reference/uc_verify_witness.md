@@ -14,7 +14,7 @@ uc_verify_witness(p, alpha, beta, cut_rows = NULL)
 - p:
 
   Length-8 distribution in canonical order (see
-  [`uc_dist()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)).
+  [`uc_dist()`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)).
 
 - alpha:
 
@@ -28,7 +28,7 @@ uc_verify_witness(p, alpha, beta, cut_rows = NULL)
 - cut_rows:
 
   Rows of
-  [`uc_build_cuts()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_build_cuts.md)
+  [`uc_build_cuts()`](https://sachsmc.github.io/uc-dag/r/reference/uc_build_cuts.md)
   used for `cut_violation`; `NULL` for all 204. The transport LP always
   uses the full model.
 
@@ -66,7 +66,7 @@ a realization of `p` when `cut_violation <= 0` and `lp_l_inf_error` is
 
 ## See also
 
-[`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md),
+[`uc_membership_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md),
 which returns this verification for its witness.
 
 ## Examples

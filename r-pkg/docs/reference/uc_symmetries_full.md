@@ -31,26 +31,26 @@ On response functions \\(r = (r(0), r(1))\\), flipping \\(Y\\) in arm
 analogously for \\(X = 1\\) and for \\(Z\\)), followed by swapping the
 two arms when \\(X\\) is flipped and swapping \\(Y \leftrightarrow Z\\)
 when `sw = 1`. This order-64 group contains
-[`uc_symmetries()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_symmetries.md)
+[`uc_symmetries()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries.md)
 as the index-4 global-relabeling subgroup (`fy0 = fy1`, `fz0 = fz1`),
 preserves the 256 Hall cuts and the 204 facets of
-[`uc_build_cuts()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_build_cuts.md)
+[`uc_build_cuts()`](https://sachsmc.github.io/uc-dag/r/reference/uc_build_cuts.md)
 (partitioning the 204 facets into the 12 classes `class12`), and maps UC
 distributions to UC distributions.
 
 Each element uses the same `pp` / `pm` conventions as
-[`uc_symmetries()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_symmetries.md):
+[`uc_symmetries()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries.md):
 the image of a distribution `p` is `p[order(g$pp)]`, and the image of a
 cut row `(Prow, Mrow)` is `(Prow[order(g$pp)], Mrow[order(g$pm)])`. The
 result is cached for the session.
 
 ## See also
 
-[`uc_symmetries()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_symmetries.md),
-[`uc_build_cuts()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_build_cuts.md),
-[`uc_k159_poly_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_k159_poly_check.md),
-[`uc_antidiag_cross_ratio_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_antidiag_cross_ratio_check.md),
-[`uc_spp_witness_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_spp_witness_check.md)
+[`uc_symmetries()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries.md),
+[`uc_build_cuts()`](https://sachsmc.github.io/uc-dag/r/reference/uc_build_cuts.md),
+[`uc_k159_poly_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_k159_poly_check.md),
+[`uc_antidiag_cross_ratio_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_antidiag_cross_ratio_check.md),
+[`uc_spp_witness_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_spp_witness_check.md)
 
 ## Examples
 

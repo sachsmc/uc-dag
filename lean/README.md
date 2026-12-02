@@ -115,16 +115,24 @@ megabytes.
 
 ### Publishing on GitHub Pages
 
-The workflow [`../.github/workflows/lean-site.yml`](../.github/workflows/lean-site.yml) runs
-the same build from this subdirectory on pushes to `master` (the default branch) and on pull
-requests that touch `lean/`, and uploads the site as an artifact. To publish it:
+The book is published as part of the project website, at
+<https://sachsmc.github.io/uc-dag/lean/>. The workflow
+[`../.github/workflows/pages.yml`](../.github/workflows/pages.yml) runs the same build from
+this subdirectory, then `../site/build-pages.mjs` adds the overview page and the R package
+site; it runs on pushes to `master` (the default branch) and on pull requests, and uploads
+the assembled site as an artifact. To publish it:
 
 1. In the repository settings, set **Pages → Source** to **GitHub Actions**.
 2. Either set the repository variable `DEPLOY_PAGES` to `true` to publish on every push to
    `master`, or run the workflow by hand from `master` with **deploy** checked.
 
-All links in the site are relative, so it works at a project subpath such as
-`https://<user>.github.io/<repo>/`.
+All links in the book are relative, so it works at any subpath. The links to the overview
+page and the R package site in the top bar assume the book sits one level below the
+overview page (`…/lean/`), as `build-pages.mjs` arranges.
+
+The look (colours, fonts, top bar, light / dark / auto control) is shared with the other two
+sites and defined in `../site/theme/`; `scripts/assemble-web.mjs` merges it with the
+book-specific styles in `site-assets/`. See [`../site/README.md`](../site/README.md).
 
 ## Layout
 
@@ -136,5 +144,5 @@ All links in the site are relative, so it works at a project subpath such as
 | `UCConstraints/Test/Smoke.lean` | `#print axioms` for the main theorems |
 | `literate.toml` | Verso configuration: chapter titles, order, landing page |
 | `build-web.sh`, `scripts/` | Website build, assembly, link check and preview server |
-| `site-assets/` | Navigation bar shared by the book and the API reference |
+| `site-assets/` | Top bar and book-specific styles; the shared theme is in `../site/theme/` |
 | `docs/prose-style.md` | Writing guide for the prose in the Lean files |

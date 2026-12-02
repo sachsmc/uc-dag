@@ -6,15 +6,23 @@ $$U_1 \to X,\quad U_1 \to Z,\quad U_2 \to X,\quad U_2 \to Y,\quad X \to Z,\quad 
 
 It has two parts. Exact equivalences are proved in Lean 4 and published as a literate website. The R package `ucbinary` decides membership of a binary distribution and bounds the ATE with a certified branch-and-bound.
 
+## Website
+
+The project website is <https://sachsmc.github.io/uc-dag/>. Its overview page is generated from this README; it links the two documentation sites, which share one design with a light, dark or automatic colour mode:
+
+- **R package** (<https://sachsmc.github.io/uc-dag/r/>): the pkgdown site of `ucbinary`, with the function reference and the vignettes.
+- **Lean book** (<https://sachsmc.github.io/uc-dag/lean/>): the Lean development as a literate book, with an API reference.
+
 ## Structure
 
-The repository has three parts:
+The repository has four parts:
 
 | Directory | Contents |
 |---|---|
 | [`lean/`](lean) | The Lean 4 project `UCConstraints`, written as a literate book with a website. See [`lean/README.md`](lean/README.md). |
 | [`r-pkg/`](r-pkg) | The R package `ucbinary`: certified membership checks and ATE bounds, with vignettes. See [`r-pkg/README.md`](r-pkg/README.md). |
 | [`review/`](review) | The independent reviews, implementation notes, and the independent cross-check scripts with their reference outputs (`review/independent/`). |
+| [`site/`](site) | The shared website design (`site/theme/`) and the script that assembles the website. See [`site/README.md`](site/README.md). |
 
 ### Lean: `lean/` (Lean 4 + Mathlib v4.31.0)
 
@@ -30,7 +38,7 @@ The proofs are `sorry`-free and use only the standard axioms (`[propext, Classic
 8. `ManskiIVComparison.lean`: the strict nesting `IV ⊂ UC ⊂ Merged (Manski)`, sharpness of Manski's bounds (`inMergedModelATE_iff_manskiBounds`), Pearl's instrumental inequalities and all 16 Balke–Pearl bounds under IV (`inIVModel_implies_pearlIV`, `inIVModelATE_implies_balkePearl`), and the full-support counterexample `pStar` showing Balke–Pearl is invalid under UC (`pStar_inIVModelATE_iff`, `pStar_inUCModelATE_iff`, `balkePearl_invalid_under_UC`).
 9. `BinaryCubeWitness.lean`: the closed-form witness of Sihag, Patra and Pan (2026, arXiv:2612.00261). Their Lemma 1, that the discriminant `R² − 4 p₅ p₈` of the witness is nonnegative (`uc_spp_disc_nonneg`), and their Theorem 1, that every binary UC distribution satisfies `W ≥ 0` (`uc_spp_witness_nonneg`). The bound is attained at the point mass `p₇ = 1` (`sppW_pointMass`).
 
-`UCConstraints/Scope.lean` records what is proved and what is computed in R. To build the website, a Verso book plus a doc-gen4 API reference, run `lean/build-web.sh`. `.github/workflows/lean-site.yml` publishes the site to GitHub Pages.
+`UCConstraints/Scope.lean` records what is proved and what is computed in R. To build the website, a Verso book plus a doc-gen4 API reference, run `lean/build-web.sh`. `.github/workflows/pages.yml` publishes it, with the R package site, to GitHub Pages.
 
 **Not formalized in Lean (computed in R):**
 - the reduction from 256 cuts to 204 facet cuts (32 trivial, 20 redundant), their 24 symmetry orbits under the order-16 group of global relabelings, and their 12 classes under the full order-64 relabeling group (computed with `rcdd` in exact rational arithmetic and cross-checked by LP);
@@ -78,6 +86,9 @@ cd lean && lake build UCConstraints UCConstraints.Test.Smoke && cd ..
 
 # Lean: build the website into lean/_site/
 cd lean && ./build-web.sh && cd ..
+
+# Website: assemble the overview page, r-pkg/docs/ and lean/_site/ into _pages/ and preview it
+node site/build-pages.mjs --serve
 
 # R: fast tests and R CMD check (from r-pkg/)
 cd r-pkg

@@ -32,7 +32,7 @@ uc_membership_check(
 
   Length-8 distribution in canonical order: a numeric vector (for
   example from
-  [`uc_dist()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)),
+  [`uc_dist()`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)),
   or a gmp::bigq vector for an exact rational distribution.
 
 - mode:
@@ -54,7 +54,7 @@ uc_membership_check(
 - cut_rows:
 
   Rows of
-  [`uc_build_cuts()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_build_cuts.md)
+  [`uc_build_cuts()`](https://sachsmc.github.io/uc-dag/r/reference/uc_build_cuts.md)
   for `mode = "custom"`.
 
 - pure:
@@ -62,12 +62,12 @@ uc_membership_check(
   If `TRUE`, use only the cuts themselves: Evans 4.2 (which is orbit 1)
   is still applied when allowed, but not `uc_k159_poly`, the cross-ratio
   law, or the Sihag–Patra–Pan witness
-  ([`uc_spp_witness_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_spp_witness_check.md)).
+  ([`uc_spp_witness_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_spp_witness_check.md)).
 
 - certify:
 
   If `TRUE`, run
-  [`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md)
+  [`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md)
   when the heuristic finds no witness; if `FALSE`, report `"unknown"`
   instead.
 
@@ -75,7 +75,7 @@ uc_membership_check(
 
   If `TRUE`, skip the floating-point closed-form certificates and verify
   every branch-and-bound pruning bound in
-  [`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md)
+  [`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md)
   in exact rational arithmetic (for boxes whose floating-point LP bound
   exceeds `tol_prune`), making refutation (`"non_member"` / `"fails"` /
   `"infeasible"`) a rigorous proof for the exact rational `p` (a
@@ -88,7 +88,7 @@ uc_membership_check(
 - max_nodes, time_limit:
 
   Budget for
-  [`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md).
+  [`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md).
 
 - tol_member:
 
@@ -98,7 +98,7 @@ uc_membership_check(
 - tol_prune:
 
   Pruning threshold of
-  [`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md)
+  [`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md)
   in floating-point mode.
 
 - escalate:
@@ -133,16 +133,16 @@ A list with
 - `alpha`, `beta`: the witness, if any;
 
 - `verification`:
-  [`uc_verify_witness()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_verify_witness.md)
+  [`uc_verify_witness()`](https://sachsmc.github.io/uc-dag/r/reference/uc_verify_witness.md)
   applied to the witness, if any;
 
 - `distance_lb`: lower bound on the residual for a branch-and-bound
   non-member (see
-  [`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md)),
+  [`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md)),
   otherwise `NA`;
 
 - `budget`: the budget record of
-  [`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md),
+  [`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md),
   or `NULL` if it was not run;
 
 - `mode`: the mode.
@@ -153,23 +153,23 @@ The check runs in three stages and stops at the first that settles the
 question:
 
 1.  **Closed-form certificates**
-    ([`uc_evans_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_bounds.md),
-    [`uc_k159_poly_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_k159_poly_check.md),
-    [`uc_antidiag_cross_ratio_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_antidiag_cross_ratio_check.md),
-    [`uc_spp_witness_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_spp_witness_check.md)),
+    ([`uc_evans_bounds()`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_bounds.md),
+    [`uc_k159_poly_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_k159_poly_check.md),
+    [`uc_antidiag_cross_ratio_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_antidiag_cross_ratio_check.md),
+    [`uc_spp_witness_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_spp_witness_check.md)),
     each used only when
-    [`uc_certificate_allowed()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certificate_allowed.md)
+    [`uc_certificate_allowed()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certificate_allowed.md)
     permits it for the mode. Skipped when `exact = TRUE`.
 
 2.  **Heuristic witness search**: Nelder-Mead over the interventional
     marginals in the Evans box, with \\((s, t)\\) eliminated by
-    [`uc_exact_st_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_exact_st_check.md),
+    [`uc_exact_st_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_exact_st_check.md),
     followed by alternating LPs. A candidate is accepted only if its
     residual, recomputed from an explicit transport plan (or from the
     cuts, for relaxations), is at most `tol_member`.
 
 3.  **Branch-and-bound** with
-    [`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md)
+    [`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md)
     (if `certify = TRUE`). If it ends with `"unknown"` and
     `escalate = TRUE`, it is run once more in exact arithmetic with
     `tol_prune = 1e-11` and budget `escalate_nodes`, `escalate_time`.
@@ -192,7 +192,7 @@ rounding error).
 
 **Relaxations.** The relaxation modes decide feasibility of a subset of
 the 204 cuts in
-[`uc_build_cuts()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_build_cuts.md)
+[`uc_build_cuts()`](https://sachsmc.github.io/uc-dag/r/reference/uc_build_cuts.md)
 instead of the full model, and report `"passes"` / `"fails"` rather than
 membership. Since the cut subset is implied by the model, `"fails"`
 implies non-membership, but `"passes"` does not imply membership.
@@ -214,11 +214,11 @@ classicality in minimal no-input causal network: A noise-robust witness.
 
 ## See also
 
-[`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md)
+[`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md)
 for the solver,
-[`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bounds.md)
+[`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bounds.md)
 for causal effects,
-[`vignette("getting-started", package = "ucbinary")`](https://sachsmc.github.io/uc-dag-hermes/articles/getting-started.md)
+[`vignette("getting-started", package = "ucbinary")`](https://sachsmc.github.io/uc-dag/r/articles/getting-started.md)
 
 ## Examples
 

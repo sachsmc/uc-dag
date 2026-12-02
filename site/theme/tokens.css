@@ -1,0 +1,264 @@
+/* Shared design tokens for the project website: the overview page, the pkgdown site of
+   the R package (r-pkg/) and the Lean book (lean/). This file is the single source of
+   truth for colours, fonts and sizes. It is copied into each site by
+   site/sync-theme.mjs (pkgdown) and lean/scripts/assemble-web.mjs (Lean book); edit it
+   here, never the copies.
+
+   The colour mode is chosen by an attribute on <html>: data-theme (Lean book, doc-gen4,
+   overview page) or data-bs-theme (pkgdown, Bootstrap 5.3). site/theme/theme.js sets
+   both to "light" or "dark"; the stored preference ("light", "dark" or "auto") lives in
+   localStorage under the key "theme", which pkgdown's own light switch also uses, so
+   one choice applies to all three sites. Without JavaScript the system setting wins. */
+
+:root,
+:root[data-theme="light"],
+:root[data-bs-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --uc-bg: #ffffff;
+  --uc-bg-subtle: #f6f7f8;   /* sidebars, code blocks */
+  --uc-bg-muted: #eceff1;    /* hover, inline code */
+  --uc-border: #dde2e6;
+  --uc-border-strong: #c3cad0;
+
+  /* Text */
+  --uc-fg: #1c2226;
+  --uc-fg-muted: #56616a;
+  --uc-fg-subtle: #7b868f;
+
+  /* The single accent: a deep blue-teal */
+  --uc-accent: #1e5d70;
+  --uc-accent-hover: #15485a;
+  --uc-accent-soft: #e2eef1;
+  --uc-accent-contrast: #ffffff;
+  --uc-link: #1d6176;
+  --uc-focus: #2b7d93;
+
+  /* Code */
+  --uc-code-bg: #f6f7f8;
+  --uc-code-inline-bg: #eef1f3;
+  --uc-code-fg: #1f272c;
+  --uc-code-keyword: #1e5d70;
+  --uc-code-const: #7a4a12;
+  --uc-code-var: #3f4b55;
+  --uc-code-string: #2d6a3e;
+  --uc-code-comment: #6c7780;
+
+  /* Status */
+  --uc-ok: #2d6a3e;
+  --uc-warn: #8a6100;
+  --uc-warn-bg: #fbf3df;
+  --uc-error: #a3302b;
+
+  --uc-shadow: 0 1px 2px rgb(16 24 32 / 6%), 0 4px 12px rgb(16 24 32 / 6%);
+}
+
+/* Dark values. They appear twice: once for the explicit choice, and once for readers
+   without JavaScript whose system prefers dark. Keep the two blocks identical. */
+:root[data-theme="dark"],
+:root[data-bs-theme="dark"] {
+  color-scheme: dark;
+
+  --uc-bg: #13171a;
+  --uc-bg-subtle: #191e22;
+  --uc-bg-muted: #222a2f;
+  --uc-border: #2c353b;
+  --uc-border-strong: #3c464d;
+
+  --uc-fg: #e3e8eb;
+  --uc-fg-muted: #a2acb4;
+  --uc-fg-subtle: #7d8891;
+
+  --uc-accent: #6db7ca;
+  --uc-accent-hover: #91cbda;
+  --uc-accent-soft: #1b2f36;
+  --uc-accent-contrast: #0d1416;
+  --uc-link: #7ac2d4;
+  --uc-focus: #7ac2d4;
+
+  --uc-code-bg: #191e22;
+  --uc-code-inline-bg: #232b30;
+  --uc-code-fg: #dfe5e9;
+  --uc-code-keyword: #7cc4d6;
+  --uc-code-const: #e2ae74;
+  --uc-code-var: #b9c4cc;
+  --uc-code-string: #92c99e;
+  --uc-code-comment: #8b969e;
+
+  --uc-ok: #92c99e;
+  --uc-warn: #e2bd5c;
+  --uc-warn-bg: #2f2814;
+  --uc-error: #ef8b84;
+
+  --uc-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 4px 12px rgb(0 0 0 / 25%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]):not([data-bs-theme]) {
+    color-scheme: dark;
+
+    --uc-bg: #13171a;
+    --uc-bg-subtle: #191e22;
+    --uc-bg-muted: #222a2f;
+    --uc-border: #2c353b;
+    --uc-border-strong: #3c464d;
+
+    --uc-fg: #e3e8eb;
+    --uc-fg-muted: #a2acb4;
+    --uc-fg-subtle: #7d8891;
+
+    --uc-accent: #6db7ca;
+    --uc-accent-hover: #91cbda;
+    --uc-accent-soft: #1b2f36;
+    --uc-accent-contrast: #0d1416;
+    --uc-link: #7ac2d4;
+    --uc-focus: #7ac2d4;
+
+    --uc-code-bg: #191e22;
+    --uc-code-inline-bg: #232b30;
+    --uc-code-fg: #dfe5e9;
+    --uc-code-keyword: #7cc4d6;
+    --uc-code-const: #e2ae74;
+    --uc-code-var: #b9c4cc;
+    --uc-code-string: #92c99e;
+    --uc-code-comment: #8b969e;
+
+    --uc-ok: #92c99e;
+    --uc-warn: #e2bd5c;
+    --uc-warn-bg: #2f2814;
+    --uc-error: #ef8b84;
+
+    --uc-shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 4px 12px rgb(0 0 0 / 25%);
+  }
+}
+
+/* Mode-independent tokens */
+:root {
+  --uc-font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans",
+    "Liberation Sans", Arial, sans-serif;
+  --uc-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono",
+    "Liberation Mono", monospace;
+  --uc-font-size: 1rem;
+  --uc-line-height: 1.6;
+  --uc-heading-weight: 620;
+  --uc-nav-height: 3.5rem;
+  --uc-radius: 6px;
+  --uc-radius-lg: 10px;
+  --uc-measure: 46rem;
+}
+
+/* The shared top bar: overview page and Lean book (the pkgdown navbar is restyled to match
+   in site/theme/pkgdown.css). */
+.uc-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .4rem 1rem;
+  min-height: var(--uc-nav-height);
+  padding: .35rem 1.25rem;
+  background: var(--uc-bg);
+  color: var(--uc-fg);
+  border-bottom: 1px solid var(--uc-border);
+  font: 500 .92rem/1.4 var(--uc-font-sans);
+}
+.uc-topbar .uc-brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .45rem;
+  margin-right: .6rem;
+  color: var(--uc-fg);
+  font-weight: 680;
+  font-size: 1.02rem;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+.uc-topbar .uc-brand small { color: var(--uc-fg-subtle); font-size: .8rem; font-weight: 500; }
+.uc-topbar .uc-local { display: flex; flex-wrap: wrap; gap: .1rem; margin-right: auto; }
+.uc-topbar .uc-local a {
+  padding: .38rem .7rem;
+  border-radius: 999px;
+  color: var(--uc-fg-muted);
+  text-decoration: none;
+}
+.uc-topbar .uc-local a:hover { color: var(--uc-fg); background: var(--uc-bg-muted); }
+.uc-topbar .uc-local a[aria-current="page"] { color: var(--uc-accent); background: var(--uc-accent-soft); }
+.uc-topbar .uc-tools { display: flex; align-items: center; gap: .6rem; margin-left: auto; }
+.uc-topbar a:focus-visible { outline: 2px solid var(--uc-focus); outline-offset: 1px; border-radius: 4px; }
+@media (max-width: 768px) {
+  .uc-topbar .uc-local { margin-right: 0; }
+  .uc-topbar .uc-tools { margin-left: 0; flex-wrap: wrap; }
+}
+@media print { .uc-topbar { display: none; } }
+
+.uc-switcher {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--uc-border);
+  border-radius: 999px;
+  background: var(--uc-bg-subtle);
+  font: 500 .85rem/1 var(--uc-font-sans);
+}
+.uc-switcher a {
+  display: inline-flex;
+  align-items: center;
+  padding: .38rem .8rem;
+  border-radius: 999px;
+  color: var(--uc-fg-muted) !important;
+  text-decoration: none !important;
+  white-space: nowrap;
+}
+.uc-switcher a:hover { color: var(--uc-fg) !important; background: var(--uc-bg-muted); }
+.uc-switcher a[aria-current="page"] {
+  color: var(--uc-accent) !important;
+  background: var(--uc-bg);
+  box-shadow: 0 0 0 1px var(--uc-border);
+}
+
+.uc-theme-toggle {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--uc-border);
+  border-radius: 999px;
+  background: var(--uc-bg-subtle);
+}
+.uc-theme-toggle button {
+  display: inline-grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--uc-fg-subtle);
+  cursor: pointer;
+}
+.uc-theme-toggle button:hover { color: var(--uc-fg); background: var(--uc-bg-muted); }
+.uc-theme-toggle button[aria-checked="true"] {
+  color: var(--uc-accent);
+  background: var(--uc-bg);
+  box-shadow: 0 0 0 1px var(--uc-border);
+}
+.uc-theme-toggle svg, .uc-icon-link svg { width: 1rem; height: 1rem; display: block; }
+.uc-switcher a:focus-visible, .uc-theme-toggle button:focus-visible, .uc-icon-link:focus-visible {
+  outline: 2px solid var(--uc-focus);
+  outline-offset: 1px;
+}
+.uc-icon-link {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  color: var(--uc-fg-muted) !important;
+}
+.uc-icon-link:hover { color: var(--uc-fg) !important; background: var(--uc-bg-muted); }
+.uc-visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}

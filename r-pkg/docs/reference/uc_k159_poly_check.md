@@ -16,7 +16,7 @@ uc_k159_poly_check(p, tol = 1e-12)
 - p:
 
   Length-8 distribution in canonical order (see
-  [`uc_dist()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)).
+  [`uc_dist()`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)).
 
 - tol:
 
@@ -26,7 +26,7 @@ uc_k159_poly_check(p, tol = 1e-12)
 
 A list with `ok` (`FALSE` if some symmetric image violates the
 inequality) and `symmetry` (the label of the first violating image in
-[`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_symmetries_full.md),
+[`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries_full.md),
 or `NULL`).
 
 ## Details
@@ -37,16 +37,16 @@ regime \\(p\_{101} \> 1/2\\), \\(p\_{110} \> 0\\), \\(U\_{141}(1 -
 p\_{101}) \< p\_{101} p\_{110}\\) and \\(U\_{143}(1 - p\_{101}) \<
 p\_{101} p\_{110}\\), membership requires \\(p\_{000} p\_{110} \le
 U\_{141} U\_{143}\\). The check is applied to all 64 images of `p` under
-[`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_symmetries_full.md).
+[`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries_full.md).
 The comparisons use `tol`, so a failure is a floating-point (not exact)
 certificate.
 
 ## See also
 
-[`uc_antidiag_cross_ratio_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_antidiag_cross_ratio_check.md),
-[`uc_spp_witness_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_spp_witness_check.md),
-[`uc_certificate_allowed()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certificate_allowed.md),
-[`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_symmetries_full.md)
+[`uc_antidiag_cross_ratio_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_antidiag_cross_ratio_check.md),
+[`uc_spp_witness_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_spp_witness_check.md),
+[`uc_certificate_allowed()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certificate_allowed.md),
+[`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries_full.md)
 
 ## Examples
 
