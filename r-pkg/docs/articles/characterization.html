@@ -42,6 +42,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/sachsmc/uc-dag-hermes/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
 
@@ -59,9 +60,9 @@
                         <h4 data-toc-skip class="author">Michael C.
 Sachs</h4>
             
-            <h4 data-toc-skip class="date">2026-11-30</h4>
+            <h4 data-toc-skip class="date">2026-12-02</h4>
       
-
+      <small class="dont-index">Source: <a href="https://github.com/sachsmc/uc-dag-hermes/blob/HEAD/vignettes/characterization.Rmd" class="external-link"><code>vignettes/characterization.Rmd</code></a></small>
       <div class="d-none name"><code>characterization.Rmd</code></div>
     </div>
 
@@ -155,7 +156,7 @@ inequalities reduce to
 facets</strong> in
 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>24</mn><annotation encoding="application/x-tex">24</annotation></semantics></math>
 symmetry orbits</strong> under
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="double-struck">ℤ</mi><mn>2</mn><mn>3</mn></msubsup><mo>⋊</mo><msub><mi mathvariant="double-struck">ℤ</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\mathbb{Z}_2^3 \rtimes \mathbb{Z}_2</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>ℤ</mi><mn>2</mn><mn>3</mn></msubsup><mo>⋊</mo><msub><mi>ℤ</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\mathbb{Z}_2^3 \rtimes \mathbb{Z}_2</annotation></semantics></math>
 (bit-flips of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>,</mo><mi>Y</mi><mo>,</mo><mi>Z</mi></mrow><annotation encoding="application/x-tex">X, Y, Z</annotation></semantics></math>
 and the swap
@@ -323,21 +324,28 @@ non-membership.</p>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ξ</mi><annotation encoding="application/x-tex">\xi</annotation></semantics></math>).</td>
 </tr>
 <tr class="even">
-<td><strong>Orbit 24 Bound &amp; Cross-Ratio Law</strong></td>
-<td>Orbits <code>{1, 24}</code>
+<td><strong>Orbit 24 Diagonal Bound</strong></td>
+<td>Orbit <code>24</code>
 </td>
-<td>
-<code>uc_orbit24_diag_le</code>,
-<code>antidiag_face_cross_ratio</code>
-</td>
+<td><code>uc_orbit24_diag_le</code></td>
+<td>Bounds the matching-response mass across both arms:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>r</mi></msub><mi>α</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mi>β</mi><mo stretchy="false" form="prefix">(</mo><mi>r</mi><mo stretchy="false" form="postfix">)</mo><mo>≤</mo><msub><mi>p</mi><mn>000</mn></msub><mo>+</mo><msub><mi>p</mi><mn>011</mn></msub><mo>+</mo><msub><mi>p</mi><mn>100</mn></msub><mo>+</mo><msub><mi>p</mi><mn>111</mn></msub></mrow><annotation encoding="application/x-tex">\sum_r \alpha(r)\beta(r) \le p_{000} + p_{011} + p_{100} + p_{111}</annotation></semantics></math>.</td>
+</tr>
+<tr class="odd">
+<td><strong>Anti-Diagonal Cross-Ratio Law</strong></td>
+<td>Full UC model (bilinear)</td>
+<td><code>antidiag_face_cross_ratio</code></td>
 <td>On the anti-diagonal face
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>010</mn><mo>,</mo><mn>001</mn><mo>,</mo><mn>110</mn><mo>,</mo><mn>101</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{010, 001, 110, 101\}</annotation></semantics></math>
 with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi><mo>,</mo><mi>d</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a,b,c,d &gt; 0</annotation></semantics></math>,
 UC forces
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>b</mi><mo>=</mo><mi>c</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">a b = c d</annotation></semantics></math>.</td>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>b</mi><mo>=</mo><mi>c</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">a b = c d</annotation></semantics></math>
+(proved from the full bilinear model, not an orbit subset; permitted
+only in <code>full</code> mode by
+<code><a href="../reference/uc_certificate_allowed.html">uc_certificate_allowed()</a></code>).</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>Incompleteness of Evans 4.2</strong></td>
 <td>Witness <code>p4050</code>
 </td>
@@ -347,7 +355,7 @@ UC forces
 passes Evans 4.2 yet violates
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>b</mi><mo>=</mo><mi>c</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">a b = c d</annotation></semantics></math>.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>Non-Convexity of UC Model</strong></td>
 <td>Midpoint on face</td>
 <td><code>ucModel_not_convex</code></td>
@@ -355,18 +363,19 @@ passes Evans 4.2 yet violates
 violates
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>b</mi><mo>=</mo><mi>c</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">a b = c d</annotation></semantics></math>.</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>Explicit <code>{Orbit 1, Orbit 7}</code>
 Polynomial</strong></td>
-<td>Orbits <code>{1, 7}</code> (<code>5</code>-cut IIS)</td>
+<td>Orbits <code>{1, 7}</code> (<code>5</code> cuts; exploratory
+IIS)</td>
 <td><code>uc_k159_poly</code></td>
 <td>Eliminates all
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>6</mn><annotation encoding="application/x-tex">6</annotation></semantics></math>
-latent variables without square roots:
+latent variables from five cuts without square roots:
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>000</mn></msub><msub><mi>p</mi><mn>110</mn></msub><mo>≤</mo><msub><mi>U</mi><mn>141</mn></msub><msub><mi>U</mi><mn>143</mn></msub></mrow><annotation encoding="application/x-tex">p_{000} p_{110} \le U_{141} U_{143}</annotation></semantics></math>
 in an explicit polynomial regime.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>Incompleteness of
 <code>{Orbit 1, Orbit 24}</code></strong></td>
 <td>Witness <code>pK159</code>
@@ -380,7 +389,7 @@ yet
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi>K</mi><mn>159</mn></mrow></msub><annotation encoding="application/x-tex">p_{K159}</annotation></semantics></math>
 is not UC (refuted by <code>uc_k159_poly</code>).</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><strong>Singleton &amp; <code>d175</code> <code>{1, 15, 17}</code>
 Cuts</strong></td>
 <td>Orbits <code>14</code>, <code>{1, 15, 17}</code>
@@ -392,9 +401,10 @@ Cuts</strong></td>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>16</mn><annotation encoding="application/x-tex">16</annotation></semantics></math>
 singleton
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>×</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1\times 1</annotation></semantics></math>
-bilinear cuts, and the
+bilinear cuts, and a
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>6</mn><annotation encoding="application/x-tex">6</annotation></semantics></math>-cut
-<code>{1, 15, 17}</code> IIS system, as necessary conditions.</td>
+<code>{1, 15, 17}</code> system (exploratory IIS candidate for
+<code>d175</code>), as necessary conditions.</td>
 </tr>
 </tbody>
 </table>

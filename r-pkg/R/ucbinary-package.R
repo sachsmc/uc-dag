@@ -70,7 +70,7 @@
 #' mixed-integer linear programming. *Mathematical Programming*, 99, 283--296.
 #'
 #' @keywords internal
-#' @importFrom stats na.omit optim rgamma runif
+#' @importFrom stats na.omit optim rexp rgamma rnorm runif
 "_PACKAGE"
 
 # Package-level cache for the symmetry group and the cut table (filled on first use).

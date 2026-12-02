@@ -22,11 +22,11 @@ uc_dist_from_array(arr, tol = 1e-10)
 ## Value
 
 Numeric vector of length 8 in canonical order, as from
-[`uc_dist()`](https://sachsmc.github.io/ucdag/reference/uc_dist.md).
+[`uc_dist()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md).
 
 ## See also
 
-[`uc_dist()`](https://sachsmc.github.io/ucdag/reference/uc_dist.md)
+[`uc_dist()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)
 
 ## Examples
 

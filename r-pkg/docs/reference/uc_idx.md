@@ -26,7 +26,7 @@ The canonical order is `p000, p100, p010, p110, p001, p101, p011, p111`
 
 ## See also
 
-[`uc_dist()`](https://sachsmc.github.io/ucdag/reference/uc_dist.md)
+[`uc_dist()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)
 
 ## Examples
 

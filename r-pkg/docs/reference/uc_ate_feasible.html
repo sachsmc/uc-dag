@@ -25,6 +25,7 @@ exactly delta."></head><body>
   </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/sachsmc/uc-dag-hermes/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul></div>
 
 
@@ -34,7 +35,7 @@ exactly delta."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Is a given ATE value compatible with the model?</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/sachsmc/uc-dag-hermes/blob/HEAD/R/ate.R" class="external-link"><code>R/ate.R</code></a></small>
       <div class="d-none name"><code>uc_ate_feasible.Rd</code></div>
     </div>
 
@@ -110,8 +111,15 @@ witness; if <code>FALSE</code>, report <code>"unknown"</code> instead.</p></dd>
 
 <dt id="arg-exact">exact<a class="anchor" aria-label="anchor" href="#arg-exact"></a></dt>
 <dd><p>If <code>TRUE</code>, skip the floating-point closed-form certificates and
-run <code><a href="uc_certify.html">uc_certify()</a></code> in exact rational arithmetic. A gmp::bigq <code>p</code> is
-certified as given.</p></dd>
+verify every branch-and-bound pruning bound in <code><a href="uc_certify.html">uc_certify()</a></code> in exact
+rational arithmetic (for boxes whose floating-point LP bound exceeds
+<code>tol_prune</code>), making refutation (<code>"non_member"</code> / <code>"fails"</code> /
+<code>"infeasible"</code>) a rigorous proof for the exact rational <code>p</code> (a
+gmp::bigq <code>p</code> is used as given). Positive verdicts (<code>"member"</code> /
+<code>"passes"</code> / <code>"feasible"</code>) are still witnessed in floating point to within
+L1 tolerance <code>tol_member</code> (default <code>1e-10</code>), so a non-UC distribution
+within <code>tol_member</code> of the model can still return a positive verdict under
+<code>exact = TRUE</code>.</p></dd>
 
 
 <dt id="arg-max-nodes-time-limit">max_nodes, time_limit<a class="anchor" aria-label="anchor" href="#arg-max-nodes-time-limit"></a></dt>

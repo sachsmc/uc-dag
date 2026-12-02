@@ -27,6 +27,7 @@ and certifies gaps: intervals of ATE values that no realization attains."></head
   </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/sachsmc/uc-dag-hermes/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul></div>
 
 
@@ -36,7 +37,7 @@ and certifies gaps: intervals of ATE values that no realization attains."></head
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Certified bounds on the ATE, with certified gaps</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/sachsmc/uc-dag-hermes/blob/HEAD/R/ate.R" class="external-link"><code>R/ate.R</code></a></small>
       <div class="d-none name"><code>uc_ate_bounds.Rd</code></div>
     </div>
 
@@ -104,10 +105,15 @@ search.</p></dd>
 <code>status</code> is <code>"member"</code>;</p></li>
 <li><p><code>evans_bounds</code>: the Evans 4.2 ATE interval;</p></li>
 <li><p><code>inner</code>: the smallest and largest ATE attained by verified
-realizations;</p></li>
+realizations (<code>NA_real_</code> for a side if no witness was found);</p></li>
 <li><p><code>outer</code>: bounds that no realization exceeds (up to LP tolerance);</p></li>
 <li><p><code>outer_exact</code>: with <code>exact = TRUE</code>, the outer bounds proved in exact
 arithmetic, otherwise <code>NA</code>;</p></li>
+<li><p><code>complete</code>: <code>TRUE</code> if both lower and upper <code><a href="uc_ate_bracket.html">uc_ate_bracket()</a></code> runs
+converged within <code>gap_tol</code>, <code>FALSE</code> if either hit its budget (in which
+case a warning is also emitted), or <code>NA</code> when <code>status</code> is not <code>"member"</code>;</p></li>
+<li><p><code>bracket_complete</code>: named logical vector <code>c(lower = , upper = )</code> giving
+the <code>complete</code> flag of each bracket;</p></li>
 <li><p><code>uc_bounds</code>: equal to <code>inner</code>;</p></li>
 <li><p><code>certified_gaps</code>: a list of intervals <code>c(lo, hi)</code> containing no
 attainable ATE;</p></li>
@@ -133,6 +139,10 @@ convex): for <code>anti_45_45</code> it is {-0.8, 0}, with a certified gap in
 between. Gaps are found only between grid points, so the absence of a
 certified gap does not show that the identified set is connected; this is
 recorded as <code>connectedness = "not_certified"</code>.</p>
+<p>If either <code><a href="uc_ate_bracket.html">uc_ate_bracket()</a></code> call exhausts <code>max_nodes</code> before closing the
+<code>inner</code>–<code>outer</code> gap to <code>gap_tol</code>, <code>complete</code> is <code>FALSE</code> (with per-side
+status in <code>bracket_complete</code>) and a warning is emitted; in that case <code>outer</code>
+remains valid while <code>inner</code> may not be sharp.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

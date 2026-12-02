@@ -40,13 +40,13 @@ the Hall (max-flow/min-cut) conditions for transporting \\\alpha
 \beta^\top\\ onto \\p\\: of the 256 conditions, one per pair of subsets
 \\(U_0, U_1)\\ of \\\\0,1\\^2\\, 204 are facets. They fall into 24
 orbits under
-[`uc_symmetries()`](https://sachsmc.github.io/ucdag/reference/uc_symmetries.md).
+[`uc_symmetries()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_symmetries.md).
 
 Orbit 1 (8 cuts) is exactly Evans's Theorem 4.2
-([`uc_evans_bounds()`](https://sachsmc.github.io/ucdag/reference/uc_evans_bounds.md)).
+([`uc_evans_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_bounds.md)).
 The 104 cuts of the nine "decoupled" orbits {1, 5, 7, 9, 10, 11, 15, 16,
 23} have no \\s t\\ term in the parameterization of
-[`uc_exact_st_check()`](https://sachsmc.github.io/ucdag/reference/uc_exact_st_check.md).
+[`uc_exact_st_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_exact_st_check.md).
 The 126-cut relaxation adds orbits {24, 17, 14, 21}.
 
 The facet enumeration uses
@@ -62,10 +62,10 @@ Signal Processing*.
 
 ## See also
 
-[`uc_membership_check()`](https://sachsmc.github.io/ucdag/reference/uc_membership_check.md)
+[`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
 (relaxation modes),
-[`uc_verify_witness()`](https://sachsmc.github.io/ucdag/reference/uc_verify_witness.md),
-[`uc_symmetries()`](https://sachsmc.github.io/ucdag/reference/uc_symmetries.md)
+[`uc_verify_witness()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_verify_witness.md),
+[`uc_symmetries()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_symmetries.md)
 
 ## Examples
 

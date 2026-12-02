@@ -2,7 +2,7 @@
 
 Certifies that no UC realization of `p` has its ATE in \\\[lo, hi\]\\,
 by running
-[`uc_certify()`](https://sachsmc.github.io/ucdag/reference/uc_certify.md)
+[`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md)
 in full mode with `ate_range = c(lo, hi)` and no closed-form
 certificates.
 
@@ -26,7 +26,7 @@ uc_ate_gap_certify(
 
   Length-8 distribution in canonical order: a numeric vector (for
   example from
-  [`uc_dist()`](https://sachsmc.github.io/ucdag/reference/uc_dist.md)),
+  [`uc_dist()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)),
   or a gmp::bigq vector for an exact rational distribution.
 
 - lo, hi:
@@ -64,12 +64,12 @@ A list with
 - `interval`: `c(lo, hi)`;
 
 - `certify`: the full
-  [`uc_certify()`](https://sachsmc.github.io/ucdag/reference/uc_certify.md)
+  [`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md)
   result.
 
 ## See also
 
-[`uc_ate_bounds()`](https://sachsmc.github.io/ucdag/reference/uc_ate_bounds.md),
+[`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bounds.md),
 which searches for gaps automatically
 
 ## Examples

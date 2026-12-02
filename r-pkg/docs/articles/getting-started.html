@@ -42,6 +42,7 @@
 <li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/sachsmc/uc-dag-hermes/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
 
@@ -59,16 +60,16 @@
                         <h4 data-toc-skip class="author">Michael C.
 Sachs</h4>
             
-            <h4 data-toc-skip class="date">2026-11-30</h4>
+            <h4 data-toc-skip class="date">2026-12-02</h4>
       
-
+      <small class="dont-index">Source: <a href="https://github.com/sachsmc/uc-dag-hermes/blob/HEAD/vignettes/getting-started.Rmd" class="external-link"><code>vignettes/getting-started.Rmd</code></a></small>
       <div class="d-none name"><code>getting-started.Rmd</code></div>
     </div>
 
     
     
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">ucbinary</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://sachsmc.github.io/uc-dag-hermes/">ucbinary</a></span><span class="op">)</span></span></code></pre></div>
 <p>This vignette explains what the package computes and how to read its
 output. The mathematical background, the formal (Lean 4) proofs, and the
 certified benchmark results are in
@@ -285,14 +286,15 @@ must fit in them:
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mrow><mrow><mtext mathvariant="normal">piles </mtext><mspace width="0.333em"></mspace></mrow><mo stretchy="false" form="prefix">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false" form="postfix">)</mo><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> with both destinations in </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>U</mi><mn>0</mn></msub><mo>∪</mo><msub><mi>U</mi><mn>1</mn></msub></mrow></munder><msub><mi>α</mi><mi>i</mi></msub><msub><mi>β</mi><mi>j</mi></msub><mspace width="0.278em"></mspace><mo>≤</mo><mspace width="0.278em"></mspace><munder><mo>∑</mo><mrow><mrow><mtext mathvariant="normal">bins in </mtext><mspace width="0.333em"></mspace></mrow><msub><mi>U</mi><mn>0</mn></msub><mo>∪</mo><msub><mi>U</mi><mn>1</mn></msub></mrow></munder><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\sum_{\text{piles } (i,j) \text{ with both destinations in } U_0 \cup U_1} \alpha_i \beta_j \;\le\; \sum_{\text{bins in } U_0 \cup U_1} p(x, y, z).</annotation></semantics></math>
 There are
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>4</mn></msup><mo>×</mo><msup><mn>2</mn><mn>4</mn></msup><mo>=</mo><mn>256</mn></mrow><annotation encoding="application/x-tex">2^4 \times 2^4 = 256</annotation></semantics></math>
-such conditions, and 204 of them are facets (Lean:
+such conditions (equivalence with all 256 cuts is proved in Lean:
 <code>binary_UC_iff_cuts</code>). They are bilinear in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>α</mi><mo>,</mo><mi>β</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\alpha, \beta)</annotation></semantics></math>
 and linear in
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>.
-<code><a href="../reference/uc_build_cuts.html">uc_build_cuts()</a></code> enumerates them in exact arithmetic and
-groups them into 24 orbits under the symmetries of the model (flipping
-the labels of
+<code><a href="../reference/uc_build_cuts.html">uc_build_cuts()</a></code> computes the minimal facet reduction in R
+using exact rational arithmetic (<code>rcdd</code>), yielding 204 facets
+grouped into 24 orbits under the symmetries of the model (flipping the
+labels of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
 or
@@ -459,7 +461,7 @@ benchmark of the characterization vignette:</p>
 <span><span class="co">#&gt; [1] 245</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $seconds</span></span>
-<span><span class="co">#&gt; [1] 0.249</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.328</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="how-the-check-works">How the check works<a class="anchor" aria-label="anchor" href="#how-the-check-works"></a>
 </h3>
@@ -567,8 +569,8 @@ whose distribution is within L1 distance <code>tol_member</code>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>10</mn></mrow></msup></mrow><annotation encoding="application/x-tex">= 10^{-10}</annotation></semantics></math>
 of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>,
-checked in floating point. It is a numerical witness, not an exact
-one.</li>
+checked in floating point (even when <code>exact = TRUE</code>). It is a
+numerical witness, not an exact one.</li>
 <li>
 <strong><code>"non_member"</code> with
 <code>certificate = "bnb"</code></strong> means every box was discarded
@@ -581,11 +583,13 @@ boxes: no UC distribution lies closer to
 in L1 distance.</li>
 <li>
 <strong><code>exact = TRUE</code></strong> re-derives every
-discarding bound in rational arithmetic (a Lagrangian bound from the LP
-duals, with an exact rational LP solve as fallback), so
-<code>certificate = "bnb_exact"</code> is a proof. Pass the distribution
-as a <code><a href="https://rdrr.io/pkg/gmp/man/bigrational.html" class="external-link">gmp::bigq</a></code> vector to certify exactly that rational
-distribution; a double-precision
+discarding bound (above <code>tol_prune</code>) in exact rational
+arithmetic (a Lagrangian bound from the LP duals, with an exact rational
+LP solve as fallback), so <code>certificate = "bnb_exact"</code> is a
+rigorous proof of non-membership (while <code>"member"</code> remains a
+floating-point witness within <code>tol_member</code>). Pass the
+distribution as a <code><a href="https://rdrr.io/pkg/gmp/man/bigrational.html" class="external-link">gmp::bigq</a></code> vector to certify
+non-membership for that exact rational distribution; a double-precision
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
 is converted to the rational number it represents.</li>
 </ul>
@@ -779,61 +783,90 @@ tested.) Single values can be checked directly:</p>
 <div class="section level2">
 <h2 id="runtime-expectations">8. Runtime expectations<a class="anchor" aria-label="anchor" href="#runtime-expectations"></a>
 </h2>
-<p>Typical times on a laptop (they vary with the distribution):</p>
+<p>Run times on a laptop depend strongly on the distribution.
+Distributions well inside the model, or clearly outside it, are settled
+in seconds. Distributions on or near the boundary of the model (or of
+the ATE range) can take far longer, because the branch-and-bound must
+close a very small gap:</p>
 <table class="table">
 <colgroup>
-<col width="50%">
-<col width="50%">
+<col width="33%">
+<col width="33%">
+<col width="33%">
 </colgroup>
 <thead><tr class="header">
 <th>task</th>
-<th>typical time</th>
+<th>typical (interior) distribution</th>
+<th>hard (boundary / near-boundary) distribution</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td>first call of any solver (<code><a href="../reference/uc_build_cuts.html">uc_build_cuts()</a></code>, cached
 afterwards)</td>
 <td>&lt; 1 s</td>
+<td>&lt; 1 s</td>
 </tr>
 <tr class="even">
 <td>refutation by a closed-form certificate</td>
+<td>milliseconds</td>
 <td>milliseconds</td>
 </tr>
 <tr class="odd">
 <td>member, found by the heuristic search</td>
 <td>0.1 to 1 s</td>
+<td>longer if the heuristic misses and branch-and-bound must find the
+witness</td>
 </tr>
 <tr class="even">
 <td>non-member by floating-point branch-and-bound</td>
 <td>1 to 10 s</td>
+<td>tens of seconds to several minutes, or <code>max_nodes</code> /
+<code>time_limit</code> reached</td>
 </tr>
 <tr class="odd">
 <td>
 <code>exact = TRUE</code> membership</td>
 <td>1 to 30 s</td>
+<td>several minutes, or <code>max_nodes</code> / <code>time_limit</code>
+reached</td>
 </tr>
 <tr class="even">
 <td>near-boundary case settled by escalation (<code>g74</code>)</td>
+<td>(not applicable)</td>
 <td>about 10 s</td>
 </tr>
 <tr class="odd">
 <td>
 <code><a href="../reference/uc_ate_bracket.html">uc_ate_bracket()</a></code>, one side</td>
 <td>0.2 to 5 s (exact: up to a few times longer)</td>
+<td>tens of seconds to several minutes (one random draw took about 276
+s), or <code>max_nodes</code> / <code>time_limit</code> reached</td>
 </tr>
 <tr class="even">
 <td><code><a href="../reference/uc_ate_bounds.html">uc_ate_bounds()</a></code></td>
 <td>5 to 20 s, mostly the grid scan</td>
+<td>several minutes (the same draw took about 279 s), dominated by the
+brackets, or <code>max_nodes</code> reached</td>
 </tr>
 </tbody>
 </table>
-<p>When the budget (<code>max_nodes</code>, <code>time_limit</code>)
-runs out, the answer is <code>"unknown"</code> rather than a guess;
-<code>budget$open_nodes</code> and <code>budget$min_open_bound</code>
-show how far the search got. The certified classification of all 1000
-benchmark draws, two slices of the simplex and five specificity sets,
-recomputed by <code>inst/scripts/certify_benchmarks.R</code>, takes
-about an hour.</p>
+<p>The hard column is not hypothetical: the ninth draw of
+<code>uc_sample_true(12, 0.35, seed = 8)</code> needed about 4.5 minutes
+(276 s) for a single <code><a href="../reference/uc_ate_bracket.html">uc_ate_bracket()</a></code> side and about the
+same (279 s) for the whole <code><a href="../reference/uc_ate_bounds.html">uc_ate_bounds()</a></code> call. To cap the
+cost, lower <code>max_nodes</code>, or set <code>time_limit</code> in
+seconds (<code><a href="../reference/uc_certify.html">uc_certify()</a></code>, <code><a href="../reference/uc_membership_check.html">uc_membership_check()</a></code>,
+<code><a href="../reference/uc_ate_feasible.html">uc_ate_feasible()</a></code>, <code><a href="../reference/uc_ate_bracket.html">uc_ate_bracket()</a></code>,
+<code><a href="../reference/uc_ate_gap_certify.html">uc_ate_gap_certify()</a></code>; the default is <code>Inf</code>;
+<code><a href="../reference/uc_ate_bounds.html">uc_ate_bounds()</a></code> takes only <code>max_nodes</code>). When
+the budget (<code>max_nodes</code>, <code>time_limit</code>) runs out,
+the answer is <code>"unknown"</code> (or, for a bracket,
+<code>complete = FALSE</code> with a valid but wider outer bound) rather
+than a guess; <code>budget$open_nodes</code> and
+<code>budget$min_open_bound</code> show how far the search got. The
+certified classification of all 1000 benchmark draws, two slices of the
+simplex and five specificity sets, recomputed by
+<code>inst/scripts/certify_benchmarks.R</code>, takes about an hour.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

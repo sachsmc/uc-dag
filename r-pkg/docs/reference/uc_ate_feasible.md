@@ -32,7 +32,7 @@ uc_ate_feasible(
 
   Length-8 distribution in canonical order: a numeric vector (for
   example from
-  [`uc_dist()`](https://sachsmc.github.io/ucdag/reference/uc_dist.md)),
+  [`uc_dist()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)),
   or a gmp::bigq vector for an exact rational distribution.
 
 - delta:
@@ -42,7 +42,7 @@ uc_ate_feasible(
 - mode:
 
   `"full"`, `"relaxation_126"`, `"decoupled_104"` or `"custom"`, as in
-  [`uc_membership_check()`](https://sachsmc.github.io/ucdag/reference/uc_membership_check.md).
+  [`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md).
 
 - n_restarts:
 
@@ -55,7 +55,7 @@ uc_ate_feasible(
 - cut_rows:
 
   Rows of
-  [`uc_build_cuts()`](https://sachsmc.github.io/ucdag/reference/uc_build_cuts.md)
+  [`uc_build_cuts()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_build_cuts.md)
   for `mode = "custom"`.
 
 - pure:
@@ -67,20 +67,28 @@ uc_ate_feasible(
 - certify:
 
   If `TRUE`, run
-  [`uc_certify()`](https://sachsmc.github.io/ucdag/reference/uc_certify.md)
+  [`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md)
   when the heuristic finds no witness; if `FALSE`, report `"unknown"`
   instead.
 
 - exact:
 
-  If `TRUE`, skip the floating-point closed-form certificates and run
-  [`uc_certify()`](https://sachsmc.github.io/ucdag/reference/uc_certify.md)
-  in exact rational arithmetic. A gmp::bigq `p` is certified as given.
+  If `TRUE`, skip the floating-point closed-form certificates and verify
+  every branch-and-bound pruning bound in
+  [`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md)
+  in exact rational arithmetic (for boxes whose floating-point LP bound
+  exceeds `tol_prune`), making refutation (`"non_member"` / `"fails"` /
+  `"infeasible"`) a rigorous proof for the exact rational `p` (a
+  gmp::bigq `p` is used as given). Positive verdicts (`"member"` /
+  `"passes"` / `"feasible"`) are still witnessed in floating point to
+  within L1 tolerance `tol_member` (default `1e-10`), so a non-UC
+  distribution within `tol_member` of the model can still return a
+  positive verdict under `exact = TRUE`.
 
 - max_nodes, time_limit:
 
   Budget for
-  [`uc_certify()`](https://sachsmc.github.io/ucdag/reference/uc_certify.md).
+  [`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md).
 
 - tol_member:
 
@@ -90,7 +98,7 @@ uc_ate_feasible(
 - tol_prune:
 
   Pruning threshold of
-  [`uc_certify()`](https://sachsmc.github.io/ucdag/reference/uc_certify.md)
+  [`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md)
   in floating-point mode.
 
 - escalate:
@@ -114,7 +122,7 @@ A list with
 
 - `certificate`, `stage`, `margin`, `alpha`, `beta`, `verification`,
   `distance_lb`, `budget`: as in
-  [`uc_membership_check()`](https://sachsmc.github.io/ucdag/reference/uc_membership_check.md)
+  [`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
   (`certificate` may also be `"evans"` with stage `"evans_ate_bounds"`
   when `delta` is outside the Evans ATE interval);
 
@@ -123,23 +131,23 @@ A list with
 ## Details
 
 The stages parallel
-[`uc_membership_check()`](https://sachsmc.github.io/ucdag/reference/uc_membership_check.md):
+[`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md):
 closed-form certificates and the Evans 4.2 interval for the ATE (when
 allowed for the mode), a heuristic witness search with \\P(Y(1) = 0) =
 P(Y(0) = 0) - \delta\\ imposed (Lean:
 `inUCModelATE_iff_4d_t_eliminated`), and then, if `certify = TRUE`,
-[`uc_certify()`](https://sachsmc.github.io/ucdag/reference/uc_certify.md)
+[`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md)
 restricted to realizations with ATE `delta`, with the same escalation to
 exact arithmetic. A witness must have ATE within `tol_member` of
 `delta`. `"infeasible"` from the branch-and-bound carries the same
 guarantee as `"non_member"` in
-[`uc_certify()`](https://sachsmc.github.io/ucdag/reference/uc_certify.md):
+[`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md):
 rigorous with certificate `"bnb_exact"`, floating-point with `"bnb"`.
 
 ## See also
 
-[`uc_ate_bounds()`](https://sachsmc.github.io/ucdag/reference/uc_ate_bounds.md),
-[`uc_ate_gap_certify()`](https://sachsmc.github.io/ucdag/reference/uc_ate_gap_certify.md)
+[`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bounds.md),
+[`uc_ate_gap_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_gap_certify.md)
 
 ## Examples
 

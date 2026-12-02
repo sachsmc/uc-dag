@@ -25,6 +25,7 @@ the cuts and by solving the transport problem directly."></head><body>
   </ul></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/sachsmc/uc-dag-hermes/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul></div>
 
 
@@ -34,7 +35,7 @@ the cuts and by solving the transport problem directly."></head><body>
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Verify a candidate realization</h1>
-
+      <small class="dont-index">Source: <a href="https://github.com/sachsmc/uc-dag-hermes/blob/HEAD/R/witness.R" class="external-link"><code>R/witness.R</code></a></small>
       <div class="d-none name"><code>uc_verify_witness.Rd</code></div>
     </div>
 
@@ -75,12 +76,16 @@ for all 204. The transport LP always uses the full model.</p></dd>
     <p>A list with</p><ul><li><p><code>cut_violation</code>: the largest left-hand side minus right-hand side over
 the cuts in <code>cut_rows</code> (\(\le 0\) when all hold);</p></li>
 <li><p><code>lp_l_inf_error</code>: \(\max_c |\hat p_c - p_c|\) for the transport plan
-found (<code>Inf</code> if the LP failed);</p></li>
-<li><p><code>p_hat</code>: the distribution induced by that transport plan;</p></li>
+found (<code>Inf</code> if verification failed);</p></li>
+<li><p><code>p_hat</code>: the distribution induced by that transport plan (<code>NULL</code> if
+verification failed);</p></li>
 <li><p><code>q_x0</code>: the length-16 vector of \(P(X = 0 \mid R_Z = i, R_Y = j)\)
-at index \(i + 4(j - 1)\) (0.5 where \(M_{ij} = 0\)).</p></li>
+at index \(i + 4(j - 1)\) (0.5 where \(M_{ij} = 0\); <code>NULL</code> if
+verification failed).</p></li>
 </ul><p>If <code>alpha</code> or <code>beta</code> has no positive entry, <code>cut_violation</code> and
-<code>lp_l_inf_error</code> are <code>Inf</code> and <code>q</code> is <code>NULL</code>.</p>
+<code>lp_l_inf_error</code> are <code>Inf</code> and <code>p_hat</code> and <code>q_x0</code> are <code>NULL</code>. If the
+transport LP fails, <code>lp_l_inf_error</code> is <code>Inf</code> and <code>p_hat</code> and <code>q_x0</code> are
+<code>NULL</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

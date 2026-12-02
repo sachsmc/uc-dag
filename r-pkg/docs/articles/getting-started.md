@@ -8,7 +8,7 @@ library(ucbinary)
 This vignette explains what the package computes and how to read its
 output. The mathematical background, the formal (Lean 4) proofs, and the
 certified benchmark results are in
-[`vignette("characterization", package = "ucbinary")`](https://sachsmc.github.io/ucdag/articles/characterization.md).
+[`vignette("characterization", package = "ucbinary")`](https://sachsmc.github.io/uc-dag-hermes/articles/characterization.md).
 
 ## 1. The unrelated confounding model
 
@@ -59,7 +59,7 @@ and $`\beta`$ that of Y-types, a unit has types $`(i, j)`$ with
 probability $`\alpha_i \beta_j`$. The ATE depends only on $`\beta`$: it
 is $`\beta_3 - \beta_2`$, the probability of “help” minus the
 probability of “hurt”
-([`uc_ate_from_beta()`](https://sachsmc.github.io/ucdag/reference/uc_ate_from_beta.md)).
+([`uc_ate_from_beta()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_from_beta.md)).
 
 The treatment $`X`$ may depend on both latent variables, so it may
 depend on the pair of types in any way. A useful picture:
@@ -76,7 +76,7 @@ $`p`$ is in the UC model if and only if, for some $`\alpha`$ and
 $`\beta`$, the piles can be split so that every bin is filled exactly.
 
 Here is a realization of the distribution `anti_45_45`, found by
-[`uc_membership_check()`](https://sachsmc.github.io/ucdag/reference/uc_membership_check.md)
+[`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
 (Section 4). The table lists the non-empty piles, the two bins each can
 go to, and the share sent to $`X = 0`$:
 
@@ -123,11 +123,12 @@ the piles that *can only* go into $`U_0 \cup U_1`$ must fit in them:
 ``` math
 \sum_{\text{piles } (i,j) \text{ with both destinations in } U_0 \cup U_1} \alpha_i \beta_j \;\le\; \sum_{\text{bins in } U_0 \cup U_1} p(x, y, z).
 ```
-There are $`2^4 \times 2^4 = 256`$ such conditions, and 204 of them are
-facets (Lean: `binary_UC_iff_cuts`). They are bilinear in
+There are $`2^4 \times 2^4 = 256`$ such conditions (equivalence with all
+256 cuts is proved in Lean: `binary_UC_iff_cuts`). They are bilinear in
 $`(\alpha, \beta)`$ and linear in $`p`$.
-[`uc_build_cuts()`](https://sachsmc.github.io/ucdag/reference/uc_build_cuts.md)
-enumerates them in exact arithmetic and groups them into 24 orbits under
+[`uc_build_cuts()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_build_cuts.md)
+computes the minimal facet reduction in R using exact rational
+arithmetic (`rcdd`), yielding 204 facets grouped into 24 orbits under
 the symmetries of the model (flipping the labels of $`X`$, $`Y`$ or
 $`Z`$, and swapping $`Y`$ with $`Z`$):
 
@@ -169,7 +170,7 @@ most $`P(Y = Z)`$. The second says the same for the bins with
 $`y \ne z`$, which receive for sure only the piles where the type of
 $`Z`$ is the complement of the type of $`Y`$. The 8 cuts of orbit 1 are
 exactly Evans’s Theorem 4.2
-([`uc_evans_bounds()`](https://sachsmc.github.io/ucdag/reference/uc_evans_bounds.md)).
+([`uc_evans_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_bounds.md)).
 The difficulty is the existential quantifier: $`p`$ is in the model if
 *some* $`(\alpha, \beta)`$ satisfies all 204 cuts, and the cuts are not
 convex in $`(\alpha, \beta)`$.
@@ -179,11 +180,11 @@ convex in $`(\alpha, \beta)`$.
 A distribution is a numeric vector of length 8 in the order
 `p000, p100, p010, p110, p001, p101, p011, p111`, where `pxyz`
 $`= P(X = x, Y = y, Z = z)`$. Build one with
-[`uc_dist()`](https://sachsmc.github.io/ucdag/reference/uc_dist.md)
+[`uc_dist()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)
 (which validates it), from a `2 x 2 x 2` array with
-[`uc_dist_from_array()`](https://sachsmc.github.io/ucdag/reference/uc_dist_from_array.md),
+[`uc_dist_from_array()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist_from_array.md),
 and look up cells with
-[`uc_idx()`](https://sachsmc.github.io/ucdag/reference/uc_idx.md):
+[`uc_idx()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_idx.md):
 
 ``` r
 
@@ -219,7 +220,7 @@ test.
 
 ## 4. Checking membership
 
-[`uc_membership_check()`](https://sachsmc.github.io/ucdag/reference/uc_membership_check.md)
+[`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
 is the main entry point. It returns a list; the most important fields
 are `status`, `certificate` and, depending on the answer, a witness or a
 distance bound.
@@ -292,27 +293,27 @@ r$budget[c("nodes", "lps", "seconds")]
 #> [1] 245
 #> 
 #> $seconds
-#> [1] 0.249
+#> [1] 0.328
 ```
 
 ### How the check works
 
-[`uc_membership_check()`](https://sachsmc.github.io/ucdag/reference/uc_membership_check.md)
+[`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
 runs three stages and stops at the first that settles the question:
 
 1.  **Closed-form certificates**: Evans 4.2
-    ([`uc_evans_bounds()`](https://sachsmc.github.io/ucdag/reference/uc_evans_bounds.md)),
+    ([`uc_evans_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_bounds.md)),
     the cross-ratio law
-    ([`uc_antidiag_cross_ratio_check()`](https://sachsmc.github.io/ucdag/reference/uc_antidiag_cross_ratio_check.md))
+    ([`uc_antidiag_cross_ratio_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_antidiag_cross_ratio_check.md))
     and the polynomial inequality `uc_k159_poly`
-    ([`uc_k159_poly_check()`](https://sachsmc.github.io/ucdag/reference/uc_k159_poly_check.md)).
+    ([`uc_k159_poly_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_k159_poly_check.md)).
     They can only refute membership.
 2.  **Heuristic witness search**: a fast local search for
     $`(\alpha, \beta)`$. A candidate counts only if an explicit
     transport plan reproduces $`p`$ to within L1 distance $`10^{-10}`$,
     recomputed after the fact. A failed search proves nothing.
 3.  **Spatial branch-and-bound**
-    ([`uc_certify()`](https://sachsmc.github.io/ucdag/reference/uc_certify.md)):
+    ([`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md)):
     the space of $`(\alpha, \beta)`$ is split into boxes. On each box, a
     linear program bounds the smallest possible L1 distance between
     $`p`$ and a distribution that the box can produce (McCormick
@@ -328,28 +329,32 @@ runs three stages and stops at the first that settles the question:
 | `in_uc` | the same as `TRUE` / `FALSE` / `NA` |
 | `certificate` | `"witness"`, `"bnb"`, `"bnb_exact"`, `"evans"`, `"cross_ratio"`, `"k159"`, or `NA` |
 | `stage` | which stage decided, for example `"witness:full"` |
-| `alpha`, `beta`, `verification` | the witness and its check by [`uc_verify_witness()`](https://sachsmc.github.io/ucdag/reference/uc_verify_witness.md) (members) |
+| `alpha`, `beta`, `verification` | the witness and its check by [`uc_verify_witness()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_verify_witness.md) (members) |
 | `distance_lb` | lower bound on the L1 distance from $`p`$ to the model (branch-and-bound non-members) |
-| `budget` | nodes, LPs and seconds used by [`uc_certify()`](https://sachsmc.github.io/ucdag/reference/uc_certify.md) |
+| `budget` | nodes, LPs and seconds used by [`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md) |
 
 ### What “certified” means
 
 - **`"member"`** always comes with an explicit realization
   $`(\alpha, \beta, P(X \mid \text{types}))`$ whose distribution is
   within L1 distance `tol_member` $`= 10^{-10}`$ of $`p`$, checked in
-  floating point. It is a numerical witness, not an exact one.
+  floating point (even when `exact = TRUE`). It is a numerical witness,
+  not an exact one.
 - **`"non_member"` with `certificate = "bnb"`** means every box was
   discarded because its LP bound exceeded `tol_prune` $`= 10^{-7}`$.
   This is reliable up to the accuracy of the floating-point LP solver.
   `distance_lb` is the smallest bound among the discarded boxes: no UC
   distribution lies closer to $`p`$ in L1 distance.
-- **`exact = TRUE`** re-derives every discarding bound in rational
-  arithmetic (a Lagrangian bound from the LP duals, with an exact
-  rational LP solve as fallback), so `certificate = "bnb_exact"` is a
-  proof. Pass the distribution as a
+- **`exact = TRUE`** re-derives every discarding bound (above
+  `tol_prune`) in exact rational arithmetic (a Lagrangian bound from the
+  LP duals, with an exact rational LP solve as fallback), so
+  `certificate = "bnb_exact"` is a rigorous proof of non-membership
+  (while `"member"` remains a floating-point witness within
+  `tol_member`). Pass the distribution as a
   [`gmp::bigq`](https://rdrr.io/pkg/gmp/man/bigrational.html) vector to
-  certify exactly that rational distribution; a double-precision $`p`$
-  is converted to the rational number it represents.
+  certify non-membership for that exact rational distribution; a
+  double-precision $`p`$ is converted to the rational number it
+  represents.
 
 ``` r
 
@@ -370,7 +375,7 @@ r[c("status", "certificate", "distance_lb")]
   between $`10^{-10}`$ and $`10^{-7}`$ can be neither accepted nor
   refuted at the default tolerances, and the floating-point search ends
   with `"unknown"`.
-  [`uc_membership_check()`](https://sachsmc.github.io/ucdag/reference/uc_membership_check.md)
+  [`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
   then retries once in exact arithmetic with a $`10^{-11}`$ pruning
   threshold (`escalate = TRUE`, the default). Benchmark draw `g74` is
   such a case; it takes about 10 seconds, so here we only show its
@@ -445,7 +450,7 @@ unlist(uc_evans_ate_bounds(p_true)[c("ate_lo", "ate_hi")])
 #> -0.1683873  0.8316127
 ```
 
-[`uc_ate_bracket()`](https://sachsmc.github.io/ucdag/reference/uc_ate_bracket.md)
+[`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bracket.md)
 brackets the largest (or smallest) ATE between an **inner** value,
 attained by a verified realization, and an **outer** value, which no
 realization exceeds (up to LP tolerance):
@@ -467,13 +472,13 @@ The sharp UC bounds lie within `gap_tol` ($`10^{-4}`$) of the inner
 values. The upper bound agrees with Evans’s, but the lower bound is much
 tighter; the true ATE of the generating model lies between them, as it
 must. With `exact = TRUE`,
-[`uc_ate_bracket()`](https://sachsmc.github.io/ucdag/reference/uc_ate_bracket.md)
+[`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bracket.md)
 also proves in rational arithmetic that no realization lies beyond
 `outer_exact`.
 
-[`uc_ate_feasible()`](https://sachsmc.github.io/ucdag/reference/uc_ate_feasible.md)
+[`uc_ate_feasible()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_feasible.md)
 asks whether one particular ATE value is possible, and
-[`uc_ate_bounds()`](https://sachsmc.github.io/ucdag/reference/uc_ate_bounds.md)
+[`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bounds.md)
 combines everything: it checks membership, computes both brackets, scans
 a grid of ATE values in between, and tries to certify the infeasible
 stretches as gaps.
@@ -509,7 +514,7 @@ b$disconnected
 ```
 
 `certified_gaps` lists intervals that
-[`uc_ate_gap_certify()`](https://sachsmc.github.io/ucdag/reference/uc_ate_gap_certify.md)
+[`uc_ate_gap_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_gap_certify.md)
 has shown contain no attainable ATE: no realization of `anti_45_45` has
 an ATE in $`[-0.7999, -0.0001]`$. Because a gap lies strictly between
 two attained values, `disconnected` is `TRUE`: the identified set is not
@@ -534,24 +539,43 @@ uc_ate_gap_certify(p, -0.79, -0.01, exact = TRUE)$status
 
 ## 8. Runtime expectations
 
-Typical times on a laptop (they vary with the distribution):
+Run times on a laptop depend strongly on the distribution. Distributions
+well inside the model, or clearly outside it, are settled in seconds.
+Distributions on or near the boundary of the model (or of the ATE range)
+can take far longer, because the branch-and-bound must close a very
+small gap:
 
-| task | typical time |
-|----|----|
-| first call of any solver ([`uc_build_cuts()`](https://sachsmc.github.io/ucdag/reference/uc_build_cuts.md), cached afterwards) | \< 1 s |
-| refutation by a closed-form certificate | milliseconds |
-| member, found by the heuristic search | 0.1 to 1 s |
-| non-member by floating-point branch-and-bound | 1 to 10 s |
-| `exact = TRUE` membership | 1 to 30 s |
-| near-boundary case settled by escalation (`g74`) | about 10 s |
-| [`uc_ate_bracket()`](https://sachsmc.github.io/ucdag/reference/uc_ate_bracket.md), one side | 0.2 to 5 s (exact: up to a few times longer) |
-| [`uc_ate_bounds()`](https://sachsmc.github.io/ucdag/reference/uc_ate_bounds.md) | 5 to 20 s, mostly the grid scan |
+| task | typical (interior) distribution | hard (boundary / near-boundary) distribution |
+|----|----|----|
+| first call of any solver ([`uc_build_cuts()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_build_cuts.md), cached afterwards) | \< 1 s | \< 1 s |
+| refutation by a closed-form certificate | milliseconds | milliseconds |
+| member, found by the heuristic search | 0.1 to 1 s | longer if the heuristic misses and branch-and-bound must find the witness |
+| non-member by floating-point branch-and-bound | 1 to 10 s | tens of seconds to several minutes, or `max_nodes` / `time_limit` reached |
+| `exact = TRUE` membership | 1 to 30 s | several minutes, or `max_nodes` / `time_limit` reached |
+| near-boundary case settled by escalation (`g74`) | (not applicable) | about 10 s |
+| [`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bracket.md), one side | 0.2 to 5 s (exact: up to a few times longer) | tens of seconds to several minutes (one random draw took about 276 s), or `max_nodes` / `time_limit` reached |
+| [`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bounds.md) | 5 to 20 s, mostly the grid scan | several minutes (the same draw took about 279 s), dominated by the brackets, or `max_nodes` reached |
 
-When the budget (`max_nodes`, `time_limit`) runs out, the answer is
-`"unknown"` rather than a guess; `budget$open_nodes` and
-`budget$min_open_bound` show how far the search got. The certified
-classification of all 1000 benchmark draws, two slices of the simplex
-and five specificity sets, recomputed by
+The hard column is not hypothetical: the ninth draw of
+`uc_sample_true(12, 0.35, seed = 8)` needed about 4.5 minutes (276 s)
+for a single
+[`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bracket.md)
+side and about the same (279 s) for the whole
+[`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bounds.md)
+call. To cap the cost, lower `max_nodes`, or set `time_limit` in seconds
+([`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md),
+[`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md),
+[`uc_ate_feasible()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_feasible.md),
+[`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bracket.md),
+[`uc_ate_gap_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_gap_certify.md);
+the default is `Inf`;
+[`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bounds.md)
+takes only `max_nodes`). When the budget (`max_nodes`, `time_limit`)
+runs out, the answer is `"unknown"` (or, for a bracket,
+`complete = FALSE` with a valid but wider outer bound) rather than a
+guess; `budget$open_nodes` and `budget$min_open_bound` show how far the
+search got. The certified classification of all 1000 benchmark draws,
+two slices of the simplex and five specificity sets, recomputed by
 `inst/scripts/certify_benchmarks.R`, takes about an hour.
 
 ## References

@@ -83,6 +83,15 @@ nonconvex programs: Part I. Convex underestimating problems.
 Neumaier, A. and Shcherbina, O. (2004). Safe bounds in linear and
 mixed-integer linear programming. \emph{Mathematical Programming}, 99, 283--296.
 }
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://sachsmc.github.io/uc-dag-hermes/}
+  \item \url{https://github.com/sachsmc/uc-dag-hermes}
+  \item Report bugs at \url{https://github.com/sachsmc/uc-dag-hermes/issues}
+}
+
+}
 \author{
 \strong{Maintainer}: Michael C. Sachs \email{sachsmc@gmail.com}
 

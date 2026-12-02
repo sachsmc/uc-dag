@@ -17,55 +17,58 @@ the product table \\M = \alpha \beta^\top\\ can be transported onto
 \\p\\: each pair of response types is assigned to \\X = 0\\ or \\X =
 1\\, and the assignment reproduces \\p\\. By Hall's theorem
 (max-flow/min-cut), this transport exists if and only if \\(\alpha,
-\beta)\\ satisfies 256 bilinear cut inequalities, of which 204 are
-facets
-([`uc_build_cuts()`](https://sachsmc.github.io/ucdag/reference/uc_build_cuts.md)).
-Both equivalences are proved in Lean 4 in the `lean/` directory of the
-source repository.
+\beta)\\ satisfies 256 bilinear cut inequalities. Both equivalences (to
+response-type products and to all 256 cuts) are proved in Lean 4 in the
+`lean/` directory of the source repository; the further reduction from
+256 cuts to 204 facets is computed in R via exact rational facet
+enumeration (rcdd, see
+[`uc_build_cuts()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_build_cuts.md)).
 
 The remaining question, whether some \\(\alpha, \beta)\\ satisfies the
 cuts, is non-convex.
-[`uc_certify()`](https://sachsmc.github.io/ucdag/reference/uc_certify.md)
+[`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md)
 answers it by spatial branch-and-bound with McCormick relaxations of
 \\\alpha \beta^\top\\: it returns either a verified witness or a lower
 bound on the L1 distance from \\p\\ to the model. With `exact = TRUE`
-every pruning step is verified in rational arithmetic (gmp, rcdd).
+every pruning step (above `tol_prune`) is verified in exact rational
+arithmetic (gmp, rcdd), certifying non-membership rigorously, while
+membership is witnessed in floating point to within `tol_member`.
 
 ## Main functions
 
 - Distributions:
-  [`uc_dist()`](https://sachsmc.github.io/ucdag/reference/uc_dist.md),
-  [`uc_dist_from_array()`](https://sachsmc.github.io/ucdag/reference/uc_dist_from_array.md),
-  [`uc_idx()`](https://sachsmc.github.io/ucdag/reference/uc_idx.md),
-  [`uc_sample_true()`](https://sachsmc.github.io/ucdag/reference/uc_sample_true.md).
+  [`uc_dist()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md),
+  [`uc_dist_from_array()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist_from_array.md),
+  [`uc_idx()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_idx.md),
+  [`uc_sample_true()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_sample_true.md).
 
 - Membership:
-  [`uc_membership_check()`](https://sachsmc.github.io/ucdag/reference/uc_membership_check.md)
+  [`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
   (recommended entry point) and the underlying solver
-  [`uc_certify()`](https://sachsmc.github.io/ucdag/reference/uc_certify.md).
+  [`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md).
 
 - Closed-form necessary conditions:
-  [`uc_evans_bounds()`](https://sachsmc.github.io/ucdag/reference/uc_evans_bounds.md),
-  [`uc_k159_poly_check()`](https://sachsmc.github.io/ucdag/reference/uc_k159_poly_check.md),
-  [`uc_antidiag_cross_ratio_check()`](https://sachsmc.github.io/ucdag/reference/uc_antidiag_cross_ratio_check.md).
+  [`uc_evans_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_bounds.md),
+  [`uc_k159_poly_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_k159_poly_check.md),
+  [`uc_antidiag_cross_ratio_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_antidiag_cross_ratio_check.md).
 
 - Cut structure:
-  [`uc_build_cuts()`](https://sachsmc.github.io/ucdag/reference/uc_build_cuts.md),
-  [`uc_symmetries()`](https://sachsmc.github.io/ucdag/reference/uc_symmetries.md),
-  [`uc_exact_st_check()`](https://sachsmc.github.io/ucdag/reference/uc_exact_st_check.md),
-  [`uc_verify_witness()`](https://sachsmc.github.io/ucdag/reference/uc_verify_witness.md).
+  [`uc_build_cuts()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_build_cuts.md),
+  [`uc_symmetries()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_symmetries.md),
+  [`uc_exact_st_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_exact_st_check.md),
+  [`uc_verify_witness()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_verify_witness.md).
 
 - Average treatment effect:
-  [`uc_ate_bounds()`](https://sachsmc.github.io/ucdag/reference/uc_ate_bounds.md),
-  [`uc_ate_bracket()`](https://sachsmc.github.io/ucdag/reference/uc_ate_bracket.md),
-  [`uc_ate_feasible()`](https://sachsmc.github.io/ucdag/reference/uc_ate_feasible.md),
-  [`uc_ate_gap_certify()`](https://sachsmc.github.io/ucdag/reference/uc_ate_gap_certify.md),
-  [`uc_evans_ate_bounds()`](https://sachsmc.github.io/ucdag/reference/uc_evans_ate_bounds.md).
+  [`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bounds.md),
+  [`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bracket.md),
+  [`uc_ate_feasible()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_feasible.md),
+  [`uc_ate_gap_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_gap_certify.md),
+  [`uc_evans_ate_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_ate_bounds.md).
 
 See
-[`vignette("getting-started", package = "ucbinary")`](https://sachsmc.github.io/ucdag/articles/getting-started.md)
+[`vignette("getting-started", package = "ucbinary")`](https://sachsmc.github.io/uc-dag-hermes/articles/getting-started.md)
 for a tutorial and
-[`vignette("characterization", package = "ucbinary")`](https://sachsmc.github.io/ucdag/articles/characterization.md)
+[`vignette("characterization", package = "ucbinary")`](https://sachsmc.github.io/uc-dag-hermes/articles/characterization.md)
 for the mathematical background and the certified benchmark results.
 
 ## Conventions
@@ -80,7 +83,7 @@ A response function \\r: \\0, 1\\ \to \\0, 1\\\\ is stored at index
 = x\\, 4 = constant 1. `alpha` is the distribution of the response
 function of \\Z\\, `beta` that of \\Y\\, and the ATE is
 `beta[3] - beta[2]`
-([`uc_ate_from_beta()`](https://sachsmc.github.io/ucdag/reference/uc_ate_from_beta.md)).
+([`uc_ate_from_beta()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_from_beta.md)).
 
 ## References
 
@@ -96,6 +99,16 @@ nonconvex programs: Part I. Convex underestimating problems.
 Neumaier, A. and Shcherbina, O. (2004). Safe bounds in linear and
 mixed-integer linear programming. *Mathematical Programming*, 99,
 283–296.
+
+## See also
+
+Useful links:
+
+- <https://sachsmc.github.io/uc-dag-hermes/>
+
+- <https://github.com/sachsmc/uc-dag-hermes>
+
+- Report bugs at <https://github.com/sachsmc/uc-dag-hermes/issues>
 
 ## Author
 

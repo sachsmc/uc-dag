@@ -14,7 +14,7 @@ uc_evans_bounds(p, tol = 1e-12)
 - p:
 
   Length-8 distribution in canonical order (see
-  [`uc_dist()`](https://sachsmc.github.io/ucdag/reference/uc_dist.md)).
+  [`uc_dist()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)).
 
 - tol:
 
@@ -35,7 +35,7 @@ values \\b = P(Y(\xi) = 0)\\ compatible with the four cells \\p(\xi, y,
 z)\\: \\b\\ must lie between \\P(X = \xi, Y = 0)\\ and \\1 - P(X = \xi,
 Y = 1)\\ and between the roots of two quadratics. The condition is
 equivalent to the 8 cuts of orbit 1 of
-[`uc_build_cuts()`](https://sachsmc.github.io/ucdag/reference/uc_build_cuts.md).
+[`uc_build_cuts()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_build_cuts.md).
 It is necessary for UC membership but not sufficient.
 
 ## References
@@ -47,8 +47,8 @@ Signal Processing*.
 
 ## See also
 
-[`uc_evans_ate_bounds()`](https://sachsmc.github.io/ucdag/reference/uc_evans_ate_bounds.md),
-[`uc_membership_check()`](https://sachsmc.github.io/ucdag/reference/uc_membership_check.md)
+[`uc_evans_ate_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_ate_bounds.md),
+[`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
 with `mode = "evans_only"`
 
 ## Examples

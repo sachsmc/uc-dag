@@ -115,9 +115,9 @@ computed in R.
     By default the bounds are floating-point LPs (pruning threshold
     $`10^{-7}`$). With `exact = TRUE`, every pruning bound is re-derived
     in rational arithmetic, so `non_member` is rigorous.
-    [`uc_membership_check()`](https://sachsmc.github.io/ucdag/reference/uc_membership_check.md)
+    [`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
     first runs fast certificates and a heuristic witness search, then
-    [`uc_certify()`](https://sachsmc.github.io/ucdag/reference/uc_certify.md);
+    [`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md);
     if that returns `unknown`, it retries once in exact mode with a
     $`10^{-11}`$ threshold. A failed heuristic search is never reported
     as non-membership.
@@ -176,19 +176,20 @@ print(table(cuts$D0))
 | Result | Scope / Orbits | Lean 4 Theorem | What it Proves |
 |----|----|----|----|
 | **Evans Theorem 4.2 = Orbit 1** | Orbit `1` (`8` cuts) | `evansTheorem42_iff_evansSingleCell`, `inUCModel_implies_evansTheorem42` | Equivalent to the single-cell interventional inequalities $`p(\xi, y, z) \le P(Z(\xi)=z)\,P(Y(\xi)=y)`$ (`4` per $`\xi`$). |
-| **Orbit 24 Bound & Cross-Ratio Law** | Orbits `{1, 24}` | `uc_orbit24_diag_le`, `antidiag_face_cross_ratio` | On the anti-diagonal face $`\{010, 001, 110, 101\}`$ with $`a,b,c,d > 0`$, UC forces $`a b = c d`$. |
+| **Orbit 24 Diagonal Bound** | Orbit `24` | `uc_orbit24_diag_le` | Bounds the matching-response mass across both arms: $`\sum_r \alpha(r)\beta(r) \le p_{000} + p_{011} + p_{100} + p_{111}`$. |
+| **Anti-Diagonal Cross-Ratio Law** | Full UC model (bilinear) | `antidiag_face_cross_ratio` | On the anti-diagonal face $`\{010, 001, 110, 101\}`$ with $`a,b,c,d > 0`$, UC forces $`a b = c d`$ (proved from the full bilinear model, not an orbit subset; permitted only in `full` mode by [`uc_certificate_allowed()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certificate_allowed.md)). |
 | **Incompleteness of Evans 4.2** | Witness `p4050` | `evansTheorem42_incomplete_for_UC` | $`p_{4050} = (0, 0, 0.40, 0.05, 0.05, 0.50, 0, 0)`$ passes Evans 4.2 yet violates $`a b = c d`$. |
 | **Non-Convexity of UC Model** | Midpoint on face | `ucModel_not_convex` | The midpoint of two UC-realizable anti-diagonal distributions violates $`a b = c d`$. |
-| **Explicit `{Orbit 1, Orbit 7}` Polynomial** | Orbits `{1, 7}` (`5`-cut IIS) | `uc_k159_poly` | Eliminates all $`6`$ latent variables without square roots: $`p_{000} p_{110} \le U_{141} U_{143}`$ in an explicit polynomial regime. |
+| **Explicit `{Orbit 1, Orbit 7}` Polynomial** | Orbits `{1, 7}` (`5` cuts; exploratory IIS) | `uc_k159_poly` | Eliminates all $`6`$ latent variables from five cuts without square roots: $`p_{000} p_{110} \le U_{141} U_{143}`$ in an explicit polynomial regime. |
 | **Incompleteness of `{Orbit 1, Orbit 24}`** | Witness `pK159` | `orbit24_incomplete_for_UC` | One pair $`(\alpha, \beta)`$ satisfies all 8 Orbit-1 and both Orbit-24 cuts for $`p_{K159}`$, yet $`p_{K159}`$ is not UC (refuted by `uc_k159_poly`). |
-| **Singleton & `d175` `{1, 15, 17}` Cuts** | Orbits `14`, `{1, 15, 17}` | `uc_singleton_cut`, `uc_d175_cuts` | All $`16`$ singleton $`1\times 1`$ bilinear cuts, and the $`6`$-cut `{1, 15, 17}` IIS system, as necessary conditions. |
+| **Singleton & `d175` `{1, 15, 17}` Cuts** | Orbits `14`, `{1, 15, 17}` | `uc_singleton_cut`, `uc_d175_cuts` | All $`16`$ singleton $`1\times 1`$ bilinear cuts, and a $`6`$-cut `{1, 15, 17}` system (exploratory IIS candidate for `d175`), as necessary conditions. |
 
 ## 4. Geometric Projections & Visualizations
 
 To build geometric intuition, we plot four projections computed with
 `ucbinary`. Every UC / non-UC classification in these figures is
 certified by
-[`uc_certify()`](https://sachsmc.github.io/ucdag/reference/uc_certify.md)
+[`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md)
 and precomputed by `inst/scripts/certify_benchmarks.R`.
 
 ### 4.1 2D Observable Slices: Non-Convexity and the Evans 4.2 Gap
@@ -294,9 +295,9 @@ with 6 restarts; 29 of the 31 points it shaded as non-UC are in fact UC
 “crescent” it showed was an artifact of the search. The current
 heuristic search alone, at 6 restarts, still finds no witness for 30 of
 the certified-UC points, which is why
-[`uc_membership_check()`](https://sachsmc.github.io/ucdag/reference/uc_membership_check.md)
+[`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
 falls back to
-[`uc_certify()`](https://sachsmc.github.io/ucdag/reference/uc_certify.md).
+[`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md).
 
 ### 4.2 Inside Quantifier Elimination: The $`(s, t)`$ Coupling Polytope by Orbit
 
@@ -513,7 +514,7 @@ distributions.
 2.  **Certified classification.** 643 of the 1,000 draws pass Evans 4.2.
     Each of them, together with the hand-built `anti_40_50` and
     `p_diag`, is classified by
-    [`uc_membership_check()`](https://sachsmc.github.io/ucdag/reference/uc_membership_check.md).
+    [`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md).
     That gives **32 certified gaps**: distributions that pass Evans 4.2
     but are not UC.
 3.  **History.** The first version of this benchmark screened candidates
@@ -525,7 +526,7 @@ distributions.
     the most delicate: its distance lies between the witness tolerance
     ($`10^{-10}`$) and the default pruning threshold ($`10^{-7}`$). The
     floating-point search therefore returns `unknown`, and
-    [`uc_membership_check()`](https://sachsmc.github.io/ucdag/reference/uc_membership_check.md)
+    [`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
     escalates to exact rational arithmetic, which certifies a distance
     of at least 2.88e-10. (The floating-point independent check in
     `review/independent/` had first classified `g74` as UC, on the
@@ -642,7 +643,7 @@ for $`q`$). CAD’s cost grows doubly exponentially in the number of
 variables. The reduction chain of §2 eliminates $`q`$ (cuts), then $`t`$
 (Fourier–Motzkin), then $`s`$ (for fixed $`(a_0, a_1, b_0, b_1)`$),
 leaving a 4-dimensional existential question, which
-[`uc_certify()`](https://sachsmc.github.io/ucdag/reference/uc_certify.md)
+[`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md)
 decides. The closed-form IIS rules use no latent variables, but they are
 necessary conditions only, not a characterization.
 
@@ -768,7 +769,7 @@ Across the 32 certified gaps of §4.4, the number caught by each family
   g300, g710, g976).
 - All `204` cuts (the UC model): 32 / 32. This column uses the transport
   formulation of
-  [`uc_certify()`](https://sachsmc.github.io/ucdag/reference/uc_certify.md),
+  [`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md),
   the classification of record. In cut form, at the acceptance tolerance
   $`10^{-10}`$ on total cut violation, `g74` (L1 distance to UC about
   $`10^{-9}`$) cannot be separated from the model, because the two
@@ -811,7 +812,7 @@ The table reports, for five sets of true UC distributions:
   at 6 and 25 restarts (and at 200 for the near-boundary set S4).
 
 The sets are: **S1**, 200
-[`uc_sample_true()`](https://sachsmc.github.io/ucdag/reference/uc_sample_true.md)
+[`uc_sample_true()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_sample_true.md)
 draws (interior kernels); **S2**, 300 draws with deterministic 0/1
 kernels; **S3**, 100 draws on faces (exact zeros in $`\alpha`$,
 $`\beta`$); **S4**, 26 near-boundary points, one per original benchmark
@@ -874,7 +875,7 @@ $`b_1 = P(Y(1) = 0)`$), this is (`BinaryCubeATE.lean`: `ateOf_betaOf`)
   $`(a_0, a_1, b_0, s)`$ satisfies the division-free Fourier–Motzkin
   cuts with $`b_1 = b_0 - \delta`$.
 - **Computation (R).**
-  - [`uc_ate_bracket()`](https://sachsmc.github.io/ucdag/reference/uc_ate_bracket.md)
+  - [`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bracket.md)
     brackets the largest and the smallest ATE by branch-and-bound. The
     **inner** value is attained by a verified realization; the **outer**
     value is a relaxation bound that no realization exceeds (rigorous
@@ -883,7 +884,7 @@ $`b_1 = P(Y(1) = 0)`$), this is (`BinaryCubeATE.lean`: `ateOf_betaOf`)
   - `uc_ate_feasible(p, delta)` decides a single $`\delta`$.
   - `uc_ate_gap_certify(p, lo, hi)` certifies that no realization has an
     ATE in $`[lo, hi]`$.
-  - [`uc_ate_bounds()`](https://sachsmc.github.io/ucdag/reference/uc_ate_bounds.md)
+  - [`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_bounds.md)
     combines the two brackets with gap certification on a grid. It
     reports `disconnected = TRUE` only when a certified gap lies between
     two witnessed values. Connectedness itself is not certified.

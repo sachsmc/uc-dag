@@ -30,7 +30,7 @@ uc_certify(
 
   Length-8 distribution in canonical order: a numeric vector (for
   example from
-  [`uc_dist()`](https://sachsmc.github.io/ucdag/reference/uc_dist.md)),
+  [`uc_dist()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_dist.md)),
   or a gmp::bigq vector for an exact rational distribution.
 
 - mode:
@@ -41,7 +41,7 @@ uc_certify(
 - cut_rows:
 
   Rows of
-  [`uc_build_cuts()`](https://sachsmc.github.io/ucdag/reference/uc_build_cuts.md)
+  [`uc_build_cuts()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_build_cuts.md)
   for relaxation mode; ignored in full mode.
 
 - ate_range:
@@ -152,16 +152,16 @@ order of their bound.
 - `status = "unknown"`: the budget (`max_nodes`, `time_limit`) ran out.
   This typically happens when the distance from `p` to the model lies
   between `tol_member` and `tol_prune`;
-  [`uc_membership_check()`](https://sachsmc.github.io/ucdag/reference/uc_membership_check.md)
+  [`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
   then retries in exact mode with a smaller threshold.
 
 With `certificates = TRUE` (and `exact = FALSE`), the closed-form checks
-[`uc_evans_bounds()`](https://sachsmc.github.io/ucdag/reference/uc_evans_bounds.md),
-[`uc_antidiag_cross_ratio_check()`](https://sachsmc.github.io/ucdag/reference/uc_antidiag_cross_ratio_check.md)
+[`uc_evans_bounds()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_evans_bounds.md),
+[`uc_antidiag_cross_ratio_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_antidiag_cross_ratio_check.md)
 and
-[`uc_k159_poly_check()`](https://sachsmc.github.io/ucdag/reference/uc_k159_poly_check.md)
+[`uc_k159_poly_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_k159_poly_check.md)
 are tried first, when
-[`uc_certificate_allowed()`](https://sachsmc.github.io/ucdag/reference/uc_certificate_allowed.md)
+[`uc_certificate_allowed()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certificate_allowed.md)
 permits them for the mode.
 
 With `ate_range`, only realizations whose ATE \\\beta_3 - \beta_2\\ lies
@@ -187,10 +187,10 @@ mixed-integer linear programming. *Mathematical Programming*, 99,
 
 ## See also
 
-[`uc_membership_check()`](https://sachsmc.github.io/ucdag/reference/uc_membership_check.md)
+[`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
 (recommended entry point, adds a fast heuristic witness search and
 escalation),
-[`uc_ate_gap_certify()`](https://sachsmc.github.io/ucdag/reference/uc_ate_gap_certify.md)
+[`uc_ate_gap_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_ate_gap_certify.md)
 
 ## Examples
 

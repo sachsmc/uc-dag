@@ -23,7 +23,7 @@ uc_certificate_allowed(cert, mode = c("full", "relaxation"), cut_rows = NULL)
 - cut_rows:
 
   Rows of
-  [`uc_build_cuts()`](https://sachsmc.github.io/ucdag/reference/uc_build_cuts.md)
+  [`uc_build_cuts()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_build_cuts.md)
   in the relaxation; ignored in full mode.
 
 ## Value
@@ -39,8 +39,8 @@ mode every certificate is allowed.
 
 ## See also
 
-[`uc_certify()`](https://sachsmc.github.io/ucdag/reference/uc_certify.md),
-[`uc_membership_check()`](https://sachsmc.github.io/ucdag/reference/uc_membership_check.md)
+[`uc_certify()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_certify.md),
+[`uc_membership_check()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_membership_check.md)
 
 ## Examples
 
