@@ -120,8 +120,10 @@ uc_bench_spec_sets <- function() {
     if (sum(be) == 0) be[sample(4, 1)] <- 1
     .gen_uc(al / sum(al), be / sum(be), matrix(rbinom(16, 1, 0.5), 4))
   })
-  # S4: near-boundary members, p = (1 - lambda) g + lambda * uniform (lambda from the
-  # independent bisection, review/independent/reference/boundary_members.csv)
+  # S4: near-boundary members, p = (1 - lambda) g + lambda * uniform. The lambda values are the
+  # output of the independent bisection recorded in review/independent/reference/boundary_members.csv
+  # (a copy ships in inst/extdata/reference/boundary_members.csv); they are hard-coded here so this
+  # script stays self-contained rather than reading the reference file at run time.
   lam <- c(anti_40_50 = 0.031372, p_diag = 0.018921, g159 = 0.058044, g189 = 0.005005, g218 = 0.375,
            g247 = 0.002747, g266 = 0.004944, g275 = 0.090637, g300 = 0.002808, g359 = 0.012329,
            g441 = 0.01355, g467 = 0.107605, g511 = 0.5, g515 = 0.025208, g516 = 0.032104, g528 = 0.029053,

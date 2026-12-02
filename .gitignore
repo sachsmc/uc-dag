@@ -6,4 +6,5 @@
 *.olean
 r-pkg/vignettes/*.html
 .claude/*
+.worktrees/
 r-pkg/*.Rproj
