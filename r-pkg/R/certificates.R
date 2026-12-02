@@ -1,5 +1,31 @@
 # Closed-form necessary conditions ("fast certificates") for UC membership.
 
+# Lightweight validation for length-8 probability distributions passed to closed-form checks.
+.uc_validate_p <- function(p) {
+  if (inherits(p, "bigq")) {
+    if (length(p) != 8L || any(is.na(p)) || any(p < 0) || sum(p) != 1) {
+      stop("p must be a valid length-8 probability distribution summing to 1.", call. = FALSE)
+    }
+    return(as.numeric(p))
+  }
+  if (!is.numeric(p)) {
+    stop("p must be a numeric length-8 probability distribution.", call. = FALSE)
+  }
+  if (length(p) != 8L) {
+    stop(sprintf("p must have length 8 (got %d).", length(p)), call. = FALSE)
+  }
+  if (any(!is.finite(p))) {
+    stop("p must contain only finite values (no NA, NaN, or Inf).", call. = FALSE)
+  }
+  if (any(p < -1e-12)) {
+    stop("p entries must be non-negative.", call. = FALSE)
+  }
+  if (abs(sum(p) - 1) > 1e-9) {
+    stop(sprintf("p must sum to 1 (got %.12g).", sum(p)), call. = FALSE)
+  }
+  as.numeric(p)
+}
+
 #' Evans (2012) Theorem 4.2 compatibility check
 #'
 #' Closed-form check of the necessary condition of Evans (2012, Theorem 4.2)
@@ -33,6 +59,7 @@
 #' uc_evans_bounds(uc_dist(0, 0, 0.80, 0.10, 0.05, 0.05, 0, 0))$ok
 #' @export
 uc_evans_bounds <- function(p, tol = 1e-12) {
+  p <- .uc_validate_p(p)
   ev_xi <- function(xi) {
     p00 <- p[uc_idx(xi, 0L, 0L)]
     p01 <- p[uc_idx(xi, 0L, 1L)]
@@ -83,6 +110,7 @@ uc_evans_bounds <- function(p, tol = 1e-12) {
 #' uc_k159_poly_check(p_k159)   # ... but is refuted here
 #' @export
 uc_k159_poly_check <- function(p, tol = 1e-12) {
+  p <- .uc_validate_p(p)
   check_one <- function(q) {
     p000 <- q[uc_idx(0L, 0L, 0L)]; p100 <- q[uc_idx(1L, 0L, 0L)]
     p010 <- q[uc_idx(0L, 1L, 0L)]; p110 <- q[uc_idx(1L, 1L, 0L)]
@@ -126,6 +154,7 @@ uc_k159_poly_check <- function(p, tol = 1e-12) {
 #' uc_antidiag_cross_ratio_check(uc_dist(0, 0, 0.40, 0.05, 0.05, 0.50, 0, 0))$ok
 #' @export
 uc_antidiag_cross_ratio_check <- function(p, tol = 1e-10) {
+  p <- .uc_validate_p(p)
   check_one <- function(q) {
     diag_sum <- q[uc_idx(0L,0L,0L)] + q[uc_idx(1L,0L,0L)] + q[uc_idx(0L,1L,1L)] + q[uc_idx(1L,1L,1L)]
     a <- q[uc_idx(0L,1L,0L)]; b <- q[uc_idx(0L,0L,1L)]
