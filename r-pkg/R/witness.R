@@ -45,8 +45,9 @@ uc_verify_witness <- function(p, alpha, beta, cut_rows = NULL) {
   if (!requireNamespace("lpSolve", quietly = TRUE)) {
     stop("Package 'lpSolve' is required for transport LP verification.")
   }
+  p <- .uc_validate_p(p)
   cuts <- uc_build_cuts()
-  if (is.null(cut_rows)) cut_rows <- seq_len(nrow(cuts$P))
+  cut_rows <- if (is.null(cut_rows)) seq_len(nrow(cuts$P)) else .uc_validate_cut_rows(cut_rows, nrow(cuts$P))
   alpha <- pmax(0, as.numeric(alpha))
   beta <- pmax(0, as.numeric(beta))
   if (sum(alpha) <= 0 || sum(beta) <= 0) {
@@ -120,6 +121,7 @@ uc_verify_witness <- function(p, alpha, beta, cut_rows = NULL) {
 .uc_search_witness <- function(p, rows, prob, n_restarts = 25L, seed = 42L, delta = NULL, tol_member = 1e-10) {
   ev <- uc_evans_bounds(p)
   if (!ev$ok) return(list(found = FALSE, merit = -Inf))
+  cuts <- uc_build_cuts()
   e0 <- ev$x0; e1 <- ev$x1
   if (!is.null(delta)) {
     b0_min <- max(e0$b_lo, e1$b_lo + delta); b0_max <- min(e0$b_hi, e1$b_hi + delta)
@@ -141,7 +143,7 @@ uc_verify_witness <- function(p, alpha, beta, cut_rows = NULL) {
     r0 <- a_range(e0, b0); r1 <- a_range(e1, b1)
     if (r0[1] > r0[2] || r1[1] > r1[2]) return(list(merit = min(r0[2] - r0[1], r1[2] - r1[1])))
     a0 <- r0[1] + ua[1] * (r0[2] - r0[1]); a1 <- r1[1] + ua[2] * (r1[2] - r1[1])
-    r <- uc_exact_st_check(p, a0, a1, b0, b1, cut_rows = rows, tol = 1e-12)
+    r <- .uc_exact_st_check_impl(p, a0, a1, b0, b1, cut_rows = rows, tol = 1e-12, cuts = cuts)
     if (!r$ok || is.na(r$s) || is.na(r$t)) return(list(merit = r$margin, ab = c(a0, a1, b0, b1)))
     alpha <- c(r$s, a1 - r$s, a0 - r$s, 1 - a0 - a1 + r$s)
     beta <- c(r$t, b1 - r$t, b0 - r$t, 1 - b0 - b1 + r$t)

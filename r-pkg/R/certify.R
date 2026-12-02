@@ -38,6 +38,7 @@
   } else {
     if (is.null(cut_rows)) stop("relaxation mode needs cut_rows")
     cuts <- uc_build_cuts()
+    cut_rows <- .uc_validate_cut_rows(cut_rows, nrow(cuts$P))
     nslack <- length(cut_rows)                         # one violation slack per cut
     nv0 <- 24L                                         # alpha, beta, M
   }
@@ -395,17 +396,14 @@ uc_certify <- function(p, mode = c("full", "relaxation"), cut_rows = NULL, ate_r
                        exact = FALSE, certificates = TRUE, warm_start = NULL, verbose = FALSE) {
   mode <- match.arg(mode)
   t_start <- proc.time()[["elapsed"]]
-  if (inherits(p, "bigq")) {
-    if (length(p) != 8L || any(p < 0) || sum(p) != 1) stop("p must be a rational distribution of length 8.")
-    p_exact <- p; p <- as.numeric(p)
+  p_in <- p
+  p <- .uc_validate_p(p)
+  p_exact <- if (inherits(p_in, "bigq")) p_in else if (exact) .uc_as_exact_p(p) else NULL
+  if (mode == "full") {
+    cut_rows <- NULL
   } else {
-    p <- as.numeric(p)
-    if (length(p) != 8L || any(!is.finite(p)) || any(p < -1e-12) || abs(sum(p) - 1) > 1e-9)
-      stop("p must be a valid length-8 probability distribution summing to 1.")
-    p <- pmax(0, p); p <- p / sum(p)
-    p_exact <- if (exact) .uc_as_exact_p(p) else NULL
+    cut_rows <- .uc_validate_cut_rows(cut_rows)
   }
-  if (mode == "full") cut_rows <- NULL
   ok_lab <- if (mode == "full") "member" else "passes"
   no_lab <- if (mode == "full") "non_member" else "fails"
   lps <- 0L; fallbacks <- 0L; lp_failures <- 0L

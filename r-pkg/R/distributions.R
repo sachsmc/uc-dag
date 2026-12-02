@@ -18,7 +18,42 @@
 #' p[uc_idx(0, 1, 0)]  # P(X = 0, Y = 1, Z = 0)
 #' @export
 uc_idx <- function(x, y, z) {
+  if (!is.numeric(x) || !is.numeric(y) || !is.numeric(z) ||
+      any(is.na(x) | (x != 0L & x != 1L)) ||
+      any(is.na(y) | (y != 0L & y != 1L)) ||
+      any(is.na(z) | (z != 0L & z != 1L))) {
+    stop("x, y, and z must be numeric/integer values in {0, 1}.")
+  }
   1L + as.integer(x) + 2L * as.integer(y) + 4L * as.integer(z)
+}
+
+# Validate a length-8 probability distribution (numeric or gmp::bigq).
+# Returns a cleaned numeric length-8 vector (clipped at 0 and renormalized to sum to 1).
+.uc_validate_p <- function(p, neg_tol = 1e-12, sum_tol = 1e-9) {
+  if (inherits(p, "bigq")) {
+    if (length(p) != 8L || any(is.na(p)) || any(p < 0) || sum(p) != 1) {
+      stop("p must be a valid length-8 rational probability distribution summing to 1.")
+    }
+    return(as.numeric(p))
+  }
+  if (!is.numeric(p)) {
+    stop("p must be a numeric (or gmp::bigq) length-8 probability distribution.")
+  }
+  p <- as.numeric(p)
+  if (length(p) != 8L) {
+    stop(sprintf("p must have length 8 (got %d).", length(p)))
+  }
+  if (any(!is.finite(p))) {
+    stop("p must contain only finite values (no NA, NaN, or Inf).")
+  }
+  if (any(p < -neg_tol)) {
+    stop("p must be non-negative (entries must be >= 0).")
+  }
+  if (abs(sum(p) - 1) > sum_tol) {
+    stop(sprintf("p must sum to 1 (got %.12g).", sum(p)))
+  }
+  p <- pmax(0, p)
+  p / sum(p)
 }
 
 #' Construct a distribution on the binary cube
@@ -41,12 +76,11 @@ uc_idx <- function(x, y, z) {
 #' uc_dist(0, 0, 0.45, 0.05, 0.05, 0.45, 0, 0)
 #' @export
 uc_dist <- function(p000, p100, p010, p110, p001, p101, p011, p111, tol = 1e-10) {
-  p <- as.numeric(c(p000, p100, p010, p110, p001, p101, p011, p111))
-  names(p) <- c("p000", "p100", "p010", "p110", "p001", "p101", "p011", "p111")
-  if (any(!is.finite(p)) || any(p < -tol) || abs(sum(p) - 1) > tol) {
-    stop("Invalid probability distribution: entries must be >= 0 and sum to 1.")
+  p <- c(p000, p100, p010, p110, p001, p101, p011, p111)
+  if (!is.numeric(p) || length(p) != 8L || any(!is.finite(p)) || any(p < -tol) || abs(sum(p) - 1) > tol) {
+    stop("Invalid probability distribution: entries must be 8 finite numbers >= 0 summing to 1.")
   }
-  p <- pmax(0, p)
+  p <- pmax(0, as.numeric(p))
   p / sum(p)
 }
 

@@ -1,31 +1,5 @@
 # Closed-form necessary conditions ("fast certificates") for UC membership.
 
-# Lightweight validation for length-8 probability distributions passed to closed-form checks.
-.uc_validate_p <- function(p) {
-  if (inherits(p, "bigq")) {
-    if (length(p) != 8L || any(is.na(p)) || any(p < 0) || sum(p) != 1) {
-      stop("p must be a valid length-8 probability distribution summing to 1.", call. = FALSE)
-    }
-    return(as.numeric(p))
-  }
-  if (!is.numeric(p)) {
-    stop("p must be a numeric length-8 probability distribution.", call. = FALSE)
-  }
-  if (length(p) != 8L) {
-    stop(sprintf("p must have length 8 (got %d).", length(p)), call. = FALSE)
-  }
-  if (any(!is.finite(p))) {
-    stop("p must contain only finite values (no NA, NaN, or Inf).", call. = FALSE)
-  }
-  if (any(p < -1e-12)) {
-    stop("p entries must be non-negative.", call. = FALSE)
-  }
-  if (abs(sum(p) - 1) > 1e-9) {
-    stop(sprintf("p must sum to 1 (got %.12g).", sum(p)), call. = FALSE)
-  }
-  as.numeric(p)
-}
-
 #' Evans (2012) Theorem 4.2 compatibility check
 #'
 #' Closed-form check of the necessary condition of Evans (2012, Theorem 4.2)

@@ -42,9 +42,13 @@
 #' uc_exact_st_check(p, a0 = 0.5, a1 = 0.5, b0 = 0.1, b1 = 0.9)
 #' @export
 uc_exact_st_check <- function(p, a0, a1, b0, b1, cut_rows = NULL, tol = 1e-10) {
+  p <- .uc_validate_p(p)
   cuts <- uc_build_cuts()
-  if (is.null(cut_rows)) cut_rows <- seq_len(nrow(cuts$P))
+  cut_rows <- if (is.null(cut_rows)) seq_len(nrow(cuts$P)) else .uc_validate_cut_rows(cut_rows, nrow(cuts$P))
+  .uc_exact_st_check_impl(p, a0, a1, b0, b1, cut_rows, tol, cuts)
+}
 
+.uc_exact_st_check_impl <- function(p, a0, a1, b0, b1, cut_rows, tol = 1e-10, cuts = uc_build_cuts()) {
   s_lo <- max(0, a0 + a1 - 1); s_hi <- min(a0, a1)
   t_lo0 <- max(0, b0 + b1 - 1); t_hi0 <- min(b0, b1)
   if (s_lo > s_hi + tol || t_lo0 > t_hi0 + tol) {
