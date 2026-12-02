@@ -1,5 +1,28 @@
 # UC membership and relaxation checks: the user-facing decision procedure.
 
+# Validate cut_rows: non-empty finite integer indices in 1..n_cuts, no NA.
+.uc_validate_cut_rows <- function(cut_rows, n_cuts = nrow(uc_build_cuts()$P)) {
+  if (is.null(cut_rows) || length(cut_rows) == 0L) {
+    stop(sprintf("cut_rows must be a non-empty integer vector of indices in 1..%d.", n_cuts))
+  }
+  if (anyNA(cut_rows)) {
+    stop("cut_rows must not contain NA or NaN values.")
+  }
+  if (!is.numeric(cut_rows)) {
+    stop(sprintf("cut_rows must contain integer indices in 1..%d.", n_cuts))
+  }
+  if (any(!is.finite(cut_rows))) {
+    stop("cut_rows must contain only finite values.")
+  }
+  if (any(cut_rows != floor(cut_rows))) {
+    stop("cut_rows must contain integer indices (no fractional values).")
+  }
+  if (any(cut_rows < 1 | cut_rows > n_cuts)) {
+    stop(sprintf("cut_rows indices must lie in 1..%d.", n_cuts))
+  }
+  sort(unique(as.integer(cut_rows)))
+}
+
 # Resolve a membership mode to (kind, cut rows).
 .uc_mode_rows <- function(mode, cut_rows = NULL) {
   cuts <- uc_build_cuts()
@@ -10,7 +33,7 @@
          evans_only = list(kind = "relaxation", rows = cuts$rows_evans),
          custom = {
            if (is.null(cut_rows)) stop("mode = \"custom\" needs cut_rows")
-           list(kind = "relaxation", rows = sort(unique(as.integer(cut_rows))))
+           list(kind = "relaxation", rows = .uc_validate_cut_rows(cut_rows, nrow(cuts$P)))
          })
 }
 
@@ -138,16 +161,7 @@ uc_membership_check <- function(p,
                                 escalate_time = 300) {
   mode <- match.arg(mode)
   p_in <- p
-  if (inherits(p, "bigq")) {
-    if (length(p) != 8L || any(p < 0) || sum(p) != 1) stop("p must be a rational distribution of length 8.")
-    p <- as.numeric(p)
-  } else {
-    p <- as.numeric(p)
-    if (length(p) != 8L || any(!is.finite(p)) || any(p < -1e-12) || abs(sum(p) - 1) > 1e-9) {
-      stop("p must be a valid length-8 probability distribution summing to 1.")
-    }
-    p <- pmax(0, p); p <- p / sum(p)
-  }
+  p <- .uc_validate_p(p)
   p_cert <- if (exact && inherits(p_in, "bigq")) p_in else p
   mr <- .uc_mode_rows(mode, cut_rows)
   kind <- mr$kind; rows <- mr$rows

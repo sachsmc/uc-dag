@@ -33,6 +33,7 @@
 #' uc_evans_bounds(uc_dist(0, 0, 0.80, 0.10, 0.05, 0.05, 0, 0))$ok
 #' @export
 uc_evans_bounds <- function(p, tol = 1e-12) {
+  p <- .uc_validate_p(p)
   ev_xi <- function(xi) {
     p00 <- p[uc_idx(xi, 0L, 0L)]
     p01 <- p[uc_idx(xi, 0L, 1L)]
@@ -83,6 +84,7 @@ uc_evans_bounds <- function(p, tol = 1e-12) {
 #' uc_k159_poly_check(p_k159)   # ... but is refuted here
 #' @export
 uc_k159_poly_check <- function(p, tol = 1e-12) {
+  p <- .uc_validate_p(p)
   check_one <- function(q) {
     p000 <- q[uc_idx(0L, 0L, 0L)]; p100 <- q[uc_idx(1L, 0L, 0L)]
     p010 <- q[uc_idx(0L, 1L, 0L)]; p110 <- q[uc_idx(1L, 1L, 0L)]
@@ -126,6 +128,7 @@ uc_k159_poly_check <- function(p, tol = 1e-12) {
 #' uc_antidiag_cross_ratio_check(uc_dist(0, 0, 0.40, 0.05, 0.05, 0.50, 0, 0))$ok
 #' @export
 uc_antidiag_cross_ratio_check <- function(p, tol = 1e-10) {
+  p <- .uc_validate_p(p)
   check_one <- function(q) {
     diag_sum <- q[uc_idx(0L,0L,0L)] + q[uc_idx(1L,0L,0L)] + q[uc_idx(0L,1L,1L)] + q[uc_idx(1L,1L,1L)]
     a <- q[uc_idx(0L,1L,0L)]; b <- q[uc_idx(0L,0L,1L)]

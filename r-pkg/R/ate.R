@@ -112,17 +112,11 @@ uc_ate_feasible <- function(p,
                             escalate_time = 300) {
   mode <- match.arg(mode)
   p_in <- p
-  if (inherits(p, "bigq")) {
-    if (length(p) != 8L || any(p < 0) || sum(p) != 1) stop("p must be a rational distribution of length 8.")
-    p <- as.numeric(p)
-  } else {
-    p <- as.numeric(p)
-    if (length(p) != 8L || any(!is.finite(p)) || any(p < -1e-12) || abs(sum(p) - 1) > 1e-9) {
-      stop("p must be a valid length-8 probability distribution summing to 1.")
-    }
-    p <- pmax(0, p); p <- p / sum(p)
-  }
+  p <- .uc_validate_p(p)
   p_cert <- if (exact && inherits(p_in, "bigq")) p_in else p
+  if (!is.numeric(delta) || length(delta) != 1L || !is.finite(delta)) {
+    stop("delta must be a single finite numeric value.")
+  }
   mr <- .uc_mode_rows(mode, cut_rows)
   kind <- mr$kind; rows <- mr$rows
   finish <- function(status, certificate, stage, margin = NA_real_, alpha = NULL, beta = NULL,
@@ -189,7 +183,16 @@ uc_ate_feasible <- function(p,
 #' @export
 uc_ate_gap_certify <- function(p, lo, hi, exact = FALSE, max_nodes = 20000L, time_limit = Inf,
                                tol_member = 1e-10) {
-  cr <- uc_certify(p, ate_range = c(lo, hi), max_nodes = max_nodes, time_limit = time_limit,
+  p_in <- p
+  p <- .uc_validate_p(p)
+  p_cert <- if (exact && inherits(p_in, "bigq")) p_in else p
+  if ((!is.numeric(lo) && !inherits(lo, "bigq")) ||
+      (!is.numeric(hi) && !inherits(hi, "bigq")) ||
+      length(lo) != 1L || length(hi) != 1L ||
+      !is.finite(lo) || !is.finite(hi) || lo > hi) {
+    stop("lo and hi must be finite numeric scalars with lo <= hi.")
+  }
+  cr <- uc_certify(p_cert, ate_range = c(lo, hi), max_nodes = max_nodes, time_limit = time_limit,
                    tol_member = tol_member, exact = exact, certificates = FALSE)
   list(status = switch(cr$status, non_member = "gap", member = "not_gap", "unknown"),
        interval = c(lo, hi), certify = cr)
@@ -242,7 +245,9 @@ uc_ate_bracket <- function(p, side = c("upper", "lower"), gap_tol = 1e-4, max_no
                            time_limit = Inf, exact = FALSE, tol_member = 1e-10, init_witness = NULL) {
   side <- match.arg(side)
   sgn <- if (side == "upper") 1 else -1
-  p <- as.numeric(p); p <- pmax(0, p); p <- p / sum(p)
+  p_in <- p
+  p <- .uc_validate_p(p)
+  p_cert <- if (exact && inherits(p_in, "bigq")) p_in else p
   t_start <- proc.time()[["elapsed"]]
   prob <- .uc_bnb_problem(p, "full")
   nv <- prob$nv
@@ -322,7 +327,7 @@ uc_ate_bracket <- function(p, side = c("upper", "lower"), gap_tol = 1e-4, max_no
     thr <- outer + gap_tol
     rng <- if (side == "upper") c(thr, 1) else c(-1, -thr)
     if (thr <= 1) {
-      g <- uc_ate_gap_certify(p, rng[1], rng[2], exact = TRUE, tol_member = tol_member)
+      g <- uc_ate_gap_certify(p_cert, rng[1], rng[2], exact = TRUE, tol_member = tol_member)
       if (g$status == "gap") outer_exact <- thr
     } else {
       outer_exact <- 1
@@ -404,27 +409,30 @@ uc_ate_bounds <- function(p,
                           n_restarts = 25L,
                           seed = 42L,
                           max_nodes = 30000L) {
+  p_in <- p
+  p <- .uc_validate_p(p)
+  p_cert <- if (exact && inherits(p_in, "bigq")) p_in else p
   ev <- uc_evans_ate_bounds(p)
   empty <- list(evans_bounds = c(NA_real_, NA_real_), inner = c(NA_real_, NA_real_),
                 outer = c(NA_real_, NA_real_), uc_bounds = c(NA_real_, NA_real_), certified_gaps = list(),
                 disconnected = FALSE, connectedness = "not_certified", grid = numeric(0),
                 grid_status = character(0), feasible = logical(0), witnesses = NULL)
   if (!ev$ok) return(c(list(status = "non_member", in_uc = FALSE), empty))
-  mem <- uc_membership_check(p, n_restarts = n_restarts, seed = seed, max_nodes = max_nodes)
+  mem <- uc_membership_check(p_cert, n_restarts = n_restarts, seed = seed, max_nodes = max_nodes)
   if (mem$status != "member") {
     res <- c(list(status = mem$status, in_uc = mem$in_uc), empty)
     res$evans_bounds <- c(ev$ate_lo, ev$ate_hi)
     return(res)
   }
   w_init <- if (!is.null(mem$alpha) && !is.null(mem$beta)) list(alpha = mem$alpha, beta = mem$beta) else NULL
-  hi <- uc_ate_bracket(p, "upper", gap_tol = gap_tol, exact = exact, max_nodes = max_nodes, init_witness = w_init)
-  lo <- uc_ate_bracket(p, "lower", gap_tol = gap_tol, exact = exact, max_nodes = max_nodes, init_witness = w_init)
+  hi <- uc_ate_bracket(p_cert, "upper", gap_tol = gap_tol, exact = exact, max_nodes = max_nodes, init_witness = w_init)
+  lo <- uc_ate_bracket(p_cert, "lower", gap_tol = gap_tol, exact = exact, max_nodes = max_nodes, init_witness = w_init)
   inner <- c(lo$inner, hi$inner)
   grid <- sort(unique(c(seq(inner[1], inner[2], length.out = grid_n),
                         if (inner[1] < 0 && 0 < inner[2]) 0 else numeric(0))))
   gs <- vapply(grid, function(d) {
     if (d == inner[1] || d == inner[2]) return("feasible")
-    uc_ate_feasible(p, d, n_restarts = n_restarts, seed = seed, max_nodes = max_nodes)$status
+    uc_ate_feasible(p_cert, d, n_restarts = n_restarts, seed = seed, max_nodes = max_nodes)$status
   }, character(1))
   gaps <- list()
   k <- 1L
@@ -436,11 +444,11 @@ uc_ate_bounds <- function(p,
     right <- if (b < length(grid) && gs[b + 1L] == "feasible") grid[b + 1L] else NA_real_
     got <- NULL
     if (!is.na(left) && !is.na(right) && right - left > 2 * gap_tol) {
-      g <- uc_ate_gap_certify(p, left + gap_tol, right - gap_tol, exact = exact, max_nodes = max_nodes)
+      g <- uc_ate_gap_certify(p_cert, left + gap_tol, right - gap_tol, exact = exact, max_nodes = max_nodes)
       if (g$status == "gap") got <- c(left + gap_tol, right - gap_tol)
     }
     if (is.null(got)) {
-      g <- uc_ate_gap_certify(p, grid[a], grid[b], exact = exact, max_nodes = max_nodes)
+      g <- uc_ate_gap_certify(p_cert, grid[a], grid[b], exact = exact, max_nodes = max_nodes)
       if (g$status == "gap") got <- c(grid[a], grid[b])
     }
     if (!is.null(got)) gaps[[length(gaps) + 1L]] <- got
