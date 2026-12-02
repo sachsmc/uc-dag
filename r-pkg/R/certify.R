@@ -229,6 +229,8 @@
 }
 
 # Fallback: solve the node LP exactly in rationals with rcdd::lpcdd.
+# Returns an exact bigq optimum when Optimal, Inf when Inconsistent / StrucInconsistent
+# (so empty boxes do not fabricate a finite distance_lb), and bigq(0) otherwise.
 .uc_lpcdd_bound <- function(prob, box) {
   ex <- .uc_exact_rows(prob, box)
   nv <- prob$nv
@@ -238,8 +240,30 @@
                    matrix(as.character(ex$Aeq), nrow(ex$Aeq)), as.character(ex$beq))
   out <- rcdd::lpcdd(h, as.character(gmp::as.bigq(prob$cvec)), minimize = TRUE)
   if (out$solution.type == "Optimal") return(gmp::as.bigq(out$optimal.value))
-  if (out$solution.type %in% c("Inconsistent", "StrucInconsistent")) return(gmp::as.bigq(1))
+  if (out$solution.type %in% c("Inconsistent", "StrucInconsistent")) return(Inf)
   gmp::as.bigq(0)
+}
+
+# Pruning bound for a node LP: positive numeric (or Inf if infeasible), or NA_real_
+# when the box must be kept and split. In exact mode, an LP status 2 (infeasible) is
+# verified in exact rational arithmetic via rcdd::lpcdd before discarding the box.
+.uc_prune_bound <- function(prob, box, node, exact = FALSE, tol_prune = 1e-7) {
+  if (node$status == 2L) {
+    if (!exact) return(list(bound = Inf, fallback = FALSE, lp_failure = FALSE))
+    lb2 <- .uc_lpcdd_bound(prob, box)
+    if (identical(lb2, Inf)) return(list(bound = Inf, fallback = TRUE, lp_failure = FALSE))
+    if (isTRUE(lb2 > 0)) return(list(bound = as.numeric(lb2), fallback = TRUE, lp_failure = FALSE))
+    return(list(bound = NA_real_, fallback = TRUE, lp_failure = TRUE))
+  }
+  if (node$status != 0L) return(list(bound = NA_real_, fallback = FALSE, lp_failure = TRUE))
+  if (node$obj <= tol_prune) return(list(bound = NA_real_, fallback = FALSE, lp_failure = FALSE))
+  if (!exact) return(list(bound = node$obj, fallback = FALSE, lp_failure = FALSE))
+  lb <- .uc_safe_bound(prob, box, node)
+  if (isTRUE(lb > 0)) return(list(bound = as.numeric(lb), fallback = FALSE, lp_failure = FALSE))
+  lb2 <- .uc_lpcdd_bound(prob, box)
+  if (identical(lb2, Inf)) return(list(bound = Inf, fallback = TRUE, lp_failure = FALSE))
+  if (isTRUE(lb2 > 0)) return(list(bound = as.numeric(lb2), fallback = TRUE, lp_failure = FALSE))
+  list(bound = NA_real_, fallback = TRUE, lp_failure = FALSE)
 }
 
 .uc_as_exact_p <- function(p) {
@@ -415,16 +439,12 @@ uc_certify <- function(p, mode = c("full", "relaxation"), cut_rows = NULL, ate_r
     c0 <- .uc_candidate_resid(prob, ws$alpha, ws$beta); lps <- lps + 1L
     if (c0$resid <= tol_member && ate_ok(c0$beta)) return(done(ok_lab, "witness", witness = witness_of(c0)))
   }
-  # Bound used to discard a box, or NA when the box must be kept.
+  # Bound used to discard a box (Inf if infeasible), or NA when the box must be kept.
   prune_bound <- function(box, node) {
-    if (node$status != 0L) { lp_failures <<- lp_failures + 1L; return(NA_real_) }
-    if (node$obj <= tol_prune) return(NA_real_)
-    if (!exact) return(node$obj)
-    lb <- .uc_safe_bound(prob, box, node)
-    if (lb > 0) return(as.numeric(lb))
-    fallbacks <<- fallbacks + 1L
-    lb2 <- .uc_lpcdd_bound(prob, box)
-    if (lb2 > 0) as.numeric(lb2) else NA_real_
+    res <- .uc_prune_bound(prob, box, node, exact = exact, tol_prune = tol_prune)
+    if (res$fallback) fallbacks <<- fallbacks + 1L
+    if (res$lp_failure) lp_failures <<- lp_failures + 1L
+    res$bound
   }
   root <- .uc_full_box()
   node <- .uc_node_lp(prob, root, sens = exact); lps <- lps + 1L
