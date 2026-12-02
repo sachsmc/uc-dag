@@ -288,8 +288,8 @@ private lemma uc_orbit1_cut99 {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
   rw [hLHS, hRHS] at h
   linarith
 
-/-- **Orbit 1 (`cut 127`)**: `p (true, true, false) ≤ a₁ * (1 - b₁)`. -/
-private lemma uc_orbit1_cut127 {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
+/-- **Orbit 1 (`cut 176`)**: `p (true, true, false) ≤ a₁ * (1 - b₁)`. -/
+private lemma uc_orbit1_cut176 {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
     (hp : p ∈ stdSimplex ℝ (Bool × Bool × Bool))
     (hcuts : ∀ (U₀ U₁ : Finset (Bool × Bool)),
       ∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁,
@@ -320,8 +320,8 @@ private lemma uc_orbit1_cut127 {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
   rw [hLHS, hRHS] at h
   linarith
 
-/-- **Orbit 1 (`cut 176`)**: `p (true, false, true) ≤ (1 - a₁) * b₁`. -/
-private lemma uc_orbit1_cut176 {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
+/-- **Orbit 1 (`cut 127`)**: `p (true, false, true) ≤ (1 - a₁) * b₁`. -/
+private lemma uc_orbit1_cut127 {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
     (hp : p ∈ stdSimplex ℝ (Bool × Bool × Bool))
     (hcuts : ∀ (U₀ U₁ : Finset (Bool × Bool)),
       ∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁,
@@ -395,7 +395,7 @@ theorem uc_k159_poly {p : BinCubeDist}
   have ha1_pos : 0 < a₁ := by
     by_contra hle
     have ha0' : a₁ = 0 := le_antisymm (not_lt.1 hle) ha₁.1
-    rw [ha0', zero_mul] at h127
+    rw [ha0', zero_mul] at h176
     linarith
   have h1ma1_pos : 0 < 1 - a₁ := by
     by_contra hle
@@ -430,7 +430,7 @@ theorem uc_k159_poly {p : BinCubeDist}
           have : (1 - a₁) * b₁ ≤ (1 - a₁) * 1 :=
             mul_le_mul_of_nonneg_left hb₁.2 (by linarith [ha₁.2])
           linarith
-        exact mul_le_mul h1a h127 (le_of_lt hp110_pos) (by linarith [ha₁.2])
+        exact mul_le_mul h1a h176 (le_of_lt hp110_pos) (by linarith [ha₁.2])
       have h2 : (1 - a₁) * (a₁ * (1 - b₁)) ≤ (1 - a₁) * (1 - b₁) * (1 - p (true, false, true)) := by
         have : (1 - a₁) * (a₁ * (1 - b₁)) = (1 - a₁) * (1 - b₁) * a₁ := by ring
         rw [this]
@@ -460,7 +460,7 @@ theorem uc_k159_poly {p : BinCubeDist}
         a₁ * b₁ * (1 - p (true, false, true)) := by
       have h1mb1_ub : 1 - b₁ ≤ 1 - p (true, false, true) := by linarith [hb1_lb]
       have h1 : p (true, false, true) * p (true, true, false) ≤ b₁ * (a₁ * (1 - b₁)) :=
-        mul_le_mul hb1_lb h127 (le_of_lt hp110_pos) hb₁.1
+        mul_le_mul hb1_lb h176 (le_of_lt hp110_pos) hb₁.1
       have h2 : b₁ * (a₁ * (1 - b₁)) ≤ a₁ * b₁ * (1 - p (true, false, true)) := by
         have : b₁ * (a₁ * (1 - b₁)) = a₁ * b₁ * (1 - b₁) := by ring
         rw [this]
@@ -488,7 +488,7 @@ theorem uc_k159_poly {p : BinCubeDist}
     linarith
   have hp_mul : p (false, false, false) * p (true, true, false) ≤
       (a₀ * b₀) * (a₁ * (1 - b₁)) :=
-    mul_le_mul h99 h127 (le_of_lt hp110_pos) (mul_nonneg ha₀.1 hb₀.1)
+    mul_le_mul h99 h176 (le_of_lt hp110_pos) (mul_nonneg ha₀.1 hb₀.1)
   exact le_trans hp_mul hmul_ab
 
 /-!
