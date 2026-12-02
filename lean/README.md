@@ -103,12 +103,12 @@ megabytes.
 ### Publishing on GitHub Pages
 
 The workflow [`../.github/workflows/lean-site.yml`](../.github/workflows/lean-site.yml) runs
-the same build from this subdirectory on pushes to `main` and on pull requests that touch
-`lean/`, and uploads the site as an artifact. To publish it:
+the same build from this subdirectory on pushes to `master` (the default branch) and on pull
+requests that touch `lean/`, and uploads the site as an artifact. To publish it:
 
 1. In the repository settings, set **Pages → Source** to **GitHub Actions**.
 2. Either set the repository variable `DEPLOY_PAGES` to `true` to publish on every push to
-   `main`, or run the workflow by hand from `main` with **deploy** checked.
+   `master`, or run the workflow by hand from `master` with **deploy** checked.
 
 All links in the site are relative, so it works at a project subpath such as
 `https://<user>.github.io/<repo>/`.
