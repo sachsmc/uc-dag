@@ -224,8 +224,10 @@ uc_ate_gap_certify <- function(p, lo, hi, exact = FALSE, max_nodes = 20000L, tim
 #'   for example from [uc_membership_check()].
 #' @return A list with
 #'   * `side`: the argument;
-#'   * `inner`: the ATE of the best realization found (`NA` if none);
-#'   * `outer`: the bound on the extreme ATE (`NA` if the root LP failed);
+#'   * `inner`: the ATE of the best realization found (`NA_real_` if no
+#'     realization was found within the budget);
+#'   * `outer`: the bound on the extreme ATE (`NA_real_` if the root LP failed
+#'     or no relaxation box remained feasible);
 #'   * `outer_exact`: with `exact = TRUE`, the bound proved in exact
 #'     arithmetic, otherwise `NA`;
 #'   * `witness`: the realization attaining `inner`: a list with `alpha`,
@@ -328,7 +330,9 @@ uc_ate_bracket <- function(p, side = c("upper", "lower"), gap_tol = 1e-4, max_no
       outer_exact <- 1
     }
   }
-  list(side = side, inner = sgn * inc, outer = sgn * outer,
+  list(side = side,
+       inner = if (is.finite(inc)) sgn * inc else NA_real_,
+       outer = if (is.finite(outer)) sgn * outer else NA_real_,
        outer_exact = if (is.na(outer_exact)) NA_real_ else sgn * outer_exact,
        witness = inc_w, nodes = nodes, complete = complete)
 }
@@ -353,6 +357,11 @@ uc_ate_bracket <- function(p, side = c("upper", "lower"), gap_tol = 1e-4, max_no
 #' certified gap does not show that the identified set is connected; this is
 #' recorded as `connectedness = "not_certified"`.
 #'
+#' If either [uc_ate_bracket()] call exhausts `max_nodes` before closing the
+#' `inner`--`outer` gap to `gap_tol`, `complete` is `FALSE` (with per-side
+#' status in `bracket_complete`) and a warning is emitted; in that case `outer`
+#' remains valid while `inner` may not be sharp.
+#'
 #' @inheritParams uc_membership_check
 #' @param grid_n Number of grid points between the inner bounds used to look
 #'   for gaps.
@@ -367,10 +376,15 @@ uc_ate_bracket <- function(p, side = c("upper", "lower"), gap_tol = 1e-4, max_no
 #'     `status` is `"member"`;
 #'   * `evans_bounds`: the Evans 4.2 ATE interval;
 #'   * `inner`: the smallest and largest ATE attained by verified
-#'     realizations;
+#'     realizations (`NA_real_` for a side if no witness was found);
 #'   * `outer`: bounds that no realization exceeds (up to LP tolerance);
 #'   * `outer_exact`: with `exact = TRUE`, the outer bounds proved in exact
 #'     arithmetic, otherwise `NA`;
+#'   * `complete`: `TRUE` if both lower and upper [uc_ate_bracket()] runs
+#'     converged within `gap_tol`, `FALSE` if either hit its budget (in which
+#'     case a warning is also emitted), or `NA` when `status` is not `"member"`;
+#'   * `bracket_complete`: named logical vector `c(lower = , upper = )` giving
+#'     the `complete` flag of each bracket;
 #'   * `uc_bounds`: equal to `inner`;
 #'   * `certified_gaps`: a list of intervals `c(lo, hi)` containing no
 #'     attainable ATE;
@@ -406,7 +420,9 @@ uc_ate_bounds <- function(p,
                           max_nodes = 30000L) {
   ev <- uc_evans_ate_bounds(p)
   empty <- list(evans_bounds = c(NA_real_, NA_real_), inner = c(NA_real_, NA_real_),
-                outer = c(NA_real_, NA_real_), uc_bounds = c(NA_real_, NA_real_), certified_gaps = list(),
+                outer = c(NA_real_, NA_real_), outer_exact = c(NA_real_, NA_real_),
+                complete = NA, bracket_complete = c(lower = NA, upper = NA),
+                uc_bounds = c(NA_real_, NA_real_), certified_gaps = list(),
                 disconnected = FALSE, connectedness = "not_certified", grid = numeric(0),
                 grid_status = character(0), feasible = logical(0), witnesses = NULL)
   if (!ev$ok) return(c(list(status = "non_member", in_uc = FALSE), empty))
@@ -419,13 +435,32 @@ uc_ate_bounds <- function(p,
   w_init <- if (!is.null(mem$alpha) && !is.null(mem$beta)) list(alpha = mem$alpha, beta = mem$beta) else NULL
   hi <- uc_ate_bracket(p, "upper", gap_tol = gap_tol, exact = exact, max_nodes = max_nodes, init_witness = w_init)
   lo <- uc_ate_bracket(p, "lower", gap_tol = gap_tol, exact = exact, max_nodes = max_nodes, init_witness = w_init)
+  bracket_complete <- c(lower = isTRUE(lo$complete), upper = isTRUE(hi$complete))
+  complete <- all(bracket_complete)
+  if (!complete) {
+    sides <- names(bracket_complete)[!bracket_complete]
+    warning(
+      sprintf(
+        "uc_ate_bounds(): %s ATE %s did not converge within max_nodes = %.0f; inner bounds may not be sharp (outer bounds remain valid).",
+        paste(sides, collapse = " and "),
+        if (length(sides) == 1L) "bracket" else "brackets",
+        as.numeric(max_nodes)
+      ),
+      call. = FALSE
+    )
+  }
   inner <- c(lo$inner, hi$inner)
-  grid <- sort(unique(c(seq(inner[1], inner[2], length.out = grid_n),
-                        if (inner[1] < 0 && 0 < inner[2]) 0 else numeric(0))))
-  gs <- vapply(grid, function(d) {
-    if (d == inner[1] || d == inner[2]) return("feasible")
-    uc_ate_feasible(p, d, n_restarts = n_restarts, seed = seed, max_nodes = max_nodes)$status
-  }, character(1))
+  if (all(is.finite(inner)) && inner[1] <= inner[2]) {
+    grid <- sort(unique(c(seq(inner[1], inner[2], length.out = grid_n),
+                          if (inner[1] < 0 && 0 < inner[2]) 0 else numeric(0))))
+    gs <- vapply(grid, function(d) {
+      if (d == inner[1] || d == inner[2]) return("feasible")
+      uc_ate_feasible(p, d, n_restarts = n_restarts, seed = seed, max_nodes = max_nodes)$status
+    }, character(1))
+  } else {
+    grid <- numeric(0)
+    gs <- character(0)
+  }
   gaps <- list()
   k <- 1L
   while (k <= length(grid)) {
@@ -451,9 +486,15 @@ uc_ate_bounds <- function(p,
        inner = inner,
        outer = c(lo$outer, hi$outer),
        outer_exact = c(lo$outer_exact, hi$outer_exact),
+       complete = complete,
+       bracket_complete = bracket_complete,
        uc_bounds = inner,
        certified_gaps = gaps,
-       disconnected = any(vapply(gaps, function(g) g[1] > inner[1] && g[2] < inner[2], logical(1))),
+       disconnected = if (all(is.finite(inner))) {
+         any(vapply(gaps, function(g) g[1] > inner[1] && g[2] < inner[2], logical(1)))
+       } else {
+         FALSE
+       },
        connectedness = "not_certified",
        grid = grid, grid_status = gs, feasible = gs == "feasible",
        witnesses = list(lo = lo$witness, hi = hi$witness))

@@ -166,10 +166,10 @@ uc_antidiag_cross_ratio_check <- function(p, tol = 1e-10) {
 uc_certificate_allowed <- function(cert, mode = c("full", "relaxation"), cut_rows = NULL) {
   mode <- match.arg(mode)
   if (mode == "full") return(TRUE)
-  orbs <- unique(uc_build_cuts()$orbit[cut_rows])
+  cuts <- uc_build_cuts()
   switch(cert,
-         evans = 1L %in% orbs,
-         k159 = all(c(1L, 7L) %in% orbs),
+         evans = all(cuts$rows_evans %in% cut_rows),
+         k159 = all(c(cuts$rows_evans, cuts$rows_orbit7) %in% cut_rows),
          cross_ratio = FALSE,
          stop("unknown certificate: ", cert))
 }

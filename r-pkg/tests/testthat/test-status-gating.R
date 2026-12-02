@@ -30,6 +30,56 @@ test_that("T8: certificate gating", {
             "uc_ate_feasible gates Evans ATE bounds on Orbit 1 presence")
 })
 
+test_that("H2: partial-orbit certificate gating requires full orbit containment", {
+  cuts <- uc_build_cuts()
+  p_k159 <- uc_pk159()
+  p_fail_evans <- uc_dist(0, 0, 0.80, 0.10, 0.05, 0.05, 0, 0)
+  cr2 <- c(cuts$rows_evans[1], cuts$rows_orbit7[1])
+  rows_o1_o7 <- c(cuts$rows_evans, cuts$rows_orbit7)
+
+  # uc_certificate_allowed(): partial vs complete orbits
+  expect_uc(!uc_certificate_allowed("evans", "relaxation", cuts$rows_evans[1]),
+            "evans disallowed for a single Orbit 1 cut")
+  expect_uc(!uc_certificate_allowed("evans", "relaxation", cuts$rows_evans[-1]),
+            "evans disallowed when any Orbit 1 cut is missing")
+  expect_uc(uc_certificate_allowed("evans", "relaxation", cuts$rows_evans),
+            "evans allowed when all 8 Orbit 1 cuts are present")
+
+  expect_uc(!uc_certificate_allowed("k159", "relaxation", cr2),
+            "k159 disallowed for partial Orbit 1 + partial Orbit 7")
+  expect_uc(!uc_certificate_allowed("k159", "relaxation", c(cuts$rows_evans, cuts$rows_orbit7[1])),
+            "k159 disallowed when Orbit 7 is incomplete")
+  expect_uc(!uc_certificate_allowed("k159", "relaxation", c(cuts$rows_evans[1], cuts$rows_orbit7)),
+            "k159 disallowed when Orbit 1 is incomplete")
+  expect_uc(uc_certificate_allowed("k159", "relaxation", rows_o1_o7),
+            "k159 allowed when all Orbit 1 and Orbit 7 cuts are present")
+  expect_uc(!uc_certificate_allowed("cross_ratio", "relaxation", rows_o1_o7),
+            "cross_ratio disallowed in relaxation mode")
+
+  # uc_membership_check(): partial subsets must not trigger full-orbit refutations
+  expect_uc(uc_membership_check(p_k159, mode = "custom", cut_rows = cr2)$status == "passes",
+            "pK passes partial Orbit 1+7 subset cr2 without false k159 refutation")
+  expect_uc(uc_membership_check(p_fail_evans, mode = "custom", cut_rows = cuts$rows_evans[1])$status == "passes",
+            "Evans-failing p passes single Orbit 1 cut without false Evans refutation")
+  r_ev_full <- uc_membership_check(p_fail_evans, mode = "custom", cut_rows = cuts$rows_evans)
+  expect_uc(r_ev_full$status == "fails" && identical(r_ev_full$certificate, "evans"),
+            "Evans-failing p is refuted by evans when all 8 Orbit 1 cuts are present")
+  r_k159_full <- uc_membership_check(p_k159, mode = "custom", cut_rows = rows_o1_o7)
+  expect_uc(r_k159_full$status == "fails" && identical(r_k159_full$certificate, "k159"),
+            "pK is refuted by k159 when all Orbit 1 and Orbit 7 cuts are present")
+
+  # uc_ate_feasible(): partial subsets must not trigger Evans ATE or k159 refutations
+  expect_uc(uc_ate_feasible(uc_p4545(), 0.5, mode = "custom", cut_rows = cuts$rows_evans[1])$status == "feasible",
+            "uc_ate_feasible does not apply Evans ATE bounds on a partial Orbit 1 subset")
+  expect_uc(uc_ate_feasible(p_fail_evans, 0, mode = "custom", cut_rows = cuts$rows_evans[1])$status == "feasible",
+            "uc_ate_feasible does not apply Evans 4.2 on a partial Orbit 1 subset")
+  expect_uc(uc_ate_feasible(p_k159, 0, mode = "custom", cut_rows = cr2)$status == "feasible",
+            "uc_ate_feasible does not apply k159 on partial Orbit 1+7 subset cr2")
+  r_ate_k159 <- uc_ate_feasible(p_k159, 0, mode = "custom", cut_rows = rows_o1_o7)
+  expect_uc(r_ate_k159$status == "infeasible" && identical(r_ate_k159$certificate, "k159"),
+            "uc_ate_feasible applies k159 when all Orbit 1 and Orbit 7 cuts are present")
+})
+
 test_that("T6 (fast part): monotone relaxation verdicts along nested cut families", {
   cuts <- uc_build_cuts()
   draws <- uc_benchmark_draws()

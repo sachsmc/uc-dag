@@ -43,10 +43,15 @@ A list with
 \code{status} is \code{"member"};
 \item \code{evans_bounds}: the Evans 4.2 ATE interval;
 \item \code{inner}: the smallest and largest ATE attained by verified
-realizations;
+realizations (\code{NA_real_} for a side if no witness was found);
 \item \code{outer}: bounds that no realization exceeds (up to LP tolerance);
 \item \code{outer_exact}: with \code{exact = TRUE}, the outer bounds proved in exact
 arithmetic, otherwise \code{NA};
+\item \code{complete}: \code{TRUE} if both lower and upper \code{\link[=uc_ate_bracket]{uc_ate_bracket()}} runs
+converged within \code{gap_tol}, \code{FALSE} if either hit its budget (in which
+case a warning is also emitted), or \code{NA} when \code{status} is not \code{"member"};
+\item \code{bracket_complete}: named logical vector \code{c(lower = , upper = )} giving
+the \code{complete} flag of each bracket;
 \item \code{uc_bounds}: equal to \code{inner};
 \item \code{certified_gaps}: a list of intervals \code{c(lo, hi)} containing no
 attainable ATE;
@@ -78,6 +83,11 @@ convex): for \code{anti_45_45} it is \{-0.8, 0\}, with a certified gap in
 between. Gaps are found only between grid points, so the absence of a
 certified gap does not show that the identified set is connected; this is
 recorded as \code{connectedness = "not_certified"}.
+
+If either \code{\link[=uc_ate_bracket]{uc_ate_bracket()}} call exhausts \code{max_nodes} before closing the
+\code{inner}--\code{outer} gap to \code{gap_tol}, \code{complete} is \code{FALSE} (with per-side
+status in \code{bracket_complete}) and a warning is emitted; in that case \code{outer}
+remains valid while \code{inner} may not be sharp.
 }
 \examples{
 \donttest{
