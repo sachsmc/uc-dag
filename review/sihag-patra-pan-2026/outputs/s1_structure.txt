@@ -1,0 +1,63 @@
+=== 1. SPP (C15) inequalities vs ucbinary cut table ===
+SPP inequalities: 256  trivial: 32  nontrivial: 224 
+all 204 ucbinary facets appear among SPP nontrivial inequalities: TRUE 
+nontrivial SPP inequalities that are NOT facets (redundant): 20 
+K_{4,4} edge -> cell map is a bijection onto 16 cells: TRUE 
+
+=== 2. Symmetry group ===
+distinct elements: 64 
+closed under composition: TRUE 
+256-set invariant: TRUE   204-facet set invariant: TRUE 
+group images of 20 random UC distributions verified with transported witnesses: TRUE 
+
+=== 3. Orbits ===
+orbits of the 224 nontrivial inequalities under the order-64 group: 15 
+ orbit size facets                            rep
+     1   16     16                E+={p1} E-={p5}
+     2   32     32             E+={p1} E-={p5,p6}
+     3   16     16             E+={p1} E-={p6,p7}
+     4   32     32          E+={p1} E-={p5,p6,p7}
+     5    8      0       E+={p1} E-={p5,p6,p7,p8}
+     6    8      8          E+={p1,p2} E-={p5,p6}
+     7    8      8          E+={p1,p2} E-={p5,p7}
+     8   16     16          E+={p1,p2} E-={p6,p7}
+     9   32     32       E+={p1,p2} E-={p5,p6,p7}
+    10    8      0    E+={p1,p2} E-={p5,p6,p7,p8}
+    11    4      4          E+={p2,p3} E-={p6,p7}
+    12   16     16       E+={p2,p3} E-={p5,p6,p7}
+    13    4      0    E+={p2,p3} E-={p5,p6,p7,p8}
+    14   16     16    E+={p1,p2,p3} E-={p5,p6,p7}
+    15    8      8 E+={p1,p2,p3} E-={p5,p6,p7,p8}
+orbits that are entirely facets: 12 ; entirely redundant: 3 ; mixed: 0 
+C30a: LHS matches Table II: TRUE | orbit 1 | facet: TRUE
+C30b: LHS matches Table II: TRUE | orbit 2 | facet: TRUE
+C30c: LHS matches Table II: TRUE | orbit 3 | facet: TRUE
+C30d: LHS matches Table II: TRUE | orbit 4 | facet: TRUE
+C30e: LHS matches Table II: TRUE | orbit 8 | facet: TRUE
+C30f: LHS matches Table II: TRUE | orbit 6 | facet: TRUE
+C30g: LHS matches Table II: TRUE | orbit 7 | facet: TRUE
+C30h: LHS matches Table II: TRUE | orbit 11 | facet: TRUE
+C30i: LHS matches Table II: TRUE | orbit 9 | facet: TRUE
+C30j: LHS matches Table II: TRUE | orbit 12 | facet: TRUE
+C30k: LHS matches Table II: TRUE | orbit 5 | facet: FALSE
+C30l: LHS matches Table II: TRUE | orbit 14 | facet: TRUE
+C30m: LHS matches Table II: TRUE | orbit 10 | facet: FALSE
+C30n: LHS matches Table II: TRUE | orbit 13 | facet: FALSE
+C30o: LHS matches Table II: TRUE | orbit 15 | facet: TRUE
+distinct orbits hit by the 15 printed representatives: 15  (of 15 )
+
+=== 4. Relation to ucbinary's 24 orbits (order-16 group) ===
+order-64 orbit  1 ( 16 facets) <- ucbinary orbits {14,19,21}
+order-64 orbit  2 ( 32 facets) <- ucbinary orbits {15,16}
+order-64 orbit  3 ( 16 facets) <- ucbinary orbits {12,20}
+order-64 orbit  4 ( 32 facets) <- ucbinary orbits {13,17,18}
+order-64 orbit  6 (  8 facets) <- ucbinary orbits {11,23}
+order-64 orbit  7 (  8 facets) <- ucbinary orbits {10}
+order-64 orbit  8 ( 16 facets) <- ucbinary orbits {7}
+order-64 orbit  9 ( 32 facets) <- ucbinary orbits {5,9}
+order-64 orbit 11 (  4 facets) <- ucbinary orbits {6,24}
+order-64 orbit 12 ( 16 facets) <- ucbinary orbits {3,8}
+order-64 orbit 14 ( 16 facets) <- ucbinary orbits {2,4,22}
+order-64 orbit 15 (  8 facets) <- ucbinary orbits {1}
+D0 (st coefficient) constant within each order-64 orbit: FALSE 
+order-64 orbits mixing decoupled (D0=0) and coupled cuts: 0 

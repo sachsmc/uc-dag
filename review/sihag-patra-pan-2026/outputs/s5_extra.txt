@@ -1,0 +1,11 @@
+F_max <= 1 (all 64 images) vs Evans 4.2 on 20000 Dirichlet(0.3):
+       Evans_ok
+F_ok    FALSE  TRUE
+  FALSE  6277     0
+  TRUE    271 13452
+W-only detections: 34 ; of these also rejected by k159: 0 
+their F_max range: 0.8418 0.9997 
+draw 48: W_min = -0.0046, ucbinary: non_member (bnb:full)
+draw 246: W_min = -0.00231, ucbinary: non_member (bnb:full)
+draw 405: W_min = -0.00982, ucbinary: non_member (bnb:full)
+draw 4286: W_min = -0.0116, ucbinary: non_member (bnb:full)

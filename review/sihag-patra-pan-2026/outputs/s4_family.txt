@@ -1,0 +1,23 @@
+# ucbinary verdicts on the maximally entangled family (phi1=phi2=45, chi=0)
+# Default-budget run (max_nodes 20000): theta=20 non_member (18s); theta=39.5 unknown (205s)
+# Runs at 200000 nodes for theta = 38, 39, 39.5, 39.65, 39.7, 39.705 were stopped after ~50 min without a verdict.
+# Gap runs: theta = 39.70962, 39.70965, 39.7097, 39.7100, 39.7102, 39.7104 (printed to 3 decimals)
+phi1=45 phi2=45 theta=  0.000 | W_min=-2.776e-17 | F_max=1.000000 | Evans ok=TRUE | k159 ok=TRUE | ucbinary: member     witness:full           | 2s
+phi1=45 phi2=45 theta=  5.000 | W_min=-9.900e-03 | F_max=1.000000 | Evans ok=TRUE | k159 ok=TRUE | ucbinary: non_member bnb:full               | 66s
+phi1=45 phi2=45 theta= 10.000 | W_min=-1.755e-02 | F_max=1.000000 | Evans ok=TRUE | k159 ok=TRUE | ucbinary: non_member bnb:full               | 27s
+phi1=45 phi2=45 theta= 30.000 | W_min=-1.897e-02 | F_max=1.000000 | Evans ok=TRUE | k159 ok=TRUE | ucbinary: non_member bnb:full               | 77s
+phi1=45 phi2=45 theta= 35.000 | W_min=-1.084e-02 | F_max=1.000000 | Evans ok=TRUE | k159 ok=TRUE | ucbinary: non_member bnb:full               | 364s
+phi1=45 phi2=45 theta= 39.716 | W_min= 1.673e-05 | F_max=1.000000 | Evans ok=TRUE | k159 ok=TRUE | ucbinary: member     witness:full           | 2s
+phi1=45 phi2=45 theta= 39.730 | W_min= 5.342e-05 | F_max=1.000000 | Evans ok=TRUE | k159 ok=TRUE | ucbinary: member     witness:full           | 1s
+phi1=45 phi2=45 theta= 39.800 | W_min= 2.373e-04 | F_max=1.000000 | Evans ok=TRUE | k159 ok=TRUE | ucbinary: member     witness:full           | 0s
+phi1=45 phi2=45 theta= 40.000 | W_min= 7.662e-04 | F_max=1.000000 | Evans ok=TRUE | k159 ok=TRUE | ucbinary: member     witness:full           | 1s
+phi1=45 phi2=45 theta= 42.000 | W_min= 6.339e-03 | F_max=1.000000 | Evans ok=TRUE | k159 ok=TRUE | ucbinary: member     witness:full           | 1s
+phi1=45 phi2=45 theta= 45.000 | W_min= 1.562e-02 | F_max=1.000000 | Evans ok=TRUE | k159 ok=TRUE | ucbinary: member     witness:full           | 0s
+phi1=45 phi2=45 theta= 39.710 | W_min= 2.235e-07 | F_max=1.000000 | Evans ok=TRUE | k159 ok=TRUE | ucbinary: member     witness:full           | 1s
+phi1=45 phi2=45 theta= 39.710 | W_min= 1.009e-06 | F_max=1.000000 | Evans ok=TRUE | k159 ok=TRUE | ucbinary: member     witness:full           | 1s
+phi1=45 phi2=45 theta= 39.710 | W_min= 1.533e-06 | F_max=1.000000 | Evans ok=TRUE | k159 ok=TRUE | ucbinary: member     witness:full           | 1s
+phi1=45 phi2=45 theta= 39.710 | W_min= 2.057e-06 | F_max=1.000000 | Evans ok=TRUE | k159 ok=TRUE | ucbinary: member     witness:full           | 1s
+# foreground run, thetas 39.70962, 39.70965, 39.7097 (in order):
+phi1=45 phi2=45 theta= 39.710 | W_min= 1.400e-08 | F_max=1.000000 | Evans ok=TRUE | k159 ok=TRUE | ucbinary: member     witness:full           | 1s
+phi1=45 phi2=45 theta= 39.710 | W_min= 9.258e-08 | F_max=1.000000 | Evans ok=TRUE | k159 ok=TRUE | ucbinary: member     witness:full           | 0s
+phi1=45 phi2=45 theta= 39.710 | W_min= 2.235e-07 | F_max=1.000000 | Evans ok=TRUE | k159 ok=TRUE | ucbinary: member     witness:full           | 0s

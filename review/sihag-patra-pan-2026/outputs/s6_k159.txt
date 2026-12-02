@@ -1,0 +1,4 @@
+k159 on non-members: rejected with 16 images: 5  with 64 images: 7 
+k159 (64 images) false rejections on members: 0 
+cross-ratio on non-members, 64 images: 2 
+union of closed-form certificates on the 33 non-members (Evans, k159-64, cross-ratio-64, W-64): 9 

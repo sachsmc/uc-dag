@@ -1,0 +1,8 @@
+W_min = 0 at theta = 39.70961466 deg; s60 = 0 at theta* = 39.71044033 deg; W_min(theta*) = 2.16e-06
+theta=0: W_min=-2.78e-17
+theta=0.001: W_min=-2.18e-06
+theta=0.1: W_min=-0.000218
+theta=1: W_min=-0.00214
+theta=10: W(identity)=-0.01755, min over 64 = -0.01755, #images with W<0: 4
+theta=30: W(identity)=-0.01897, min over 64 = -0.01897, #images with W<0: 4
+theta=39: W(identity)=-0.001826, min over 64 = -0.001826, #images with W<0: 4

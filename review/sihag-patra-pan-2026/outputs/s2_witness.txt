@@ -1,0 +1,54 @@
+=== A. Validity of W >= 0 (all 64 relabelings) on UC members ===
+reference members: 619  min W_min = 1.449e-09  any W_min < -1e-12: FALSE 
+near-boundary members: 26  min W_min = 0.002236 
+uc_sample_true(5000, shape=0.05): min W_min = 3.81e-06, #W_min<-1e-12 = 0, #W_min==0 (|.|<1e-12) = 0
+uc_sample_true(5000, shape=0.20): min W_min = 0.000163, #W_min<-1e-12 = 0, #W_min==0 (|.|<1e-12) = 0
+uc_sample_true(5000, shape=1.00): min W_min = 0.0126, #W_min<-1e-12 = 0, #W_min==0 (|.|<1e-12) = 0
+uc_sample_true(5000, shape=5.00): min W_min = 0.0581, #W_min<-1e-12 = 0, #W_min==0 (|.|<1e-12) = 0
+20000 deterministic-kernel draws: min W_min = -2.362e-18 
+
+=== B. Adversarial minimisation of W over the UC parameterisation ===
+min of W over 300 multistart local searches (base labelling): 1.163e-14 
+
+=== C. Detection power on certified non-members ===
+       name     W_min  F_max evans_ok k159_ok crossratio_ok
+ anti_40_50  0.202000 0.9307     TRUE    TRUE         FALSE
+        g14  0.104000 0.8253     TRUE    TRUE          TRUE
+       g159  0.138000 0.9351     TRUE   FALSE          TRUE
+       g189  0.115000 0.8350     TRUE    TRUE          TRUE
+       g218  0.013700 0.9842     TRUE    TRUE          TRUE
+       g247  0.025600 0.9530     TRUE    TRUE          TRUE
+       g266  0.188000 0.9327     TRUE   FALSE          TRUE
+       g275  0.165000 0.9645     TRUE   FALSE          TRUE
+       g300  0.158000 0.9604     TRUE    TRUE          TRUE
+       g359  0.168000 0.9309     TRUE    TRUE          TRUE
+       g441  0.199000 0.7711     TRUE    TRUE          TRUE
+       g467  0.228000 0.9401     TRUE    TRUE          TRUE
+       g511  0.002010 0.9965     TRUE    TRUE          TRUE
+       g515  0.221000 0.8526     TRUE    TRUE          TRUE
+       g516  0.221000 0.9582     TRUE    TRUE          TRUE
+       g528  0.233000 0.9674     TRUE    TRUE          TRUE
+       g635  0.147000 0.9112     TRUE    TRUE          TRUE
+       g664 -0.000595 0.9820     TRUE    TRUE          TRUE
+       g705  0.232000 0.9496     TRUE    TRUE          TRUE
+       g710  0.000766 0.9927     TRUE    TRUE          TRUE
+       g714  0.004830 0.9994     TRUE    TRUE          TRUE
+        g74  0.247000 0.9658     TRUE    TRUE          TRUE
+       g741  0.002970 0.9930     TRUE    TRUE          TRUE
+       g754  0.201000 0.7432     TRUE    TRUE          TRUE
+       g795  0.018100 0.9795     TRUE   FALSE          TRUE
+       g838  0.051600 0.8885     TRUE    TRUE          TRUE
+       g848  0.234000 0.9813     TRUE    TRUE          TRUE
+       g855  0.090600 0.9661     TRUE    TRUE          TRUE
+       g916  0.178000 0.8696     TRUE    TRUE          TRUE
+       g961  0.228000 0.9290     TRUE    TRUE          TRUE
+       g976  0.058500 0.9874     TRUE    TRUE          TRUE
+     p_diag  0.112000 0.9712     TRUE    TRUE          TRUE
+      pK159  0.141000 0.9327     TRUE   FALSE          TRUE
+non-members: 33; detected by W (W_min<0 or not real): 1; by Evans: 0; by k159: 5; by cross-ratio: 1
+
+=== D. W versus Evans 4.2 on random Dirichlet(0.3) distributions ===
+         Evans_rejects
+W_detects FALSE  TRUE
+    FALSE 13418    34
+    TRUE     34  6514

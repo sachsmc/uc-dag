@@ -1,0 +1,13 @@
+max |our QM computation - Eq.(14)| over 50 random angle sets: 2.22e-16 
+A31: every (alpha_i, beta_j) assigned exactly once: TRUE 
+A31 strategies distinct: 60  valid strategies: 60  same set: TRUE 
+D3 sums: r = 1  s = 1  max|A31(D3) - D2| = 5.55e-17 
+ucbinary verdict for D2: member ( witness:full )
+s60 = 0 at theta* = 39.710440 deg
+theta=39.7000: min weight -0.000242, sum s 1.000000000000, max|A31(D1) - pQ| = 8.33e-17
+theta=39.7104: min weight 0, sum s 1.000000000000, max|A31(D1) - pQ| = 5.55e-17
+theta=40.0000: min weight 0, sum s 1.000000000000, max|A31(D1) - pQ| = 5.55e-17
+theta=42.0000: min weight 0, sum s 1.000000000000, max|A31(D1) - pQ| = 5.55e-17
+theta=44.0000: min weight 0, sum s 1.000000000000, max|A31(D1) - pQ| = 8.33e-17
+theta=45.0000: min weight 0, sum s 1.000000000000, max|A31(D1) - pQ| = 8.33e-17
+theta=0 strategy: max|A31 - pQ| = 1.11e-16 
