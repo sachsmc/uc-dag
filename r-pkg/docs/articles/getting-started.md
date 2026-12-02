@@ -283,7 +283,7 @@ benchmark of the characterization vignette:
 `#> [1] 245`\
 `#> `\
 `#> $seconds`\
-`#> [1] 0.349`
+`#> [1] 0.356`
 
 ### How the check works
 

@@ -206,8 +206,9 @@ is its order-$`16`$ subgroup of global flips. The full group preserves
 the $`256`$ cuts and the $`204`$ facets, and it maps UC distributions to
 UC distributions. This is the same group of order $`64`$ used by Sihag,
 Patra and Pan (2026); their $`15`$ classes $`C30a, \dots, C30o`$ are its
-orbits on the $`224`$ non-trivial inequalities, which merge into the
-$`12`$ facet classes below.
+orbits on the $`224`$ non-trivial inequalities: twelve of them are the
+facet classes below, and the other three are the redundant classes
+above.
 
 Under the full group the $`204`$ facets fall into **$`12`$ classes**
 (`uc_build_cuts()$class12`), each a union of the $`24`$ orbits. The
@@ -301,7 +302,7 @@ claim by claim:
     characterization: neither work gives a quantifier-free description
     of the model.
 4.  **Their symmetry group is the full relabeling group.** Their group
-    of order $`64`$ is the \$\S2.1\$ group;
+    of order $`64`$ is the group of §2.1;
     [`uc_symmetries()`](https://sachsmc.github.io/uc-dag-hermes/reference/uc_symmetries.md)
     is its order-$`16`$ subgroup.
 
