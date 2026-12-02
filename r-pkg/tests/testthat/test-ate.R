@@ -3,6 +3,8 @@ test_that("T5: ATE bounds and the certified gap of anti_45_45", {
   ate_4545 <- uc_ate_bounds(p4545)
   expect_uc(max(abs(ate_4545$evans_bounds - c(-0.8, 0))) < 1e-9, "p4545 Evans ATE bounds are [-0.8, 0]")
   expect_uc(max(abs(ate_4545$inner - c(-0.8, 0))) < 1e-6, "p4545 UC ATE extremes are -0.8 and 0")
+  expect_uc(isTRUE(ate_4545$complete) && identical(ate_4545$bracket_complete, c(lower = TRUE, upper = TRUE)),
+            "p4545 ATE brackets both converge")
   expect_uc(ate_4545$disconnected, "p4545 identified set is disconnected")
   expect_uc(any(vapply(ate_4545$certified_gaps, function(g) g[1] <= -0.79 && g[2] >= -0.01, logical(1))),
             "p4545 has a certified gap containing [-0.79, -0.01]")
@@ -31,4 +33,34 @@ test_that("T5: ATE brackets match the reference", {
                 sprintf("draw %d lower coarse outer bound contains finer witness", cs[[1]]))
     }
   }
+})
+
+test_that("H1: uc_ate_bracket returns NA_real_ without witness and uc_ate_bounds warns on non-convergence", {
+  p2 <- c(0.25, 0, 0, 0.25, 0, 0.25, 0, 0.25)
+
+  b_up <- uc_ate_bracket(p2, "upper", max_nodes = 50L)
+  expect_identical(b_up$inner, NA_real_)
+  expect_false(isTRUE(b_up$complete))
+  expect_true(is.finite(b_up$outer))
+
+  b_lo <- uc_ate_bracket(p2, "lower", max_nodes = 0L)
+  expect_identical(b_lo$inner, NA_real_)
+  expect_false(isTRUE(b_lo$complete))
+  expect_true(is.finite(b_lo$outer))
+
+  ab <- NULL
+  expect_warning(
+    ab <- uc_ate_bounds(p2, max_nodes = 500L),
+    "did not converge"
+  )
+  expect_identical(ab$status, "member")
+  expect_identical(ab$complete, FALSE)
+  expect_identical(ab$bracket_complete, c(lower = TRUE, upper = FALSE))
+  expect_true(is.finite(ab$outer[2]) && ab$outer[2] >= 0.5 - 1e-6)
+
+  p_fail <- uc_dist(0, 0, 0.80, 0.10, 0.05, 0.05, 0, 0)
+  expect_no_warning(ab_nm <- uc_ate_bounds(p_fail))
+  expect_identical(ab_nm$status, "non_member")
+  expect_identical(ab_nm$complete, NA)
+  expect_identical(ab_nm$bracket_complete, c(lower = NA, upper = NA))
 })

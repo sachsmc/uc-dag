@@ -43,8 +43,10 @@ for example from \code{\link[=uc_membership_check]{uc_membership_check()}}.}
 A list with
 \itemize{
 \item \code{side}: the argument;
-\item \code{inner}: the ATE of the best realization found (\code{NA} if none);
-\item \code{outer}: the bound on the extreme ATE (\code{NA} if the root LP failed);
+\item \code{inner}: the ATE of the best realization found (\code{NA_real_} if no
+realization was found within the budget);
+\item \code{outer}: the bound on the extreme ATE (\code{NA_real_} if the root LP failed
+or no relaxation box remained feasible);
 \item \code{outer_exact}: with \code{exact = TRUE}, the bound proved in exact
 arithmetic, otherwise \code{NA};
 \item \code{witness}: the realization attaining \code{inner}: a list with \code{alpha},
