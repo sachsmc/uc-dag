@@ -69,15 +69,16 @@ uc_evans_bounds <- function(p, tol = 1e-12) {
 #' \eqn{p_{101} > 1/2}, \eqn{p_{110} > 0},
 #' \eqn{U_{141}(1 - p_{101}) < p_{101} p_{110}} and
 #' \eqn{U_{143}(1 - p_{101}) < p_{101} p_{110}}, membership requires
-#' \eqn{p_{000} p_{110} \le U_{141} U_{143}}. The check is applied to all 16
-#' images of `p` under [uc_symmetries()]. The comparisons use `tol`, so a
+#' \eqn{p_{000} p_{110} \le U_{141} U_{143}}. The check is applied to all 64
+#' images of `p` under [uc_symmetries_full()]. The comparisons use `tol`, so a
 #' failure is a floating-point (not exact) certificate.
 #'
 #' @inheritParams uc_evans_bounds
 #' @return A list with `ok` (`FALSE` if some symmetric image violates the
-#'   inequality) and `symmetry` (the label of the first violating image, or
-#'   `NULL`).
-#' @seealso [uc_antidiag_cross_ratio_check()], [uc_certificate_allowed()]
+#'   inequality) and `symmetry` (the label of the first violating image in
+#'   [uc_symmetries_full()], or `NULL`).
+#' @seealso [uc_antidiag_cross_ratio_check()], [uc_certificate_allowed()],
+#'   [uc_symmetries_full()]
 #' @examples
 #' p_k159 <- uc_dist(1/50, 0, 0, 1/40, 0, 3/5, 71/200, 0)
 #' uc_evans_bounds(p_k159)$ok   # passes Evans 4.2 ...
@@ -99,7 +100,7 @@ uc_k159_poly_check <- function(p, tol = 1e-12) {
     }
     TRUE
   }
-  for (g in uc_symmetries()) {
+  for (g in uc_symmetries_full()) {
     if (!check_one(p[order(g$pp)])) return(list(ok = FALSE, symmetry = g$label))
   }
   list(ok = TRUE, symmetry = NULL)
@@ -112,7 +113,7 @@ uc_k159_poly_check <- function(p, tol = 1e-12) {
 #' cells \eqn{a = p_{010}}, \eqn{b = p_{001}}, \eqn{c = p_{110}},
 #' \eqn{d = p_{101}} are positive, every UC distribution satisfies
 #' \eqn{ab = cd} (Lean: `antidiag_face_cross_ratio`). The check is applied to
-#' all 16 images of `p` under [uc_symmetries()].
+#' all 64 images of `p` under [uc_symmetries_full()].
 #'
 #' The law is derived from the full bilinear model, not from a subset of the
 #' cuts, so it is used as a certificate only in full mode
@@ -122,7 +123,7 @@ uc_k159_poly_check <- function(p, tol = 1e-12) {
 #'
 #' @inheritParams uc_evans_bounds
 #' @return A list with `ok` and `symmetry`, as for [uc_k159_poly_check()].
-#' @seealso [uc_k159_poly_check()]
+#' @seealso [uc_k159_poly_check()], [uc_symmetries_full()]
 #' @examples
 #' uc_antidiag_cross_ratio_check(uc_dist(0, 0, 0.45, 0.05, 0.05, 0.45, 0, 0))$ok
 #' uc_antidiag_cross_ratio_check(uc_dist(0, 0, 0.40, 0.05, 0.05, 0.50, 0, 0))$ok
@@ -138,7 +139,7 @@ uc_antidiag_cross_ratio_check <- function(p, tol = 1e-10) {
     }
     TRUE
   }
-  for (g in uc_symmetries()) {
+  for (g in uc_symmetries_full()) {
     if (!check_one(p[order(g$pp)])) return(list(ok = FALSE, symmetry = g$label))
   }
   list(ok = TRUE, symmetry = NULL)
@@ -151,9 +152,10 @@ uc_antidiag_cross_ratio_check <- function(p, tol = 1e-10) {
 #' to refute \eqn{p} if the cuts it relies on are present.
 #'
 #' Evans 4.2 is exactly the 8 orbit-1 cuts; `uc_k159_poly` uses cuts from
-#' orbits 1 and 7 and their symmetric images; the cross-ratio law is proved
-#' from the full bilinear model, so it is valid in full mode only. In full
-#' mode every certificate is allowed.
+#' orbits 1 and 7 and their symmetric images (both orbits are closed under
+#' [uc_symmetries_full()]); the cross-ratio law is proved from the full
+#' bilinear model, so it is valid in full mode only. In full mode every
+#' certificate is allowed.
 #'
 #' @param cert One of `"evans"`, `"k159"`, `"cross_ratio"`.
 #' @param mode `"full"` (the UC model) or `"relaxation"`.

@@ -37,7 +37,7 @@
 #' * Closed-form necessary conditions: [uc_evans_bounds()],
 #'   [uc_k159_poly_check()], [uc_antidiag_cross_ratio_check()].
 #' * Cut structure: [uc_build_cuts()], [uc_symmetries()],
-#'   [uc_exact_st_check()], [uc_verify_witness()].
+#'   [uc_symmetries_full()], [uc_exact_st_check()], [uc_verify_witness()].
 #' * Average treatment effect: [uc_ate_bounds()], [uc_ate_bracket()],
 #'   [uc_ate_feasible()], [uc_ate_gap_certify()], [uc_evans_ate_bounds()].
 #'

@@ -13,7 +13,9 @@
 #' The cuts are the Hall (max-flow/min-cut) conditions for transporting
 #' \eqn{\alpha \beta^\top} onto \eqn{p}: of the 256 conditions, one per pair of
 #' subsets \eqn{(U_0, U_1)} of \eqn{\{0,1\}^2}, 204 are facets. They fall into
-#' 24 orbits under [uc_symmetries()].
+#' 24 orbits (`orbit`) under the global relabeling group [uc_symmetries()] and
+#' 12 classes (`class12`) under the full order-64 relabeling group
+#' [uc_symmetries_full()].
 #'
 #' Orbit 1 (8 cuts) is exactly Evans's Theorem 4.2 ([uc_evans_bounds()]). The
 #' 104 cuts of the nine "decoupled" orbits \{1, 5, 7, 9, 10, 11, 15, 16, 23\}
@@ -27,7 +29,9 @@
 #'   * `P`: `204 x 8` 0/1 matrix of right-hand-side coefficients on \eqn{p};
 #'   * `M`: `204 x 16` 0/1 matrix of left-hand-side coefficients on
 #'     \eqn{\mathrm{vec}(\alpha \beta^\top)};
-#'   * `orbit`: orbit label (1 to 24) of each cut;
+#'   * `orbit`: orbit label (1 to 24) of each cut under [uc_symmetries()];
+#'   * `class12`: class label (1 to 12) of each cut under
+#'     [uc_symmetries_full()];
 #'   * `D0`: coefficient of \eqn{s t} in each cut;
 #'   * `decoupled_orbits`, `relaxation_126_orbits`: orbit labels of the two
 #'     standard relaxations;
@@ -39,11 +43,12 @@
 #' marginalized DAGs. *IEEE International Workshop on Machine Learning for
 #' Signal Processing*. \doi{10.48550/arXiv.1209.2978}
 #' @seealso [uc_membership_check()] (relaxation modes), [uc_verify_witness()],
-#'   [uc_symmetries()]
+#'   [uc_symmetries()], [uc_symmetries_full()]
 #' @examples
 #' cuts <- uc_build_cuts()
 #' dim(cuts$P)
 #' table(cuts$orbit)
+#' table(cuts$class12)
 #' length(cuts$rows_relaxation_126)
 #' @export
 uc_build_cuts <- function() {
@@ -118,6 +123,17 @@ uc_build_cuts <- function() {
     orbit[mems] <- max(orbit) + 1L
   }
 
+  # Partition into 12 classes under the full order-64 relabeling group
+  syms_full <- uc_symmetries_full()
+  class12 <- integer(nrow(canon_P))
+  for (k in seq_len(nrow(canon_P))) {
+    if (class12[k] != 0L) next
+    mems <- sort(unique(na.omit(sapply(syms_full, function(g) {
+      match(paste(c(canon_P[k, ][order(g$pp)], canon_M[k, ][order(g$pm)]), collapse = ","), keys)
+    }))))
+    class12[mems] <- max(class12) + 1L
+  }
+
   v_st <- c(1, -1, -1, 1)
   D0 <- as.numeric(canon_M %*% as.numeric(outer(v_st, v_st)))
   decoupled_orbits <- c(1L, 5L, 7L, 9L, 10L, 11L, 15L, 16L, 23L)
@@ -127,6 +143,7 @@ uc_build_cuts <- function() {
     P = canon_P,
     M = canon_M,
     orbit = orbit,
+    class12 = class12,
     D0 = D0,
     decoupled_orbits = decoupled_orbits,
     relaxation_126_orbits = sufficient_126_orbits,

@@ -24,9 +24,10 @@ to refute \eqn{p} if the cuts it relies on are present.
 }
 \details{
 Evans 4.2 is exactly the 8 orbit-1 cuts; \code{uc_k159_poly} uses cuts from
-orbits 1 and 7 and their symmetric images; the cross-ratio law is proved
-from the full bilinear model, so it is valid in full mode only. In full
-mode every certificate is allowed.
+orbits 1 and 7 and their symmetric images (both orbits are closed under
+\code{\link[=uc_symmetries_full]{uc_symmetries_full()}}); the cross-ratio law is proved from the full
+bilinear model, so it is valid in full mode only. In full mode every
+certificate is allowed.
 }
 \examples{
 cuts <- uc_build_cuts()

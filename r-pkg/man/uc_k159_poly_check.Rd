@@ -13,8 +13,8 @@ uc_k159_poly_check(p, tol = 1e-12)
 }
 \value{
 A list with \code{ok} (\code{FALSE} if some symmetric image violates the
-inequality) and \code{symmetry} (the label of the first violating image, or
-\code{NULL}).
+inequality) and \code{symmetry} (the label of the first violating image in
+\code{\link[=uc_symmetries_full]{uc_symmetries_full()}}, or \code{NULL}).
 }
 \description{
 Checks the polynomial inequality \code{uc_k159_poly} (proved in Lean), a
@@ -28,8 +28,8 @@ Let \eqn{U_{141} = p_{000} + p_{010} + p_{100} + p_{111}} and
 \eqn{p_{101} > 1/2}, \eqn{p_{110} > 0},
 \eqn{U_{141}(1 - p_{101}) < p_{101} p_{110}} and
 \eqn{U_{143}(1 - p_{101}) < p_{101} p_{110}}, membership requires
-\eqn{p_{000} p_{110} \le U_{141} U_{143}}. The check is applied to all 16
-images of \code{p} under \code{\link[=uc_symmetries]{uc_symmetries()}}. The comparisons use \code{tol}, so a
+\eqn{p_{000} p_{110} \le U_{141} U_{143}}. The check is applied to all 64
+images of \code{p} under \code{\link[=uc_symmetries_full]{uc_symmetries_full()}}. The comparisons use \code{tol}, so a
 failure is a floating-point (not exact) certificate.
 }
 \examples{
@@ -38,5 +38,6 @@ uc_evans_bounds(p_k159)$ok   # passes Evans 4.2 ...
 uc_k159_poly_check(p_k159)   # ... but is refuted here
 }
 \seealso{
-\code{\link[=uc_antidiag_cross_ratio_check]{uc_antidiag_cross_ratio_check()}}, \code{\link[=uc_certificate_allowed]{uc_certificate_allowed()}}
+\code{\link[=uc_antidiag_cross_ratio_check]{uc_antidiag_cross_ratio_check()}}, \code{\link[=uc_certificate_allowed]{uc_certificate_allowed()}},
+\code{\link[=uc_symmetries_full]{uc_symmetries_full()}}
 }
