@@ -62,7 +62,9 @@ lower bound on the distance from <code>p</code> to the model.</p>
 <span>  exact <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  certificates <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  warm_start <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  return_proof <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  require_exact_witness <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -97,8 +99,8 @@ status <code>"unknown"</code>.</p></dd>
 
 
 <dt id="arg-time-limit">time_limit<a class="anchor" aria-label="anchor" href="#arg-time-limit"></a></dt>
-<dd><p>Maximum elapsed time in seconds before giving up with
-status <code>"unknown"</code>.</p></dd>
+<dd><p>Elapsed-time budget in seconds, checked between solver
+calls. An individual solver call can finish after the deadline.</p></dd>
 
 
 <dt id="arg-tol-prune">tol_prune<a class="anchor" aria-label="anchor" href="#arg-tol-prune"></a></dt>
@@ -114,12 +116,16 @@ residual is at most this.</p></dd>
 
 <dt id="arg-exact">exact<a class="anchor" aria-label="anchor" href="#arg-exact"></a></dt>
 <dd><p>If <code>TRUE</code>, discard boxes only on bounds verified in exact
-rational arithmetic, making <code>"non_member"</code> rigorous. Slower.</p></dd>
+rational arithmetic, making <code>"non_member"</code> rigorous. Slower. A double <code>p</code>
+is read as the rational law with exactly its binary64 values, so pass a
+gmp::bigq vector to give a decimal or rational law exactly. The first
+such call in a session warns (condition class <code>ucbinary_exact_double</code>);
+<code>options(ucbinary.warn_exact_double = FALSE)</code> silences the warning.</p></dd>
 
 
 <dt id="arg-certificates">certificates<a class="anchor" aria-label="anchor" href="#arg-certificates"></a></dt>
-<dd><p>If <code>TRUE</code>, try the closed-form certificates first (not
-used in exact mode, since they are evaluated in floating point).</p></dd>
+<dd><p>If <code>TRUE</code>, try the closed-form certificates first.
+Exact mode uses the rational branch-and-bound path.</p></dd>
 
 
 <dt id="arg-warm-start">warm_start<a class="anchor" aria-label="anchor" href="#arg-warm-start"></a></dt>
@@ -130,16 +136,32 @@ check before the search.</p></dd>
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
 <dd><p>If <code>TRUE</code>, report progress every 500 nodes.</p></dd>
 
+
+<dt id="arg-return-proof">return_proof<a class="anchor" aria-label="anchor" href="#arg-return-proof"></a></dt>
+<dd><p>With <code>exact = TRUE</code>, return the rational refutation and
+its partition for <code><a href="uc_check_proof.html">uc_check_proof()</a></code>.</p></dd>
+
+
+<dt id="arg-require-exact-witness">require_exact_witness<a class="anchor" aria-label="anchor" href="#arg-require-exact-witness"></a></dt>
+<dd><p>With <code>exact = TRUE</code>, accept a positive result
+only after recovering a rational witness for the exact target. Approximate
+candidates can guide the search.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list with</p><ul><li><p><code>status</code>: <code>"member"</code>, <code>"non_member"</code> or <code>"unknown"</code> in full mode;
 <code>"passes"</code>, <code>"fails"</code> or <code>"unknown"</code> in relaxation mode;</p></li>
-<li><p><code>certificate</code>: how the status was obtained: <code>"witness"</code>, <code>"bnb"</code>
+<li><p><code>certificate</code>: how the status was obtained: <code>"witness"</code>,
+<code>"rational_witness"</code>, <code>"bnb"</code>
 (floating-point branch-and-bound), <code>"bnb_exact"</code> (exact),
 <code>"evans"</code>, <code>"k159"</code>, <code>"cross_ratio"</code>, <code>"spp_w"</code> (closed-form checks), or
 <code>NA</code> when unknown;</p></li>
 <li><p><code>mode</code>, <code>exact</code>: the arguments;</p></li>
+<li><p><code>evidence</code>: the guarantee of the verdict;</p></li>
+<li><p><code>exact_target</code>: the rational law used in an exact computation, or <code>NULL</code>;</p></li>
+<li><p><code>proof</code>: optional replay data for a rational branch-and-bound
+refutation. Check it with <code><a href="uc_check_proof.html">uc_check_proof()</a></code>.</p></li>
 <li><p><code>distance_lb</code>: for a branch-and-bound non-member, the lower bound on
 the residual described above; otherwise <code>NA</code>;</p></li>
 <li><p><code>witness</code>: for a member, a list with <code>alpha</code>, <code>beta</code>, <code>residual</code> and
@@ -163,7 +185,8 @@ largest McCormick gap. The search visits boxes in order of their bound.</p>
 (and transport plan) whose residual, recomputed a posteriori in floating
 point, is at most <code>tol_member</code>. In full mode this means <code>p</code> is within L1
 distance <code>tol_member</code> of a UC distribution. Inaccuracy of the LP can only
-make acceptance stricter. This holds in both arithmetic modes.</p></li>
+make acceptance stricter. Set <code>require_exact_witness = TRUE</code> with exact
+mode to require rational attainment.</p></li>
 <li><p><code>status = "non_member"</code> (or <code>"fails"</code>): every box was discarded.
 <code>distance_lb</code> is the smallest bound over the discarded boxes, a lower
 bound on the L1 distance from <code>p</code> to the model (full mode) or on the total
@@ -184,7 +207,8 @@ in exact mode with a smaller threshold.</p></li>
 </ul><p>With <code>certificates = TRUE</code> (and <code>exact = FALSE</code>), the closed-form checks
 <code><a href="uc_evans_bounds.html">uc_evans_bounds()</a></code>, <code><a href="uc_k159_poly_check.html">uc_k159_poly_check()</a></code>,
 <code><a href="uc_antidiag_cross_ratio_check.html">uc_antidiag_cross_ratio_check()</a></code> and <code><a href="uc_spp_witness_check.html">uc_spp_witness_check()</a></code> are tried
-first, when <code><a href="uc_certificate_allowed.html">uc_certificate_allowed()</a></code> permits them for the mode.</p>
+first, when <code><a href="uc_certificate_allowed.html">uc_certificate_allowed()</a></code> permits them for the mode. They
+verify proposed refutations against the rational target.</p>
 <p>With <code>ate_range</code>, only realizations whose ATE \(\beta_3 - \beta_2\) lies
 in \([lo, hi]\) count: the ATE constraint is relaxed with slack variables
 that are added to the residual, and a witness must satisfy it within

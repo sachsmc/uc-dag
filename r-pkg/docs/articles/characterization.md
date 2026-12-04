@@ -15,13 +15,19 @@ compatibility condition from Evans (2012, Theorem 4.2, applied to this
 graph in Section 5), are necessary but **not sufficient**. The UC model
 is not even convex (`ucModel_not_convex`, §3).
 
-This vignette summarizes the characterization of the binary model
-$`(X, Y, Z) \in \{0, 1\}^3`$. It pairs the Lean 4 theorems
-(`lean/UCConstraints/` in the source repository) with the R package
-`ucbinary`, which decides membership with a certified branch-and-bound.
-The two parts are complementary: Lean proves exact equivalences that
-reduce the problem, and R decides the remaining finite-dimensional
-existential question for a given $`p`$.
+This vignette pairs exact Lean 4 results with numerical calculations
+from `ucbinary` for the binary model $`(X,Y,Z)\in\{0,1\}^3`$. The input
+$`p`$ is the joint population law. Using sample proportions as $`p`$
+gives a plug-in compatibility or ATE calculation conditional on that
+table. Statistical inference requires accounting for sampling
+uncertainty, for example by projecting a confidence region for $`p`$
+through the model. See [Duarte et
+al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC11566246/).
+
+Two exact examples motivate the calculations. The law `p4545` has just
+two ATE values, $`-0.8`$ and $`0`$. The full-support law `pStar` fits
+both binary IV and UC. Its IV ATE set is $`[0.44,0.64]`$ and its UC set
+is $`[-0.2,0.8]`$. Section 6 gives both examples.
 
 ## 2. Reduction Chain: What Lean Proves and What R Computes
 
@@ -51,28 +57,21 @@ computed in R.
     ``` math
     \sum_{(y_0, z_0) \in U_0}\sum_{(y_1, z_1) \in U_1} \alpha(z_0, z_1)\,\beta(y_0, y_1) \;\le\; \sum_{(y,z)\in U_0} p(0, y, z) + \sum_{(y,z)\in U_1} p(1, y, z).
     ```
-    **R (`uc_build_cuts`, exact rational facet enumeration with
-    `rcdd`):** the $`256`$ inequalities reduce to **$`204`$ facets**
-    ($`32`$ trivial and $`20`$ redundant). Under the order-$`64`$
-    relabeling group of §2.1 they fall into **$`12`$ classes**; under
-    the subgroup $`\mathbb{Z}_2^3 \rtimes \mathbb{Z}_2`$ of global
-    bit-flips of $`X, Y, Z`$ and the swap $`Y \leftrightarrow Z`$ they
-    fall into **$`24`$ orbits**
-    ([`uc_symmetries()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries.md)),
-    which the later sections use. An LP cross-check confirms that every
-    facet is one of the 256 cuts, that none is redundant, and that the
-    204 imply all 256 (`review/independent/chk_cuts.R` in the source
-    repository). This reduction is not formalized in Lean.
+    **R (`uc_build_cuts`).** Exact rational enumeration with `rcdd`
+    gives 204 mixed facets of the lifted transport polytope in
+    $`(p,M)`$. Of the other cuts, 32 are trivial and 20 are redundant.
+    The 204 facets form 12 classes under the order-64
+    variable-relabeling group and 24 orbits under the order-16 subgroup.
+    The independent LP check verifies that these facets are irredundant
+    and imply all 256 cuts in the lifted formulation. Every observed
+    point mass is UC, so the observational convex hull is the whole
+    simplex.
 
-    This is the same statement as Theorem 2 of Sihag, Patra and Pan
-    (2026, arXiv:2612.00261): their classicality criterion — the
-    existence of response-type distributions satisfying the
-    supply–demand (Gale) inequalities — is exactly the existential over
-    $`\alpha, \beta`$ above, and for binary variables their
-    supply–demand system on $`K_{4,4}`$ is the $`256`$ cuts cell for
-    cell. Their proof is a paper argument for finite partitions; here
-    the statement is proved in Lean (`binary_UC_iff_cuts`) on top of the
-    general reduction `inUCModel_iff_inUCBilinear`. See §2.2.
+    Theorem 2 of Sihag, Patra and Pan (2026) gives the same existential
+    transport characterization for binary variables. The Lean cut
+    theorem covers binary treatment with arbitrary finite outcomes. It
+    follows from a reduction covering arbitrary finite observed
+    alphabets and arbitrary measurable latent spaces. See §2.2.
 
 3.  **Interventional–coupling reparameterization (Lean,
     `BinaryCubeAlgebraic.lean`: `alphaOf_mem_iff`, `betaOf_mem_iff`).**
@@ -106,9 +105,12 @@ computed in R.
     and the 4-cut special case `uc_orbit1_orbit7_4d_necessary`, but does
     not instantiate the lemmas on the 104 cuts.
 
-6.  **Deciding membership (R, `uc_certify`).** The outer existential has
-    no closed form. R decides it by **spatial branch-and-bound over
-    $`(\alpha, \beta)`$**:
+6.  **Global membership search (R, `uc_certify`).** A quantifier-free
+    semialgebraic description exists in principle by real quantifier
+    elimination. We have not derived a concise description. The four
+    interventional marginals are the search coordinates in the witness
+    heuristic. The global search uses **spatial branch-and-bound over
+    the two response-type simplices** $`(\alpha,\beta)`$:
 
     - McCormick envelopes relax $`M = \alpha \otimes \beta`$ on each
       box, and the transport constraints are kept exactly;
@@ -122,19 +124,17 @@ computed in R.
       distribution is within L1 distance $`10^{-10}`$ of $`p`$. The
       distance is computed a posteriori from the transport plan, so LP
       inaccuracy can only make acceptance stricter.
-    - `non_member`, with a lower bound on the L1 distance from $`p`$ to
-      the model.
+    - `non_member`, with a lower bound on the L1 distance when
+      branch-and-bound produces the refutation.
     - `unknown`, when the search budget runs out.
 
-    By default the bounds are floating-point LPs (pruning threshold
-    $`10^{-7}`$). With `exact = TRUE`, every pruning bound is re-derived
-    in rational arithmetic, so `non_member` is rigorous.
-    [`uc_membership_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)
-    first runs fast certificates and a heuristic witness search, then
-    [`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md);
-    if that returns `unknown`, it retries once in exact mode with a
-    $`10^{-11}`$ threshold. A failed heuristic search is never reported
-    as non-membership.
+    Branch-and-bound uses floating-point LP bounds by default (pruning
+    threshold $`10^{-7}`$). Exact mode verifies pruning in rational
+    arithmetic. The membership pipeline also runs fast inequality checks
+    that confirm proposed violations rationally and a heuristic search
+    for witnesses. After an unresolved search it can retry in exact mode
+    with a threshold of $`10^{-11}`$. Failure to find a witness only
+    advances the search or returns `unknown`.
 
 \
 `cuts`` ``<-`` `[`uc_build_cuts`](https://sachsmc.github.io/uc-dag/r/reference/uc_build_cuts.md)`(``)`\
@@ -178,7 +178,7 @@ computed in R.
     ##  -4  -2  -1   0   1   2   4 
     ##   2  16  32 104  32  16   2
 
-### 2.1 The 256 cuts, the full relabeling group and the 12 classes
+### 2.1 The 256 cuts, the variable-relabeling group and the 12 classes
 
 Of the $`256`$ Hall cuts, $`32`$ are trivial ($`31`$ have an empty side,
 and one has both sides full), $`204`$ are facets, and $`20`$ are
@@ -301,13 +301,27 @@ claim by claim:
     `uc_spp_disc_nonneg` and `sppW_pointMass`). It is **not** a complete
     characterization: neither work gives a quantifier-free description
     of the model.
-4.  **Their symmetry group is the full relabeling group.** Their group
-    of order $`64`$ is the group of §2.1;
-    [`uc_symmetries()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries.md)
-    is its order-$`16`$ subgroup.
+4.  **Variable relabelings.** The order-64 group of §2.1 preserves the
+    response-type product structure. The transport graph alone admits
+    additional bin permutations with corresponding permutations of its
+    edges.
 
 The verification scripts and their outputs are in
 `review/sihag-patra-pan-2026/` of the source repository.
+
+Lauand et al. study quantum nonclassicality for the same graph. Evans
+places these inequalities in the broader study of finite latent-variable
+margins. Inflation gives a convergent hierarchy for classical
+compatibility. Duarte et al. develop general polynomial programming and
+spatial branch-and-bound for discrete causal inference. The c-degree-one
+result of Sachs et al. gives a complete polyhedral method for a
+different scope. The UC-specific contribution here is the verified
+transport reduction, its computational specialization, and the ATE
+results. [Lauand et al.](https://arxiv.org/abs/2404.12790) · [Evans
+2018](https://arxiv.org/abs/1501.02103) · [Navascués and
+Wolfe](https://arxiv.org/abs/1707.06476) · [Duarte et
+al.](https://arxiv.org/abs/2109.13471) · [Sachs et
+al.](https://arxiv.org/abs/2601.11242)
 
 ## 3. Analytic Constraints Beyond Evans (2012) Theorem 4.2
 
@@ -325,11 +339,12 @@ The verification scripts and their outputs are in
 
 ## 4. Geometric Projections & Visualizations
 
-To build geometric intuition, we plot four projections computed with
-`ucbinary`. Every UC / non-UC classification in these figures is
-certified by
-[`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md)
-and precomputed by `inst/scripts/certify_benchmarks.R`.
+The figures combine analytic results with results from
+`inst/scripts/certify_benchmarks.R`. By default, the numerical results
+come from the archived run dated 2026-12-04. The figures distinguish
+rationally verified refutations, floating-point checks, and witnesses
+within tolerance. For numeric inputs, rational verification concerns the
+rational law supplied to the exact solver after exact renormalization.
 
 ### 4.1 2D Observable Slices: Non-Convexity and the Evans 4.2 Gap
 
@@ -338,101 +353,43 @@ $`p_{001} = 0.05`$, $`p_{110} = (1 - \varepsilon - 0.05) - x - y`$, and
 symmetric diagonal mass $`p_{000} = p_{111} = \varepsilon / 2`$
 ($`p_{100} = p_{011} = 0`$).
 
-- On the **anti-diagonal boundary face** ($`\varepsilon = 0`$, left
-  panel), $`p_{110} = 0.95 - x - y`$. Evans 4.2 holds only on part of
-  the triangle: on this face it reduces to
-  $`\sqrt{p_{001}} + \sqrt{p_{010}} \le 1`$ and
-  $`\sqrt{p_{101}} + \sqrt{p_{110}} \le 1`$, which holds on about a
-  quarter of the triangle. Within that region,
-  `antidiag_face_cross_ratio` collapses the UC model onto the curve
-  $`0.05\,x = (0.95 - x - y)\,y`$. The midpoint of two realizable points
-  falls off the curve, which illustrates non-convexity
-  (`ucModel_not_convex`).
-- In the **interior slice** ($`\varepsilon = 0.08`$, right panel), the
-  certified classification shows how little of the Evans region is
-  excluded by UC on this slice.
+- On the **anti-diagonal face** ($`\varepsilon = 0`$, left panel), write
+  $`(a,b,c,d)=(p_{010},p_{001},p_{110},p_{101})`$. Evans 4.2 reduces to
+  $`\sqrt a+\sqrt b\le1`$ and $`\sqrt c+\sqrt d\le1`$. For
+  $`a,b,c,d>0`$, UC membership is equivalent to $`ab=cd`$. Necessity is
+  `antidiag_face_cross_ratio`. For sufficiency, the nonnegative table
+  with rows $`(a,c)`$ and $`(d,b)`$ has rank one and total mass one. Its
+  row and column marginals define independent types for $`Z`$ (constant
+  $`0`$ or $`1`$) and $`Y`$ ($`1-X`$ or $`X`$). For each pair, set $`X`$
+  to the arm with $`(Y,Z)`$ anti-diagonal. The four pairs produce the
+  four specified masses. The midpoint between the marked compatible
+  points falls off the curve and illustrates nonconvexity.
+- The curve covers the open triangle. The edges require separate
+  analysis. One compatible point off the curve is
+  $`(a,b,c,d)=(1/4,1/20,0,7/10)`$, shown as a diamond. Take independent
+  fair $`Y(0),Z(0)`$ and set $`(Y(1),Z(1))=(0,1)`$. Choose $`X=0`$ for
+  all pairs with $`(Y(0),Z(0))=(1,0)`$ and one fifth of those with
+  $`(Y(0),Z(0))=(0,1)`$. The rest produce cell `101`.
+- The **positive-diagonal-mass slice** ($`\varepsilon = 0.08`$, right
+  panel) still has $`p_{100}=p_{011}=0`$. Each plotted symbol represents
+  one tested table.
 
-\
-`op`` ``<-`` `[`par`](https://rdrr.io/r/graphics/par.html)`(``mfrow ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``, mar ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``4.3``, ``4.3``, ``3.2``, ``1.2``)``, bg ``=`` ``"white"``)`\
-\
-`# --- Panel A: epsilon = 0 anti-diagonal face ---`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``NA``, xlim ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``0``, ``0.97``)``, ylim ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``0``, ``0.97``)``,`\
-`     xlab ``=`` `[`expression`](https://rdrr.io/r/base/expression.html)`(``p``[``"010"``]``)``, ylab ``=`` `[`expression`](https://rdrr.io/r/base/expression.html)`(``p``[``"101"``]``)``,`\
-`     main ``=`` `[`expression`](https://rdrr.io/r/base/expression.html)`(``atop``(`[`paste`](https://rdrr.io/r/base/paste.html)`(``"Boundary Face ("``, ``epsilon`` ``==`` ``0``, ``")"``)``,`\
-`                            `[`paste`](https://rdrr.io/r/base/paste.html)`(``p``[``"001"``]`` ``==`` ``0.05``, ``", "``, ``p``[``"110"``]`` ``==`` ``0.95`` ``-`` ``p``[``"010"``]`` ``-`` ``p``[``"101"``]``)``)``)``,`\
-`     cex.main ``=`` ``0.95``)`\
-`gx`` ``<-`` `[`seq`](https://rdrr.io/r/base/seq.html)`(``0``, ``0.95``, by ``=`` ``0.005``)`\
-`ev_ok`` ``<-`` `[`outer`](https://rdrr.io/r/base/outer.html)`(``gx``, ``gx``, `[`Vectorize`](https://rdrr.io/r/base/Vectorize.html)`(``function``(``x``, ``y``)`` ``{`\
-`  ``if`` ``(``x`` ``+`` ``y`` ``>`` ``0.95`` ``+`` ``1e-12``)`` `[`return`](https://rdrr.io/r/base/function.html)`(``NA_real_``)`\
-`  `[`as.numeric`](https://rdrr.io/r/base/numeric.html)`(`[`uc_evans_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_bounds.md)`(`[`c`](https://rdrr.io/r/base/c.html)`(``0``, ``0``, ``x``, ``0.95`` ``-`` ``x`` ``-`` ``y``, ``0.05``, ``y``, ``0``, ``0``)``)``$``ok``)`\
-`}``)``)`\
-[`image`](https://rdrr.io/r/graphics/image.html)`(``gx``, ``gx``, ``ev_ok``, col ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"#FFFFFF"``, ``"#D6E4F0"``)``, breaks ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``-``0.5``, ``0.5``, ``1.5``)``, add ``=`` ``TRUE``)`\
-[`polygon`](https://rdrr.io/r/graphics/polygon.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``0``, ``0.95``, ``0``)``, `[`c`](https://rdrr.io/r/base/c.html)`(``0``, ``0``, ``0.95``)``, border ``=`` ``"#3B5B8C"``, lwd ``=`` ``1.6``)`\
-\
-`# Exact UC curve: 0.05 * x = (0.95 - x - y) * y  =>  x = (0.95 - y) * y / (0.05 + y)`\
-`yy`` ``<-`` `[`seq`](https://rdrr.io/r/base/seq.html)`(``0.001``, ``0.949``, length.out ``=`` ``400``)`\
-`xx`` ``<-`` ``(``0.95`` ``-`` ``yy``)`` ``*`` ``yy`` ``/`` ``(``0.05`` ``+`` ``yy``)`\
-`keep`` ``<-`` ``xx`` ``>=`` ``0`` ``&`` ``(``xx`` ``+`` ``yy``)`` ``<=`` ``0.95`` ``+`` ``1e-9`\
-[`lines`](https://rdrr.io/r/graphics/lines.html)`(``xx``[``keep``]``, ``yy``[``keep``]``, col ``=`` ``"#C0392B"``, lwd ``=`` ``3``)`\
-\
-[`points`](https://rdrr.io/r/graphics/points.html)`(``0.45``, ``0.45``, pch ``=`` ``19``, col ``=`` ``"#1E8449"``, cex ``=`` ``1.35``)`\
-[`text`](https://rdrr.io/r/graphics/text.html)`(``0.46``, ``0.44``, ``"anti_45_45 (UC)"``, pos ``=`` ``4``, cex ``=`` ``0.80``, col ``=`` ``"#1E8449"``, font ``=`` ``2``)`\
-[`points`](https://rdrr.io/r/graphics/points.html)`(``0.40``, ``0.50``, pch ``=`` ``4``, col ``=`` ``"#C0392B"``, cex ``=`` ``1.4``, lwd ``=`` ``2.2``)`\
-[`text`](https://rdrr.io/r/graphics/text.html)`(``0.41``, ``0.52``, ``"anti_40_50 (not UC)"``, pos ``=`` ``4``, cex ``=`` ``0.80``, col ``=`` ``"#C0392B"``, font ``=`` ``2``)`\
-\
-`# Two realizable points on the curve and their midpoint`\
-`y1`` ``<-`` ``0.08``; ``x1`` ``<-`` ``(``0.95`` ``-`` ``y1``)`` ``*`` ``y1`` ``/`` ``(``0.05`` ``+`` ``y1``)`\
-`y2`` ``<-`` ``0.70``; ``x2`` ``<-`` ``(``0.95`` ``-`` ``y2``)`` ``*`` ``y2`` ``/`` ``(``0.05`` ``+`` ``y2``)`\
-[`segments`](https://rdrr.io/r/graphics/segments.html)`(``x1``, ``y1``, ``x2``, ``y2``, lty ``=`` ``2``, col ``=`` ``"#555555"``, lwd ``=`` ``1.2``)`\
-[`points`](https://rdrr.io/r/graphics/points.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``x1``, ``x2``)``, `[`c`](https://rdrr.io/r/base/c.html)`(``y1``, ``y2``)``, pch ``=`` ``17``, col ``=`` ``"#1E8449"``, cex ``=`` ``1.15``)`\
-[`points`](https://rdrr.io/r/graphics/points.html)`(``0.5`` ``*`` ``(``x1`` ``+`` ``x2``)``, ``0.5`` ``*`` ``(``y1`` ``+`` ``y2``)``, pch ``=`` ``18``, col ``=`` ``"#8E44AD"``, cex ``=`` ``1.4``)`\
-[`text`](https://rdrr.io/r/graphics/text.html)`(``0.5`` ``*`` ``(``x1`` ``+`` ``x2``)``, ``0.5`` ``*`` ``(``y1`` ``+`` ``y2``)``, ``"Midpoint\n(not UC)"``, pos ``=`` ``2``, cex ``=`` ``0.78``, col ``=`` ``"#8E44AD"``)`\
-\
-[`legend`](https://rdrr.io/r/graphics/legend.html)`(``"topright"``,`\
-`       legend ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"Evans 4.2 holds"``, ``"Simplex triangle"``, ``"UC (curve ab = cd)"``, ``"UC-realizable"``, ``"Not UC (passes Evans)"``)``,`\
-`       fill ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"#D6E4F0"``, ``NA``, ``NA``, ``NA``, ``NA``)``, border ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"#999999"``, ``NA``, ``NA``, ``NA``, ``NA``)``,`\
-`       col ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``NA``, ``"#3B5B8C"``, ``"#C0392B"``, ``"#1E8449"``, ``"#C0392B"``)``,`\
-`       lty ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``NA``, ``1``, ``1``, ``NA``, ``NA``)``, pch ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``NA``, ``NA``, ``NA``, ``19``, ``4``)``, lwd ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``NA``, ``1.6``, ``3``, ``NA``, ``2.2``)``,`\
-`       bty ``=`` ``"n"``, cex ``=`` ``0.74``)`\
-\
-`# --- Panel B: epsilon = 0.08 interior slice (certified classification) ---`\
-`s41`` ``<-`` ``bench``$``slices``$``fig41b`\
-`cls41`` ``<-`` `[`ifelse`](https://rdrr.io/r/base/ifelse.html)`(``s41``$``certificate`` `[`%in%`](https://rdrr.io/r/base/match.html)` ``"evans"``, ``0L``,`\
-`         `[`ifelse`](https://rdrr.io/r/base/ifelse.html)`(``s41``$``status`` ``==`` ``"non_member"``, ``1L``, `[`ifelse`](https://rdrr.io/r/base/ifelse.html)`(``s41``$``status`` ``==`` ``"member"``, ``2L``, ``3L``)``)``)`\
-`xs`` ``<-`` `[`sort`](https://rdrr.io/r/base/sort.html)`(`[`unique`](https://rdrr.io/r/base/unique.html)`(``s41``$``x``)``)`\
-`grid_res`` ``<-`` `[`matrix`](https://rdrr.io/r/base/matrix.html)`(``NA_integer_``, `[`length`](https://rdrr.io/r/base/length.html)`(``xs``)``, `[`length`](https://rdrr.io/r/base/length.html)`(``xs``)``)`\
-`grid_res``[`[`cbind`](https://rdrr.io/r/base/cbind.html)`(``s41``$``i``, ``s41``$``j``)``]`` ``<-`` ``cls41`\
-[`image`](https://rdrr.io/r/graphics/image.html)`(``xs``, ``xs``, ``grid_res``, zlim ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``0``, ``3``)``,`\
-`      col ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"#F7F7F7"``, ``"#C0392B"``, ``"#2E86C1"``, ``"#F5B041"``)``,`\
-`      breaks ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``-``0.5``, ``0.5``, ``1.5``, ``2.5``, ``3.5``)``,`\
-`      xlab ``=`` `[`expression`](https://rdrr.io/r/base/expression.html)`(``p``[``"010"``]``)``, ylab ``=`` `[`expression`](https://rdrr.io/r/base/expression.html)`(``p``[``"101"``]``)``,`\
-`      main ``=`` `[`expression`](https://rdrr.io/r/base/expression.html)`(`[`paste`](https://rdrr.io/r/base/paste.html)`(``"Interior Slice ("``, ``epsilon`` ``==`` ``0.08``, ``"): Evans vs. UC"``)``)``)`\
-[`lines`](https://rdrr.io/r/graphics/lines.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``0``, ``0.87``, ``0``, ``0``)``, `[`c`](https://rdrr.io/r/base/c.html)`(``0``, ``0``, ``0.87``, ``0``)``, col ``=`` ``"#555555"``, lwd ``=`` ``1.2``)`\
-[`legend`](https://rdrr.io/r/graphics/legend.html)`(``"topright"``,`\
-`       legend ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"UC (certified)"``, ``"Not UC, passes Evans (certified)"``, ``"Unknown"``, ``"Fails Evans 4.2"``)``,`\
-`       fill ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"#2E86C1"``, ``"#C0392B"``, ``"#F5B041"``, ``"#F7F7F7"``)``,`\
-`       border ``=`` ``"#666666"``, bty ``=`` ``"n"``, cex ``=`` ``0.76``)`
+![The anti-diagonal UC curve is nonconvex and omits a compatible example
+on the simplex edge. The positive-diagonal-mass panel shows separate
+markers for the tested grid
+points.](characterization_files/figure-html/fig-slice-2d-1.png)
 
-![2D observable slices (p010, p101): the Evans 4.2 region and the UC
-model.](characterization_files/figure-html/fig-slice-2d-1.png)
+Observable slices in (p010, p101). Left, the Evans 4.2 region and the
+exact UC curve for four positive anti-diagonal masses. The diamond is a
+compatible edge example. Right, individual table evaluations on a grid.
 
-2D observable slices (p010, p101): the Evans 4.2 region and the UC
-model.
-
-\
-[`par`](https://rdrr.io/r/graphics/par.html)`(``op``)`
-
-On the $`\varepsilon = 0.08`$ grid, 95 points pass Evans 4.2. Of these,
-2 are certified non-UC and 0 are unknown; the rest are certified UC. An
-earlier version of this figure classified points by a heuristic search
-with 6 restarts; 29 of the 31 points it shaded as non-UC are in fact UC
-(`review/independent-review-1.md` in the source repository, P3), so the
-“crescent” it showed was an artifact of the search. The current
-heuristic search alone, at 6 restarts, still finds no witness for 30 of
-the certified-UC points, which is why
-[`uc_membership_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)
-falls back to
-[`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md).
+Of the 95 sampled tables passing the Evans screen, 2 were refuted, 0
+remained unknown, and 93 had witnesses within tolerance. Rational
+verification is recorded for 2 of those refutations. An earlier
+heuristic-only plot shaded 31 points as non-UC, and a later check found
+witnesses for 29 of them (`review/independent-review-1.md`, P3). In the
+archived run, the six-restart heuristic missed 30 of the grid points for
+which the full search returned a witness.
 
 ### 4.2 Inside Quantifier Elimination: The $`(s, t)`$ Coupling Polytope by Orbit
 
@@ -580,53 +537,22 @@ inside its regime ($`u, v < 0.0175`$). `pK159` at $`(0, 0)`$ lies below
 the hyperbola, although it passes Evans 4.2 and Orbit 24. `p_ok` at
 $`(0.04, 0.04)`$ is UC.
 
-\
-`s43`` ``<-`` ``bench``$``slices``$``fig43`\
-`cls43`` ``<-`` `[`ifelse`](https://rdrr.io/r/base/ifelse.html)`(``s43``$``certificate`` `[`%in%`](https://rdrr.io/r/base/match.html)` `[`c`](https://rdrr.io/r/base/c.html)`(``"k159"``, ``"evans"``)``, ``0L``,`\
-`         `[`ifelse`](https://rdrr.io/r/base/ifelse.html)`(``s43``$``status`` ``==`` ``"non_member"``, ``1L``, `[`ifelse`](https://rdrr.io/r/base/ifelse.html)`(``s43``$``status`` ``==`` ``"member"``, ``2L``, ``3L``)``)``)`\
-`us`` ``<-`` `[`sort`](https://rdrr.io/r/base/sort.html)`(`[`unique`](https://rdrr.io/r/base/unique.html)`(``s43``$``x``)``)`\
-`mat_k`` ``<-`` `[`matrix`](https://rdrr.io/r/base/matrix.html)`(``NA_integer_``, `[`length`](https://rdrr.io/r/base/length.html)`(``us``)``, `[`length`](https://rdrr.io/r/base/length.html)`(``us``)``)`\
-`mat_k``[`[`cbind`](https://rdrr.io/r/base/cbind.html)`(``s43``$``i``, ``s43``$``j``)``]`` ``<-`` ``cls43`\
-\
-[`par`](https://rdrr.io/r/graphics/par.html)`(``mar ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``4.3``, ``4.3``, ``3.0``, ``1.2``)``, bg ``=`` ``"white"``)`\
-[`image`](https://rdrr.io/r/graphics/image.html)`(``us``, ``us``, ``mat_k``, zlim ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``0``, ``3``)``,`\
-`      col ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"#922B21"``, ``"#E6B0AA"``, ``"#D4EFDF"``, ``"#F5B041"``)``, breaks ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``-``0.5``, ``0.5``, ``1.5``, ``2.5``, ``3.5``)``,`\
-`      xlab ``=`` `[`expression`](https://rdrr.io/r/base/expression.html)`(``p``[``"010"``]``)``, ylab ``=`` `[`expression`](https://rdrr.io/r/base/expression.html)`(``p``[``"001"``]``)``,`\
-`      main ``=`` `[`expression`](https://rdrr.io/r/base/expression.html)`(`[`paste`](https://rdrr.io/r/base/paste.html)`(``"Orbit {1, 7} Hyperbola "``, ``U``[``"141"``]`` ``*`` ``U``[``"143"``]`` ``>=`` ``p``[``"000"``]`` ``*`` ``p``[``"110"``]``, ``" around "``, ``p``[``"K159"``]``)``)``)`\
-\
-`u_seq`` ``<-`` `[`seq`](https://rdrr.io/r/base/seq.html)`(``0``, ``0.05``, length.out ``=`` ``300``)`\
-`v_hyp`` ``<-`` ``0.0005`` ``/`` ``(``0.02`` ``+`` ``u_seq``)`` ``-`` ``0.02`\
-`keep_h`` ``<-`` ``v_hyp`` ``>=`` ``0`` ``&`` ``v_hyp`` ``<=`` ``0.05`\
-[`lines`](https://rdrr.io/r/graphics/lines.html)`(``u_seq``[``keep_h``]``, ``v_hyp``[``keep_h``]``, col ``=`` ``"#4A0E0B"``, lwd ``=`` ``3``)`\
-\
-[`points`](https://rdrr.io/r/graphics/points.html)`(``0``, ``0``, pch ``=`` ``4``, col ``=`` ``"#FFFFFF"``, cex ``=`` ``1.5``, lwd ``=`` ``2.4``)`\
-[`text`](https://rdrr.io/r/graphics/text.html)`(``0.0058``, ``0.0042``, ``"pK159 (0, 0): passes Evans + O24,\nrefuted by uc_k159_poly"``, pos ``=`` ``4``, cex ``=`` ``0.78``, col ``=`` ``"#4A0E0B"``, font ``=`` ``2``)`\
-\
-[`points`](https://rdrr.io/r/graphics/points.html)`(``0.04``, ``0.04``, pch ``=`` ``19``, col ``=`` ``"#196F3D"``, cex ``=`` ``1.4``)`\
-[`text`](https://rdrr.io/r/graphics/text.html)`(``0.04``, ``0.04``, ``" p_ok (UC-realizable)"``, pos ``=`` ``2``, cex ``=`` ``0.80``, col ``=`` ``"#196F3D"``, font ``=`` ``2``)`\
-\
-[`legend`](https://rdrr.io/r/graphics/legend.html)`(``"right"``,`\
-`       legend ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"UC (certified)"``, ``"Passes uc_k159_poly, not UC (certified)"``, ``"Refuted by uc_k159_poly"``, ``"Unknown"``, ``"uc_k159_poly hyperbola"``)``,`\
-`       fill ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"#D4EFDF"``, ``"#E6B0AA"``, ``"#922B21"``, ``"#F5B041"``, ``NA``)``,`\
-`       border ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"#666666"``, ``"#666666"``, ``"#666666"``, ``"#666666"``, ``NA``)``,`\
-`       col ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``NA``, ``NA``, ``NA``, ``NA``, ``"#4A0E0B"``)``, lty ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``NA``, ``NA``, ``NA``, ``NA``, ``1``)``, lwd ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``NA``, ``NA``, ``NA``, ``NA``, ``3``)``, bty ``=`` ``"n"``, cex ``=`` ``0.72``)`
+![Sampled tables around pK159. Colours distinguish floating-point
+screening outcomes and witnesses. The archived full refutations on this
+grid were separately checked in rational
+arithmetic.](characterization_files/figure-html/fig-k159-slice-1.png)
 
-![Observable (p010, p001) slice around pK159: refuted by uc_k159_poly
-(dark red); passing uc_k159_poly but certified non-UC (red); certified
-UC (green).](characterization_files/figure-html/fig-k159-slice-1.png)
+Sampled tables around pK159. Colours distinguish floating-point
+screening outcomes and witnesses. The archived full refutations on this
+grid were separately checked in rational arithmetic.
 
-Observable (p010, p001) slice around pK159: refuted by uc_k159_poly
-(dark red); passing uc_k159_poly but certified non-UC (red); certified
-UC (green).
-
-Of the 222 grid points that pass `uc_k159_poly`, 24 are certified non-UC
-(they lie between the polynomial and the full model), 0 are unknown, and
-the rest are certified UC. These points lie on the face
-$`p_{100} = p_{111} = 0`$, where a heuristic witness search is weakest.
-In an earlier version of this figure (22 restarts, older search), 43 of
-the 67 points shaded “fails full” were in fact UC. The current heuristic
-search alone, at 22 restarts, finds no witness for 45 of the
-certified-UC points.
+Of the 222 sampled tables passing the fast screens, 24 were refuted by
+the full search, 0 remained unknown, and 198 had witnesses within
+tolerance. The separate exact pass verified 27 refutations on this grid,
+including 24 of the full-search refutations. In an earlier version, a
+later check found witnesses for 43 of the 67 points shaded “fails full”.
+The archived 22-restart heuristic missed 45 of the witnesses found by
+the full search.
 
 ### 4.4 The Sparse Benchmark: Gaps Between Evans 4.2 and UC
 
@@ -634,18 +560,15 @@ To test which orbit families and closed-form inequalities separate Evans
 Theorem 4.2 from the UC model, we use a reproducible benchmark of sparse
 distributions.
 
-1.  **Why sparse Dirichlet draws?** Uniform `Dirichlet(1)` draws on
-    $`\Delta_7`$ rarely land near the boundary between Evans 4.2 and UC:
-    they either fail Evans 4.2 or lie well inside the UC model. Drawing
-    $`1{,}000`$ distributions from `Dirichlet(0.12)` (`set.seed(999)`)
-    concentrates mass on low-dimensional faces and edges, where the
-    bilinear coupling binds.
-2.  **Certified classification.** 643 of the 1,000 draws pass Evans 4.2.
-    Each of them, together with the hand-built `anti_40_50` and
-    `p_diag`, is classified by
-    [`uc_membership_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md).
-    That gives **32 certified gaps**: distributions that pass Evans 4.2
-    but are not UC.
+1.  **Sampling design.** We drew 1,000 probability tables from
+    `Dirichlet(0.12)` (`set.seed(999)`) to sample near the faces and
+    edges of $`\Delta_7`$.
+2.  **Benchmark denominator.** Of the 1,000 random draws, 643 passed the
+    Evans screen. Of those, 30 were refuted by the full membership
+    pipeline. The hand-built `anti_40_50` and `p_diag` add two gaps,
+    giving **32 cases** for the constraint-family comparisons. The
+    counts are conditional on this selection and the sparse Dirichlet
+    design.
 3.  **History.** The first version of this benchmark screened candidates
     with a multi-start alternating LP (residual $`> 10^{-4}`$). It
     flagged 28 candidates, of which 26 are gaps (`g335` and `g483` are
@@ -660,10 +583,9 @@ distributions.
     of at least 2.88e-10. (The floating-point independent check in
     `review/independent/` had first classified `g74` as UC, on the
     strength of a slightly negative LP residual.)
-4.  **Specificity.** The certified procedure is checked against five
-    sets of true UC distributions (§5.3): interior draws, deterministic
-    kernels, faces, near-boundary points, and the UC points of the two
-    slices. It never reports `non_member` for any of them.
+4.  **Validation sets.** Section 5.3 gives the archived counts of
+    rejections, unknown results, and witnesses separately for five sets
+    with different selection rules.
 
 \
 `fmt_lb`` ``<-`` ``function``(``x``)`` ``{`\
@@ -675,43 +597,46 @@ distributions.
 `}`\
 `gaps_tab`` ``<-`` `[`head`](https://rdrr.io/r/utils/head.html)`(``gaps``[`[`order`](https://rdrr.io/r/base/order.html)`(``gaps``$``distance_lb``)``, `[`c`](https://rdrr.io/r/base/c.html)`(``"name"``, ``"certificate"``, ``"distance_lb"``, ``"nodes"``)``]``, ``8``)`\
 `gaps_tab``$``distance_lb`` ``<-`` ``fmt_lb``(``gaps_tab``$``distance_lb``)`\
+`gaps_tab``$``certificate`` ``<-`` `[`ifelse`](https://rdrr.io/r/base/ifelse.html)`(``gaps_tab``$``certificate`` ``==`` ``"bnb_exact"``, ``"Rationally verified"``,`\
+`                               ``"Floating-point refutation"``)`\
+[`names`](https://rdrr.io/r/base/names.html)`(``gaps_tab``)`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``"Case"``, ``"Refutation in original run"``, ``"L1 lower bound"``, ``"Nodes"``)`\
 `knitr``::`[`kable`](https://rdrr.io/pkg/knitr/man/kable.html)`(``gaps_tab``, row.names ``=`` ``FALSE``, align ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"l"``, ``"l"``, ``"r"``, ``"r"``)``,`\
-`             caption ``=`` ``"The certified gaps with the smallest L1 distance to the UC model (certified lower bound, truncated downward)."``)`
+`             caption ``=`` ``"Eight gap cases with the smallest reported L1 lower bounds. The table shows the original run, with bounds rounded downward for display. The separate exact rerun verified their refutations."``)`
 
-| name | certificate | distance_lb | nodes |
-|:-----|:------------|------------:|------:|
-| g74  | bnb_exact   |    2.88e-10 |   198 |
-| g754 | bnb         |    1.01e-07 |   777 |
-| g714 | bnb         |    1.19e-07 |   481 |
-| g14  | bnb         |    3.28e-07 |   100 |
-| g710 | bnb         |    3.65e-07 |   738 |
-| g741 | bnb         |    1.21e-06 |  4004 |
-| g664 | bnb         |    2.99e-06 |  2647 |
-| g848 | bnb         |    4.74e-06 |    58 |
+| Case | Refutation in original run | L1 lower bound | Nodes |
+|:-----|:---------------------------|---------------:|------:|
+| g74  | Rationally verified        |       2.88e-10 |   198 |
+| g754 | Floating-point refutation  |       1.01e-07 |   777 |
+| g714 | Floating-point refutation  |       1.19e-07 |   481 |
+| g14  | Floating-point refutation  |       3.28e-07 |   100 |
+| g710 | Floating-point refutation  |       3.65e-07 |   738 |
+| g741 | Floating-point refutation  |       1.21e-06 |  4004 |
+| g848 | Floating-point refutation  |       4.74e-06 |    58 |
+| g838 | Floating-point refutation  |       5.35e-05 |    83 |
 
-The certified gaps with the smallest L1 distance to the UC model
-(certified lower bound, truncated downward). {.table}
+Eight gap cases with the smallest reported L1 lower bounds. The table
+shows the original run, with bounds rounded downward for display. The
+separate exact rerun verified their refutations. {.table}
 
-Every non-membership verdict above is also re-derived **in exact
-rational arithmetic** (`uc_certify(exact = TRUE)`, no floating-point
-certificates), together with the slice points of §4.1 and §4.3 that are
-not refuted by Evans 4.2: 61 of 61 are certified `non_member` in exact
-arithmetic.
+The exact rerun considered all benchmark gaps and the refuted slice
+points of §4.1 and §4.3 whose original refutation came from a method
+other than the Evans screen. Rational pruning verified 61 of 61
+refutations in total.
 
-The figure below shows seven representative distributions from this
-benchmark, including `g335` (UC, but flagged by the original screen),
-together with their certified verdicts under nested constraint families.
-The verdicts use the cuts alone, with no side certificates.
+The figure shows seven representative tables, including `g335`, for
+which the pipeline found a witness after the original heuristic had
+missed it. The columns include individual checks, cut-subset searches,
+and the full membership pipeline used as the reference classification.
 
 \
 `P_mat`` ``<-`` ``bench``$``anatomy``$``P`\
 `cell_names`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``"000"``, ``"100"``, ``"010"``, ``"110"``, ``"001"``, ``"101"``, ``"011"``, ``"111"``)`\
 [`colnames`](https://rdrr.io/r/base/colnames.html)`(``P_mat``)`` ``<-`` ``cell_names`\
 `status_mat`` ``<-`` ``bench``$``anatomy``$``status`\
-`test_names`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``"Evans\n4.2"``, ``"uc_k159\npoly"``, ``"Decoupled\n104"``, ``"Relaxation\n126"``, ``"UC\n(certified)"``)`\
+`test_names`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``"Evans\n4.2"``, ``"uc_k159\npoly"``, ``"Decoupled\n104"``, ``"Relaxation\n126"``, ``"Full UC\npipeline"``)`\
 `ok_mat`` ``<-`` `[`matrix`](https://rdrr.io/r/base/matrix.html)`(`[`match`](https://rdrr.io/r/base/match.html)`(``status_mat``, `[`c`](https://rdrr.io/r/base/c.html)`(``"fails"``, ``"non_member"``, ``"unknown"``, ``"passes"``, ``"member"``)``)``, `[`nrow`](https://rdrr.io/r/base/nrow.html)`(``status_mat``)``)`\
 `S_num`` ``<-`` `[`ifelse`](https://rdrr.io/r/base/ifelse.html)`(``ok_mat`` ``<=`` ``2``, ``0L``, `[`ifelse`](https://rdrr.io/r/base/ifelse.html)`(``ok_mat`` ``==`` ``3``, ``1L``, ``2L``)``)`\
-`L_txt`` ``<-`` `[`matrix`](https://rdrr.io/r/base/matrix.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``fails ``=`` ``"FAIL"``, non_member ``=`` ``"not UC"``, unknown ``=`` ``"unknown"``, passes ``=`` ``"PASS"``, member ``=`` ``"UC"``)``[``status_mat``]``,`\
+`L_txt`` ``<-`` `[`matrix`](https://rdrr.io/r/base/matrix.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``fails ``=`` ``"Refuted"``, non_member ``=`` ``"Refuted"``, unknown ``=`` ``"Unknown"``, passes ``=`` ``"Pass"``, member ``=`` ``"Witness"``)``[``status_mat``]``,`\
 `                `[`nrow`](https://rdrr.io/r/base/nrow.html)`(``status_mat``)``)`\
 \
 `op`` ``<-`` `[`par`](https://rdrr.io/r/graphics/par.html)`(``mfrow ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``, bg ``=`` ``"white"``)`\
@@ -735,7 +660,7 @@ The verdicts use the cuts alone, with no side certificates.
 [`image`](https://rdrr.io/r/graphics/image.html)`(``1``:`[`ncol`](https://rdrr.io/r/base/nrow.html)`(``S_num``)``, ``1``:`[`nrow`](https://rdrr.io/r/base/nrow.html)`(``S_num``)``, ``S_plot``,`\
 `      col ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"#F5B7B1"``, ``"#FAD7A0"``, ``"#ABEBC6"``)``, breaks ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``-``0.5``, ``0.5``, ``1.5``, ``2.5``)``,`\
 `      axes ``=`` ``FALSE``, xlab ``=`` ``"Constraint Family"``, ylab ``=`` ``""``,`\
-`      main ``=`` ``"Certified Verdicts by Constraint Family"``)`\
+`      main ``=`` ``"Archived Check Results"``)`\
 [`axis`](https://rdrr.io/r/graphics/axis.html)`(``1``, at ``=`` ``1``:`[`ncol`](https://rdrr.io/r/base/nrow.html)`(``S_num``)``, labels ``=`` ``test_names``, cex.axis ``=`` ``0.76``, padj ``=`` ``0.4``, tick ``=`` ``FALSE``)`\
 [`axis`](https://rdrr.io/r/graphics/axis.html)`(``2``, at ``=`` ``1``:`[`nrow`](https://rdrr.io/r/base/nrow.html)`(``S_num``)``, labels ``=`` `[`rev`](https://rdrr.io/r/base/rev.html)`(`[`rownames`](https://rdrr.io/r/base/colnames.html)`(``status_mat``)``)``, las ``=`` ``1``, cex.axis ``=`` ``0.85``)`\
 [`abline`](https://rdrr.io/r/graphics/abline.html)`(``h ``=`` `[`seq`](https://rdrr.io/r/base/seq.html)`(``0.5``, `[`nrow`](https://rdrr.io/r/base/nrow.html)`(``S_num``)`` ``+`` ``0.5``, by ``=`` ``1``)``, col ``=`` ``"white"``, lwd ``=`` ``2``)`\
@@ -745,70 +670,36 @@ The verdicts use the cuts alone, with no side certificates.
 `}`\
 [`box`](https://rdrr.io/r/graphics/box.html)`(``)`
 
-![Left: 8-cell probability profiles of representative benchmark
-distributions. Right: certified verdicts across nested constraint
-families.](characterization_files/figure-html/fig-gap-anatomy-1.png)
+![Cell probabilities and archived outcomes for seven benchmark tables.
+The last column uses the full membership pipeline, including the fast
+checks.](characterization_files/figure-html/fig-gap-anatomy-1.png)
 
-Left: 8-cell probability profiles of representative benchmark
-distributions. Right: certified verdicts across nested constraint
-families.
+Cell probabilities and archived outcomes for seven benchmark tables. The
+last column uses the full membership pipeline, including the fast
+checks.
 
 \
 [`par`](https://rdrr.io/r/graphics/par.html)`(``op``)`
 
 ### 4.5 Latent Dimension Reduction and Gap Detection by Orbit Family
 
-Applied directly to the factorization
-$`p(x,y,z) = \sum \alpha(r_Z)\beta(r_Y)q(r_Z,r_Y)(x)`$, cylindrical
-algebraic decomposition (CAD) would have to eliminate **$`22`$ real
-latent parameters** ($`3`$ for $`\alpha`$, $`3`$ for $`\beta`$, $`16`$
-for $`q`$). CAD’s cost grows doubly exponentially in the number of
-variables. The reduction chain of §2 eliminates $`q`$ (cuts), then $`t`$
-(Fourier–Motzkin), then $`s`$ (for fixed $`(a_0, a_1, b_0, b_1)`$),
-leaving a 4-dimensional existential question, which
-[`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md)
-decides. The closed-form IIS rules use no latent variables, but they are
-necessary conditions only, not a characterization.
+The direct factorization has 22 free latent real parameters, with 3 each
+for $`\alpha,\beta`$ and 16 for $`q`$. The cuts eliminate $`q`$,
+Fourier–Motzkin eliminates $`t`$, and the fixed-marginal calculation
+handles $`s`$. This leaves four interventional marginals for the witness
+search. The global search uses the six free coordinates of the two
+response-type simplices and relaxes their product by linear constraints.
+These counts describe the formulations. A runtime comparison requires
+matched inputs, tolerances, and budgets. The closed-form inequalities
+use zero latent variables and give necessary conditions.
 
-\
-`op`` ``<-`` `[`par`](https://rdrr.io/r/graphics/par.html)`(``mfrow ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``, mar ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``4.5``, ``9.5``, ``3.0``, ``1.5``)``, bg ``=`` ``"white"``)`\
-\
-`stages`` ``<-`` `[`rev`](https://rdrr.io/r/base/rev.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(`\
-`  ``"Raw UC model\n(naive CAD)"``,`\
-`  ``"Bilinear + 204 cuts\n(q eliminated)"``,`\
-`  ``"5D Fourier-Motzkin\n(t eliminated)"``,`\
-`  ``"4D outer problem\n(s eliminated)"``,`\
-`  ``"Closed-form IIS rules\n(necessary only)"`\
-`)``)`\
-`n_vars`` ``<-`` `[`rev`](https://rdrr.io/r/base/rev.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``22``, ``6``, ``5``, ``4``, ``0``)``)`\
-`cols_a`` ``<-`` `[`rev`](https://rdrr.io/r/base/rev.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``"#C0392B"``, ``"#E67E22"``, ``"#F1C40F"``, ``"#2E86C1"``, ``"#AAB7B8"``)``)`\
-`bp`` ``<-`` `[`barplot`](https://rdrr.io/r/graphics/barplot.html)`(``n_vars``, names.arg ``=`` ``stages``, horiz ``=`` ``TRUE``, las ``=`` ``1``, col ``=`` ``cols_a``,`\
-`              xlim ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``0``, ``30``)``, xlab ``=`` ``"Remaining latent real variables"``,`\
-`              main ``=`` ``"Latent Dimension Reduction"``, cex.names ``=`` ``0.80``)`\
-[`text`](https://rdrr.io/r/graphics/text.html)`(``n_vars`` ``+`` ``0.6``, ``bp``, labels ``=`` `[`paste`](https://rdrr.io/r/base/paste.html)`(``n_vars``, ``"vars"``)``, pos ``=`` ``4``, cex ``=`` ``0.82``, font ``=`` ``2``, xpd ``=`` ``TRUE``)`\
-\
-[`par`](https://rdrr.io/r/graphics/par.html)`(``mar ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``4.5``, ``11.5``, ``3.0``, ``2.2``)``)`\
-`R_rel`` ``<-`` ``bench``$``relaxations`\
-`fam_order`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``"Orbit 1 (Evans 4.2)"``, ``"uc_k159_poly"``, ``"Orbits 1 + 24"``, ``"Orbits 1 + 7"``,`\
-`               ``"9 decoupled orbits (104)"``, ``"104 + Orbit 24 (106)"``, ``"126-cut relaxation"``, ``"All 204 cuts"``)`\
-`caught`` ``<-`` `[`colSums`](https://rdrr.io/r/base/colSums.html)`(``R_rel``[``, ``fam_order``]`` ``==`` ``"fails"``)`\
-`cols_b`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``"#BDC3C7"``, ``"#58D68D"``, ``"#5DADE2"``, ``"#2E86C1"``, ``"#2874A6"``, ``"#1F618D"``, ``"#1B4F72"``, ``"#145A32"``)`\
-`bp2`` ``<-`` `[`barplot`](https://rdrr.io/r/graphics/barplot.html)`(`[`rev`](https://rdrr.io/r/base/rev.html)`(``caught``)``, names.arg ``=`` `[`rev`](https://rdrr.io/r/base/rev.html)`(``fam_order``)``, horiz ``=`` ``TRUE``, las ``=`` ``1``, col ``=`` `[`rev`](https://rdrr.io/r/base/rev.html)`(``cols_b``)``,`\
-`               xlim ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``0``, ``n_gaps`` ``*`` ``1.35``)``, xlab ``=`` `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"Benchmark gaps detected (out of %d)"``, ``n_gaps``)``,`\
-`               main ``=`` ``"Gap Detection by Constraint Family"``, cex.names ``=`` ``0.80``)`\
-[`text`](https://rdrr.io/r/graphics/text.html)`(`[`rev`](https://rdrr.io/r/base/rev.html)`(``caught``)`` ``+`` ``0.6``, ``bp2``, labels ``=`` `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"%d / %d"``, `[`rev`](https://rdrr.io/r/base/rev.html)`(``caught``)``, ``n_gaps``)``, pos ``=`` ``4``, cex ``=`` ``0.82``, font ``=`` ``2``, xpd ``=`` ``TRUE``)`
+![Formulation dimensions and archived gap counts. The full pipeline is
+the reference classification on this selected set and can use the fast
+checks.](characterization_files/figure-html/fig-cad-and-coverage-1.png)
 
-![Left: latent variables remaining at each step. Right: certified
-detection of the benchmark gaps by each constraint family (cuts only, no
-side
-certificates).](characterization_files/figure-html/fig-cad-and-coverage-1.png)
-
-Left: latent variables remaining at each step. Right: certified
-detection of the benchmark gaps by each constraint family (cuts only, no
-side certificates).
-
-\
-[`par`](https://rdrr.io/r/graphics/par.html)`(``op``)`
+Formulation dimensions and archived gap counts. The full pipeline is the
+reference classification on this selected set and can use the fast
+checks.
 
 ## 5. Worked Examples Using `ucbinary`
 
@@ -863,31 +754,28 @@ side certificates).
 
 ### 5.2 Orbit-Subset Relaxations vs. the Full Model
 
-Across the 32 certified gaps of §4.4, the number caught by each family
-(cuts only, certified) is:
+Counts below are conditional on the 32 selected gaps of §4.4. The table
+counts only refutations as detections.
 
 - `Orbit 1` (`8` cuts, Evans 4.2): 0 / 32 (zero by construction: every
   gap passes Evans 4.2).
-- `uc_k159_poly` (closed form): 4 / 32.
+- `uc_k159_poly` (closed form): 6 / 32.
 - `Orbits 1 + 24`: 11 / 32; `Orbits 1 + 7`: 24 / 32.
 - `9` decoupled orbits (`104` cuts): 25 / 32; adding Orbit 24 (`106`
   cuts): 26 / 32 (missed: g300, g710, g714, g741, g855, g976).
 - `126`-cut relaxation (`106` + Orbits `{17, 14, 21}`): 29 / 32 (missed:
-  g300, g710, g976). It is not closed under the full order-64 relabeling
-  group (§2.1).
-- All `204` cuts (the UC model): 32 / 32. This column uses the transport
-  formulation of
-  [`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md),
-  the classification of record. In cut form, at the acceptance tolerance
-  $`10^{-10}`$ on total cut violation, `g74` (L1 distance to UC about
-  $`10^{-9}`$) cannot be separated from the model, because the two
-  residuals are different measures.
+  g300, g710, g976). It is not closed under the order-64
+  variable-relabeling group (§2.1).
+- Full membership pipeline (reference): 32 / 32 by construction. The
+  pipeline can use fast checks and the transport formulation. An all-cut
+  search uses a different residual from the transport search, which
+  matters for cases close to the model such as `g74`.
 
-The counts are monotone in the family, as they must be: a superset of
-cuts catches every gap that a subset catches. 1 verdict is unknown
-within the search budget and not counted as caught (g74 under Orbits 1 +
-24). For example, `g300` passes the 126-cut relaxation, and its
-relaxation witness is not a UC realization:
+Exact feasibility is monotone over nested cut sets. Budget-limited
+searches and different residual tolerances can affect the reported
+outcomes. 1 verdict is unknown within the search budget (g74 under
+Orbits 1 + 24). The following example compares the 126-cut witness for
+`g300` with the full-model result.
 
 \
 [`set.seed`](https://rdrr.io/r/base/Random.html)`(``999``)`\
@@ -906,38 +794,37 @@ relaxation witness is not a UC realization:
 
     ## g300 UC model      : non_member | certificate: bnb | L1 distance to UC >= 0.000193
 
-### 5.3 Specificity on True UC Distributions
+### 5.3 Observed False Rejections and Unresolved Cases
 
-The table reports, for five sets of true UC distributions:
+S1–S3 are generated from UC parameters. S1 has 200 draws from
+[`uc_sample_true()`](https://sachsmc.github.io/uc-dag/r/reference/uc_sample_true.md),
+S2 has 300 draws with deterministic treatment kernels, and S3 has 100
+draws with zero type probabilities. S4 has 26 tables selected by
+numerical searches along rays from historical gap cases towards the
+uniform law. S5 consists of grid points the same membership pipeline
+classified as `member`. The latter two sets are diagnostics for the
+search. S5 is selected on the outcome being reported.
 
-- how often the certified procedure answers `non_member` (it must never
-  do so) or `unknown`;
-- how often the heuristic witness search alone fails to find a witness,
-  at 6 and 25 restarts (and at 200 for the near-boundary set S4).
-
-The sets are: **S1**, 200
-[`uc_sample_true()`](https://sachsmc.github.io/uc-dag/r/reference/uc_sample_true.md)
-draws (interior kernels); **S2**, 300 draws with deterministic 0/1
-kernels; **S3**, 100 draws on faces (exact zeros in $`\alpha`$,
-$`\beta`$); **S4**, 26 near-boundary points, one per original benchmark
-gap, $`(1-\lambda)g + \lambda\cdot\text{uniform}`$ just inside the
-model; **S5**, the certified-UC points of the two slices in §4.
+The table gives the observed `non_member`, `unknown`, and
+tolerance-witness counts separately. The heuristic-miss columns count
+all outcomes without a witness at the specified restart budget. Each
+count applies to its stated set and run.
 
 \
 `sp`` ``<-`` ``bench``$``specificity`\
-[`names`](https://rdrr.io/r/base/names.html)`(``sp``)`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``"set"``, ``"n"``, ``"certified non_member"``, ``"certified unknown"``, ``"certified member"``,`\
+[`names`](https://rdrr.io/r/base/names.html)`(``sp``)`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``"Set"``, ``"Tables"``, ``"Reported non_member"``, ``"Unknown"``, ``"Witness within tolerance"``,`\
 `               ``"heuristic miss (6)"``, ``"heuristic miss (25)"``, ``"heuristic miss (200)"``)`\
 `knitr``::`[`kable`](https://rdrr.io/pkg/knitr/man/kable.html)`(``sp``, row.names ``=`` ``FALSE``)`
 
-| set | n | certified non_member | certified unknown | certified member | heuristic miss (6) | heuristic miss (25) | heuristic miss (200) |
+| Set | Tables | Reported non_member | Unknown | Witness within tolerance | heuristic miss (6) | heuristic miss (25) | heuristic miss (200) |
 |:---|---:|---:|---:|---:|---:|---:|---:|
 | S1 | 200 | 0 | 0 | 200 | 0 | 0 | NA |
 | S2 | 300 | 0 | 0 | 300 | 6 | 0 | NA |
-| S3 | 100 | 0 | 0 | 100 | 8 | 7 | NA |
+| S3 | 100 | 0 | 0 | 100 | 6 | 5 | NA |
 | S4 | 26 | 0 | 0 | 26 | 19 | 19 | 18 |
 | S5 | 291 | 0 | 0 | 291 | 184 | 52 | NA |
 
-A small live check:
+A separate live check uses 30 generatively constructed tables.
 
 \
 `true_draws`` ``<-`` `[`uc_sample_true`](https://sachsmc.github.io/uc-dag/r/reference/uc_sample_true.md)`(``30L``, alpha_shape ``=`` ``0.2``, seed ``=`` ``321``)`\
@@ -976,26 +863,27 @@ $`b_1 = P(Y(1) = 0)`$), this is (`BinaryCubeATE.lean`: `ateOf_betaOf`)
   cuts with $`b_1 = b_0 - \delta`$.
 - **Computation (R).**
   - [`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md)
-    brackets the largest and the smallest ATE by branch-and-bound. The
-    **inner** value is attained by a verified realization; the **outer**
-    value is a relaxation bound that no realization exceeds (rigorous
-    with `exact = TRUE`). These replace the earlier “sharp” bounds,
-    which came from a heuristic search and could be too narrow.
-  - `uc_ate_feasible(p, delta)` decides a single $`\delta`$.
-  - `uc_ate_gap_certify(p, lo, hi)` certifies that no realization has an
-    ATE in $`[lo, hi]`$.
+    reports an approximate witness ATE in `inner_approx` and a
+    floating-point relaxation estimate in `outer`. With `exact = TRUE`,
+    `inner_rational` is an attained value if a rational witness was
+    recovered. `outer_rational` records the separately verified
+    one-sided bound, also displayed as `outer_exact`. Exact-mode
+    completion requires both guarantees and the requested bracket width.
+  - `uc_ate_feasible(p, delta)` checks a single value. Its default
+    positive result is a tolerance witness. Exact mode requires rational
+    attainment and can return `unknown`.
+  - `uc_ate_gap_certify(p, lo, hi)` checks an interval. An exact-mode
+    `gap` proves exclusion for the rational law.
   - [`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bounds.md)
-    combines the two brackets with gap certification on a grid. It
-    reports `disconnected = TRUE` only when a certified gap lies between
-    two witnessed values. Connectedness itself is not certified.
-- **Disconnected identification and strict tightness (Lean:
-  `p4545_ate_iff`, `uc_ate_strictly_tighter_than_evans`).** Because the
-  UC model is not convex, the set of ATE values compatible with a
-  realizable distribution need not be an interval. On `anti_45_45`,
-  Evans 4.2 allows all of $`[-0.80, 0.00]`$, whereas UC restricts the
-  ATE to the **two-point set $`\{-0.80, 0.00\}`$**. For generic interior
-  draws the UC interval can be strictly narrower than the Evans
-  interval; draw 3 below is an example.
+    uses a grid to propose gaps. It reports `disconnected = TRUE` only
+    for a rationally verified gap strictly between two rational
+    witnesses for the same law. A missed gap leaves connectedness
+    unresolved.
+- **Disconnected identification and strict tightness.** Lean proves the
+  two-point set $`\{-0.80,0\}`$ for the rational law `anti_45_45`
+  (`p4545_ate_iff`). Evans 4.2 allows the whole interval $`[-0.80,0]`$.
+  Draw 3 below illustrates narrower numerical extrema on a different
+  law.
 
 \
 `b45`` ``<-`` ``bench``$``ate``$``bounds``$``anti_45_45`\
@@ -1004,92 +892,65 @@ $`b_1 = P(Y(1) = 0)`$), this is (`BinaryCubeATE.lean`: `ateOf_betaOf`)
     ## anti_45_45 Evans ATE : -0.8 0
 
 \
-[`cat`](https://rdrr.io/r/base/cat.html)`(``"anti_45_45 UC extremes (witnessed):"``, `[`round`](https://rdrr.io/r/base/Round.html)`(``b45``$``inner``, ``4``)``, ``"\n"``)`
+[`cat`](https://rdrr.io/r/base/cat.html)`(``"anti_45_45 exact set (Lean): {-0.8, 0}\n"``)`
 
-    ## anti_45_45 UC extremes (witnessed): -0.8 0
+    ## anti_45_45 exact set (Lean): {-0.8, 0}
 
 \
-[`cat`](https://rdrr.io/r/base/cat.html)`(``"anti_45_45 certified gaps:"``, `[`vapply`](https://rdrr.io/r/base/lapply.html)`(``b45``$``certified_gaps``, ``function``(``g``)`` `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"[%.4f, %.4f]"``, ``g``[``1``]``, ``g``[``2``]``)``, ``""``)``,`\
-`    ``"| disconnected ="``, ``b45``$``disconnected``, ``"\n"``)`
+[`cat`](https://rdrr.io/r/base/cat.html)`(``"anti_45_45 numerical witness ATEs:"``, `[`round`](https://rdrr.io/r/base/Round.html)`(``b45``$``inner``, ``4``)``, ``"\n"``)`
 
-    ## anti_45_45 certified gaps: [-0.7999, -0.0001] | disconnected = TRUE
+    ## anti_45_45 numerical witness ATEs: -0.8 0
 
 \
 `b3`` ``<-`` ``bench``$``ate``$``bounds``[[``"UC draw 3"``]``]`\
-[`cat`](https://rdrr.io/r/base/cat.html)`(`[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"\nInterior UC draw #3 (true ATE = %.3f):\n  Evans bounds : [%.4f, %.4f]\n  UC inner     : [%.4f, %.4f]\n  UC outer     : [%.4f, %.4f]\n"``,`\
+[`cat`](https://rdrr.io/r/base/cat.html)`(`[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"\nUC draw 3 (generator ATE = %.3f)\n  Evans bounds [%.4f, %.4f]\n  Witness ATEs %.4f and %.4f\n  Numerical outer bounds [%.4f, %.4f]\n"``,`\
 `            ``b3``$``true_ate``, ``b3``$``evans_bounds``[``1``]``, ``b3``$``evans_bounds``[``2``]``, ``b3``$``inner``[``1``]``, ``b3``$``inner``[``2``]``, ``b3``$``outer``[``1``]``, ``b3``$``outer``[``2``]``)``)`
 
     ## 
-    ## Interior UC draw #3 (true ATE = 0.667):
-    ##   Evans bounds : [-0.1684, 0.8316]
-    ##   UC inner     : [-0.0801, 0.8315]
-    ##   UC outer     : [-0.0802, 0.8316]
+    ## UC draw 3 (generator ATE = 0.667)
+    ##   Evans bounds [-0.1684, 0.8316]
+    ##   Witness ATEs -0.0801 and 0.8315
+    ##   Numerical outer bounds [-0.0802, 0.8316]
 
 ### 6.2 Visualizing UC ATE Sets vs. Evans Theorem 4.2
 
-\
-`op`` ``<-`` `[`par`](https://rdrr.io/r/graphics/par.html)`(``mfrow ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``, bg ``=`` ``"white"``)`\
-\
-`# Panel A: certified feasibility status of each delta for draw 3`\
-[`par`](https://rdrr.io/r/graphics/par.html)`(``mar ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``4.3``, ``4.5``, ``3.2``, ``1.2``)``)`\
-`prof`` ``<-`` ``bench``$``ate``$``profile3`\
-`st_col`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``feasible ``=`` ``"#1E8449"``, infeasible ``=`` ``"#C0392B"``, unknown ``=`` ``"#F5B041"``)`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``prof``$``delta``, `[`rep`](https://rdrr.io/r/base/rep.html)`(``1``, `[`nrow`](https://rdrr.io/r/base/nrow.html)`(``prof``)``)``, pch ``=`` ``19``, cex ``=`` ``1.3``, col ``=`` ``st_col``[``prof``$``status``]``, ylim ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``0.6``, ``1.4``)``, yaxt ``=`` ``"n"``,`\
-`     xlim ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``b3``$``evans_bounds``[``1``]`` ``-`` ``0.05``, ``b3``$``evans_bounds``[``2``]`` ``+`` ``0.05``)``,`\
-`     xlab ``=`` `[`expression`](https://rdrr.io/r/base/expression.html)`(`[`paste`](https://rdrr.io/r/base/paste.html)`(``"Candidate ATE "``, ``delta`` ``==`` ``P``(``Y``(``1``)``==``1``)`` ``-`` ``P``(``Y``(``0``)``==``1``)``)``)``, ylab ``=`` ``""``,`\
-`     main ``=`` ``"Certified ATE Feasibility (UC Draw #3)"``)`\
-[`abline`](https://rdrr.io/r/graphics/abline.html)`(``v ``=`` ``b3``$``evans_bounds``, lty ``=`` ``3``, col ``=`` ``"#5DADE2"``, lwd ``=`` ``1.8``)`\
-[`abline`](https://rdrr.io/r/graphics/abline.html)`(``v ``=`` ``b3``$``inner``, lty ``=`` ``1``, col ``=`` ``"#1E8449"``, lwd ``=`` ``1.4``)`\
-[`points`](https://rdrr.io/r/graphics/points.html)`(``b3``$``true_ate``, ``1.25``, pch ``=`` ``8``, col ``=`` ``"#145A32"``, cex ``=`` ``1.4``, lwd ``=`` ``2.0``)`\
-[`legend`](https://rdrr.io/r/graphics/legend.html)`(``"bottomright"``,`\
-`       legend ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"Feasible (witnessed)"``, ``"Infeasible (certified)"``, ``"Unknown"``, ``"Evans 4.2 bounds"``, ``"UC bounds (inner = outer to 1e-4)"``, ``"True generator ATE"``)``,`\
-`       col ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"#1E8449"``, ``"#C0392B"``, ``"#F5B041"``, ``"#5DADE2"``, ``"#1E8449"``, ``"#145A32"``)``,`\
-`       pch ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``19``, ``19``, ``19``, ``NA``, ``NA``, ``8``)``, lty ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``NA``, ``NA``, ``NA``, ``3``, ``1``, ``NA``)``, lwd ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``NA``, ``NA``, ``NA``, ``1.8``, ``1.4``, ``2``)``,`\
-`       bty ``=`` ``"n"``, cex ``=`` ``0.74``)`\
-\
-`# Panel B: interval comparison across the cases`\
-[`par`](https://rdrr.io/r/graphics/par.html)`(``mar ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``4.3``, ``8.2``, ``3.2``, ``1.5``)``)`\
-`res_cases`` ``<-`` ``bench``$``ate``$``bounds`\
-`nc`` ``<-`` `[`length`](https://rdrr.io/r/base/length.html)`(``res_cases``)`\
-[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``NA``, xlim ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``-``1``, ``1``)``, ylim ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``-``2.4``, ``nc`` ``+`` ``0.6``)``, axes ``=`` ``FALSE``,`\
-`     xlab ``=`` ``"ATE = P(Y(1)=1) - P(Y(0)=1)"``, ylab ``=`` ``""``,`\
-`     main ``=`` ``"Evans 4.2 vs. UC ATE Brackets"``)`\
-[`axis`](https://rdrr.io/r/graphics/axis.html)`(``1``)`\
-[`axis`](https://rdrr.io/r/graphics/axis.html)`(``2``, at ``=`` ``nc``:``1``, labels ``=`` `[`names`](https://rdrr.io/r/base/names.html)`(``res_cases``)``, las ``=`` ``1``, cex.axis ``=`` ``0.85``)`\
-[`abline`](https://rdrr.io/r/graphics/abline.html)`(``v ``=`` ``0``, lty ``=`` ``3``, col ``=`` ``"#888888"``)`\
-`for`` ``(``k`` ``in`` `[`seq_len`](https://rdrr.io/r/base/seq.html)`(``nc``)``)`` ``{`\
-`  ``yy`` ``<-`` ``nc`` ``-`` ``k`` ``+`` ``1`\
-`  ``rc`` ``<-`` ``res_cases``[[``k``]``]`\
-`  `[`segments`](https://rdrr.io/r/graphics/segments.html)`(``rc``$``evans_bounds``[``1``]``, ``yy`` ``+`` ``0.14``, ``rc``$``evans_bounds``[``2``]``, ``yy`` ``+`` ``0.14``, lwd ``=`` ``5``, col ``=`` ``"#AED6F1"``)`\
-`  `[`segments`](https://rdrr.io/r/graphics/segments.html)`(``rc``$``outer``[``1``]``, ``yy`` ``-`` ``0.14``, ``rc``$``outer``[``2``]``, ``yy`` ``-`` ``0.14``, lwd ``=`` ``1.5``, col ``=`` ``"#145A32"``)`\
-`  ``if`` ``(``rc``$``disconnected``)`` ``{`\
-`    `[`points`](https://rdrr.io/r/graphics/points.html)`(``rc``$``inner``, `[`rep`](https://rdrr.io/r/base/rep.html)`(``yy`` ``-`` ``0.14``, ``2``)``, pch ``=`` ``19``, col ``=`` ``"#1E8449"``, cex ``=`` ``1.25``)`\
-`    ``for`` ``(``g`` ``in`` ``rc``$``certified_gaps``)`` `[`segments`](https://rdrr.io/r/graphics/segments.html)`(``g``[``1``]``, ``yy`` ``-`` ``0.14``, ``g``[``2``]``, ``yy`` ``-`` ``0.14``, lwd ``=`` ``3``, col ``=`` ``"#E6B0AA"``)`\
-`  ``}`` ``else`` ``{`\
-`    `[`segments`](https://rdrr.io/r/graphics/segments.html)`(``rc``$``inner``[``1``]``, ``yy`` ``-`` ``0.14``, ``rc``$``inner``[``2``]``, ``yy`` ``-`` ``0.14``, lwd ``=`` ``5``, col ``=`` ``"#1E8449"``)`\
-`  ``}`\
-`  ``ta`` ``<-`` ``rc``$``true_ate`\
-`  ``if`` ``(``!`[`all`](https://rdrr.io/r/base/all.html)`(`[`is.na`](https://rdrr.io/r/base/NA.html)`(``ta``)``)``)`` `[`points`](https://rdrr.io/r/graphics/points.html)`(``ta``, `[`rep`](https://rdrr.io/r/base/rep.html)`(``yy`` ``-`` ``0.14``, `[`length`](https://rdrr.io/r/base/length.html)`(``ta``)``)``, pch ``=`` ``8``, col ``=`` ``"#145A32"``, cex ``=`` ``1.1``, lwd ``=`` ``1.6``)`\
-`}`\
-[`legend`](https://rdrr.io/r/graphics/legend.html)`(``"bottomleft"``,`\
-`       legend ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"Evans 4.2 ATE interval"``, ``"UC inner bracket (witnessed)"``, ``"UC outer bound (certified)"``,`\
-`                  ``"Certified gap (no feasible ATE)"``, ``"True / realized ATE"``)``,`\
-`       col ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"#AED6F1"``, ``"#1E8449"``, ``"#145A32"``, ``"#E6B0AA"``, ``"#145A32"``)``,`\
-`       lty ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``1``, ``1``, ``1``, ``NA``)``, lwd ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``5``, ``5``, ``1.5``, ``3``, ``1.6``)``, pch ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``NA``, ``NA``, ``NA``, ``NA``, ``8``)``,`\
-`       bty ``=`` ``"n"``, cex ``=`` ``0.74``)`\
-[`box`](https://rdrr.io/r/graphics/box.html)`(``)`
+![The plot shows individual witness ATEs as dots, enclosing bounds as
+dashed lines, and the excluded gap of the exact two-point example as an
+orange
+interval.](characterization_files/figure-html/fig-ate-bounds-1.png)
 
-![Left: certified feasibility of each candidate ATE on interior UC draw
-\#3. Right: UC ATE brackets (inner: witnessed; outer: certified)
-compared with Evans Theorem 4.2
-bounds.](characterization_files/figure-html/fig-ate-bounds-1.png)
+Left, numerical feasibility checks at sampled ATE values for draw 3.
+Right, separate markers for tolerance witnesses, enclosing bounds, and
+the exact two-point set for anti_45_45.
 
-Left: certified feasibility of each candidate ATE on interior UC draw
-\#3. Right: UC ATE brackets (inner: witnessed; outer: certified)
-compared with Evans Theorem 4.2 bounds.
+**Full-support example.** In each of the two realizations of
+`anti_45_45`, independently flip the outcome bits $`Y`$ and $`Z`$ with
+probability $`\eta`$. Use the same flip for both potential responses of
+a given outcome. Each flip can be absorbed into the corresponding latent
+variable, preserving independence, and the treatment rule can continue
+to use the original types. The observed law after the flips is common to
+both realizations and has full support for $`0<\eta<1`$. The ATE values
+become $`-0.8(1-2\eta)`$ and $`0`$.
+
+The set of attainable $`(p,\mathrm{ATE})`$ pairs is compact. It is the
+continuous image of a product of the two finite simplices and the
+treatment-kernel cube. Therefore a closed interval strictly inside
+$`(-0.8,0)`$ remains excluded for observed laws sufficiently close to
+`anti_45_45`. At $`\eta=1/10{,}000`$, the following exact calculation
+verifies exclusion of $`[-3/5,-1/5]`$. The two constructed effects lie
+on opposite sides, so this full-support law has a disconnected
+identified set.
 
 \
-[`par`](https://rdrr.io/r/graphics/par.html)`(``op``)`
+`q`` ``<-`` ``gmp``::`[`as.bigq`](https://rdrr.io/pkg/gmp/man/bigrational.html)\
+`p_full`` ``<-`` `[`q`](https://rdrr.io/r/base/quit.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``9999``, ``9999``, ``89982001``, ``9998001``, ``9998001``, ``89982001``, ``9999``, ``9999``)``)`` ``/`` ``200000000`\
+`g`` ``<-`` `[`uc_ate_gap_certify`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_gap_certify.md)`(``p_full``, `[`q`](https://rdrr.io/r/base/quit.html)`(``"-3/5"``)``, `[`q`](https://rdrr.io/r/base/quit.html)`(``"-1/5"``)``, exact ``=`` ``TRUE``,`\
+`                       max_nodes ``=`` ``500L``, return_proof ``=`` ``TRUE``)`\
+[`c`](https://rdrr.io/r/base/c.html)`(``status ``=`` ``g``$``status``, evidence ``=`` ``g``$``evidence``,`\
+`  replayed ``=`` `[`uc_check_proof`](https://sachsmc.github.io/uc-dag/r/reference/uc_check_proof.md)`(``g``$``certify``$``proof``)``$``valid``)`
+
+    ##                status              evidence              replayed 
+    ##                 "gap" "rational_refutation"                "TRUE"
 
 ### 6.3 Relation to the Manski and Balke–Pearl Bounds
 
@@ -1136,18 +997,15 @@ $`P(X = 1 \mid Y \equiv 0) = 1/5`$:
 ``` math
 100\,p^*(x,y,z): \quad 000{:}36,\; 100{:}1,\; 010{:}9,\; 110{:}4,\; 001{:}4,\; 101{:}9,\; 011{:}1,\; 111{:}36.
 ```
-At $`p^*`$, both of Pearl’s instrumental inequalities equal $`9/10 < 1`$
-and $`p^* \in \mathcal{M}_{\mathrm{IV}}`$, so no test of the IV model
-can reject it at any sample size; the sharp IV (Balke–Pearl) identified
-set is $`[11/25, 16/25] = [0.44, 0.64]`$ (`pStar_inIVModelATE_iff`),
-strictly excluding the true UC effect $`\delta = 0`$, whereas the exact
-UC identified set is the entire Manski interval
-$`[-1/5, 4/5] = [-0.20, 0.80]`$ (`pStar_inUCModelATE_iff`). Conversely,
-on the interior IV-compatible showcase distribution ($`p(0,y,z) = 1/8`$,
-$`p(1,1,0) = 0.3`$, $`p(1,0,1) = 0.2`$), all three intervals are
-strictly nested: Balke–Pearl $`[0.0404, 0.0606]`$$`\subsetneq`$ UC
-$`\subsetneq`$ Evans $`[-0.25, 0.35]`$$`\subsetneq`$ Manski
-$`[-0.45, 0.55]`$.
+Both of Pearl’s instrumental inequalities equal $`9/10<1`$. The UC
+realization above and the IV realizations in `pStar_inIVModelATE_iff`
+generate the same observed law $`p^*`$. Their observable data are
+therefore indistinguishable. Lean gives the sharp IV identified set
+$`[11/25,16/25]=[0.44,0.64]`$, which excludes the effect $`0`$ of the
+displayed UC realization. The exact UC identified set equals the Manski
+interval $`[-1/5,4/5]=[-0.20,0.80]`$ (`pStar_inUCModelATE_iff`). The
+second IV-compatible example below compares the numerical UC extrema
+with the Balke–Pearl, Evans, and Manski bounds.
 
 \
 `p_star`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)`(``0.36``, ``0.01``, ``0.09``, ``0.04``, ``0.04``, ``0.09``, ``0.01``, ``0.36``)`\
@@ -1166,8 +1024,9 @@ $`[-0.45, 0.55]`$.
 `    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"[%.3f, %.3f]"``, `[`uc_evans_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_ate_bounds.md)`(``p_show``)``$``ate_lo``, `[`uc_evans_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_ate_bounds.md)`(``p_show``)``$``ate_hi``)``,`\
 `    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"[%.3f, %.3f]"``, `[`uc_evans_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_ate_bounds.md)`(``p_star``)``$``ate_lo``, `[`uc_evans_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_ate_bounds.md)`(``p_star``)``$``ate_hi``)`\
 `  ``)``,`\
-`  UC_sharp ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(`\
-`    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"lo in [%.4f, %.4f], hi in [%.4f, %.4f]"``, ``show_lo``$``outer``, ``show_lo``$``inner``, ``show_hi``$``inner``, ``show_hi``$``outer``)``,`\
+`  UC ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(`\
+`    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"witnesses %.4f and %.4f, outer [%.4f, %.4f] (numerical)"``,`\
+`            ``show_lo``$``inner``, ``show_hi``$``inner``, ``show_lo``$``outer``, ``show_hi``$``outer``)``,`\
 `    ``"[-0.200, 0.800] (exact, Lean)"`\
 `  ``)``,`\
 `  Balke_Pearl ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(`\
@@ -1179,16 +1038,15 @@ $`[-0.45, 0.55]`$.
 `    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"%.3f, %.3f"``, `[`uc_pearl_iv_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_pearl_iv_check.md)`(``p_star``)``$``values``[``1``]``, `[`uc_pearl_iv_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_pearl_iv_check.md)`(``p_star``)``$``values``[``2``]``)`\
 `  ``)`\
 `)`\
-`knitr``::`[`kable`](https://rdrr.io/pkg/knitr/man/kable.html)`(``tbl_iv``, caption ``=`` ``"ATE bounds across nested models: Manski >= Evans >= UC >= Balke-Pearl (on IV-compatible p), and p* where Balke-Pearl excludes the true UC ATE = 0."``)`
+`knitr``::`[`kable`](https://rdrr.io/pkg/knitr/man/kable.html)`(``tbl_iv``, caption ``=`` ``"ATE calculations for two IV-compatible tables. The exact UC set for p* contains zero."``)`
 
-| Distribution | Manski | Evans | UC_sharp | Balke_Pearl | Pearl_IV_max |
+| Distribution | Manski | Evans | UC | Balke_Pearl | Pearl_IV_max |
 |:---|:---|:---|:---|:---|:---|
-| showcase | \[-0.450, 0.550\] | \[-0.250, 0.350\] | lo in \[-0.0875, -0.0833\], hi in \[0.1093, 0.1139\] | \[0.0404, 0.0606\] | 0.556, 0.990 |
+| showcase | \[-0.450, 0.550\] | \[-0.250, 0.350\] | witnesses -0.0833 and 0.1093, outer \[-0.0875, 0.1139\] (numerical) | \[0.0404, 0.0606\] | 0.556, 0.990 |
 | p\* (true ATE = 0) | \[-0.200, 0.800\] | \[-0.200, 0.800\] | \[-0.200, 0.800\] (exact, Lean) | \[0.4400, 0.6400\] | 0.900, 0.900 |
 
-ATE bounds across nested models: Manski \>= Evans \>= UC \>= Balke-Pearl
-(on IV-compatible p), and p\* where Balke-Pearl excludes the true UC ATE
-= 0. {.table}
+ATE calculations for two IV-compatible tables. The exact UC set for p\*
+contains zero. {.table}
 
 ## References
 

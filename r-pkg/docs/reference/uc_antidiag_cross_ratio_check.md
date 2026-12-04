@@ -23,7 +23,7 @@ uc_antidiag_cross_ratio_check(p, tol = 1e-10)
 
 - tol:
 
-  Floating-point tolerance on the interval and discriminant tests.
+  Nonnegative tolerance on the interval and discriminant tests.
 
 ## Value
 
@@ -35,8 +35,9 @@ A list with `ok` and `symmetry`, as for
 The law is derived from the full bilinear model, not from a subset of
 the cuts, so it is used as a certificate only in full mode
 ([`uc_certificate_allowed()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certificate_allowed.md)).
-A distribution is treated as lying on the face when the diagonal mass is
-at most `tol`, and as violating the law when \\(\|ab - cd\| \>\\) `tol`.
+A distribution is treated as lying on the face when all four diagonal
+masses are exactly zero, and as violating the law when \\(\|ab - cd\|
+\>\\) `tol`.
 
 ## See also
 

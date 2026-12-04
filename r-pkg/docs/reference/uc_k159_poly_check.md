@@ -20,7 +20,7 @@ uc_k159_poly_check(p, tol = 1e-12)
 
 - tol:
 
-  Floating-point tolerance on the interval and discriminant tests.
+  Nonnegative tolerance on the interval and discriminant tests.
 
 ## Value
 
@@ -38,8 +38,7 @@ p\_{101}) \< p\_{101} p\_{110}\\) and \\(U\_{143}(1 - p\_{101}) \<
 p\_{101} p\_{110}\\), membership requires \\(p\_{000} p\_{110} \le
 U\_{141} U\_{143}\\). The check is applied to all 64 images of `p` under
 [`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries_full.md).
-The comparisons use `tol`, so a failure is a floating-point (not exact)
-certificate.
+A proposed violation is confirmed with rational comparisons using `tol`.
 
 ## See also
 

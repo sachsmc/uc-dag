@@ -55,6 +55,9 @@ groups them into symmetry orbits.</p>
     <p>A list with</p><ul><li><p><code>P</code>: <code>204 x 8</code> 0/1 matrix of right-hand-side coefficients on \(p\);</p></li>
 <li><p><code>M</code>: <code>204 x 16</code> 0/1 matrix of left-hand-side coefficients on
 \(\mathrm{vec}(\alpha \beta^\top)\);</p></li>
+<li><p><code>id</code>: stable cut identifier <code>1 + 16 * mask(U0) + mask(U1)</code>. In each
+mask the bit index is <code>y + 2 * z</code>. Row numbers keep their original order.</p></li>
+<li><p><code>orbit_id</code>, <code>class_id</code>: smallest stable cut identifier in the orbit or class.</p></li>
 <li><p><code>orbit</code>: orbit label (1 to 24) of each cut under <code><a href="uc_symmetries.html">uc_symmetries()</a></code>;</p></li>
 <li><p><code>class12</code>: class label (1 to 12) of each cut under
 <code><a href="uc_symmetries_full.html">uc_symmetries_full()</a></code>;</p></li>
@@ -78,14 +81,14 @@ and 20 are redundant. In each redundant cut one side is an entire arm
 (\(x = 0\) or \(x = 1\)); in complement form the cut is a sum of Evans
 single-cell bounds. The 204 facets fall into 24 orbits (<code>orbit</code>) under the
 global relabeling group <code><a href="uc_symmetries.html">uc_symmetries()</a></code> and 12 classes (<code>class12</code>) under
-the full order-64 relabeling group <code><a href="uc_symmetries_full.html">uc_symmetries_full()</a></code>, each class a
+the order-64 variable-relabeling group <code><a href="uc_symmetries_full.html">uc_symmetries_full()</a></code>, each class a
 union of orbits.</p>
 <p>Orbit 1 (8 cuts) is exactly Evans's Theorem 4.2 (<code><a href="uc_evans_bounds.html">uc_evans_bounds()</a></code>). The
 104 cuts of the nine "decoupled" orbits {1, 5, 7, 9, 10, 11, 15, 16, 23}
 have no \(s t\) term in the parameterization of <code><a href="uc_exact_st_check.html">uc_exact_st_check()</a></code>; they
 form six of the twelve classes, so being decoupled is a property of the
 class. The 126-cut relaxation adds orbits {24, 17, 14, 21}; it is not a
-union of classes, so it is not closed under the full relabeling group.</p>
+union of classes, so it is not closed under the variable-relabeling group.</p>
 <p>The facet enumeration uses <code><a href="https://rdrr.io/pkg/rcdd/man/scdd.html" class="external-link">rcdd::scdd()</a></code> and takes under a second; the
 result is cached for the session.</p>
     </div>

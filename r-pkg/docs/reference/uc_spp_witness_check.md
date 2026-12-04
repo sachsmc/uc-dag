@@ -20,7 +20,7 @@ uc_spp_witness_check(p, tol = 1e-12)
 
 - tol:
 
-  Floating-point tolerance on the interval and discriminant tests.
+  Nonnegative tolerance on the interval and discriminant tests.
 
 ## Value
 
@@ -51,11 +51,11 @@ every UC distribution satisfies \$\$W = 2 M (R + D - 2 s_7 - 2 m) + G^2
 
 If \\(R^2 - 4 s_5 s_8 \< -\mathrm{tol}\\) on some image (a Lemma 1
 violation, which cannot occur when Evans 4.2 holds), that image's
-witness value is `-Inf` and the check returns `ok = FALSE`. Otherwise
-`value` is the minimum of \\(W\\) over all 64 images, and `p` is refuted
-when `value < -tol`. Like the other closed-form checks, this is a
-floating-point (not exact) certificate. Because \\(W\\) is derived from
-the full UC model rather than a subset of the 204 cuts,
+witness value is `-Inf` and the check returns `ok = FALSE`. The
+remaining witness values are displayed numerically. Proposed violations
+of \\(W \ge -tol\\) are confirmed using rational comparisons without
+evaluating the radical. Because \\(W\\) is derived from the full UC
+model rather than a subset of the 204 cuts,
 [`uc_certificate_allowed()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certificate_allowed.md)
 permits it in full mode only.
 

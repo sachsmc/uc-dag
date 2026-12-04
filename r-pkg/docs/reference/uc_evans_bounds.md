@@ -19,7 +19,7 @@ uc_evans_bounds(p, tol = 1e-12)
 
 - tol:
 
-  Floating-point tolerance on the interval and discriminant tests.
+  Nonnegative tolerance on the interval and discriminant tests.
 
 ## Value
 

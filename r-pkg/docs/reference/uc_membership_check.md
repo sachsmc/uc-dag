@@ -22,7 +22,9 @@ uc_membership_check(
   tol_prune = 1e-07,
   escalate = TRUE,
   escalate_nodes = 5000L,
-  escalate_time = 300
+  escalate_time = 300,
+  return_proof = FALSE,
+  require_exact_witness = FALSE
 )
 ```
 
@@ -73,8 +75,8 @@ uc_membership_check(
 
 - exact:
 
-  If `TRUE`, skip the floating-point closed-form certificates and verify
-  every branch-and-bound pruning bound in
+  If `TRUE`, skip the fast closed-form checks and verify every
+  branch-and-bound pruning bound in
   [`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md)
   in exact rational arithmetic (for boxes whose floating-point LP bound
   exceeds `tol_prune`), making refutation (`"non_member"` / `"fails"` /
@@ -83,12 +85,19 @@ uc_membership_check(
   `"passes"` / `"feasible"`) are still witnessed in floating point to
   within L1 tolerance `tol_member` (default `1e-10`), so a non-UC
   distribution within `tol_member` of the model can still return a
-  positive verdict under `exact = TRUE`.
+  positive verdict under `exact = TRUE` unless `require_exact_witness`
+  is also set. A double `p` is read as the rational law with exactly its
+  binary64 values; the first such call in a session warns (see
+  [`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md)).
 
-- max_nodes, time_limit:
+- max_nodes:
 
-  Budget for
-  [`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md).
+  Maximum box expansions per branch-and-bound stage.
+
+- time_limit:
+
+  Shared elapsed-time budget in seconds, including the heuristic and
+  escalation. An individual solver call can finish later.
 
 - tol_member:
 
@@ -108,7 +117,18 @@ uc_membership_check(
 
 - escalate_nodes, escalate_time:
 
-  Budget (nodes, seconds) of the escalated run.
+  Budget (nodes, seconds) of the escalated run, further limited by
+  `max_nodes` and the time remaining.
+
+- return_proof:
+
+  Retain a replayable certificate for a rational branch-and-bound
+  refutation, including after escalation.
+
+- require_exact_witness:
+
+  With `exact = TRUE`, require a rational witness for a positive
+  verdict.
 
 ## Value
 
@@ -119,8 +139,9 @@ A list with
 
 - `in_uc` (full mode only): `TRUE`, `FALSE` or `NA`;
 
-- `certificate`: `"witness"`, `"bnb"`, `"bnb_exact"`, `"evans"`,
-  `"k159"`, `"cross_ratio"`, `"spp_w"`, or `NA` when unknown;
+- `certificate`: `"witness"`, `"rational_witness"`, `"bnb"`,
+  `"bnb_exact"`, `"evans"`, `"k159"`, `"cross_ratio"`, `"spp_w"`, or
+  `NA` when unknown;
 
 - `stage`: a label of the deciding stage, such as `"witness:full"`,
   `"bnb_exact:full"`, `"evans_4.2"`, `"uc_k159_poly:<symmetry>"`,
@@ -131,6 +152,13 @@ A list with
   found a point satisfying the cuts);
 
 - `alpha`, `beta`: the witness, if any;
+
+- `evidence`: the guarantee of the verdict, such as
+  `"rational_refutation"`, `"floating_point_refutation"` or
+  `"witness_within_tolerance"`;
+
+- `exact_target`, `rational_witness`, `proof`: the rational target and
+  any requested proof or exact witness available for it;
 
 - `verification`:
   [`uc_verify_witness()`](https://sachsmc.github.io/uc-dag/r/reference/uc_verify_witness.md)
@@ -184,11 +212,11 @@ found whose distribution is within L1 distance `tol_member` (default
 `1e-10`) of `p`, checked in floating point (even when `exact = TRUE`).
 `"non_member"` means the branch-and-bound discarded every box (or a
 closed-form certificate failed); `distance_lb` then bounds the L1
-distance from `p` to the model from below. The certificate field says
-how reliable this is: `"bnb_exact"` is a proof of non-membership in
-exact rational arithmetic; `"bnb"`, `"evans"`, `"k159"`, `"cross_ratio"`
-and `"spp_w"` are floating-point computations (reliable up to LP and
-rounding error).
+distance from `p` to the model from below for a rational
+branch-and-bound proof. The fast inequalities verify proposed violations
+in rational arithmetic; for a double `p` they refer to the law with
+exactly its binary64 values. The `"bnb"` certificate relies on
+floating-point LP decisions.
 
 **Relaxations.** The relaxation modes decide feasibility of a subset of
 the 204 cuts in

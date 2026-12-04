@@ -62,7 +62,7 @@ distributions that pass Evans 4.2.</p>
 
 
 <dt id="arg-tol">tol<a class="anchor" aria-label="anchor" href="#arg-tol"></a></dt>
-<dd><p>Floating-point tolerance on the interval and discriminant tests.</p></dd>
+<dd><p>Nonnegative tolerance on the interval and discriminant tests.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -79,8 +79,8 @@ inequality) and <code>symmetry</code> (the label of the first violating image in
 \(U_{141}(1 - p_{101}) &lt; p_{101} p_{110}\) and
 \(U_{143}(1 - p_{101}) &lt; p_{101} p_{110}\), membership requires
 \(p_{000} p_{110} \le U_{141} U_{143}\). The check is applied to all 64
-images of <code>p</code> under <code><a href="uc_symmetries_full.html">uc_symmetries_full()</a></code>. The comparisons use <code>tol</code>, so a
-failure is a floating-point (not exact) certificate.</p>
+images of <code>p</code> under <code><a href="uc_symmetries_full.html">uc_symmetries_full()</a></code>. A proposed violation is
+confirmed with rational comparisons using <code>tol</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

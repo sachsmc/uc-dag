@@ -20,9 +20,14 @@ confounding (UC) graph of Evans (2012, Figure 3):
 ![The UC graph: U1 points to X and Z, U2 points to X and Y, X points to
 Y and Z.](getting-started_files/figure-html/dag-1.png)
 
-The graph is a *model*: it restricts which joint distributions of
-$`(X, Y, Z)`$ can be observed. The package answers two questions about
-an observed distribution $`p`$:
+The graph restricts the joint population law $`p`$ of $`(X,Y,Z)`$. The
+calculations below take that law as input. Substituting sample
+proportions gives a result conditional on the supplied table.
+Statistical inference also requires propagating sampling uncertainty in
+$`p`$, for example by projecting a confidence region through the model.
+See [Duarte et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC11566246/).
+
+The package addresses two questions about $`p`$.
 
 1.  **Membership.** Is there any structural causal model with this
     graph, with latent variables of any kind, that produces exactly
@@ -283,7 +288,7 @@ benchmark of the characterization vignette:
 `#> [1] 245`\
 `#> `\
 `#> $seconds`\
-`#> [1] 0.288`
+`#> [1] 0.41`
 
 ### How the check works
 
@@ -326,30 +331,25 @@ runs three stages and stops at the first that settles the question:
 
 ### What “certified” means
 
-- **`"member"`** always comes with an explicit realization
-  $`(\alpha, \beta, P(X \mid \text{types}))`$ whose distribution is
-  within L1 distance `tol_member` $`= 10^{-10}`$ of $`p`$, checked in
-  floating point (even when `exact = TRUE`). It is a numerical witness,
-  not an exact one.
-- **`"non_member"` with `certificate = "bnb"`** means every box was
-  discarded because its LP bound exceeded `tol_prune` $`= 10^{-7}`$.
-  This is reliable up to the accuracy of the floating-point LP solver.
-  `distance_lb` is the smallest bound among the discarded boxes: no UC
-  distribution lies closer to $`p`$ in L1 distance.
-- **`exact = TRUE`** re-derives every discarding bound (above
-  `tol_prune`) in exact rational arithmetic (a Lagrangian bound from the
-  LP duals, with an exact rational LP solve as fallback), so
-  `certificate = "bnb_exact"` is a rigorous proof of non-membership
-  (while `"member"` remains a floating-point witness within
-  `tol_member`). Pass the distribution as a
+- **`"member"`** ordinarily gives a witness within L1 tolerance. Set
+  `exact = TRUE, require_exact_witness = TRUE` to require exact
+  attainment for the target law.
+- **`"non_member"` with evidence `"floating_point_refutation"`** relies
+  on floating-point LP decisions. The fast inequalities confirm proposed
+  violations with rational comparisons.
+- **`"non_member"` with certificate `"bnb_exact"`** uses rational
+  arithmetic to verify every search-box exclusion. Pass a
   [`gmp::bigq`](https://rdrr.io/pkg/gmp/man/bigrational.html) vector to
-  certify non-membership for that exact rational distribution; a
-  double-precision $`p`$ is converted to the rational number it
-  represents.
+  specify a rational law. A double input is cleaned and then
+  renormalized exactly, so exact mode reads a rounded decimal by its
+  binary64 values and can place it just outside the model. Exact mode
+  warns about this once per session. Set `return_proof = TRUE` to retain
+  the branch-and-bound proof and replay it with
+  [`uc_check_proof()`](https://sachsmc.github.io/uc-dag/r/reference/uc_check_proof.md).
 
 \
 `q4050`` ``<-`` ``gmp``::`[`as.bigq`](https://rdrr.io/pkg/gmp/man/bigrational.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``"0"``, ``"0"``, ``"2/5"``, ``"1/20"``, ``"1/20"``, ``"1/2"``, ``"0"``, ``"0"``)``)`\
-`r`` ``<-`` `[`uc_certify`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md)`(``q4050``, exact ``=`` ``TRUE``)`\
+`r`` ``<-`` `[`uc_certify`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md)`(``q4050``, exact ``=`` ``TRUE``, return_proof ``=`` ``TRUE``)`\
 `r``[`[`c`](https://rdrr.io/r/base/c.html)`(``"status"``, ``"certificate"``, ``"distance_lb"``)``]`\
 `#> $status`\
 `#> [1] "non_member"`\
@@ -358,7 +358,14 @@ runs three stages and stops at the first that settles the question:
 `#> [1] "bnb_exact"`\
 `#> `\
 `#> $distance_lb`\
-`#> [1] 0.0015625`
+`#> [1] 0.0015625`\
+[`uc_check_proof`](https://sachsmc.github.io/uc-dag/r/reference/uc_check_proof.md)`(``r``$``proof``)`\
+`#> $valid`\
+`#> [1] TRUE`\
+`#> `\
+`#> $distance_lb`\
+`#> Big Rational ('bigq') :`\
+`#> [1] 9007199254705039/5764607523034234880`
 
 - **Escalation.** A distribution whose distance to the model lies
   between $`10^{-10}`$ and $`10^{-7}`$ can be neither accepted nor
@@ -429,10 +436,10 @@ ones. For the sampled model of Section 3:
 `#>     ate_lo     ate_hi `\
 `#> -0.1683873  0.8316127`
 
+In default mode,
 [`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md)
-brackets the largest (or smallest) ATE between an **inner** value,
-attained by a verified realization, and an **outer** value, which no
-realization exceeds (up to LP tolerance):
+reports an `inner` value from a witness within tolerance and an `outer`
+estimate from floating-point LP relaxations.
 
 \
 `up`` ``<-`` `[`uc_ate_bracket`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md)`(``p_true``, ``"upper"``)`\
@@ -445,13 +452,13 @@ realization exceeds (up to LP tolerance):
 `truth``$``ate`\
 `#> [1] 0.6671084`
 
-The sharp UC bounds lie within `gap_tol` ($`10^{-4}`$) of the inner
-values. The upper bound agrees with Evans’s, but the lower bound is much
-tighter; the true ATE of the generating model lies between them, as it
-must. With `exact = TRUE`,
-[`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md)
-also proves in rational arithmetic that no realization lies beyond
-`outer_exact`.
+Here the numerical endpoints differ by less than `gap_tol` ($`10^{-4}`$)
+on each side. The lower estimate is tighter than the Evans lower bound.
+With `exact = TRUE`, `inner_rational` gives an attained ATE if the
+solver finds a rational witness, and `outer_rational` gives a separately
+verified one-sided bound if available. `outer_exact` displays that bound
+numerically. Exact-mode completion requires both guarantees. The witness
+value from the numerical search remains available as `inner_approx`.
 
 [`uc_ate_feasible()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_feasible.md)
 asks whether one particular ATE value is possible, and
@@ -462,8 +469,9 @@ stretches as gaps.
 
 ## 7. A disconnected identified set
 
-For `anti_45_45` the Evans bounds are $`[-0.8, 0]`$, but under the UC
-model the ATE can only be $`-0.8`$ or $`0`$:
+For the rational law `anti_45_45`, the Evans interval is $`[-0.8,0]`$.
+Lean proves the exact UC identified set $`\{-0.8,0\}`$ in
+`p4545_ate_iff`.
 
 \
 `b`` ``<-`` `[`uc_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bounds.md)`(``p``, grid_n ``=`` ``9``)`\
@@ -488,15 +496,11 @@ model the ATE can only be $`-0.8`$ or $`0`$:
 `b``$``disconnected`\
 `#> [1] TRUE`
 
-`certified_gaps` lists intervals that
-[`uc_ate_gap_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_gap_certify.md)
-has shown contain no attainable ATE: no realization of `anti_45_45` has
-an ATE in $`[-0.7999, -0.0001]`$. Because a gap lies strictly between
-two attained values, `disconnected` is `TRUE`: the identified set is not
-an interval. (`connectedness` is always `"not_certified"`: the absence
-of a certified gap would not prove connectedness, since only the
-stretches between grid points are tested.) Single values can be checked
-directly:
+`numerical_gaps` records floating-point exclusions. `certified_gaps`
+lists independently rationally verified exclusions. The `disconnected`
+flag requires one such gap and rational witnesses on both sides for the
+same law. If the search misses a gap, the connectedness question remains
+open. Single values can be checked directly.
 
 \
 [`sapply`](https://rdrr.io/r/base/lapply.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``-``0.8``, ``-``0.4``, ``0``)``, ``function``(``delta``)`` `[`uc_ate_feasible`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_feasible.md)`(``p``, ``delta``)``$``status``)`\
@@ -505,7 +509,8 @@ directly:
 To make the gap a proof, use exact arithmetic:
 
 \
-[`uc_ate_gap_certify`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_gap_certify.md)`(``p``, ``-``0.79``, ``-``0.01``, exact ``=`` ``TRUE``)``$``status`\
+`q4545`` ``<-`` ``gmp``::`[`as.bigq`](https://rdrr.io/pkg/gmp/man/bigrational.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``"0"``, ``"0"``, ``"9/20"``, ``"1/20"``, ``"1/20"``, ``"9/20"``, ``"0"``, ``"0"``)``)`\
+[`uc_ate_gap_certify`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_gap_certify.md)`(``q4545``, ``-``0.79``, ``-``0.01``, exact ``=`` ``TRUE``)``$``status`\
 `#> [1] "gap"`
 
 ## 8. Runtime expectations
@@ -527,27 +532,14 @@ small gap:
 | [`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md), one side | 0.2 to 5 s (exact: up to a few times longer) | tens of seconds to several minutes (one random draw took about 276 s), or `max_nodes` / `time_limit` reached |
 | [`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bounds.md) | 5 to 20 s, mostly the grid scan | several minutes (the same draw took about 279 s), dominated by the brackets, or `max_nodes` reached |
 
-The hard column is not hypothetical: the ninth draw of
-`uc_sample_true(12, 0.35, seed = 8)` needed about 4.5 minutes (276 s)
-for a single
-[`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md)
-side and about the same (279 s) for the whole
-[`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bounds.md)
-call. To cap the cost, lower `max_nodes`, or set `time_limit` in seconds
-([`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md),
-[`uc_membership_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md),
-[`uc_ate_feasible()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_feasible.md),
-[`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md),
-[`uc_ate_gap_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_gap_certify.md);
-the default is `Inf`;
-[`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bounds.md)
-takes only `max_nodes`). When the budget (`max_nodes`, `time_limit`)
-runs out, the answer is `"unknown"` (or, for a bracket,
-`complete = FALSE` with a valid but wider outer bound) rather than a
-guess; `budget$open_nodes` and `budget$min_open_bound` show how far the
-search got. The certified classification of all 1000 benchmark draws,
-two slices of the simplex and five specificity sets, recomputed by
-`inst/scripts/certify_benchmarks.R`, takes about an hour.
+The historical hard example is the ninth draw of
+`uc_sample_true(12, 0.35, seed = 8)`. Its bracket took 276 seconds on
+one side. Set `max_nodes` to limit expansions per search and
+`time_limit` to share an elapsed-time budget across the stages of a
+call. Solver calls already in progress may finish after the deadline. A
+budget-limited call can return `"unknown"` or `complete = FALSE`. The
+latter can include partial numerical or rational bounds. The benchmark
+script supports independent worker processes via `UC_BENCH_JOBS`.
 
 ## References
 

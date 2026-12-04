@@ -60,7 +60,7 @@
                         <h4 data-toc-skip class="author">Michael C.
 Sachs</h4>
             
-            <h4 data-toc-skip class="date">2026-12-02</h4>
+            <h4 data-toc-skip class="date">2026-12-04</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/sachsmc/uc-dag/blob/HEAD/vignettes/getting-started.Rmd" class="external-link"><code>vignettes/getting-started.Rmd</code></a></small>
       <div class="d-none name"><code>getting-started.Rmd</code></div>
@@ -101,12 +101,18 @@ and
 This is the unrelated confounding (UC) graph of Evans (2012, Figure
 3):</p>
 <p><img src="getting-started_files/figure-html/dag-1.png" class="r-plt" alt="The UC graph: U1 points to X and Z, U2 points to X and Y, X points to Y and Z." width="403.2" style="display: block; margin: auto;"></p>
-<p>The graph is a <em>model</em>: it restricts which joint distributions
+<p>The graph restricts the joint population law
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
 of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo>,</mo><mi>Z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(X, Y, Z)</annotation></semantics></math>
-can be observed. The package answers two questions about an observed
-distribution
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>:</p>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo>,</mo><mi>Z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(X,Y,Z)</annotation></semantics></math>.
+The calculations below take that law as input. Substituting sample
+proportions gives a result conditional on the supplied table.
+Statistical inference also requires propagating sampling uncertainty in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>,
+for example by projecting a confidence region through the model. See <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11566246/" class="external-link">Duarte et
+al.</a>.</p>
+<p>The package addresses two questions about
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>.</p>
 <ol style="list-style-type: decimal">
 <li>
 <strong>Membership.</strong> Is there any structural causal model
@@ -472,7 +478,7 @@ benchmark of the characterization vignette:</p>
 <span><span class="co">#&gt; [1] 245</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $seconds</span></span>
-<span><span class="co">#&gt; [1] 0.288</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.41</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="how-the-check-works">How the check works<a class="anchor" aria-label="anchor" href="#how-the-check-works"></a>
 </h3>
@@ -574,40 +580,29 @@ to the model (branch-and-bound non-members)</td>
 </h3>
 <ul>
 <li>
-<strong><code>"member"</code></strong> always comes with an explicit
-realization
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>α</mi><mo>,</mo><mi>β</mi><mo>,</mo><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>∣</mo><mtext mathvariant="normal">types</mtext><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\alpha, \beta, P(X \mid \text{types}))</annotation></semantics></math>
-whose distribution is within L1 distance <code>tol_member</code>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>10</mn></mrow></msup></mrow><annotation encoding="application/x-tex">= 10^{-10}</annotation></semantics></math>
-of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>,
-checked in floating point (even when <code>exact = TRUE</code>). It is a
-numerical witness, not an exact one.</li>
+<strong><code>"member"</code></strong> ordinarily gives a witness
+within L1 tolerance. Set
+<code>exact = TRUE, require_exact_witness = TRUE</code> to require exact
+attainment for the target law.</li>
 <li>
-<strong><code>"non_member"</code> with
-<code>certificate = "bnb"</code></strong> means every box was discarded
-because its LP bound exceeded <code>tol_prune</code>
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><msup><mn>10</mn><mrow><mi>−</mi><mn>7</mn></mrow></msup></mrow><annotation encoding="application/x-tex">= 10^{-7}</annotation></semantics></math>.
-This is reliable up to the accuracy of the floating-point LP solver.
-<code>distance_lb</code> is the smallest bound among the discarded
-boxes: no UC distribution lies closer to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
-in L1 distance.</li>
+<strong><code>"non_member"</code> with evidence
+<code>"floating_point_refutation"</code></strong> relies on
+floating-point LP decisions. The fast inequalities confirm proposed
+violations with rational comparisons.</li>
 <li>
-<strong><code>exact = TRUE</code></strong> re-derives every
-discarding bound (above <code>tol_prune</code>) in exact rational
-arithmetic (a Lagrangian bound from the LP duals, with an exact rational
-LP solve as fallback), so <code>certificate = "bnb_exact"</code> is a
-rigorous proof of non-membership (while <code>"member"</code> remains a
-floating-point witness within <code>tol_member</code>). Pass the
-distribution as a <code><a href="https://rdrr.io/pkg/gmp/man/bigrational.html" class="external-link">gmp::bigq</a></code> vector to certify
-non-membership for that exact rational distribution; a double-precision
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
-is converted to the rational number it represents.</li>
+<strong><code>"non_member"</code> with certificate
+<code>"bnb_exact"</code></strong> uses rational arithmetic to verify
+every search-box exclusion. Pass a <code><a href="https://rdrr.io/pkg/gmp/man/bigrational.html" class="external-link">gmp::bigq</a></code> vector to
+specify a rational law. A double input is cleaned and then renormalized
+exactly, so exact mode reads a rounded decimal by its binary64 values
+and can place it just outside the model. Exact mode warns about this
+once per session. Set <code>return_proof = TRUE</code> to retain the
+branch-and-bound proof and replay it with
+<code><a href="../reference/uc_check_proof.html">uc_check_proof()</a></code>.</li>
 </ul>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">q4050</span> <span class="op">&lt;-</span> <span class="fu">gmp</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/gmp/man/bigrational.html" class="external-link">as.bigq</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"0"</span>, <span class="st">"0"</span>, <span class="st">"2/5"</span>, <span class="st">"1/20"</span>, <span class="st">"1/20"</span>, <span class="st">"1/2"</span>, <span class="st">"0"</span>, <span class="st">"0"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/uc_certify.html">uc_certify</a></span><span class="op">(</span><span class="va">q4050</span>, exact <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">r</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/uc_certify.html">uc_certify</a></span><span class="op">(</span><span class="va">q4050</span>, exact <span class="op">=</span> <span class="cn">TRUE</span>, return_proof <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">r</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"status"</span>, <span class="st">"certificate"</span>, <span class="st">"distance_lb"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; $status</span></span>
 <span><span class="co">#&gt; [1] "non_member"</span></span>
@@ -616,7 +611,14 @@ is converted to the rational number it represents.</li>
 <span><span class="co">#&gt; [1] "bnb_exact"</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; $distance_lb</span></span>
-<span><span class="co">#&gt; [1] 0.0015625</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.0015625</span></span>
+<span><span class="fu"><a href="../reference/uc_check_proof.html">uc_check_proof</a></span><span class="op">(</span><span class="va">r</span><span class="op">$</span><span class="va">proof</span><span class="op">)</span></span>
+<span><span class="co">#&gt; $valid</span></span>
+<span><span class="co">#&gt; [1] TRUE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $distance_lb</span></span>
+<span><span class="co">#&gt; Big Rational ('bigq') :</span></span>
+<span><span class="co">#&gt; [1] 9007199254705039/5764607523034234880</span></span></code></pre></div>
 <ul>
 <li>
 <strong>Escalation.</strong> A distribution whose distance to the
@@ -717,10 +719,9 @@ ones. For the sampled model of Section 3:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/unlist.html" class="external-link">unlist</a></span><span class="op">(</span><span class="fu"><a href="../reference/uc_evans_ate_bounds.html">uc_evans_ate_bounds</a></span><span class="op">(</span><span class="va">p_true</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ate_lo"</span>, <span class="st">"ate_hi"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     ate_lo     ate_hi </span></span>
 <span><span class="co">#&gt; -0.1683873  0.8316127</span></span></code></pre></div>
-<p><code><a href="../reference/uc_ate_bracket.html">uc_ate_bracket()</a></code> brackets the largest (or smallest) ATE
-between an <strong>inner</strong> value, attained by a verified
-realization, and an <strong>outer</strong> value, which no realization
-exceeds (up to LP tolerance):</p>
+<p>In default mode, <code><a href="../reference/uc_ate_bracket.html">uc_ate_bracket()</a></code> reports an
+<code>inner</code> value from a witness within tolerance and an
+<code>outer</code> estimate from floating-point LP relaxations.</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">up</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/uc_ate_bracket.html">uc_ate_bracket</a></span><span class="op">(</span><span class="va">p_true</span>, <span class="st">"upper"</span><span class="op">)</span></span>
 <span><span class="va">lo</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/uc_ate_bracket.html">uc_ate_bracket</a></span><span class="op">(</span><span class="va">p_true</span>, <span class="st">"lower"</span><span class="op">)</span></span>
@@ -731,13 +732,15 @@ exceeds (up to LP tolerance):</p>
 <span><span class="co">#&gt; upper  0.83152616  0.83161267</span></span>
 <span><span class="va">truth</span><span class="op">$</span><span class="va">ate</span></span>
 <span><span class="co">#&gt; [1] 0.6671084</span></span></code></pre></div>
-<p>The sharp UC bounds lie within <code>gap_tol</code>
+<p>Here the numerical endpoints differ by less than <code>gap_tol</code>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>4</mn></mrow></msup><annotation encoding="application/x-tex">10^{-4}</annotation></semantics></math>)
-of the inner values. The upper bound agrees with Evans’s, but the lower
-bound is much tighter; the true ATE of the generating model lies between
-them, as it must. With <code>exact = TRUE</code>,
-<code><a href="../reference/uc_ate_bracket.html">uc_ate_bracket()</a></code> also proves in rational arithmetic that no
-realization lies beyond <code>outer_exact</code>.</p>
+on each side. The lower estimate is tighter than the Evans lower bound.
+With <code>exact = TRUE</code>, <code>inner_rational</code> gives an
+attained ATE if the solver finds a rational witness, and
+<code>outer_rational</code> gives a separately verified one-sided bound
+if available. <code>outer_exact</code> displays that bound numerically.
+Exact-mode completion requires both guarantees. The witness value from
+the numerical search remains available as <code>inner_approx</code>.</p>
 <p><code><a href="../reference/uc_ate_feasible.html">uc_ate_feasible()</a></code> asks whether one particular ATE value
 is possible, and <code><a href="../reference/uc_ate_bounds.html">uc_ate_bounds()</a></code> combines everything: it
 checks membership, computes both brackets, scans a grid of ATE values in
@@ -746,12 +749,11 @@ between, and tries to certify the infeasible stretches as gaps.</p>
 <div class="section level2">
 <h2 id="a-disconnected-identified-set">7. A disconnected identified set<a class="anchor" aria-label="anchor" href="#a-disconnected-identified-set"></a>
 </h2>
-<p>For <code>anti_45_45</code> the Evans bounds are
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>0.8</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-0.8, 0]</annotation></semantics></math>,
-but under the UC model the ATE can only be
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.8</mn></mrow><annotation encoding="application/x-tex">-0.8</annotation></semantics></math>
-or
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>:</p>
+<p>For the rational law <code>anti_45_45</code>, the Evans interval is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>0.8</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-0.8,0]</annotation></semantics></math>.
+Lean proves the exact UC identified set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mi>−</mi><mn>0.8</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{-0.8,0\}</annotation></semantics></math>
+in <code>p4545_ate_iff</code>.</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/uc_ate_bounds.html">uc_ate_bounds</a></span><span class="op">(</span><span class="va">p</span>, grid_n <span class="op">=</span> <span class="fl">9</span><span class="op">)</span></span>
 <span><span class="va">b</span><span class="op">$</span><span class="va">evans_bounds</span></span>
@@ -774,22 +776,19 @@ or
 <span><span class="co">#&gt; [1] -0.7999 -0.0001</span></span>
 <span><span class="va">b</span><span class="op">$</span><span class="va">disconnected</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
-<p><code>certified_gaps</code> lists intervals that
-<code><a href="../reference/uc_ate_gap_certify.html">uc_ate_gap_certify()</a></code> has shown contain no attainable ATE:
-no realization of <code>anti_45_45</code> has an ATE in
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>0.7999</mn><mo>,</mo><mi>−</mi><mn>0.0001</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-0.7999, -0.0001]</annotation></semantics></math>.
-Because a gap lies strictly between two attained values,
-<code>disconnected</code> is <code>TRUE</code>: the identified set is
-not an interval. (<code>connectedness</code> is always
-<code>"not_certified"</code>: the absence of a certified gap would not
-prove connectedness, since only the stretches between grid points are
-tested.) Single values can be checked directly:</p>
+<p><code>numerical_gaps</code> records floating-point exclusions.
+<code>certified_gaps</code> lists independently rationally verified
+exclusions. The <code>disconnected</code> flag requires one such gap and
+rational witnesses on both sides for the same law. If the search misses
+a gap, the connectedness question remains open. Single values can be
+checked directly.</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">sapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.8</span>, <span class="op">-</span><span class="fl">0.4</span>, <span class="fl">0</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">delta</span><span class="op">)</span> <span class="fu"><a href="../reference/uc_ate_feasible.html">uc_ate_feasible</a></span><span class="op">(</span><span class="va">p</span>, <span class="va">delta</span><span class="op">)</span><span class="op">$</span><span class="va">status</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "feasible"   "infeasible" "feasible"</span></span></code></pre></div>
 <p>To make the gap a proof, use exact arithmetic:</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/uc_ate_gap_certify.html">uc_ate_gap_certify</a></span><span class="op">(</span><span class="va">p</span>, <span class="op">-</span><span class="fl">0.79</span>, <span class="op">-</span><span class="fl">0.01</span>, exact <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">status</span></span>
+<code class="sourceCode R"><span><span class="va">q4545</span> <span class="op">&lt;-</span> <span class="fu">gmp</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/gmp/man/bigrational.html" class="external-link">as.bigq</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"0"</span>, <span class="st">"0"</span>, <span class="st">"9/20"</span>, <span class="st">"1/20"</span>, <span class="st">"1/20"</span>, <span class="st">"9/20"</span>, <span class="st">"0"</span>, <span class="st">"0"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/uc_ate_gap_certify.html">uc_ate_gap_certify</a></span><span class="op">(</span><span class="va">q4545</span>, <span class="op">-</span><span class="fl">0.79</span>, <span class="op">-</span><span class="fl">0.01</span>, exact <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">status</span></span>
 <span><span class="co">#&gt; [1] "gap"</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -862,23 +861,16 @@ brackets, or <code>max_nodes</code> reached</td>
 </tr>
 </tbody>
 </table>
-<p>The hard column is not hypothetical: the ninth draw of
-<code>uc_sample_true(12, 0.35, seed = 8)</code> needed about 4.5 minutes
-(276 s) for a single <code><a href="../reference/uc_ate_bracket.html">uc_ate_bracket()</a></code> side and about the
-same (279 s) for the whole <code><a href="../reference/uc_ate_bounds.html">uc_ate_bounds()</a></code> call. To cap the
-cost, lower <code>max_nodes</code>, or set <code>time_limit</code> in
-seconds (<code><a href="../reference/uc_certify.html">uc_certify()</a></code>, <code><a href="../reference/uc_membership_check.html">uc_membership_check()</a></code>,
-<code><a href="../reference/uc_ate_feasible.html">uc_ate_feasible()</a></code>, <code><a href="../reference/uc_ate_bracket.html">uc_ate_bracket()</a></code>,
-<code><a href="../reference/uc_ate_gap_certify.html">uc_ate_gap_certify()</a></code>; the default is <code>Inf</code>;
-<code><a href="../reference/uc_ate_bounds.html">uc_ate_bounds()</a></code> takes only <code>max_nodes</code>). When
-the budget (<code>max_nodes</code>, <code>time_limit</code>) runs out,
-the answer is <code>"unknown"</code> (or, for a bracket,
-<code>complete = FALSE</code> with a valid but wider outer bound) rather
-than a guess; <code>budget$open_nodes</code> and
-<code>budget$min_open_bound</code> show how far the search got. The
-certified classification of all 1000 benchmark draws, two slices of the
-simplex and five specificity sets, recomputed by
-<code>inst/scripts/certify_benchmarks.R</code>, takes about an hour.</p>
+<p>The historical hard example is the ninth draw of
+<code>uc_sample_true(12, 0.35, seed = 8)</code>. Its bracket took 276
+seconds on one side. Set <code>max_nodes</code> to limit expansions per
+search and <code>time_limit</code> to share an elapsed-time budget
+across the stages of a call. Solver calls already in progress may finish
+after the deadline. A budget-limited call can return
+<code>"unknown"</code> or <code>complete = FALSE</code>. The latter can
+include partial numerical or rational bounds. The benchmark script
+supports independent worker processes via
+<code>UC_BENCH_JOBS</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>

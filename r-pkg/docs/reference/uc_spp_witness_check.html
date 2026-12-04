@@ -59,7 +59,7 @@ and Pan (2026, Theorem 1) across all 64 symmetric images of <code>p</code> under
 
 
 <dt id="arg-tol">tol<a class="anchor" aria-label="anchor" href="#arg-tol"></a></dt>
-<dd><p>Floating-point tolerance on the interval and discriminant tests.</p></dd>
+<dd><p>Nonnegative tolerance on the interval and discriminant tests.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -86,10 +86,10 @@ $$W = 2 M (R + D - 2 s_7 - 2 m) + G^2 \ge 0,$$
 and Lemma 1 proves \(R^2 - 4 s_5 s_8 \ge 0\).</p>
 <p>If \(R^2 - 4 s_5 s_8 &lt; -\mathrm{tol}\) on some image (a Lemma 1
 violation, which cannot occur when Evans 4.2 holds), that image's witness
-value is <code>-Inf</code> and the check returns <code>ok = FALSE</code>. Otherwise <code>value</code> is the
-minimum of \(W\) over all 64 images, and <code>p</code> is refuted when
-<code>value &lt; -tol</code>. Like the other closed-form checks, this is a floating-point
-(not exact) certificate. Because \(W\) is derived from the full UC model
+value is <code>-Inf</code> and the check returns <code>ok = FALSE</code>. The remaining witness
+values are displayed numerically. Proposed violations of \(W \ge -tol\)
+are confirmed using rational comparisons without evaluating the radical.
+Because \(W\) is derived from the full UC model
 rather than a subset of the 204 cuts, <code><a href="uc_certificate_allowed.html">uc_certificate_allowed()</a></code> permits it
 in full mode only.</p>
     </div>

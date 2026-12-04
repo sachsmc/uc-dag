@@ -68,7 +68,7 @@ all 64 images of <code>p</code> under <code><a href="uc_symmetries_full.html">uc
 
 
 <dt id="arg-tol">tol<a class="anchor" aria-label="anchor" href="#arg-tol"></a></dt>
-<dd><p>Floating-point tolerance on the interval and discriminant tests.</p></dd>
+<dd><p>Nonnegative tolerance on the interval and discriminant tests.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -80,7 +80,7 @@ all 64 images of <code>p</code> under <code><a href="uc_symmetries_full.html">uc
     <p>The law is derived from the full bilinear model, not from a subset of the
 cuts, so it is used as a certificate only in full mode
 (<code><a href="uc_certificate_allowed.html">uc_certificate_allowed()</a></code>). A distribution is treated as lying on the face
-when the diagonal mass is at most <code>tol</code>, and as violating the law when
+when all four diagonal masses are exactly zero, and as violating the law when
 \(|ab - cd| &gt;\) <code>tol</code>.</p>
     </div>
     <div class="section level2">

@@ -54,7 +54,8 @@ closed-form certificates.</p>
 <span>  exact <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  max_nodes <span class="op">=</span> <span class="fl">20000L</span>,</span>
 <span>  time_limit <span class="op">=</span> <span class="cn">Inf</span>,</span>
-<span>  tol_member <span class="op">=</span> <span class="fl">1e-10</span></span>
+<span>  tol_member <span class="op">=</span> <span class="fl">1e-10</span>,</span>
+<span>  return_proof <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -69,12 +70,16 @@ distribution.</p></dd>
 
 
 <dt id="arg-lo-hi">lo, hi<a class="anchor" aria-label="anchor" href="#arg-lo-hi"></a></dt>
-<dd><p>The ATE interval to exclude.</p></dd>
+<dd><p>Numeric or <code><a href="https://rdrr.io/pkg/gmp/man/bigrational.html" class="external-link">gmp::bigq</a></code> endpoints of the ATE interval to exclude.</p></dd>
 
 
 <dt id="arg-exact">exact<a class="anchor" aria-label="anchor" href="#arg-exact"></a></dt>
 <dd><p>If <code>TRUE</code>, discard boxes only on bounds verified in exact
-rational arithmetic, making <code>"non_member"</code> rigorous. Slower.</p></dd>
+rational arithmetic, making <code>"non_member"</code> rigorous. Slower. A double <code>p</code>
+is read as the rational law with exactly its binary64 values, so pass a
+gmp::bigq vector to give a decimal or rational law exactly. The first
+such call in a session warns (condition class <code>ucbinary_exact_double</code>);
+<code>options(ucbinary.warn_exact_double = FALSE)</code> silences the warning.</p></dd>
 
 
 <dt id="arg-max-nodes">max_nodes<a class="anchor" aria-label="anchor" href="#arg-max-nodes"></a></dt>
@@ -83,23 +88,28 @@ status <code>"unknown"</code>.</p></dd>
 
 
 <dt id="arg-time-limit">time_limit<a class="anchor" aria-label="anchor" href="#arg-time-limit"></a></dt>
-<dd><p>Maximum elapsed time in seconds before giving up with
-status <code>"unknown"</code>.</p></dd>
+<dd><p>Elapsed-time budget in seconds, checked between solver
+calls. An individual solver call can finish after the deadline.</p></dd>
 
 
 <dt id="arg-tol-member">tol_member<a class="anchor" aria-label="anchor" href="#arg-tol-member"></a></dt>
 <dd><p>A candidate is accepted as a witness when its a posteriori
 residual is at most this.</p></dd>
 
+
+<dt id="arg-return-proof">return_proof<a class="anchor" aria-label="anchor" href="#arg-return-proof"></a></dt>
+<dd><p>With <code>exact = TRUE</code>, return the rational refutation and
+its partition for <code><a href="uc_check_proof.html">uc_check_proof()</a></code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A list with</p><ul><li><p><code>status</code>: <code>"gap"</code> (certified: no realization has ATE in the interval;
-a proof when <code>exact = TRUE</code>), <code>"not_gap"</code> (a realization with ATE in
-the interval was found), or <code>"unknown"</code> (budget exhausted);</p></li>
-<li><p><code>interval</code>: <code>c(lo, hi)</code>;</p></li>
-<li><p><code>certify</code>: the full <code><a href="uc_certify.html">uc_certify()</a></code> result.</p></li>
-</ul></div>
+    <p>A list with <code>status</code> (<code>"gap"</code>, <code>"not_gap"</code> or <code>"unknown"</code>),
+<code>interval</code>, <code>interval_exact</code> when exact mode is requested, <code>evidence</code>,
+and the full <code>certify</code> result. A gap is verified in rational arithmetic
+in exact mode. A positive counterexample in exact mode carries a
+rational witness for the target law and effect range.</p>
+    </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="uc_ate_bounds.html">uc_ate_bounds()</a></code>, which searches for gaps automatically</p></div>

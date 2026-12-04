@@ -62,7 +62,9 @@ certificate for the answer. This is the recommended entry point.</p>
 <span>  tol_prune <span class="op">=</span> <span class="fl">1e-07</span>,</span>
 <span>  escalate <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  escalate_nodes <span class="op">=</span> <span class="fl">5000L</span>,</span>
-<span>  escalate_time <span class="op">=</span> <span class="fl">300</span></span>
+<span>  escalate_time <span class="op">=</span> <span class="fl">300</span>,</span>
+<span>  return_proof <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  require_exact_witness <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -109,7 +111,7 @@ witness; if <code>FALSE</code>, report <code>"unknown"</code> instead.</p></dd>
 
 
 <dt id="arg-exact">exact<a class="anchor" aria-label="anchor" href="#arg-exact"></a></dt>
-<dd><p>If <code>TRUE</code>, skip the floating-point closed-form certificates and
+<dd><p>If <code>TRUE</code>, skip the fast closed-form checks and
 verify every branch-and-bound pruning bound in <code><a href="uc_certify.html">uc_certify()</a></code> in exact
 rational arithmetic (for boxes whose floating-point LP bound exceeds
 <code>tol_prune</code>), making refutation (<code>"non_member"</code> / <code>"fails"</code> /
@@ -118,11 +120,18 @@ gmp::bigq <code>p</code> is used as given). Positive verdicts (<code>"member"</c
 <code>"passes"</code> / <code>"feasible"</code>) are still witnessed in floating point to within
 L1 tolerance <code>tol_member</code> (default <code>1e-10</code>), so a non-UC distribution
 within <code>tol_member</code> of the model can still return a positive verdict under
-<code>exact = TRUE</code>.</p></dd>
+<code>exact = TRUE</code> unless <code>require_exact_witness</code> is also set. A double <code>p</code> is
+read as the rational law with exactly its binary64 values; the first such
+call in a session warns (see <code><a href="uc_certify.html">uc_certify()</a></code>).</p></dd>
 
 
-<dt id="arg-max-nodes-time-limit">max_nodes, time_limit<a class="anchor" aria-label="anchor" href="#arg-max-nodes-time-limit"></a></dt>
-<dd><p>Budget for <code><a href="uc_certify.html">uc_certify()</a></code>.</p></dd>
+<dt id="arg-max-nodes">max_nodes<a class="anchor" aria-label="anchor" href="#arg-max-nodes"></a></dt>
+<dd><p>Maximum box expansions per branch-and-bound stage.</p></dd>
+
+
+<dt id="arg-time-limit">time_limit<a class="anchor" aria-label="anchor" href="#arg-time-limit"></a></dt>
+<dd><p>Shared elapsed-time budget in seconds, including the
+heuristic and escalation. An individual solver call can finish later.</p></dd>
 
 
 <dt id="arg-tol-member">tol_member<a class="anchor" aria-label="anchor" href="#arg-tol-member"></a></dt>
@@ -141,7 +150,17 @@ with <code>tol_prune = 1e-11</code>.</p></dd>
 
 <dt id="arg-escalate-nodes-escalate-time">escalate_nodes, escalate_time<a class="anchor" aria-label="anchor" href="#arg-escalate-nodes-escalate-time"></a></dt>
 <dd><p>Budget (nodes, seconds) of the
-escalated run.</p></dd>
+escalated run, further limited by <code>max_nodes</code> and the time remaining.</p></dd>
+
+
+<dt id="arg-return-proof">return_proof<a class="anchor" aria-label="anchor" href="#arg-return-proof"></a></dt>
+<dd><p>Retain a replayable certificate for a rational
+branch-and-bound refutation, including after escalation.</p></dd>
+
+
+<dt id="arg-require-exact-witness">require_exact_witness<a class="anchor" aria-label="anchor" href="#arg-require-exact-witness"></a></dt>
+<dd><p>With <code>exact = TRUE</code>, require a rational
+witness for a positive verdict.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -149,7 +168,7 @@ escalated run.</p></dd>
     <p>A list with</p><ul><li><p><code>status</code>: <code>"member"</code>, <code>"non_member"</code> or <code>"unknown"</code> in full mode;
 <code>"passes"</code>, <code>"fails"</code> or <code>"unknown"</code> for relaxations;</p></li>
 <li><p><code>in_uc</code> (full mode only): <code>TRUE</code>, <code>FALSE</code> or <code>NA</code>;</p></li>
-<li><p><code>certificate</code>: <code>"witness"</code>, <code>"bnb"</code>, <code>"bnb_exact"</code>, <code>"evans"</code>,
+<li><p><code>certificate</code>: <code>"witness"</code>, <code>"rational_witness"</code>, <code>"bnb"</code>, <code>"bnb_exact"</code>, <code>"evans"</code>,
 <code>"k159"</code>, <code>"cross_ratio"</code>, <code>"spp_w"</code>, or <code>NA</code> when unknown;</p></li>
 <li><p><code>stage</code>: a label of the deciding stage, such as <code>"witness:full"</code>,
 <code>"bnb_exact:full"</code>, <code>"evans_4.2"</code>, <code>"uc_k159_poly:&lt;symmetry&gt;"</code>,
@@ -158,6 +177,10 @@ escalated run.</p></dd>
 <li><p><code>margin</code>: the best merit of the heuristic search (non-negative when it
 found a point satisfying the cuts);</p></li>
 <li><p><code>alpha</code>, <code>beta</code>: the witness, if any;</p></li>
+<li><p><code>evidence</code>: the guarantee of the verdict, such as <code>"rational_refutation"</code>,
+<code>"floating_point_refutation"</code> or <code>"witness_within_tolerance"</code>;</p></li>
+<li><p><code>exact_target</code>, <code>rational_witness</code>, <code>proof</code>: the rational target and any
+requested proof or exact witness available for it;</p></li>
 <li><p><code>verification</code>: <code><a href="uc_verify_witness.html">uc_verify_witness()</a></code> applied to the witness, if any;</p></li>
 <li><p><code>distance_lb</code>: lower bound on the residual for a branch-and-bound
 non-member (see <code><a href="uc_certify.html">uc_certify()</a></code>), otherwise <code>NA</code>;</p></li>
@@ -189,10 +212,10 @@ found whose distribution is within L1 distance <code>tol_member</code> (default
 <code>1e-10</code>) of <code>p</code>, checked in floating point (even when <code>exact = TRUE</code>).
 <code>"non_member"</code> means the branch-and-bound discarded every box (or a
 closed-form certificate failed); <code>distance_lb</code> then bounds the L1 distance
-from <code>p</code> to the model from below. The certificate field says how reliable
-this is: <code>"bnb_exact"</code> is a proof of non-membership in exact rational
-arithmetic; <code>"bnb"</code>, <code>"evans"</code>, <code>"k159"</code>, <code>"cross_ratio"</code> and <code>"spp_w"</code> are
-floating-point computations (reliable up to LP and rounding error).</p>
+from <code>p</code> to the model from below for a rational branch-and-bound proof.
+The fast inequalities verify proposed violations in rational arithmetic; for
+a double <code>p</code> they refer to the law with exactly its binary64 values.
+The <code>"bnb"</code> certificate relies on floating-point LP decisions.</p>
 <p><strong>Relaxations.</strong> The relaxation modes decide feasibility of a subset of the
 204 cuts in <code><a href="uc_build_cuts.html">uc_build_cuts()</a></code> instead of the full model, and report
 <code>"passes"</code> / <code>"fails"</code> rather than membership. Since the cut subset is

@@ -20,7 +20,9 @@ uc_certify(
   exact = FALSE,
   certificates = TRUE,
   warm_start = NULL,
-  verbose = FALSE
+  verbose = FALSE,
+  return_proof = FALSE,
+  require_exact_witness = FALSE
 )
 ```
 
@@ -56,8 +58,8 @@ uc_certify(
 
 - time_limit:
 
-  Maximum elapsed time in seconds before giving up with status
-  `"unknown"`.
+  Elapsed-time budget in seconds, checked between solver calls. An
+  individual solver call can finish after the deadline.
 
 - tol_prune:
 
@@ -72,12 +74,17 @@ uc_certify(
 - exact:
 
   If `TRUE`, discard boxes only on bounds verified in exact rational
-  arithmetic, making `"non_member"` rigorous. Slower.
+  arithmetic, making `"non_member"` rigorous. Slower. A double `p` is
+  read as the rational law with exactly its binary64 values, so pass a
+  gmp::bigq vector to give a decimal or rational law exactly. The first
+  such call in a session warns (condition class
+  `ucbinary_exact_double`);
+  `options(ucbinary.warn_exact_double = FALSE)` silences the warning.
 
 - certificates:
 
-  If `TRUE`, try the closed-form certificates first (not used in exact
-  mode, since they are evaluated in floating point).
+  If `TRUE`, try the closed-form certificates first. Exact mode uses the
+  rational branch-and-bound path.
 
 - warm_start:
 
@@ -88,6 +95,18 @@ uc_certify(
 
   If `TRUE`, report progress every 500 nodes.
 
+- return_proof:
+
+  With `exact = TRUE`, return the rational refutation and its partition
+  for
+  [`uc_check_proof()`](https://sachsmc.github.io/uc-dag/r/reference/uc_check_proof.md).
+
+- require_exact_witness:
+
+  With `exact = TRUE`, accept a positive result only after recovering a
+  rational witness for the exact target. Approximate candidates can
+  guide the search.
+
 ## Value
 
 A list with
@@ -95,12 +114,21 @@ A list with
 - `status`: `"member"`, `"non_member"` or `"unknown"` in full mode;
   `"passes"`, `"fails"` or `"unknown"` in relaxation mode;
 
-- `certificate`: how the status was obtained: `"witness"`, `"bnb"`
-  (floating-point branch-and-bound), `"bnb_exact"` (exact), `"evans"`,
-  `"k159"`, `"cross_ratio"`, `"spp_w"` (closed-form checks), or `NA`
-  when unknown;
+- `certificate`: how the status was obtained: `"witness"`,
+  `"rational_witness"`, `"bnb"` (floating-point branch-and-bound),
+  `"bnb_exact"` (exact), `"evans"`, `"k159"`, `"cross_ratio"`, `"spp_w"`
+  (closed-form checks), or `NA` when unknown;
 
 - `mode`, `exact`: the arguments;
+
+- `evidence`: the guarantee of the verdict;
+
+- `exact_target`: the rational law used in an exact computation, or
+  `NULL`;
+
+- `proof`: optional replay data for a rational branch-and-bound
+  refutation. Check it with
+  [`uc_check_proof()`](https://sachsmc.github.io/uc-dag/r/reference/uc_check_proof.md).
 
 - `distance_lb`: for a branch-and-bound non-member, the lower bound on
   the residual described above; otherwise `NA`;
@@ -131,8 +159,9 @@ boxes in order of their bound.
   (and transport plan) whose residual, recomputed a posteriori in
   floating point, is at most `tol_member`. In full mode this means `p`
   is within L1 distance `tol_member` of a UC distribution. Inaccuracy of
-  the LP can only make acceptance stricter. This holds in both
-  arithmetic modes.
+  the LP can only make acceptance stricter. Set
+  `require_exact_witness = TRUE` with exact mode to require rational
+  attainment.
 
 - `status = "non_member"` (or `"fails"`): every box was discarded.
   `distance_lb` is the smallest bound over the discarded boxes, a lower
@@ -164,7 +193,8 @@ and
 [`uc_spp_witness_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_spp_witness_check.md)
 are tried first, when
 [`uc_certificate_allowed()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certificate_allowed.md)
-permits them for the mode.
+permits them for the mode. They verify proposed refutations against the
+rational target.
 
 With `ate_range`, only realizations whose ATE \\(\beta_3 - \beta_2\\)
 lies in \\(\[lo, hi\]\\) count: the ATE constraint is relaxed with slack

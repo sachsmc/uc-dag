@@ -1,8 +1,12 @@
 # Certified bounds on the ATE, with certified gaps
 
-Computes the sharp bounds on the average treatment effect \\(P(Y(1)
-= 1) - P(Y(0) = 1)\\) under the UC model for a distribution `p`, and
-certifies gaps: intervals of ATE values that no realization attains.
+Checks compatibility and searches for extreme ATE values and possible
+gaps in between. The two
+[`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md)
+calls handle the extreme values. Numerical checks at individual ATE
+values propose candidate gaps. Each reported rational gap is verified
+with
+[`uc_ate_gap_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_gap_certify.md).
 
 ## Usage
 
@@ -14,7 +18,10 @@ uc_ate_bounds(
   exact = FALSE,
   n_restarts = 25L,
   seed = 42L,
-  max_nodes = 30000L
+  max_nodes = 30000L,
+  time_limit = Inf,
+  tol_member = 1e-10,
+  return_proof = FALSE
 )
 ```
 
@@ -29,16 +36,19 @@ uc_ate_bounds(
 
 - grid_n:
 
-  Number of grid points between the inner bounds used to look for gaps.
+  Number of candidate ATE values to test between the endpoints. Use zero
+  to skip gap discovery.
 
 - gap_tol:
 
-  Tolerance of the ATE brackets and margin of the gap intervals.
+  Width requested of each bracket and margin for widening gaps.
 
 - exact:
 
-  If `TRUE`, certify the outer bounds and the gaps in exact rational
-  arithmetic.
+  Use rational attainment and exclusion checks. A double `p` is read as
+  the rational law with exactly its binary64 values (see
+  [`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md));
+  pass a gmp::bigq vector for a decimal law.
 
 - n_restarts:
 
@@ -50,80 +60,49 @@ uc_ate_bounds(
 
 - max_nodes:
 
-  Node budget of each branch-and-bound run.
+  Maximum box expansions per branch-and-bound search.
+
+- time_limit:
+
+  Shared elapsed-time budget in seconds. Individual solver calls can
+  finish after the deadline.
+
+- tol_member:
+
+  A candidate is accepted as a witness when its a posteriori residual is
+  at most this.
+
+- return_proof:
+
+  Retain available rational refutation proofs, including for gaps and
+  outer bounds.
 
 ## Value
 
-A list with
-
-- `status`, `in_uc`: the membership of `p`, as in
-  [`uc_membership_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md);
-  the remaining fields are `NA` or empty unless `status` is `"member"`;
-
-- `evans_bounds`: the Evans 4.2 ATE interval;
-
-- `inner`: the smallest and largest ATE attained by verified
-  realizations (`NA_real_` for a side if no witness was found);
-
-- `outer`: bounds that no realization exceeds (up to LP tolerance);
-
-- `outer_exact`: with `exact = TRUE`, the outer bounds proved in exact
-  arithmetic, otherwise `NA`;
-
-- `complete`: `TRUE` if both lower and upper
-  [`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md)
-  runs converged within `gap_tol`, `FALSE` if either hit its budget (in
-  which case a warning is also emitted), or `NA` when `status` is not
-  `"member"`;
-
-- `bracket_complete`: named logical vector `c(lower = , upper = )`
-  giving the `complete` flag of each bracket;
-
-- `uc_bounds`: equal to `inner`;
-
-- `certified_gaps`: a list of intervals `c(lo, hi)` containing no
-  attainable ATE;
-
-- `disconnected`: `TRUE` if a certified gap lies strictly between the
-  inner bounds, which proves that the identified set is not an interval;
-
-- `connectedness`: always `"not_certified"` (see Details);
-
-- `grid`, `grid_status`, `feasible`: the grid values, their
-  [`uc_ate_feasible()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_feasible.md)
-  status, and whether each is `"feasible"`;
-
-- `witnesses`: the realizations attaining the lower and upper inner
-  bounds (`lo`, `hi`).
+Membership `status`, `in_uc` and evidence. For a compatible law the
+result also contains `evans_bounds`, numeric and rational endpoint
+fields as in
+[`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md),
+`complete`, `bracket_complete`, and `numerical_complete`. `uc_bounds` is
+an alias for `inner`. Gap results appear in `numerical_gaps`,
+`certified_gaps`, and `rational_gaps`. `rational_witnesses` records
+exact support for endpoint and gap claims. The `grid`, `grid_status` and
+`feasible` fields summarize numerical gap discovery. With
+`return_proof = TRUE`, `outer_proofs` and `gap_proofs` retain the
+relevant rational search partitions.
 
 ## Details
 
-The steps are: Evans 4.2 bounds
-([`uc_evans_ate_bounds()`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_ate_bounds.md));
-a membership check
-([`uc_membership_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)),
-stopping if `p` is not a member; an upper and a lower bracket
-([`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md));
-then a grid of `grid_n` ATE values between the inner bounds (plus 0 when
-it lies inside), each tested with
-[`uc_ate_feasible()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_feasible.md).
-Each run of consecutive infeasible grid values is submitted to
-[`uc_ate_gap_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_gap_certify.md),
-first widened to the neighbouring feasible values (less `gap_tol`),
-then, if that fails, as the run itself.
+`disconnected` is true only when a rational refutation excludes an
+interval strictly between two rational witnesses for the same law. It is
+false when the search has found no such proof. `connectedness` is always
+`"not_certified"`.
 
-The UC identified set of the ATE need not be an interval (the model is
-not convex): for `anti_45_45` it is {-0.8, 0}, with a certified gap in
-between. Gaps are found only between grid points, so the absence of a
-certified gap does not show that the identified set is connected; this
-is recorded as `connectedness = "not_certified"`.
-
-If either
-[`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md)
-call exhausts `max_nodes` before closing the `inner`–`outer` gap to
-`gap_tol`, `complete` is `FALSE` (with per-side status in
-`bracket_complete`) and a warning is emitted; in that case `outer`
-remains valid while `inner` may not be sharp.
+With `exact = TRUE`, the membership stage requires rational attainment
+and the ATE brackets distinguish exact results from numerical proposals.
+`complete` refers to numerical convergence in default mode and to an
+exact bracket of the requested width in exact mode. A warning identifies
+sides that did not converge.
 
 ## References
 

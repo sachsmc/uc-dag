@@ -19,6 +19,13 @@ A list with
 - `M`: `204 x 16` 0/1 matrix of left-hand-side coefficients on
   \\(\mathrm{vec}(\alpha \beta^\top)\\);
 
+- `id`: stable cut identifier `1 + 16 * mask(U0) + mask(U1)`. In each
+  mask the bit index is `y + 2 * z`. Row numbers keep their original
+  order.
+
+- `orbit_id`, `class_id`: smallest stable cut identifier in the orbit or
+  class.
+
 - `orbit`: orbit label (1 to 24) of each cut under
   [`uc_symmetries()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries.md);
 
@@ -49,7 +56,7 @@ In each redundant cut one side is an entire arm (\\(x = 0\\) or \\(x =
 The 204 facets fall into 24 orbits (`orbit`) under the global relabeling
 group
 [`uc_symmetries()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries.md)
-and 12 classes (`class12`) under the full order-64 relabeling group
+and 12 classes (`class12`) under the order-64 variable-relabeling group
 [`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries_full.md),
 each class a union of orbits.
 
@@ -60,8 +67,8 @@ The 104 cuts of the nine "decoupled" orbits {1, 5, 7, 9, 10, 11, 15, 16,
 [`uc_exact_st_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_exact_st_check.md);
 they form six of the twelve classes, so being decoupled is a property of
 the class. The 126-cut relaxation adds orbits {24, 17, 14, 21}; it is
-not a union of classes, so it is not closed under the full relabeling
-group.
+not a union of classes, so it is not closed under the
+variable-relabeling group.
 
 The facet enumeration uses
 [`rcdd::scdd()`](https://rdrr.io/pkg/rcdd/man/scdd.html) and takes under

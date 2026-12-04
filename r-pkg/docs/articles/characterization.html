@@ -60,7 +60,7 @@
                         <h4 data-toc-skip class="author">Michael C.
 Sachs</h4>
             
-            <h4 data-toc-skip class="date">2026-12-02</h4>
+            <h4 data-toc-skip class="date">2026-12-04</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/sachsmc/uc-dag/blob/HEAD/vignettes/characterization.Rmd" class="external-link"><code>vignettes/characterization.Rmd</code></a></small>
       <div class="d-none name"><code>characterization.Rmd</code></div>
@@ -89,15 +89,30 @@ and the marginal compatibility condition from Evans (2012, Theorem 4.2,
 applied to this graph in Section 5), are necessary but <strong>not
 sufficient</strong>. The UC model is not even convex
 (<code>ucModel_not_convex</code>, §3).</p>
-<p>This vignette summarizes the characterization of the binary model
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo>,</mo><mi>Z</mi><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">}</mo><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">(X, Y, Z) \in \{0, 1\}^3</annotation></semantics></math>.
-It pairs the Lean 4 theorems (<code>lean/UCConstraints/</code> in the
-source repository) with the R package <code>ucbinary</code>, which
-decides membership with a certified branch-and-bound. The two parts are
-complementary: Lean proves exact equivalences that reduce the problem,
-and R decides the remaining finite-dimensional existential question for
-a given
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>.</p>
+<p>This vignette pairs exact Lean 4 results with numerical calculations
+from <code>ucbinary</code> for the binary model
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo>,</mo><mi>Z</mi><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">}</mo><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">(X,Y,Z)\in\{0,1\}^3</annotation></semantics></math>.
+The input
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+is the joint population law. Using sample proportions as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+gives a plug-in compatibility or ATE calculation conditional on that
+table. Statistical inference requires accounting for sampling
+uncertainty, for example by projecting a confidence region for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+through the model. See <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11566246/" class="external-link">Duarte et
+al.</a>.</p>
+<p>Two exact examples motivate the calculations. The law
+<code>p4545</code> has just two ATE values,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.8</mn></mrow><annotation encoding="application/x-tex">-0.8</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>.
+The full-support law <code>pStar</code> fits both binary IV and UC. Its
+IV ATE set is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0.44</mn><mo>,</mo><mn>0.64</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0.44,0.64]</annotation></semantics></math>
+and its UC set is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>0.2</mn><mo>,</mo><mn>0.8</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-0.2,0.8]</annotation></semantics></math>.
+Section 6 gives both examples.</p>
 </div>
 <div class="section level2">
 <h2 id="reduction-chain-what-lean-proves-and-what-r-computes">2. Reduction Chain: What Lean Proves and What R Computes<a class="anchor" aria-label="anchor" href="#reduction-chain-what-lean-proves-and-what-r-computes"></a>
@@ -149,45 +164,21 @@ subset pairs
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>U</mi><mn>0</mn></msub><mo>,</mo><msub><mi>U</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(U_0, U_1)</annotation></semantics></math>
 of
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">}</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\{0,1\}^2</annotation></semantics></math>,
-<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mn>0</mn></msub><mo>,</mo><msub><mi>z</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><msub><mi>U</mi><mn>0</mn></msub></mrow></munder><munder><mo>∑</mo><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mn>1</mn></msub><mo>,</mo><msub><mi>z</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><msub><mi>U</mi><mn>1</mn></msub></mrow></munder><mi>α</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mn>0</mn></msub><mo>,</mo><msub><mi>z</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>β</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mn>0</mn></msub><mo>,</mo><msub><mi>y</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>≤</mo><mspace width="0.278em"></mspace><munder><mo>∑</mo><mrow><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><msub><mi>U</mi><mn>0</mn></msub></mrow></munder><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><munder><mo>∑</mo><mrow><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><msub><mi>U</mi><mn>1</mn></msub></mrow></munder><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\sum_{(y_0, z_0) \in U_0}\sum_{(y_1, z_1) \in U_1} \alpha(z_0, z_1)\,\beta(y_0, y_1) \;\le\; \sum_{(y,z)\in U_0} p(0, y, z) + \sum_{(y,z)\in U_1} p(1, y, z).</annotation></semantics></math><strong>R (<code>uc_build_cuts</code>, exact rational facet enumeration
-with <code>rcdd</code>):</strong> the
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>256</mn><annotation encoding="application/x-tex">256</annotation></semantics></math>
-inequalities reduce to
-<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>204</mn><annotation encoding="application/x-tex">204</annotation></semantics></math>
-facets</strong>
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>32</mn><annotation encoding="application/x-tex">32</annotation></semantics></math>
-trivial and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>20</mn><annotation encoding="application/x-tex">20</annotation></semantics></math>
-redundant). Under the
-order-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>64</mn><annotation encoding="application/x-tex">64</annotation></semantics></math>
-relabeling group of §2.1 they fall into
-<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>12</mn><annotation encoding="application/x-tex">12</annotation></semantics></math>
-classes</strong>; under the subgroup
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="double-struck">ℤ</mi><mn>2</mn><mn>3</mn></msubsup><mo>⋊</mo><msub><mi mathvariant="double-struck">ℤ</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\mathbb{Z}_2^3 \rtimes \mathbb{Z}_2</annotation></semantics></math>
-of global bit-flips of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>,</mo><mi>Y</mi><mo>,</mo><mi>Z</mi></mrow><annotation encoding="application/x-tex">X, Y, Z</annotation></semantics></math>
-and the swap
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>↔</mo><mi>Z</mi></mrow><annotation encoding="application/x-tex">Y \leftrightarrow Z</annotation></semantics></math>
-they fall into
-<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>24</mn><annotation encoding="application/x-tex">24</annotation></semantics></math>
-orbits</strong> (<code><a href="../reference/uc_symmetries.html">uc_symmetries()</a></code>), which the later sections
-use. An LP cross-check confirms that every facet is one of the 256 cuts,
-that none is redundant, and that the 204 imply all 256
-(<code>review/independent/chk_cuts.R</code> in the source repository).
-This reduction is not formalized in Lean.</p>
-<p>This is the same statement as Theorem 2 of Sihag, Patra and Pan
-(2026, arXiv:2612.00261): their classicality criterion — the existence
-of response-type distributions satisfying the supply–demand (Gale)
-inequalities — is exactly the existential over
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>,</mo><mi>β</mi></mrow><annotation encoding="application/x-tex">\alpha, \beta</annotation></semantics></math>
-above, and for binary variables their supply–demand system on
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mrow><mn>4</mn><mo>,</mo><mn>4</mn></mrow></msub><annotation encoding="application/x-tex">K_{4,4}</annotation></semantics></math>
-is the
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>256</mn><annotation encoding="application/x-tex">256</annotation></semantics></math>
-cuts cell for cell. Their proof is a paper argument for finite
-partitions; here the statement is proved in Lean
-(<code>binary_UC_iff_cuts</code>) on top of the general reduction
-<code>inUCModel_iff_inUCBilinear</code>. See §2.2.</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mn>0</mn></msub><mo>,</mo><msub><mi>z</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><msub><mi>U</mi><mn>0</mn></msub></mrow></munder><munder><mo>∑</mo><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mn>1</mn></msub><mo>,</mo><msub><mi>z</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><msub><mi>U</mi><mn>1</mn></msub></mrow></munder><mi>α</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>z</mi><mn>0</mn></msub><mo>,</mo><msub><mi>z</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>β</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>y</mi><mn>0</mn></msub><mo>,</mo><msub><mi>y</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo><mspace width="0.278em"></mspace><mo>≤</mo><mspace width="0.278em"></mspace><munder><mo>∑</mo><mrow><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><msub><mi>U</mi><mn>0</mn></msub></mrow></munder><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><munder><mo>∑</mo><mrow><mo stretchy="false" form="prefix">(</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><msub><mi>U</mi><mn>1</mn></msub></mrow></munder><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\sum_{(y_0, z_0) \in U_0}\sum_{(y_1, z_1) \in U_1} \alpha(z_0, z_1)\,\beta(y_0, y_1) \;\le\; \sum_{(y,z)\in U_0} p(0, y, z) + \sum_{(y,z)\in U_1} p(1, y, z).</annotation></semantics></math><strong>R (<code>uc_build_cuts</code>).</strong> Exact rational
+enumeration with <code>rcdd</code> gives 204 mixed facets of the lifted
+transport polytope in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo>,</mo><mi>M</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(p,M)</annotation></semantics></math>.
+Of the other cuts, 32 are trivial and 20 are redundant. The 204 facets
+form 12 classes under the order-64 variable-relabeling group and 24
+orbits under the order-16 subgroup. The independent LP check verifies
+that these facets are irredundant and imply all 256 cuts in the lifted
+formulation. Every observed point mass is UC, so the observational
+convex hull is the whole simplex.</p>
+<p>Theorem 2 of Sihag, Patra and Pan (2026) gives the same existential
+transport characterization for binary variables. The Lean cut theorem
+covers binary treatment with arbitrary finite outcomes. It follows from
+a reduction covering arbitrary finite observed alphabets and arbitrary
+measurable latent spaces. See §2.2.</p>
 </li>
 <li><p><strong>Interventional–coupling reparameterization (Lean,
 <code>BinaryCubeAlgebraic.lean</code>: <code>alphaOf_mem_iff</code>,
@@ -251,10 +242,14 @@ Lean provides the general separation lemmas
 case <code>uc_orbit1_orbit7_4d_necessary</code>, but does not
 instantiate the lemmas on the 104 cuts.</p></li>
 <li>
-<p><strong>Deciding membership (R,
-<code>uc_certify</code>).</strong> The outer existential has no closed
-form. R decides it by <strong>spatial branch-and-bound over
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>α</mi><mo>,</mo><mi>β</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\alpha, \beta)</annotation></semantics></math></strong>:</p>
+<p><strong>Global membership search (R,
+<code>uc_certify</code>).</strong> A quantifier-free semialgebraic
+description exists in principle by real quantifier elimination. We have
+not derived a concise description. The four interventional marginals are
+the search coordinates in the witness heuristic. The global search uses
+<strong>spatial branch-and-bound over the two response-type
+simplices</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>α</mi><mo>,</mo><mi>β</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(\alpha,\beta)</annotation></semantics></math>:</p>
 <ul>
 <li>McCormick envelopes relax
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mi>α</mi><mo>⊗</mo><mi>β</mi></mrow><annotation encoding="application/x-tex">M = \alpha \otimes \beta</annotation></semantics></math>
@@ -275,22 +270,21 @@ of
 The distance is computed a posteriori from the transport plan, so LP
 inaccuracy can only make acceptance stricter.</li>
 <li>
-<code>non_member</code>, with a lower bound on the L1 distance from
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
-to the model.</li>
+<code>non_member</code>, with a lower bound on the L1 distance when
+branch-and-bound produces the refutation.</li>
 <li>
 <code>unknown</code>, when the search budget runs out.</li>
 </ul>
-<p>By default the bounds are floating-point LPs (pruning threshold
+<p>Branch-and-bound uses floating-point LP bounds by default (pruning
+threshold
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>7</mn></mrow></msup><annotation encoding="application/x-tex">10^{-7}</annotation></semantics></math>).
-With <code>exact = TRUE</code>, every pruning bound is re-derived in
-rational arithmetic, so <code>non_member</code> is rigorous.
-<code><a href="../reference/uc_membership_check.html">uc_membership_check()</a></code> first runs fast certificates and a
-heuristic witness search, then <code><a href="../reference/uc_certify.html">uc_certify()</a></code>; if that
-returns <code>unknown</code>, it retries once in exact mode with a
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>11</mn></mrow></msup><annotation encoding="application/x-tex">10^{-11}</annotation></semantics></math>
-threshold. A failed heuristic search is never reported as
-non-membership.</p>
+Exact mode verifies pruning in rational arithmetic. The membership
+pipeline also runs fast inequality checks that confirm proposed
+violations rationally and a heuristic search for witnesses. After an
+unresolved search it can retry in exact mode with a threshold of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>11</mn></mrow></msup><annotation encoding="application/x-tex">10^{-11}</annotation></semantics></math>.
+Failure to find a witness only advances the search or returns
+<code>unknown</code>.</p>
 </li>
 </ol>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
@@ -321,7 +315,8 @@ non-membership.</p>
 <span><span class="co">##  -4  -2  -1   0   1   2   4 </span></span>
 <span><span class="co">##   2  16  32 104  32  16   2</span></span></code></pre>
 <div class="section level3">
-<h3 id="the-256-cuts-the-full-relabeling-group-and-the-12-classes">2.1 The 256 cuts, the full relabeling group and the 12 classes<a class="anchor" aria-label="anchor" href="#the-256-cuts-the-full-relabeling-group-and-the-12-classes"></a>
+<h3 id="the-256-cuts-the-variable-relabeling-group-and-the-12-classes">2.1 The 256 cuts, the variable-relabeling group and the 12
+classes<a class="anchor" aria-label="anchor" href="#the-256-cuts-the-variable-relabeling-group-and-the-12-classes"></a>
 </h3>
 <p>Of the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>256</mn><annotation encoding="application/x-tex">256</annotation></semantics></math>
@@ -619,15 +614,23 @@ as <code>uc_spp_witness_nonneg</code> (with
 <strong>not</strong> a complete characterization: neither work gives a
 quantifier-free description of the model.</li>
 <li>
-<strong>Their symmetry group is the full relabeling group.</strong>
-Their group of order
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>64</mn><annotation encoding="application/x-tex">64</annotation></semantics></math>
-is the group of §2.1; <code><a href="../reference/uc_symmetries.html">uc_symmetries()</a></code> is its
-order-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>16</mn><annotation encoding="application/x-tex">16</annotation></semantics></math>
-subgroup.</li>
+<strong>Variable relabelings.</strong> The order-64 group of §2.1
+preserves the response-type product structure. The transport graph alone
+admits additional bin permutations with corresponding permutations of
+its edges.</li>
 </ol>
 <p>The verification scripts and their outputs are in
 <code>review/sihag-patra-pan-2026/</code> of the source repository.</p>
+<p>Lauand et al. study quantum nonclassicality for the same graph. Evans
+places these inequalities in the broader study of finite latent-variable
+margins. Inflation gives a convergent hierarchy for classical
+compatibility. Duarte et al. develop general polynomial programming and
+spatial branch-and-bound for discrete causal inference. The c-degree-one
+result of Sachs et al. gives a complete polyhedral method for a
+different scope. The UC-specific contribution here is the verified
+transport reduction, its computational specialization, and the ATE
+results. <a href="https://arxiv.org/abs/2404.12790" class="external-link">Lauand et al.</a> ·
+<a href="https://arxiv.org/abs/1501.02103" class="external-link">Evans 2018</a> · <a href="https://arxiv.org/abs/1707.06476" class="external-link">Navascués and Wolfe</a> · <a href="https://arxiv.org/abs/2109.13471" class="external-link">Duarte et al.</a> · <a href="https://arxiv.org/abs/2601.11242" class="external-link">Sachs et al.</a></p>
 </div>
 </div>
 <div class="section level2">
@@ -765,10 +768,13 @@ from the full model, so permitted only in <code>full</code> mode by
 <div class="section level2">
 <h2 id="geometric-projections-visualizations">4. Geometric Projections &amp; Visualizations<a class="anchor" aria-label="anchor" href="#geometric-projections-visualizations"></a>
 </h2>
-<p>To build geometric intuition, we plot four projections computed with
-<code>ucbinary</code>. Every UC / non-UC classification in these figures
-is certified by <code><a href="../reference/uc_certify.html">uc_certify()</a></code> and precomputed by
-<code>inst/scripts/certify_benchmarks.R</code>.</p>
+<p>The figures combine analytic results with results from
+<code>inst/scripts/certify_benchmarks.R</code>. By default, the
+numerical results come from the archived run dated 2026-12-04. The
+figures distinguish rationally verified refutations, floating-point
+checks, and witnesses within tolerance. For numeric inputs, rational
+verification concerns the rational law supplied to the exact solver
+after exact renormalization.</p>
 <div class="section level3">
 <h3 id="d-observable-slices-non-convexity-and-the-evans-4-2-gap">4.1 2D Observable Slices: Non-Convexity and the Evans 4.2 Gap<a class="anchor" aria-label="anchor" href="#d-observable-slices-non-convexity-and-the-evans-4-2-gap"></a>
 </h3>
@@ -781,105 +787,76 @@ and symmetric diagonal mass
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>000</mn></msub><mo>=</mo><msub><mi>p</mi><mn>111</mn></msub><mo>=</mo><mi>ε</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">p_{000} = p_{111} = \varepsilon / 2</annotation></semantics></math>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>100</mn></msub><mo>=</mo><msub><mi>p</mi><mn>011</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p_{100} = p_{011} = 0</annotation></semantics></math>).</p>
 <ul>
-<li>On the <strong>anti-diagonal boundary face</strong>
+<li>On the <strong>anti-diagonal face</strong>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\varepsilon = 0</annotation></semantics></math>,
-left panel),
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>110</mn></msub><mo>=</mo><mn>0.95</mn><mo>−</mo><mi>x</mi><mo>−</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">p_{110} = 0.95 - x - y</annotation></semantics></math>.
-Evans 4.2 holds only on part of the triangle: on this face it reduces to
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><msub><mi>p</mi><mn>001</mn></msub></msqrt><mo>+</mo><msqrt><msub><mi>p</mi><mn>010</mn></msub></msqrt><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sqrt{p_{001}} + \sqrt{p_{010}} \le 1</annotation></semantics></math>
+left panel), write
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi><mo>,</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mn>010</mn></msub><mo>,</mo><msub><mi>p</mi><mn>001</mn></msub><mo>,</mo><msub><mi>p</mi><mn>110</mn></msub><mo>,</mo><msub><mi>p</mi><mn>101</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(a,b,c,d)=(p_{010},p_{001},p_{110},p_{101})</annotation></semantics></math>.
+Evans 4.2 reduces to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mi>a</mi></msqrt><mo>+</mo><msqrt><mi>b</mi></msqrt><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sqrt a+\sqrt b\le1</annotation></semantics></math>
 and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><msub><mi>p</mi><mn>101</mn></msub></msqrt><mo>+</mo><msqrt><msub><mi>p</mi><mn>110</mn></msub></msqrt><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sqrt{p_{101}} + \sqrt{p_{110}} \le 1</annotation></semantics></math>,
-which holds on about a quarter of the triangle. Within that region,
-<code>antidiag_face_cross_ratio</code> collapses the UC model onto the
-curve
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.05</mn><mspace width="0.167em"></mspace><mi>x</mi><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0.95</mn><mo>−</mo><mi>x</mi><mo>−</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mspace width="0.167em"></mspace><mi>y</mi></mrow><annotation encoding="application/x-tex">0.05\,x = (0.95 - x - y)\,y</annotation></semantics></math>.
-The midpoint of two realizable points falls off the curve, which
-illustrates non-convexity (<code>ucModel_not_convex</code>).</li>
-<li>In the <strong>interior slice</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mi>c</mi></msqrt><mo>+</mo><msqrt><mi>d</mi></msqrt><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sqrt c+\sqrt d\le1</annotation></semantics></math>.
+For
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi><mo>,</mo><mi>d</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a,b,c,d&gt;0</annotation></semantics></math>,
+UC membership is equivalent to
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>b</mi><mo>=</mo><mi>c</mi><mi>d</mi></mrow><annotation encoding="application/x-tex">ab=cd</annotation></semantics></math>.
+Necessity is <code>antidiag_face_cross_ratio</code>. For sufficiency,
+the nonnegative table with rows
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>c</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(a,c)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>d</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(d,b)</annotation></semantics></math>
+has rank one and total mass one. Its row and column marginals define
+independent types for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>
+(constant
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>)
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>X</mi></mrow><annotation encoding="application/x-tex">1-X</annotation></semantics></math>
+or
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>).
+For each pair, set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+to the arm with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo>,</mo><mi>Z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(Y,Z)</annotation></semantics></math>
+anti-diagonal. The four pairs produce the four specified masses. The
+midpoint between the marked compatible points falls off the curve and
+illustrates nonconvexity.</li>
+<li>The curve covers the open triangle. The edges require separate
+analysis. One compatible point off the curve is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi><mo>,</mo><mi>d</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>4</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>20</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>7</mn><mi>/</mi><mn>10</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(a,b,c,d)=(1/4,1/20,0,7/10)</annotation></semantics></math>,
+shown as a diamond. Take independent fair
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>Z</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">Y(0),Z(0)</annotation></semantics></math>
+and set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>Z</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(Y(1),Z(1))=(0,1)</annotation></semantics></math>.
+Choose
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">X=0</annotation></semantics></math>
+for all pairs with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>Z</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(Y(0),Z(0))=(1,0)</annotation></semantics></math>
+and one fifth of those with
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>Y</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>,</mo><mi>Z</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(Y(0),Z(0))=(0,1)</annotation></semantics></math>.
+The rest produce cell <code>101</code>.</li>
+<li>The <strong>positive-diagonal-mass slice</strong>
 (<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>0.08</mn></mrow><annotation encoding="application/x-tex">\varepsilon = 0.08</annotation></semantics></math>,
-right panel), the certified classification shows how little of the Evans
-region is excluded by UC on this slice.</li>
+right panel) still has
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>100</mn></msub><mo>=</mo><msub><mi>p</mi><mn>011</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p_{100}=p_{011}=0</annotation></semantics></math>.
+Each plotted symbol represents one tested table.</li>
 </ul>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4.3</span>, <span class="fl">4.3</span>, <span class="fl">3.2</span>, <span class="fl">1.2</span><span class="op">)</span>, bg <span class="op">=</span> <span class="st">"white"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># --- Panel A: epsilon = 0 anti-diagonal face ---</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="cn">NA</span>, xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.97</span><span class="op">)</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.97</span><span class="op">)</span>,</span>
-<span>     xlab <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/expression.html" class="external-link">expression</a></span><span class="op">(</span><span class="va">p</span><span class="op">[</span><span class="st">"010"</span><span class="op">]</span><span class="op">)</span>, ylab <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/expression.html" class="external-link">expression</a></span><span class="op">(</span><span class="va">p</span><span class="op">[</span><span class="st">"101"</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>     main <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/expression.html" class="external-link">expression</a></span><span class="op">(</span><span class="fu">atop</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Boundary Face ("</span>, <span class="va">epsilon</span> <span class="op">==</span> <span class="fl">0</span>, <span class="st">")"</span><span class="op">)</span>,</span>
-<span>                            <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">p</span><span class="op">[</span><span class="st">"001"</span><span class="op">]</span> <span class="op">==</span> <span class="fl">0.05</span>, <span class="st">", "</span>, <span class="va">p</span><span class="op">[</span><span class="st">"110"</span><span class="op">]</span> <span class="op">==</span> <span class="fl">0.95</span> <span class="op">-</span> <span class="va">p</span><span class="op">[</span><span class="st">"010"</span><span class="op">]</span> <span class="op">-</span> <span class="va">p</span><span class="op">[</span><span class="st">"101"</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>     cex.main <span class="op">=</span> <span class="fl">0.95</span><span class="op">)</span></span>
-<span><span class="va">gx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.95</span>, by <span class="op">=</span> <span class="fl">0.005</span><span class="op">)</span></span>
-<span><span class="va">ev_ok</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/outer.html" class="external-link">outer</a></span><span class="op">(</span><span class="va">gx</span>, <span class="va">gx</span>, <span class="fu"><a href="https://rdrr.io/r/base/Vectorize.html" class="external-link">Vectorize</a></span><span class="op">(</span><span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="kw">if</span> <span class="op">(</span><span class="va">x</span> <span class="op">+</span> <span class="va">y</span> <span class="op">&gt;</span> <span class="fl">0.95</span> <span class="op">+</span> <span class="fl">1e-12</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="cn">NA_real_</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="fu"><a href="../reference/uc_evans_bounds.html">uc_evans_bounds</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="va">x</span>, <span class="fl">0.95</span> <span class="op">-</span> <span class="va">x</span> <span class="op">-</span> <span class="va">y</span>, <span class="fl">0.05</span>, <span class="va">y</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span><span class="op">$</span><span class="va">ok</span><span class="op">)</span></span>
-<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/image.html" class="external-link">image</a></span><span class="op">(</span><span class="va">gx</span>, <span class="va">gx</span>, <span class="va">ev_ok</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#FFFFFF"</span>, <span class="st">"#D6E4F0"</span><span class="op">)</span>, breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="fl">1.5</span><span class="op">)</span>, add <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/polygon.html" class="external-link">polygon</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.95</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0.95</span><span class="op">)</span>, border <span class="op">=</span> <span class="st">"#3B5B8C"</span>, lwd <span class="op">=</span> <span class="fl">1.6</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Exact UC curve: 0.05 * x = (0.95 - x - y) * y  =&gt;  x = (0.95 - y) * y / (0.05 + y)</span></span>
-<span><span class="va">yy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0.001</span>, <span class="fl">0.949</span>, length.out <span class="op">=</span> <span class="fl">400</span><span class="op">)</span></span>
-<span><span class="va">xx</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">0.95</span> <span class="op">-</span> <span class="va">yy</span><span class="op">)</span> <span class="op">*</span> <span class="va">yy</span> <span class="op">/</span> <span class="op">(</span><span class="fl">0.05</span> <span class="op">+</span> <span class="va">yy</span><span class="op">)</span></span>
-<span><span class="va">keep</span> <span class="op">&lt;-</span> <span class="va">xx</span> <span class="op">&gt;=</span> <span class="fl">0</span> <span class="op">&amp;</span> <span class="op">(</span><span class="va">xx</span> <span class="op">+</span> <span class="va">yy</span><span class="op">)</span> <span class="op">&lt;=</span> <span class="fl">0.95</span> <span class="op">+</span> <span class="fl">1e-9</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="va">xx</span><span class="op">[</span><span class="va">keep</span><span class="op">]</span>, <span class="va">yy</span><span class="op">[</span><span class="va">keep</span><span class="op">]</span>, col <span class="op">=</span> <span class="st">"#C0392B"</span>, lwd <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/points.html" class="external-link">points</a></span><span class="op">(</span><span class="fl">0.45</span>, <span class="fl">0.45</span>, pch <span class="op">=</span> <span class="fl">19</span>, col <span class="op">=</span> <span class="st">"#1E8449"</span>, cex <span class="op">=</span> <span class="fl">1.35</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text</a></span><span class="op">(</span><span class="fl">0.46</span>, <span class="fl">0.44</span>, <span class="st">"anti_45_45 (UC)"</span>, pos <span class="op">=</span> <span class="fl">4</span>, cex <span class="op">=</span> <span class="fl">0.80</span>, col <span class="op">=</span> <span class="st">"#1E8449"</span>, font <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/points.html" class="external-link">points</a></span><span class="op">(</span><span class="fl">0.40</span>, <span class="fl">0.50</span>, pch <span class="op">=</span> <span class="fl">4</span>, col <span class="op">=</span> <span class="st">"#C0392B"</span>, cex <span class="op">=</span> <span class="fl">1.4</span>, lwd <span class="op">=</span> <span class="fl">2.2</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text</a></span><span class="op">(</span><span class="fl">0.41</span>, <span class="fl">0.52</span>, <span class="st">"anti_40_50 (not UC)"</span>, pos <span class="op">=</span> <span class="fl">4</span>, cex <span class="op">=</span> <span class="fl">0.80</span>, col <span class="op">=</span> <span class="st">"#C0392B"</span>, font <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Two realizable points on the curve and their midpoint</span></span>
-<span><span class="va">y1</span> <span class="op">&lt;-</span> <span class="fl">0.08</span>; <span class="va">x1</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">0.95</span> <span class="op">-</span> <span class="va">y1</span><span class="op">)</span> <span class="op">*</span> <span class="va">y1</span> <span class="op">/</span> <span class="op">(</span><span class="fl">0.05</span> <span class="op">+</span> <span class="va">y1</span><span class="op">)</span></span>
-<span><span class="va">y2</span> <span class="op">&lt;-</span> <span class="fl">0.70</span>; <span class="va">x2</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="fl">0.95</span> <span class="op">-</span> <span class="va">y2</span><span class="op">)</span> <span class="op">*</span> <span class="va">y2</span> <span class="op">/</span> <span class="op">(</span><span class="fl">0.05</span> <span class="op">+</span> <span class="va">y2</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/segments.html" class="external-link">segments</a></span><span class="op">(</span><span class="va">x1</span>, <span class="va">y1</span>, <span class="va">x2</span>, <span class="va">y2</span>, lty <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="st">"#555555"</span>, lwd <span class="op">=</span> <span class="fl">1.2</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/points.html" class="external-link">points</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">x1</span>, <span class="va">x2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">y1</span>, <span class="va">y2</span><span class="op">)</span>, pch <span class="op">=</span> <span class="fl">17</span>, col <span class="op">=</span> <span class="st">"#1E8449"</span>, cex <span class="op">=</span> <span class="fl">1.15</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/points.html" class="external-link">points</a></span><span class="op">(</span><span class="fl">0.5</span> <span class="op">*</span> <span class="op">(</span><span class="va">x1</span> <span class="op">+</span> <span class="va">x2</span><span class="op">)</span>, <span class="fl">0.5</span> <span class="op">*</span> <span class="op">(</span><span class="va">y1</span> <span class="op">+</span> <span class="va">y2</span><span class="op">)</span>, pch <span class="op">=</span> <span class="fl">18</span>, col <span class="op">=</span> <span class="st">"#8E44AD"</span>, cex <span class="op">=</span> <span class="fl">1.4</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text</a></span><span class="op">(</span><span class="fl">0.5</span> <span class="op">*</span> <span class="op">(</span><span class="va">x1</span> <span class="op">+</span> <span class="va">x2</span><span class="op">)</span>, <span class="fl">0.5</span> <span class="op">*</span> <span class="op">(</span><span class="va">y1</span> <span class="op">+</span> <span class="va">y2</span><span class="op">)</span>, <span class="st">"Midpoint\n(not UC)"</span>, pos <span class="op">=</span> <span class="fl">2</span>, cex <span class="op">=</span> <span class="fl">0.78</span>, col <span class="op">=</span> <span class="st">"#8E44AD"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"topright"</span>,</span>
-<span>       legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Evans 4.2 holds"</span>, <span class="st">"Simplex triangle"</span>, <span class="st">"UC (curve ab = cd)"</span>, <span class="st">"UC-realizable"</span>, <span class="st">"Not UC (passes Evans)"</span><span class="op">)</span>,</span>
-<span>       fill <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#D6E4F0"</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="cn">NA</span><span class="op">)</span>, border <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#999999"</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="cn">NA</span><span class="op">)</span>,</span>
-<span>       col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="st">"#3B5B8C"</span>, <span class="st">"#C0392B"</span>, <span class="st">"#1E8449"</span>, <span class="st">"#C0392B"</span><span class="op">)</span>,</span>
-<span>       lty <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="cn">NA</span>, <span class="cn">NA</span><span class="op">)</span>, pch <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="fl">19</span>, <span class="fl">4</span><span class="op">)</span>, lwd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="fl">1.6</span>, <span class="fl">3</span>, <span class="cn">NA</span>, <span class="fl">2.2</span><span class="op">)</span>,</span>
-<span>       bty <span class="op">=</span> <span class="st">"n"</span>, cex <span class="op">=</span> <span class="fl">0.74</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># --- Panel B: epsilon = 0.08 interior slice (certified classification) ---</span></span>
-<span><span class="va">s41</span> <span class="op">&lt;-</span> <span class="va">bench</span><span class="op">$</span><span class="va">slices</span><span class="op">$</span><span class="va">fig41b</span></span>
-<span><span class="va">cls41</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">s41</span><span class="op">$</span><span class="va">certificate</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="st">"evans"</span>, <span class="fl">0L</span>,</span>
-<span>         <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">s41</span><span class="op">$</span><span class="va">status</span> <span class="op">==</span> <span class="st">"non_member"</span>, <span class="fl">1L</span>, <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">s41</span><span class="op">$</span><span class="va">status</span> <span class="op">==</span> <span class="st">"member"</span>, <span class="fl">2L</span>, <span class="fl">3L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">xs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">s41</span><span class="op">$</span><span class="va">x</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">grid_res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="cn">NA_integer_</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">xs</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">xs</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">grid_res</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">s41</span><span class="op">$</span><span class="va">i</span>, <span class="va">s41</span><span class="op">$</span><span class="va">j</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">cls41</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/image.html" class="external-link">image</a></span><span class="op">(</span><span class="va">xs</span>, <span class="va">xs</span>, <span class="va">grid_res</span>, zlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">3</span><span class="op">)</span>,</span>
-<span>      col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#F7F7F7"</span>, <span class="st">"#C0392B"</span>, <span class="st">"#2E86C1"</span>, <span class="st">"#F5B041"</span><span class="op">)</span>,</span>
-<span>      breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="fl">1.5</span>, <span class="fl">2.5</span>, <span class="fl">3.5</span><span class="op">)</span>,</span>
-<span>      xlab <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/expression.html" class="external-link">expression</a></span><span class="op">(</span><span class="va">p</span><span class="op">[</span><span class="st">"010"</span><span class="op">]</span><span class="op">)</span>, ylab <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/expression.html" class="external-link">expression</a></span><span class="op">(</span><span class="va">p</span><span class="op">[</span><span class="st">"101"</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>      main <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/expression.html" class="external-link">expression</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Interior Slice ("</span>, <span class="va">epsilon</span> <span class="op">==</span> <span class="fl">0.08</span>, <span class="st">"): Evans vs. UC"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.87</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0.87</span>, <span class="fl">0</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"#555555"</span>, lwd <span class="op">=</span> <span class="fl">1.2</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"topright"</span>,</span>
-<span>       legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"UC (certified)"</span>, <span class="st">"Not UC, passes Evans (certified)"</span>, <span class="st">"Unknown"</span>, <span class="st">"Fails Evans 4.2"</span><span class="op">)</span>,</span>
-<span>       fill <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#2E86C1"</span>, <span class="st">"#C0392B"</span>, <span class="st">"#F5B041"</span>, <span class="st">"#F7F7F7"</span><span class="op">)</span>,</span>
-<span>       border <span class="op">=</span> <span class="st">"#666666"</span>, bty <span class="op">=</span> <span class="st">"n"</span>, cex <span class="op">=</span> <span class="fl">0.76</span><span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
-<img src="characterization_files/figure-html/fig-slice-2d-1.png" class="r-plt" alt="2D observable slices (p010, p101): the Evans 4.2 region and the UC model." width="1575"><p class="caption">
-2D observable slices (p010, p101): the Evans 4.2 region and the UC
-model.
+<img src="characterization_files/figure-html/fig-slice-2d-1.png" class="r-plt" alt="The anti-diagonal UC curve is nonconvex and omits a compatible example on the simplex edge. The positive-diagonal-mass panel shows separate markers for the tested grid points." width="1575"><p class="caption">
+Observable slices in (p010, p101). Left, the Evans 4.2 region and the
+exact UC curve for four positive anti-diagonal masses. The diamond is a
+compatible edge example. Right, individual table evaluations on a grid.
 </p>
 </div>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></code></pre></div>
-<p>On the
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>=</mo><mn>0.08</mn></mrow><annotation encoding="application/x-tex">\varepsilon = 0.08</annotation></semantics></math>
-grid, 95 points pass Evans 4.2. Of these, 2 are certified non-UC and 0
-are unknown; the rest are certified UC. An earlier version of this
-figure classified points by a heuristic search with 6 restarts; 29 of
-the 31 points it shaded as non-UC are in fact UC
-(<code>review/independent-review-1.md</code> in the source repository,
-P3), so the “crescent” it showed was an artifact of the search. The
-current heuristic search alone, at 6 restarts, still finds no witness
-for 30 of the certified-UC points, which is why
-<code><a href="../reference/uc_membership_check.html">uc_membership_check()</a></code> falls back to
-<code><a href="../reference/uc_certify.html">uc_certify()</a></code>.</p>
+<p>Of the 95 sampled tables passing the Evans screen, 2 were refuted, 0
+remained unknown, and 93 had witnesses within tolerance. Rational
+verification is recorded for 2 of those refutations. An earlier
+heuristic-only plot shaded 31 points as non-UC, and a later check found
+witnesses for 29 of them (<code>review/independent-review-1.md</code>,
+P3). In the archived run, the six-restart heuristic missed 30 of the
+grid points for which the full search returned a witness.</p>
 </div>
 <div class="section level3">
 <h3 id="inside-quantifier-elimination-the-s-t-coupling-polytope-by-orbit">4.2 Inside Quantifier Elimination: The
@@ -930,7 +907,7 @@ and <code>cut 143</code> forces
 That <code>pK159</code> fails for <em>every</em>
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mn>0</mn></msub><mo>,</mo><msub><mi>a</mi><mn>1</mn></msub><mo>,</mo><msub><mi>b</mi><mn>0</mn></msub><mo>,</mo><msub><mi>b</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(a_0, a_1, b_0, b_1)</annotation></semantics></math>
 is the content of the Lean theorem <code>uc_k159_poly</code>.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">plot_st_slice</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">p</span>, <span class="va">a0</span>, <span class="va">a1</span>, <span class="va">b0</span>, <span class="va">b1</span>, <span class="va">title_txt</span>, <span class="va">s_lim</span>, <span class="va">t_lim</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">cuts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/uc_build_cuts.html">uc_build_cuts</a></span><span class="op">(</span><span class="op">)</span></span>
 <span>  <span class="va">v_st</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="op">-</span><span class="fl">1</span>, <span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span></span>
@@ -1037,7 +1014,7 @@ Feasible coupling region in (s, t) with active cut boundaries colored
 and labeled by symmetry orbit.
 </p>
 </div>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
@@ -1063,51 +1040,20 @@ lies below the hyperbola, although it passes Evans 4.2 and Orbit 24.
 <code>p_ok</code> at
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>0.04</mn><mo>,</mo><mn>0.04</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(0.04, 0.04)</annotation></semantics></math>
 is UC.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">s43</span> <span class="op">&lt;-</span> <span class="va">bench</span><span class="op">$</span><span class="va">slices</span><span class="op">$</span><span class="va">fig43</span></span>
-<span><span class="va">cls43</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">s43</span><span class="op">$</span><span class="va">certificate</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"k159"</span>, <span class="st">"evans"</span><span class="op">)</span>, <span class="fl">0L</span>,</span>
-<span>         <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">s43</span><span class="op">$</span><span class="va">status</span> <span class="op">==</span> <span class="st">"non_member"</span>, <span class="fl">1L</span>, <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">s43</span><span class="op">$</span><span class="va">status</span> <span class="op">==</span> <span class="st">"member"</span>, <span class="fl">2L</span>, <span class="fl">3L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">us</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">s43</span><span class="op">$</span><span class="va">x</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">mat_k</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="cn">NA_integer_</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">us</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">us</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">mat_k</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">s43</span><span class="op">$</span><span class="va">i</span>, <span class="va">s43</span><span class="op">$</span><span class="va">j</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">cls43</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4.3</span>, <span class="fl">4.3</span>, <span class="fl">3.0</span>, <span class="fl">1.2</span><span class="op">)</span>, bg <span class="op">=</span> <span class="st">"white"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/image.html" class="external-link">image</a></span><span class="op">(</span><span class="va">us</span>, <span class="va">us</span>, <span class="va">mat_k</span>, zlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">3</span><span class="op">)</span>,</span>
-<span>      col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#922B21"</span>, <span class="st">"#E6B0AA"</span>, <span class="st">"#D4EFDF"</span>, <span class="st">"#F5B041"</span><span class="op">)</span>, breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="fl">1.5</span>, <span class="fl">2.5</span>, <span class="fl">3.5</span><span class="op">)</span>,</span>
-<span>      xlab <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/expression.html" class="external-link">expression</a></span><span class="op">(</span><span class="va">p</span><span class="op">[</span><span class="st">"010"</span><span class="op">]</span><span class="op">)</span>, ylab <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/expression.html" class="external-link">expression</a></span><span class="op">(</span><span class="va">p</span><span class="op">[</span><span class="st">"001"</span><span class="op">]</span><span class="op">)</span>,</span>
-<span>      main <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/expression.html" class="external-link">expression</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Orbit {1, 7} Hyperbola "</span>, <span class="va">U</span><span class="op">[</span><span class="st">"141"</span><span class="op">]</span> <span class="op">*</span> <span class="va">U</span><span class="op">[</span><span class="st">"143"</span><span class="op">]</span> <span class="op">&gt;=</span> <span class="va">p</span><span class="op">[</span><span class="st">"000"</span><span class="op">]</span> <span class="op">*</span> <span class="va">p</span><span class="op">[</span><span class="st">"110"</span><span class="op">]</span>, <span class="st">" around "</span>, <span class="va">p</span><span class="op">[</span><span class="st">"K159"</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">u_seq</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0.05</span>, length.out <span class="op">=</span> <span class="fl">300</span><span class="op">)</span></span>
-<span><span class="va">v_hyp</span> <span class="op">&lt;-</span> <span class="fl">0.0005</span> <span class="op">/</span> <span class="op">(</span><span class="fl">0.02</span> <span class="op">+</span> <span class="va">u_seq</span><span class="op">)</span> <span class="op">-</span> <span class="fl">0.02</span></span>
-<span><span class="va">keep_h</span> <span class="op">&lt;-</span> <span class="va">v_hyp</span> <span class="op">&gt;=</span> <span class="fl">0</span> <span class="op">&amp;</span> <span class="va">v_hyp</span> <span class="op">&lt;=</span> <span class="fl">0.05</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="va">u_seq</span><span class="op">[</span><span class="va">keep_h</span><span class="op">]</span>, <span class="va">v_hyp</span><span class="op">[</span><span class="va">keep_h</span><span class="op">]</span>, col <span class="op">=</span> <span class="st">"#4A0E0B"</span>, lwd <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/points.html" class="external-link">points</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, pch <span class="op">=</span> <span class="fl">4</span>, col <span class="op">=</span> <span class="st">"#FFFFFF"</span>, cex <span class="op">=</span> <span class="fl">1.5</span>, lwd <span class="op">=</span> <span class="fl">2.4</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text</a></span><span class="op">(</span><span class="fl">0.0058</span>, <span class="fl">0.0042</span>, <span class="st">"pK159 (0, 0): passes Evans + O24,\nrefuted by uc_k159_poly"</span>, pos <span class="op">=</span> <span class="fl">4</span>, cex <span class="op">=</span> <span class="fl">0.78</span>, col <span class="op">=</span> <span class="st">"#4A0E0B"</span>, font <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/points.html" class="external-link">points</a></span><span class="op">(</span><span class="fl">0.04</span>, <span class="fl">0.04</span>, pch <span class="op">=</span> <span class="fl">19</span>, col <span class="op">=</span> <span class="st">"#196F3D"</span>, cex <span class="op">=</span> <span class="fl">1.4</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text</a></span><span class="op">(</span><span class="fl">0.04</span>, <span class="fl">0.04</span>, <span class="st">" p_ok (UC-realizable)"</span>, pos <span class="op">=</span> <span class="fl">2</span>, cex <span class="op">=</span> <span class="fl">0.80</span>, col <span class="op">=</span> <span class="st">"#196F3D"</span>, font <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"right"</span>,</span>
-<span>       legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"UC (certified)"</span>, <span class="st">"Passes uc_k159_poly, not UC (certified)"</span>, <span class="st">"Refuted by uc_k159_poly"</span>, <span class="st">"Unknown"</span>, <span class="st">"uc_k159_poly hyperbola"</span><span class="op">)</span>,</span>
-<span>       fill <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#D4EFDF"</span>, <span class="st">"#E6B0AA"</span>, <span class="st">"#922B21"</span>, <span class="st">"#F5B041"</span>, <span class="cn">NA</span><span class="op">)</span>,</span>
-<span>       border <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#666666"</span>, <span class="st">"#666666"</span>, <span class="st">"#666666"</span>, <span class="st">"#666666"</span>, <span class="cn">NA</span><span class="op">)</span>,</span>
-<span>       col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="st">"#4A0E0B"</span><span class="op">)</span>, lty <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="fl">1</span><span class="op">)</span>, lwd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="fl">3</span><span class="op">)</span>, bty <span class="op">=</span> <span class="st">"n"</span>, cex <span class="op">=</span> <span class="fl">0.72</span><span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
-<img src="characterization_files/figure-html/fig-k159-slice-1.png" class="r-plt" alt="Observable (p010, p001) slice around pK159: refuted by uc_k159_poly (dark red); passing uc_k159_poly but certified non-UC (red); certified UC (green)." width="1020"><p class="caption">
-Observable (p010, p001) slice around pK159: refuted by uc_k159_poly
-(dark red); passing uc_k159_poly but certified non-UC (red); certified
-UC (green).
+<img src="characterization_files/figure-html/fig-k159-slice-1.png" class="r-plt" alt="Sampled tables around pK159. Colours distinguish floating-point screening outcomes and witnesses. The archived full refutations on this grid were separately checked in rational arithmetic." width="1020"><p class="caption">
+Sampled tables around pK159. Colours distinguish floating-point
+screening outcomes and witnesses. The archived full refutations on this
+grid were separately checked in rational arithmetic.
 </p>
 </div>
-<p>Of the 222 grid points that pass <code>uc_k159_poly</code>, 24 are
-certified non-UC (they lie between the polynomial and the full model), 0
-are unknown, and the rest are certified UC. These points lie on the face
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>100</mn></msub><mo>=</mo><msub><mi>p</mi><mn>111</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p_{100} = p_{111} = 0</annotation></semantics></math>,
-where a heuristic witness search is weakest. In an earlier version of
-this figure (22 restarts, older search), 43 of the 67 points shaded
-“fails full” were in fact UC. The current heuristic search alone, at 22
-restarts, finds no witness for 45 of the certified-UC points.</p>
+<p>Of the 222 sampled tables passing the fast screens, 24 were refuted
+by the full search, 0 remained unknown, and 198 had witnesses within
+tolerance. The separate exact pass verified 27 refutations on this grid,
+including 24 of the full-search refutations. In an earlier version, a
+later check found witnesses for 43 of the 67 points shaded “fails full”.
+The archived 22-restart heuristic missed 45 of the witnesses found by
+the full search.</p>
 </div>
 <div class="section level3">
 <h3 id="the-sparse-benchmark-gaps-between-evans-4-2-and-uc">4.4 The Sparse Benchmark: Gaps Between Evans 4.2 and UC<a class="anchor" aria-label="anchor" href="#the-sparse-benchmark-gaps-between-evans-4-2-and-uc"></a>
@@ -1117,21 +1063,17 @@ Evans Theorem 4.2 from the UC model, we use a reproducible benchmark of
 sparse distributions.</p>
 <ol style="list-style-type: decimal">
 <li>
-<strong>Why sparse Dirichlet draws?</strong> Uniform
-<code>Dirichlet(1)</code> draws on
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Δ</mi><mn>7</mn></msub><annotation encoding="application/x-tex">\Delta_7</annotation></semantics></math>
-rarely land near the boundary between Evans 4.2 and UC: they either fail
-Evans 4.2 or lie well inside the UC model. Drawing
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">1{,}000</annotation></semantics></math>
-distributions from <code>Dirichlet(0.12)</code>
-(<code>set.seed(999)</code>) concentrates mass on low-dimensional faces
-and edges, where the bilinear coupling binds.</li>
+<strong>Sampling design.</strong> We drew 1,000 probability tables
+from <code>Dirichlet(0.12)</code> (<code>set.seed(999)</code>) to sample
+near the faces and edges of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Δ</mi><mn>7</mn></msub><annotation encoding="application/x-tex">\Delta_7</annotation></semantics></math>.</li>
 <li>
-<strong>Certified classification.</strong> 643 of the 1,000 draws
-pass Evans 4.2. Each of them, together with the hand-built
-<code>anti_40_50</code> and <code>p_diag</code>, is classified by
-<code><a href="../reference/uc_membership_check.html">uc_membership_check()</a></code>. That gives <strong>32 certified
-gaps</strong>: distributions that pass Evans 4.2 but are not UC.</li>
+<strong>Benchmark denominator.</strong> Of the 1,000 random draws,
+643 passed the Evans screen. Of those, 30 were refuted by the full
+membership pipeline. The hand-built <code>anti_40_50</code> and
+<code>p_diag</code> add two gaps, giving <strong>32 cases</strong> for
+the constraint-family comparisons. The counts are conditional on this
+selection and the sparse Dirichlet design.</li>
 <li>
 <strong>History.</strong> The first version of this benchmark
 screened candidates with a multi-start alternating LP (residual
@@ -1156,13 +1098,11 @@ floating-point independent check in <code>review/independent/</code> had
 first classified <code>g74</code> as UC, on the strength of a slightly
 negative LP residual.)</li>
 <li>
-<strong>Specificity.</strong> The certified procedure is checked
-against five sets of true UC distributions (§5.3): interior draws,
-deterministic kernels, faces, near-boundary points, and the UC points of
-the two slices. It never reports <code>non_member</code> for any of
-them.</li>
+<strong>Validation sets.</strong> Section 5.3 gives the archived
+counts of rejections, unknown results, and witnesses separately for five
+sets with different selection rules.</li>
 </ol>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fmt_lb</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">x</span>, <span class="kw">function</span><span class="op">(</span><span class="va">v</span><span class="op">)</span> <span class="op">{</span></span>
 <span>    <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">v</span><span class="op">)</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="st">"—"</span><span class="op">)</span></span>
@@ -1172,88 +1112,90 @@ them.</li>
 <span><span class="op">}</span></span>
 <span><span class="va">gaps_tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">gaps</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">gaps</span><span class="op">$</span><span class="va">distance_lb</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"name"</span>, <span class="st">"certificate"</span>, <span class="st">"distance_lb"</span>, <span class="st">"nodes"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">8</span><span class="op">)</span></span>
 <span><span class="va">gaps_tab</span><span class="op">$</span><span class="va">distance_lb</span> <span class="op">&lt;-</span> <span class="fu">fmt_lb</span><span class="op">(</span><span class="va">gaps_tab</span><span class="op">$</span><span class="va">distance_lb</span><span class="op">)</span></span>
+<span><span class="va">gaps_tab</span><span class="op">$</span><span class="va">certificate</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">gaps_tab</span><span class="op">$</span><span class="va">certificate</span> <span class="op">==</span> <span class="st">"bnb_exact"</span>, <span class="st">"Rationally verified"</span>,</span>
+<span>                               <span class="st">"Floating-point refutation"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">gaps_tab</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Case"</span>, <span class="st">"Refutation in original run"</span>, <span class="st">"L1 lower bound"</span>, <span class="st">"Nodes"</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">gaps_tab</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span>, align <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"l"</span>, <span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span><span class="op">)</span>,</span>
-<span>             caption <span class="op">=</span> <span class="st">"The certified gaps with the smallest L1 distance to the UC model (certified lower bound, truncated downward)."</span><span class="op">)</span></span></code></pre></div>
+<span>             caption <span class="op">=</span> <span class="st">"Eight gap cases with the smallest reported L1 lower bounds. The table shows the original run, with bounds rounded downward for display. The separate exact rerun verified their refutations."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
-<caption>The certified gaps with the smallest L1 distance to the UC
-model (certified lower bound, truncated downward).</caption>
+<caption>Eight gap cases with the smallest reported L1 lower bounds. The
+table shows the original run, with bounds rounded downward for display.
+The separate exact rerun verified their refutations.</caption>
 <thead><tr class="header">
-<th align="left">name</th>
-<th align="left">certificate</th>
-<th align="right">distance_lb</th>
-<th align="right">nodes</th>
+<th align="left">Case</th>
+<th align="left">Refutation in original run</th>
+<th align="right">L1 lower bound</th>
+<th align="right">Nodes</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td align="left">g74</td>
-<td align="left">bnb_exact</td>
+<td align="left">Rationally verified</td>
 <td align="right">2.88e-10</td>
 <td align="right">198</td>
 </tr>
 <tr class="even">
 <td align="left">g754</td>
-<td align="left">bnb</td>
+<td align="left">Floating-point refutation</td>
 <td align="right">1.01e-07</td>
 <td align="right">777</td>
 </tr>
 <tr class="odd">
 <td align="left">g714</td>
-<td align="left">bnb</td>
+<td align="left">Floating-point refutation</td>
 <td align="right">1.19e-07</td>
 <td align="right">481</td>
 </tr>
 <tr class="even">
 <td align="left">g14</td>
-<td align="left">bnb</td>
+<td align="left">Floating-point refutation</td>
 <td align="right">3.28e-07</td>
 <td align="right">100</td>
 </tr>
 <tr class="odd">
 <td align="left">g710</td>
-<td align="left">bnb</td>
+<td align="left">Floating-point refutation</td>
 <td align="right">3.65e-07</td>
 <td align="right">738</td>
 </tr>
 <tr class="even">
 <td align="left">g741</td>
-<td align="left">bnb</td>
+<td align="left">Floating-point refutation</td>
 <td align="right">1.21e-06</td>
 <td align="right">4004</td>
 </tr>
 <tr class="odd">
-<td align="left">g664</td>
-<td align="left">bnb</td>
-<td align="right">2.99e-06</td>
-<td align="right">2647</td>
-</tr>
-<tr class="even">
 <td align="left">g848</td>
-<td align="left">bnb</td>
+<td align="left">Floating-point refutation</td>
 <td align="right">4.74e-06</td>
 <td align="right">58</td>
 </tr>
+<tr class="even">
+<td align="left">g838</td>
+<td align="left">Floating-point refutation</td>
+<td align="right">5.35e-05</td>
+<td align="right">83</td>
+</tr>
 </tbody>
 </table>
-<p>Every non-membership verdict above is also re-derived <strong>in
-exact rational arithmetic</strong>
-(<code>uc_certify(exact = TRUE)</code>, no floating-point certificates),
-together with the slice points of §4.1 and §4.3 that are not refuted by
-Evans 4.2: 61 of 61 are certified <code>non_member</code> in exact
-arithmetic.</p>
-<p>The figure below shows seven representative distributions from this
-benchmark, including <code>g335</code> (UC, but flagged by the original
-screen), together with their certified verdicts under nested constraint
-families. The verdicts use the cuts alone, with no side
-certificates.</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<p>The exact rerun considered all benchmark gaps and the refuted slice
+points of §4.1 and §4.3 whose original refutation came from a method
+other than the Evans screen. Rational pruning verified 61 of 61
+refutations in total.</p>
+<p>The figure shows seven representative tables, including
+<code>g335</code>, for which the pipeline found a witness after the
+original heuristic had missed it. The columns include individual checks,
+cut-subset searches, and the full membership pipeline used as the
+reference classification.</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">P_mat</span> <span class="op">&lt;-</span> <span class="va">bench</span><span class="op">$</span><span class="va">anatomy</span><span class="op">$</span><span class="va">P</span></span>
 <span><span class="va">cell_names</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"000"</span>, <span class="st">"100"</span>, <span class="st">"010"</span>, <span class="st">"110"</span>, <span class="st">"001"</span>, <span class="st">"101"</span>, <span class="st">"011"</span>, <span class="st">"111"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">P_mat</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="va">cell_names</span></span>
 <span><span class="va">status_mat</span> <span class="op">&lt;-</span> <span class="va">bench</span><span class="op">$</span><span class="va">anatomy</span><span class="op">$</span><span class="va">status</span></span>
-<span><span class="va">test_names</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Evans\n4.2"</span>, <span class="st">"uc_k159\npoly"</span>, <span class="st">"Decoupled\n104"</span>, <span class="st">"Relaxation\n126"</span>, <span class="st">"UC\n(certified)"</span><span class="op">)</span></span>
+<span><span class="va">test_names</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Evans\n4.2"</span>, <span class="st">"uc_k159\npoly"</span>, <span class="st">"Decoupled\n104"</span>, <span class="st">"Relaxation\n126"</span>, <span class="st">"Full UC\npipeline"</span><span class="op">)</span></span>
 <span><span class="va">ok_mat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/match.html" class="external-link">match</a></span><span class="op">(</span><span class="va">status_mat</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"fails"</span>, <span class="st">"non_member"</span>, <span class="st">"unknown"</span>, <span class="st">"passes"</span>, <span class="st">"member"</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">status_mat</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">S_num</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">ok_mat</span> <span class="op">&lt;=</span> <span class="fl">2</span>, <span class="fl">0L</span>, <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">ok_mat</span> <span class="op">==</span> <span class="fl">3</span>, <span class="fl">1L</span>, <span class="fl">2L</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">L_txt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>fails <span class="op">=</span> <span class="st">"FAIL"</span>, non_member <span class="op">=</span> <span class="st">"not UC"</span>, unknown <span class="op">=</span> <span class="st">"unknown"</span>, passes <span class="op">=</span> <span class="st">"PASS"</span>, member <span class="op">=</span> <span class="st">"UC"</span><span class="op">)</span><span class="op">[</span><span class="va">status_mat</span><span class="op">]</span>,</span>
+<span><span class="va">L_txt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>fails <span class="op">=</span> <span class="st">"Refuted"</span>, non_member <span class="op">=</span> <span class="st">"Refuted"</span>, unknown <span class="op">=</span> <span class="st">"Unknown"</span>, passes <span class="op">=</span> <span class="st">"Pass"</span>, member <span class="op">=</span> <span class="st">"Witness"</span><span class="op">)</span><span class="op">[</span><span class="va">status_mat</span><span class="op">]</span>,</span>
 <span>                <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">status_mat</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, bg <span class="op">=</span> <span class="st">"white"</span><span class="op">)</span></span>
@@ -1277,7 +1219,7 @@ certificates.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/image.html" class="external-link">image</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">ncol</a></span><span class="op">(</span><span class="va">S_num</span><span class="op">)</span>, <span class="fl">1</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">S_num</span><span class="op">)</span>, <span class="va">S_plot</span>,</span>
 <span>      col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#F5B7B1"</span>, <span class="st">"#FAD7A0"</span>, <span class="st">"#ABEBC6"</span><span class="op">)</span>, breaks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="fl">1.5</span>, <span class="fl">2.5</span><span class="op">)</span>,</span>
 <span>      axes <span class="op">=</span> <span class="cn">FALSE</span>, xlab <span class="op">=</span> <span class="st">"Constraint Family"</span>, ylab <span class="op">=</span> <span class="st">""</span>,</span>
-<span>      main <span class="op">=</span> <span class="st">"Certified Verdicts by Constraint Family"</span><span class="op">)</span></span>
+<span>      main <span class="op">=</span> <span class="st">"Archived Check Results"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/axis.html" class="external-link">axis</a></span><span class="op">(</span><span class="fl">1</span>, at <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">ncol</a></span><span class="op">(</span><span class="va">S_num</span><span class="op">)</span>, labels <span class="op">=</span> <span class="va">test_names</span>, cex.axis <span class="op">=</span> <span class="fl">0.76</span>, padj <span class="op">=</span> <span class="fl">0.4</span>, tick <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/axis.html" class="external-link">axis</a></span><span class="op">(</span><span class="fl">2</span>, at <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">S_num</span><span class="op">)</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rev.html" class="external-link">rev</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">status_mat</span><span class="op">)</span><span class="op">)</span>, las <span class="op">=</span> <span class="fl">1</span>, cex.axis <span class="op">=</span> <span class="fl">0.85</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">S_num</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.5</span>, by <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"white"</span>, lwd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
@@ -1287,82 +1229,43 @@ certificates.</p>
 <span><span class="op">}</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/box.html" class="external-link">box</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
-<img src="characterization_files/figure-html/fig-gap-anatomy-1.png" class="r-plt" alt="Left: 8-cell probability profiles of representative benchmark distributions. Right: certified verdicts across nested constraint families." width="1650"><p class="caption">
-Left: 8-cell probability profiles of representative benchmark
-distributions. Right: certified verdicts across nested constraint
-families.
+<img src="characterization_files/figure-html/fig-gap-anatomy-1.png" class="r-plt" alt="Cell probabilities and archived outcomes for seven benchmark tables. The last column uses the full membership pipeline, including the fast checks." width="1650"><p class="caption">
+Cell probabilities and archived outcomes for seven benchmark tables. The
+last column uses the full membership pipeline, including the fast
+checks.
 </p>
 </div>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="latent-dimension-reduction-and-gap-detection-by-orbit-family">4.5 Latent Dimension Reduction and Gap Detection by Orbit
 Family<a class="anchor" aria-label="anchor" href="#latent-dimension-reduction-and-gap-detection-by-orbit-family"></a>
 </h3>
-<p>Applied directly to the factorization
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo>∑</mo><mi>α</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>r</mi><mi>Z</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>β</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>r</mi><mi>Y</mi></msub><mo stretchy="false" form="postfix">)</mo><mi>q</mi><mo stretchy="false" form="prefix">(</mo><msub><mi>r</mi><mi>Z</mi></msub><mo>,</mo><msub><mi>r</mi><mi>Y</mi></msub><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">p(x,y,z) = \sum \alpha(r_Z)\beta(r_Y)q(r_Z,r_Y)(x)</annotation></semantics></math>,
-cylindrical algebraic decomposition (CAD) would have to eliminate
-<strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>22</mn><annotation encoding="application/x-tex">22</annotation></semantics></math>
-real latent parameters</strong>
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math>
-for
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math>
-for
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>16</mn><annotation encoding="application/x-tex">16</annotation></semantics></math>
-for
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>).
-CAD’s cost grows doubly exponentially in the number of variables. The
-reduction chain of §2 eliminates
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
-(cuts), then
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
-(Fourier–Motzkin), then
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
-(for fixed
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>a</mi><mn>0</mn></msub><mo>,</mo><msub><mi>a</mi><mn>1</mn></msub><mo>,</mo><msub><mi>b</mi><mn>0</mn></msub><mo>,</mo><msub><mi>b</mi><mn>1</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(a_0, a_1, b_0, b_1)</annotation></semantics></math>),
-leaving a 4-dimensional existential question, which
-<code><a href="../reference/uc_certify.html">uc_certify()</a></code> decides. The closed-form IIS rules use no
-latent variables, but they are necessary conditions only, not a
-characterization.</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4.5</span>, <span class="fl">9.5</span>, <span class="fl">3.0</span>, <span class="fl">1.5</span><span class="op">)</span>, bg <span class="op">=</span> <span class="st">"white"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">stages</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rev.html" class="external-link">rev</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>  <span class="st">"Raw UC model\n(naive CAD)"</span>,</span>
-<span>  <span class="st">"Bilinear + 204 cuts\n(q eliminated)"</span>,</span>
-<span>  <span class="st">"5D Fourier-Motzkin\n(t eliminated)"</span>,</span>
-<span>  <span class="st">"4D outer problem\n(s eliminated)"</span>,</span>
-<span>  <span class="st">"Closed-form IIS rules\n(necessary only)"</span></span>
-<span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">n_vars</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rev.html" class="external-link">rev</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">22</span>, <span class="fl">6</span>, <span class="fl">5</span>, <span class="fl">4</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">cols_a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rev.html" class="external-link">rev</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#C0392B"</span>, <span class="st">"#E67E22"</span>, <span class="st">"#F1C40F"</span>, <span class="st">"#2E86C1"</span>, <span class="st">"#AAB7B8"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/barplot.html" class="external-link">barplot</a></span><span class="op">(</span><span class="va">n_vars</span>, names.arg <span class="op">=</span> <span class="va">stages</span>, horiz <span class="op">=</span> <span class="cn">TRUE</span>, las <span class="op">=</span> <span class="fl">1</span>, col <span class="op">=</span> <span class="va">cols_a</span>,</span>
-<span>              xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">30</span><span class="op">)</span>, xlab <span class="op">=</span> <span class="st">"Remaining latent real variables"</span>,</span>
-<span>              main <span class="op">=</span> <span class="st">"Latent Dimension Reduction"</span>, cex.names <span class="op">=</span> <span class="fl">0.80</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text</a></span><span class="op">(</span><span class="va">n_vars</span> <span class="op">+</span> <span class="fl">0.6</span>, <span class="va">bp</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="va">n_vars</span>, <span class="st">"vars"</span><span class="op">)</span>, pos <span class="op">=</span> <span class="fl">4</span>, cex <span class="op">=</span> <span class="fl">0.82</span>, font <span class="op">=</span> <span class="fl">2</span>, xpd <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4.5</span>, <span class="fl">11.5</span>, <span class="fl">3.0</span>, <span class="fl">2.2</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">R_rel</span> <span class="op">&lt;-</span> <span class="va">bench</span><span class="op">$</span><span class="va">relaxations</span></span>
-<span><span class="va">fam_order</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Orbit 1 (Evans 4.2)"</span>, <span class="st">"uc_k159_poly"</span>, <span class="st">"Orbits 1 + 24"</span>, <span class="st">"Orbits 1 + 7"</span>,</span>
-<span>               <span class="st">"9 decoupled orbits (104)"</span>, <span class="st">"104 + Orbit 24 (106)"</span>, <span class="st">"126-cut relaxation"</span>, <span class="st">"All 204 cuts"</span><span class="op">)</span></span>
-<span><span class="va">caught</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums</a></span><span class="op">(</span><span class="va">R_rel</span><span class="op">[</span>, <span class="va">fam_order</span><span class="op">]</span> <span class="op">==</span> <span class="st">"fails"</span><span class="op">)</span></span>
-<span><span class="va">cols_b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#BDC3C7"</span>, <span class="st">"#58D68D"</span>, <span class="st">"#5DADE2"</span>, <span class="st">"#2E86C1"</span>, <span class="st">"#2874A6"</span>, <span class="st">"#1F618D"</span>, <span class="st">"#1B4F72"</span>, <span class="st">"#145A32"</span><span class="op">)</span></span>
-<span><span class="va">bp2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/barplot.html" class="external-link">barplot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rev.html" class="external-link">rev</a></span><span class="op">(</span><span class="va">caught</span><span class="op">)</span>, names.arg <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rev.html" class="external-link">rev</a></span><span class="op">(</span><span class="va">fam_order</span><span class="op">)</span>, horiz <span class="op">=</span> <span class="cn">TRUE</span>, las <span class="op">=</span> <span class="fl">1</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rev.html" class="external-link">rev</a></span><span class="op">(</span><span class="va">cols_b</span><span class="op">)</span>,</span>
-<span>               xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="va">n_gaps</span> <span class="op">*</span> <span class="fl">1.35</span><span class="op">)</span>, xlab <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"Benchmark gaps detected (out of %d)"</span>, <span class="va">n_gaps</span><span class="op">)</span>,</span>
-<span>               main <span class="op">=</span> <span class="st">"Gap Detection by Constraint Family"</span>, cex.names <span class="op">=</span> <span class="fl">0.80</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rev.html" class="external-link">rev</a></span><span class="op">(</span><span class="va">caught</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.6</span>, <span class="va">bp2</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%d / %d"</span>, <span class="fu"><a href="https://rdrr.io/r/base/rev.html" class="external-link">rev</a></span><span class="op">(</span><span class="va">caught</span><span class="op">)</span>, <span class="va">n_gaps</span><span class="op">)</span>, pos <span class="op">=</span> <span class="fl">4</span>, cex <span class="op">=</span> <span class="fl">0.82</span>, font <span class="op">=</span> <span class="fl">2</span>, xpd <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p>The direct factorization has 22 free latent real parameters, with 3
+each for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>,</mo><mi>β</mi></mrow><annotation encoding="application/x-tex">\alpha,\beta</annotation></semantics></math>
+and 16 for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>.
+The cuts eliminate
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>,
+Fourier–Motzkin eliminates
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>,
+and the fixed-marginal calculation handles
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>.
+This leaves four interventional marginals for the witness search. The
+global search uses the six free coordinates of the two response-type
+simplices and relaxes their product by linear constraints. These counts
+describe the formulations. A runtime comparison requires matched inputs,
+tolerances, and budgets. The closed-form inequalities use zero latent
+variables and give necessary conditions.</p>
 <div class="figure" style="text-align: center">
-<img src="characterization_files/figure-html/fig-cad-and-coverage-1.png" class="r-plt" alt="Left: latent variables remaining at each step. Right: certified detection of the benchmark gaps by each constraint family (cuts only, no side certificates)." width="1575"><p class="caption">
-Left: latent variables remaining at each step. Right: certified
-detection of the benchmark gaps by each constraint family (cuts only, no
-side certificates).
+<img src="characterization_files/figure-html/fig-cad-and-coverage-1.png" class="r-plt" alt="Formulation dimensions and archived gap counts. The full pipeline is the reference classification on this selected set and can use the fast checks." width="1575"><p class="caption">
+Formulation dimensions and archived gap counts. The full pipeline is the
+reference classification on this selected set and can use the fast
+checks.
 </p>
 </div>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
 <div class="section level2">
@@ -1371,20 +1274,20 @@ side certificates).
 <div class="section level3">
 <h3 id="checking-distributions-and-recovering-witnesses">5.1 Checking Distributions and Recovering Witnesses<a class="anchor" aria-label="anchor" href="#checking-distributions-and-recovering-witnesses"></a>
 </h3>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 1. UC-realizable anti-diagonal distribution: p010 * p001 = 0.45 * 0.05 = p110 * p101 = 0.05 * 0.45</span></span>
 <span><span class="va">p_4545</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/uc_dist.html">uc_dist</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0.45</span>, <span class="fl">0.05</span>, <span class="fl">0.05</span>, <span class="fl">0.45</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">res_4545</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/uc_membership_check.html">uc_membership_check</a></span><span class="op">(</span><span class="va">p_4545</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"anti_45_45:"</span>, <span class="va">res_4545</span><span class="op">$</span><span class="va">status</span>, <span class="st">"| witness LP realization error:"</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2e"</span>, <span class="va">res_4545</span><span class="op">$</span><span class="va">verification</span><span class="op">$</span><span class="va">lp_l_inf_error</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## anti_45_45: member | witness LP realization error: 3.33e-16</span></span></code></pre>
-<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">res_4545</span><span class="op">$</span><span class="va">alpha</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] 0.5 0.0 0.0 0.5</span></span></code></pre>
-<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">res_4545</span><span class="op">$</span><span class="va">beta</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] 0.0 0.9 0.1 0.0</span></span></code></pre>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 2. Refuted by the anti-diagonal cross-ratio law (passes Evans 4.2!)</span></span>
 <span><span class="va">p_4050</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/uc_dist.html">uc_dist</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0.40</span>, <span class="fl">0.05</span>, <span class="fl">0.05</span>, <span class="fl">0.50</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">r_4050</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/uc_membership_check.html">uc_membership_check</a></span><span class="op">(</span><span class="va">p_4050</span><span class="op">)</span></span>
@@ -1392,7 +1295,7 @@ side certificates).
 <span>    <span class="st">"| certificate:"</span>, <span class="va">r_4050</span><span class="op">$</span><span class="va">certificate</span>, <span class="st">"\n"</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## </span></span>
 <span><span class="co">## anti_40_50 Evans 4.2 ok: TRUE | status: non_member | certificate: cross_ratio</span></span></code></pre>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 3. Lean witness pK159: passes Evans 4.2 AND Orbit 24, refuted by uc_k159_poly</span></span>
 <span><span class="va">p_k159</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/uc_dist.html">uc_dist</a></span><span class="op">(</span><span class="fl">1</span><span class="op">/</span><span class="fl">50</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">/</span><span class="fl">40</span>, <span class="fl">0</span>, <span class="fl">3</span><span class="op">/</span><span class="fl">5</span>, <span class="fl">71</span><span class="op">/</span><span class="fl">200</span>, <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">res_k159</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/uc_membership_check.html">uc_membership_check</a></span><span class="op">(</span><span class="va">p_k159</span><span class="op">)</span></span>
@@ -1400,7 +1303,7 @@ side certificates).
 <span>    <span class="st">"| certificate:"</span>, <span class="va">res_k159</span><span class="op">$</span><span class="va">certificate</span>, <span class="st">"\n"</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## </span></span>
 <span><span class="co">## pK159 Evans 4.2 ok: TRUE | status: non_member | certificate: k159</span></span></code></pre>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># 4. The same, certified by branch-and-bound alone in exact rational arithmetic</span></span>
 <span><span class="va">r_exact</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/uc_certify.html">uc_certify</a></span><span class="op">(</span><span class="fu">gmp</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/gmp/man/bigrational.html" class="external-link">as.bigq</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1/50"</span>, <span class="st">"0"</span>, <span class="st">"0"</span>, <span class="st">"1/40"</span>, <span class="st">"0"</span>, <span class="st">"3/5"</span>, <span class="st">"71/200"</span>, <span class="st">"0"</span><span class="op">)</span><span class="op">)</span>, exact <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"pK159 exact branch-and-bound:"</span>, <span class="va">r_exact</span><span class="op">$</span><span class="va">status</span>, <span class="st">"| certified L1 distance &gt;="</span>,</span>
@@ -1410,14 +1313,14 @@ side certificates).
 <div class="section level3">
 <h3 id="orbit-subset-relaxations-vs--the-full-model">5.2 Orbit-Subset Relaxations vs. the Full Model<a class="anchor" aria-label="anchor" href="#orbit-subset-relaxations-vs--the-full-model"></a>
 </h3>
-<p>Across the 32 certified gaps of §4.4, the number caught by each
-family (cuts only, certified) is:</p>
+<p>Counts below are conditional on the 32 selected gaps of §4.4. The
+table counts only refutations as detections.</p>
 <ul>
 <li>
 <code>Orbit 1</code> (<code>8</code> cuts, Evans 4.2): 0 / 32 (zero
 by construction: every gap passes Evans 4.2).</li>
 <li>
-<code>uc_k159_poly</code> (closed form): 4 / 32.</li>
+<code>uc_k159_poly</code> (closed form): 6 / 32.</li>
 <li>
 <code>Orbits 1 + 24</code>: 11 / 32; <code>Orbits 1 + 7</code>: 24 /
 32.</li>
@@ -1428,22 +1331,18 @@ g714, g741, g855, g976).</li>
 <li>
 <code>126</code>-cut relaxation (<code>106</code> + Orbits
 <code>{17, 14, 21}</code>): 29 / 32 (missed: g300, g710, g976). It is
-not closed under the full order-64 relabeling group (§2.1).</li>
-<li>All <code>204</code> cuts (the UC model): 32 / 32. This column uses
-the transport formulation of <code><a href="../reference/uc_certify.html">uc_certify()</a></code>, the
-classification of record. In cut form, at the acceptance tolerance
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>10</mn></mrow></msup><annotation encoding="application/x-tex">10^{-10}</annotation></semantics></math>
-on total cut violation, <code>g74</code> (L1 distance to UC about
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>10</mn><mrow><mi>−</mi><mn>9</mn></mrow></msup><annotation encoding="application/x-tex">10^{-9}</annotation></semantics></math>)
-cannot be separated from the model, because the two residuals are
-different measures.</li>
+not closed under the order-64 variable-relabeling group (§2.1).</li>
+<li>Full membership pipeline (reference): 32 / 32 by construction. The
+pipeline can use fast checks and the transport formulation. An all-cut
+search uses a different residual from the transport search, which
+matters for cases close to the model such as <code>g74</code>.</li>
 </ul>
-<p>The counts are monotone in the family, as they must be: a superset of
-cuts catches every gap that a subset catches. 1 verdict is unknown
-within the search budget and not counted as caught (g74 under Orbits 1 +
-24). For example, <code>g300</code> passes the 126-cut relaxation, and
-its relaxation witness is not a UC realization:</p>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<p>Exact feasibility is monotone over nested cut sets. Budget-limited
+searches and different residual tolerances can affect the reported
+outcomes. 1 verdict is unknown within the search budget (g74 under
+Orbits 1 + 24). The following example compares the 126-cut witness for
+<code>g300</code> with the full-model result.</p>
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">999</span><span class="op">)</span></span>
 <span><span class="va">draws</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">1000</span>, <span class="kw">function</span><span class="op">(</span><span class="va">k</span><span class="op">)</span> <span class="op">{</span> <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/GammaDist.html" class="external-link">rgamma</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">0.12</span><span class="op">)</span>; <span class="va">p</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span> <span class="op">}</span><span class="op">)</span></span>
 <span><span class="va">g300</span> <span class="op">&lt;-</span> <span class="va">draws</span><span class="op">[[</span><span class="fl">300</span><span class="op">]</span><span class="op">]</span></span>
@@ -1452,55 +1351,49 @@ its relaxation witness is not a UC realization:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"g300 relaxation_126:"</span>, <span class="va">r_rel</span><span class="op">$</span><span class="va">status</span>,</span>
 <span>    <span class="st">"| transport LP error of its witness ="</span>, <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.6f"</span>, <span class="va">r_rel</span><span class="op">$</span><span class="va">verification</span><span class="op">$</span><span class="va">lp_l_inf_error</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## g300 relaxation_126: passes | transport LP error of its witness = 0.001198</span></span></code></pre>
-<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"g300 UC model      :"</span>, <span class="va">r_full</span><span class="op">$</span><span class="va">status</span>, <span class="st">"| certificate:"</span>, <span class="va">r_full</span><span class="op">$</span><span class="va">certificate</span>,</span>
 <span>    <span class="st">"| L1 distance to UC &gt;="</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">signif</a></span><span class="op">(</span><span class="va">r_full</span><span class="op">$</span><span class="va">distance_lb</span>, <span class="fl">3</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## g300 UC model      : non_member | certificate: bnb | L1 distance to UC &gt;= 0.000193</span></span></code></pre>
 </div>
 <div class="section level3">
-<h3 id="specificity-on-true-uc-distributions">5.3 Specificity on True UC Distributions<a class="anchor" aria-label="anchor" href="#specificity-on-true-uc-distributions"></a>
+<h3 id="observed-false-rejections-and-unresolved-cases">5.3 Observed False Rejections and Unresolved Cases<a class="anchor" aria-label="anchor" href="#observed-false-rejections-and-unresolved-cases"></a>
 </h3>
-<p>The table reports, for five sets of true UC distributions:</p>
-<ul>
-<li>how often the certified procedure answers <code>non_member</code>
-(it must never do so) or <code>unknown</code>;</li>
-<li>how often the heuristic witness search alone fails to find a
-witness, at 6 and 25 restarts (and at 200 for the near-boundary set
-S4).</li>
-</ul>
-<p>The sets are: <strong>S1</strong>, 200 <code><a href="../reference/uc_sample_true.html">uc_sample_true()</a></code>
-draws (interior kernels); <strong>S2</strong>, 300 draws with
-deterministic 0/1 kernels; <strong>S3</strong>, 100 draws on faces
-(exact zeros in
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>);
-<strong>S4</strong>, 26 near-boundary points, one per original benchmark
-gap,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>λ</mi><mo stretchy="false" form="postfix">)</mo><mi>g</mi><mo>+</mo><mi>λ</mi><mo>⋅</mo><mtext mathvariant="normal">uniform</mtext></mrow><annotation encoding="application/x-tex">(1-\lambda)g + \lambda\cdot\text{uniform}</annotation></semantics></math>
-just inside the model; <strong>S5</strong>, the certified-UC points of
-the two slices in §4.</p>
-<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<p>S1–S3 are generated from UC parameters. S1 has 200 draws from
+<code><a href="../reference/uc_sample_true.html">uc_sample_true()</a></code>, S2 has 300 draws with deterministic
+treatment kernels, and S3 has 100 draws with zero type probabilities. S4
+has 26 tables selected by numerical searches along rays from historical
+gap cases towards the uniform law. S5 consists of grid points the same
+membership pipeline classified as <code>member</code>. The latter two
+sets are diagnostics for the search. S5 is selected on the outcome being
+reported.</p>
+<p>The table gives the observed <code>non_member</code>,
+<code>unknown</code>, and tolerance-witness counts separately. The
+heuristic-miss columns count all outcomes without a witness at the
+specified restart budget. Each count applies to its stated set and
+run.</p>
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sp</span> <span class="op">&lt;-</span> <span class="va">bench</span><span class="op">$</span><span class="va">specificity</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">sp</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"set"</span>, <span class="st">"n"</span>, <span class="st">"certified non_member"</span>, <span class="st">"certified unknown"</span>, <span class="st">"certified member"</span>,</span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">sp</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Set"</span>, <span class="st">"Tables"</span>, <span class="st">"Reported non_member"</span>, <span class="st">"Unknown"</span>, <span class="st">"Witness within tolerance"</span>,</span>
 <span>               <span class="st">"heuristic miss (6)"</span>, <span class="st">"heuristic miss (25)"</span>, <span class="st">"heuristic miss (200)"</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">sp</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <table style="width:99%;" class="table">
 <colgroup>
 <col width="3%">
-<col width="3%">
+<col width="5%">
 <col width="16%">
-<col width="14%">
-<col width="13%">
+<col width="6%">
+<col width="20%">
 <col width="15%">
 <col width="16%">
 <col width="16%">
 </colgroup>
 <thead><tr class="header">
-<th align="left">set</th>
-<th align="right">n</th>
-<th align="right">certified non_member</th>
-<th align="right">certified unknown</th>
-<th align="right">certified member</th>
+<th align="left">Set</th>
+<th align="right">Tables</th>
+<th align="right">Reported non_member</th>
+<th align="right">Unknown</th>
+<th align="right">Witness within tolerance</th>
 <th align="right">heuristic miss (6)</th>
 <th align="right">heuristic miss (25)</th>
 <th align="right">heuristic miss (200)</th>
@@ -1532,8 +1425,8 @@ the two slices in §4.</p>
 <td align="right">0</td>
 <td align="right">0</td>
 <td align="right">100</td>
-<td align="right">8</td>
-<td align="right">7</td>
+<td align="right">6</td>
+<td align="right">5</td>
 <td align="right">NA</td>
 </tr>
 <tr class="even">
@@ -1558,8 +1451,8 @@ the two slices in §4.</p>
 </tr>
 </tbody>
 </table>
-<p>A small live check:</p>
-<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
+<p>A separate live check uses 30 generatively constructed tables.</p>
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">true_draws</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/uc_sample_true.html">uc_sample_true</a></span><span class="op">(</span><span class="fl">30L</span>, alpha_shape <span class="op">=</span> <span class="fl">0.2</span>, seed <span class="op">=</span> <span class="fl">321</span><span class="op">)</span></span>
 <span><span class="va">st</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">true_draws</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="fu"><a href="../reference/uc_membership_check.html">uc_membership_check</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">p</span><span class="op">)</span><span class="op">$</span><span class="va">status</span>, <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">st</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -1613,123 +1506,108 @@ satisfies the division-free Fourier–Motzkin cuts with
 <strong>Computation (R).</strong>
 <ul>
 <li>
-<code><a href="../reference/uc_ate_bracket.html">uc_ate_bracket()</a></code> brackets the largest and the smallest
-ATE by branch-and-bound. The <strong>inner</strong> value is attained by
-a verified realization; the <strong>outer</strong> value is a relaxation
-bound that no realization exceeds (rigorous with
-<code>exact = TRUE</code>). These replace the earlier “sharp” bounds,
-which came from a heuristic search and could be too narrow.</li>
+<code><a href="../reference/uc_ate_bracket.html">uc_ate_bracket()</a></code> reports an approximate witness ATE in
+<code>inner_approx</code> and a floating-point relaxation estimate in
+<code>outer</code>. With <code>exact = TRUE</code>,
+<code>inner_rational</code> is an attained value if a rational witness
+was recovered. <code>outer_rational</code> records the separately
+verified one-sided bound, also displayed as <code>outer_exact</code>.
+Exact-mode completion requires both guarantees and the requested bracket
+width.</li>
 <li>
-<code>uc_ate_feasible(p, delta)</code> decides a single
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math>.</li>
+<code>uc_ate_feasible(p, delta)</code> checks a single value. Its
+default positive result is a tolerance witness. Exact mode requires
+rational attainment and can return <code>unknown</code>.</li>
 <li>
-<code>uc_ate_gap_certify(p, lo, hi)</code> certifies that no
-realization has an ATE in
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>l</mi><mi>o</mi><mo>,</mo><mi>h</mi><mi>i</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[lo, hi]</annotation></semantics></math>.</li>
+<code>uc_ate_gap_certify(p, lo, hi)</code> checks an interval. An
+exact-mode <code>gap</code> proves exclusion for the rational law.</li>
 <li>
-<code><a href="../reference/uc_ate_bounds.html">uc_ate_bounds()</a></code> combines the two brackets with gap
-certification on a grid. It reports <code>disconnected = TRUE</code>
-only when a certified gap lies between two witnessed values.
-Connectedness itself is not certified.</li>
+<code><a href="../reference/uc_ate_bounds.html">uc_ate_bounds()</a></code> uses a grid to propose gaps. It reports
+<code>disconnected = TRUE</code> only for a rationally verified gap
+strictly between two rational witnesses for the same law. A missed gap
+leaves connectedness unresolved.</li>
 </ul>
 </li>
 <li>
-<strong>Disconnected identification and strict tightness (Lean:
-<code>p4545_ate_iff</code>,
-<code>uc_ate_strictly_tighter_than_evans</code>).</strong> Because the
-UC model is not convex, the set of ATE values compatible with a
-realizable distribution need not be an interval. On
-<code>anti_45_45</code>, Evans 4.2 allows all of
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>0.80</mn><mo>,</mo><mn>0.00</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-0.80, 0.00]</annotation></semantics></math>,
-whereas UC restricts the ATE to the <strong>two-point set
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mi>−</mi><mn>0.80</mn><mo>,</mo><mn>0.00</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{-0.80, 0.00\}</annotation></semantics></math></strong>.
-For generic interior draws the UC interval can be strictly narrower than
-the Evans interval; draw 3 below is an example.</li>
+<strong>Disconnected identification and strict tightness.</strong>
+Lean proves the two-point set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mi>−</mi><mn>0.80</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{-0.80,0\}</annotation></semantics></math>
+for the rational law <code>anti_45_45</code>
+(<code>p4545_ate_iff</code>). Evans 4.2 allows the whole interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>0.80</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-0.80,0]</annotation></semantics></math>.
+Draw 3 below illustrates narrower numerical extrema on a different
+law.</li>
 </ul>
-<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">b45</span> <span class="op">&lt;-</span> <span class="va">bench</span><span class="op">$</span><span class="va">ate</span><span class="op">$</span><span class="va">bounds</span><span class="op">$</span><span class="va">anti_45_45</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"anti_45_45 Evans ATE :"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">b45</span><span class="op">$</span><span class="va">evans_bounds</span>, <span class="fl">3</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## anti_45_45 Evans ATE : -0.8 0</span></span></code></pre>
-<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"anti_45_45 UC extremes (witnessed):"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">b45</span><span class="op">$</span><span class="va">inner</span>, <span class="fl">4</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## anti_45_45 UC extremes (witnessed): -0.8 0</span></span></code></pre>
-<div class="sourceCode" id="cb50"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"anti_45_45 certified gaps:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">b45</span><span class="op">$</span><span class="va">certified_gaps</span>, <span class="kw">function</span><span class="op">(</span><span class="va">g</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"[%.4f, %.4f]"</span>, <span class="va">g</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="va">g</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span>, <span class="st">""</span><span class="op">)</span>,</span>
-<span>    <span class="st">"| disconnected ="</span>, <span class="va">b45</span><span class="op">$</span><span class="va">disconnected</span>, <span class="st">"\n"</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## anti_45_45 certified gaps: [-0.7999, -0.0001] | disconnected = TRUE</span></span></code></pre>
-<div class="sourceCode" id="cb52"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"anti_45_45 exact set (Lean): {-0.8, 0}\n"</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## anti_45_45 exact set (Lean): {-0.8, 0}</span></span></code></pre>
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="st">"anti_45_45 numerical witness ATEs:"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">b45</span><span class="op">$</span><span class="va">inner</span>, <span class="fl">4</span><span class="op">)</span>, <span class="st">"\n"</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## anti_45_45 numerical witness ATEs: -0.8 0</span></span></code></pre>
+<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">b3</span> <span class="op">&lt;-</span> <span class="va">bench</span><span class="op">$</span><span class="va">ate</span><span class="op">$</span><span class="va">bounds</span><span class="op">[[</span><span class="st">"UC draw 3"</span><span class="op">]</span><span class="op">]</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"\nInterior UC draw #3 (true ATE = %.3f):\n  Evans bounds : [%.4f, %.4f]\n  UC inner     : [%.4f, %.4f]\n  UC outer     : [%.4f, %.4f]\n"</span>,</span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/cat.html" class="external-link">cat</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"\nUC draw 3 (generator ATE = %.3f)\n  Evans bounds [%.4f, %.4f]\n  Witness ATEs %.4f and %.4f\n  Numerical outer bounds [%.4f, %.4f]\n"</span>,</span>
 <span>            <span class="va">b3</span><span class="op">$</span><span class="va">true_ate</span>, <span class="va">b3</span><span class="op">$</span><span class="va">evans_bounds</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="va">b3</span><span class="op">$</span><span class="va">evans_bounds</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, <span class="va">b3</span><span class="op">$</span><span class="va">inner</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="va">b3</span><span class="op">$</span><span class="va">inner</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, <span class="va">b3</span><span class="op">$</span><span class="va">outer</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="va">b3</span><span class="op">$</span><span class="va">outer</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## </span></span>
-<span><span class="co">## Interior UC draw #3 (true ATE = 0.667):</span></span>
-<span><span class="co">##   Evans bounds : [-0.1684, 0.8316]</span></span>
-<span><span class="co">##   UC inner     : [-0.0801, 0.8315]</span></span>
-<span><span class="co">##   UC outer     : [-0.0802, 0.8316]</span></span></code></pre>
+<span><span class="co">## UC draw 3 (generator ATE = 0.667)</span></span>
+<span><span class="co">##   Evans bounds [-0.1684, 0.8316]</span></span>
+<span><span class="co">##   Witness ATEs -0.0801 and 0.8315</span></span>
+<span><span class="co">##   Numerical outer bounds [-0.0802, 0.8316]</span></span></code></pre>
 </div>
 <div class="section level3">
 <h3 id="visualizing-uc-ate-sets-vs--evans-theorem-4-2">6.2 Visualizing UC ATE Sets vs. Evans Theorem 4.2<a class="anchor" aria-label="anchor" href="#visualizing-uc-ate-sets-vs--evans-theorem-4-2"></a>
 </h3>
-<div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, bg <span class="op">=</span> <span class="st">"white"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Panel A: certified feasibility status of each delta for draw 3</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4.3</span>, <span class="fl">4.5</span>, <span class="fl">3.2</span>, <span class="fl">1.2</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">prof</span> <span class="op">&lt;-</span> <span class="va">bench</span><span class="op">$</span><span class="va">ate</span><span class="op">$</span><span class="va">profile3</span></span>
-<span><span class="va">st_col</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>feasible <span class="op">=</span> <span class="st">"#1E8449"</span>, infeasible <span class="op">=</span> <span class="st">"#C0392B"</span>, unknown <span class="op">=</span> <span class="st">"#F5B041"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">prof</span><span class="op">$</span><span class="va">delta</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">prof</span><span class="op">)</span><span class="op">)</span>, pch <span class="op">=</span> <span class="fl">19</span>, cex <span class="op">=</span> <span class="fl">1.3</span>, col <span class="op">=</span> <span class="va">st_col</span><span class="op">[</span><span class="va">prof</span><span class="op">$</span><span class="va">status</span><span class="op">]</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.6</span>, <span class="fl">1.4</span><span class="op">)</span>, yaxt <span class="op">=</span> <span class="st">"n"</span>,</span>
-<span>     xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">b3</span><span class="op">$</span><span class="va">evans_bounds</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">-</span> <span class="fl">0.05</span>, <span class="va">b3</span><span class="op">$</span><span class="va">evans_bounds</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span> <span class="op">+</span> <span class="fl">0.05</span><span class="op">)</span>,</span>
-<span>     xlab <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/expression.html" class="external-link">expression</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Candidate ATE "</span>, <span class="va">delta</span> <span class="op">==</span> <span class="fu">P</span><span class="op">(</span><span class="fu">Y</span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">==</span><span class="fl">1</span><span class="op">)</span> <span class="op">-</span> <span class="fu">P</span><span class="op">(</span><span class="fu">Y</span><span class="op">(</span><span class="fl">0</span><span class="op">)</span><span class="op">==</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, ylab <span class="op">=</span> <span class="st">""</span>,</span>
-<span>     main <span class="op">=</span> <span class="st">"Certified ATE Feasibility (UC Draw #3)"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">b3</span><span class="op">$</span><span class="va">evans_bounds</span>, lty <span class="op">=</span> <span class="fl">3</span>, col <span class="op">=</span> <span class="st">"#5DADE2"</span>, lwd <span class="op">=</span> <span class="fl">1.8</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>v <span class="op">=</span> <span class="va">b3</span><span class="op">$</span><span class="va">inner</span>, lty <span class="op">=</span> <span class="fl">1</span>, col <span class="op">=</span> <span class="st">"#1E8449"</span>, lwd <span class="op">=</span> <span class="fl">1.4</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/points.html" class="external-link">points</a></span><span class="op">(</span><span class="va">b3</span><span class="op">$</span><span class="va">true_ate</span>, <span class="fl">1.25</span>, pch <span class="op">=</span> <span class="fl">8</span>, col <span class="op">=</span> <span class="st">"#145A32"</span>, cex <span class="op">=</span> <span class="fl">1.4</span>, lwd <span class="op">=</span> <span class="fl">2.0</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"bottomright"</span>,</span>
-<span>       legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Feasible (witnessed)"</span>, <span class="st">"Infeasible (certified)"</span>, <span class="st">"Unknown"</span>, <span class="st">"Evans 4.2 bounds"</span>, <span class="st">"UC bounds (inner = outer to 1e-4)"</span>, <span class="st">"True generator ATE"</span><span class="op">)</span>,</span>
-<span>       col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#1E8449"</span>, <span class="st">"#C0392B"</span>, <span class="st">"#F5B041"</span>, <span class="st">"#5DADE2"</span>, <span class="st">"#1E8449"</span>, <span class="st">"#145A32"</span><span class="op">)</span>,</span>
-<span>       pch <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">19</span>, <span class="fl">19</span>, <span class="fl">19</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="fl">8</span><span class="op">)</span>, lty <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="fl">3</span>, <span class="fl">1</span>, <span class="cn">NA</span><span class="op">)</span>, lwd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="fl">1.8</span>, <span class="fl">1.4</span>, <span class="fl">2</span><span class="op">)</span>,</span>
-<span>       bty <span class="op">=</span> <span class="st">"n"</span>, cex <span class="op">=</span> <span class="fl">0.74</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Panel B: interval comparison across the cases</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4.3</span>, <span class="fl">8.2</span>, <span class="fl">3.2</span>, <span class="fl">1.5</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">res_cases</span> <span class="op">&lt;-</span> <span class="va">bench</span><span class="op">$</span><span class="va">ate</span><span class="op">$</span><span class="va">bounds</span></span>
-<span><span class="va">nc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">res_cases</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="cn">NA</span>, xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">2.4</span>, <span class="va">nc</span> <span class="op">+</span> <span class="fl">0.6</span><span class="op">)</span>, axes <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>     xlab <span class="op">=</span> <span class="st">"ATE = P(Y(1)=1) - P(Y(0)=1)"</span>, ylab <span class="op">=</span> <span class="st">""</span>,</span>
-<span>     main <span class="op">=</span> <span class="st">"Evans 4.2 vs. UC ATE Brackets"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/axis.html" class="external-link">axis</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/axis.html" class="external-link">axis</a></span><span class="op">(</span><span class="fl">2</span>, at <span class="op">=</span> <span class="va">nc</span><span class="op">:</span><span class="fl">1</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">res_cases</span><span class="op">)</span>, las <span class="op">=</span> <span class="fl">1</span>, cex.axis <span class="op">=</span> <span class="fl">0.85</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>v <span class="op">=</span> <span class="fl">0</span>, lty <span class="op">=</span> <span class="fl">3</span>, col <span class="op">=</span> <span class="st">"#888888"</span><span class="op">)</span></span>
-<span><span class="kw">for</span> <span class="op">(</span><span class="va">k</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">nc</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">yy</span> <span class="op">&lt;-</span> <span class="va">nc</span> <span class="op">-</span> <span class="va">k</span> <span class="op">+</span> <span class="fl">1</span></span>
-<span>  <span class="va">rc</span> <span class="op">&lt;-</span> <span class="va">res_cases</span><span class="op">[[</span><span class="va">k</span><span class="op">]</span><span class="op">]</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/segments.html" class="external-link">segments</a></span><span class="op">(</span><span class="va">rc</span><span class="op">$</span><span class="va">evans_bounds</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="va">yy</span> <span class="op">+</span> <span class="fl">0.14</span>, <span class="va">rc</span><span class="op">$</span><span class="va">evans_bounds</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, <span class="va">yy</span> <span class="op">+</span> <span class="fl">0.14</span>, lwd <span class="op">=</span> <span class="fl">5</span>, col <span class="op">=</span> <span class="st">"#AED6F1"</span><span class="op">)</span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/segments.html" class="external-link">segments</a></span><span class="op">(</span><span class="va">rc</span><span class="op">$</span><span class="va">outer</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="va">yy</span> <span class="op">-</span> <span class="fl">0.14</span>, <span class="va">rc</span><span class="op">$</span><span class="va">outer</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, <span class="va">yy</span> <span class="op">-</span> <span class="fl">0.14</span>, lwd <span class="op">=</span> <span class="fl">1.5</span>, col <span class="op">=</span> <span class="st">"#145A32"</span><span class="op">)</span></span>
-<span>  <span class="kw">if</span> <span class="op">(</span><span class="va">rc</span><span class="op">$</span><span class="va">disconnected</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/graphics/points.html" class="external-link">points</a></span><span class="op">(</span><span class="va">rc</span><span class="op">$</span><span class="va">inner</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">yy</span> <span class="op">-</span> <span class="fl">0.14</span>, <span class="fl">2</span><span class="op">)</span>, pch <span class="op">=</span> <span class="fl">19</span>, col <span class="op">=</span> <span class="st">"#1E8449"</span>, cex <span class="op">=</span> <span class="fl">1.25</span><span class="op">)</span></span>
-<span>    <span class="kw">for</span> <span class="op">(</span><span class="va">g</span> <span class="kw">in</span> <span class="va">rc</span><span class="op">$</span><span class="va">certified_gaps</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/graphics/segments.html" class="external-link">segments</a></span><span class="op">(</span><span class="va">g</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="va">yy</span> <span class="op">-</span> <span class="fl">0.14</span>, <span class="va">g</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, <span class="va">yy</span> <span class="op">-</span> <span class="fl">0.14</span>, lwd <span class="op">=</span> <span class="fl">3</span>, col <span class="op">=</span> <span class="st">"#E6B0AA"</span><span class="op">)</span></span>
-<span>  <span class="op">}</span> <span class="kw">else</span> <span class="op">{</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/graphics/segments.html" class="external-link">segments</a></span><span class="op">(</span><span class="va">rc</span><span class="op">$</span><span class="va">inner</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="va">yy</span> <span class="op">-</span> <span class="fl">0.14</span>, <span class="va">rc</span><span class="op">$</span><span class="va">inner</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, <span class="va">yy</span> <span class="op">-</span> <span class="fl">0.14</span>, lwd <span class="op">=</span> <span class="fl">5</span>, col <span class="op">=</span> <span class="st">"#1E8449"</span><span class="op">)</span></span>
-<span>  <span class="op">}</span></span>
-<span>  <span class="va">ta</span> <span class="op">&lt;-</span> <span class="va">rc</span><span class="op">$</span><span class="va">true_ate</span></span>
-<span>  <span class="kw">if</span> <span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/all.html" class="external-link">all</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">ta</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/graphics/points.html" class="external-link">points</a></span><span class="op">(</span><span class="va">ta</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="va">yy</span> <span class="op">-</span> <span class="fl">0.14</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">ta</span><span class="op">)</span><span class="op">)</span>, pch <span class="op">=</span> <span class="fl">8</span>, col <span class="op">=</span> <span class="st">"#145A32"</span>, cex <span class="op">=</span> <span class="fl">1.1</span>, lwd <span class="op">=</span> <span class="fl">1.6</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"bottomleft"</span>,</span>
-<span>       legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Evans 4.2 ATE interval"</span>, <span class="st">"UC inner bracket (witnessed)"</span>, <span class="st">"UC outer bound (certified)"</span>,</span>
-<span>                  <span class="st">"Certified gap (no feasible ATE)"</span>, <span class="st">"True / realized ATE"</span><span class="op">)</span>,</span>
-<span>       col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#AED6F1"</span>, <span class="st">"#1E8449"</span>, <span class="st">"#145A32"</span>, <span class="st">"#E6B0AA"</span>, <span class="st">"#145A32"</span><span class="op">)</span>,</span>
-<span>       lty <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span>, <span class="cn">NA</span><span class="op">)</span>, lwd <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">5</span>, <span class="fl">5</span>, <span class="fl">1.5</span>, <span class="fl">3</span>, <span class="fl">1.6</span><span class="op">)</span>, pch <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="cn">NA</span>, <span class="fl">8</span><span class="op">)</span>,</span>
-<span>       bty <span class="op">=</span> <span class="st">"n"</span>, cex <span class="op">=</span> <span class="fl">0.74</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/box.html" class="external-link">box</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
-<img src="characterization_files/figure-html/fig-ate-bounds-1.png" class="r-plt" alt="Left: certified feasibility of each candidate ATE on interior UC draw #3. Right: UC ATE brackets (inner: witnessed; outer: certified) compared with Evans Theorem 4.2 bounds." width="1620"><p class="caption">
-Left: certified feasibility of each candidate ATE on interior UC draw
-#3. Right: UC ATE brackets (inner: witnessed; outer: certified) compared
-with Evans Theorem 4.2 bounds.
+<img src="characterization_files/figure-html/fig-ate-bounds-1.png" class="r-plt" alt="The plot shows individual witness ATEs as dots, enclosing bounds as dashed lines, and the excluded gap of the exact two-point example as an orange interval." width="1620"><p class="caption">
+Left, numerical feasibility checks at sampled ATE values for draw 3.
+Right, separate markers for tolerance witnesses, enclosing bounds, and
+the exact two-point set for anti_45_45.
 </p>
 </div>
-<div class="sourceCode" id="cb55"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></code></pre></div>
+<p><strong>Full-support example.</strong> In each of the two
+realizations of <code>anti_45_45</code>, independently flip the outcome
+bits
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>
+with probability
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>η</mi><annotation encoding="application/x-tex">\eta</annotation></semantics></math>.
+Use the same flip for both potential responses of a given outcome. Each
+flip can be absorbed into the corresponding latent variable, preserving
+independence, and the treatment rule can continue to use the original
+types. The observed law after the flips is common to both realizations
+and has full support for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>η</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0&lt;\eta&lt;1</annotation></semantics></math>.
+The ATE values become
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.8</mn><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>2</mn><mi>η</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-0.8(1-2\eta)</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>.</p>
+<p>The set of attainable
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>p</mi><mo>,</mo><mrow><mi mathvariant="normal">A</mi><mi mathvariant="normal">T</mi><mi mathvariant="normal">E</mi></mrow><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(p,\mathrm{ATE})</annotation></semantics></math>
+pairs is compact. It is the continuous image of a product of the two
+finite simplices and the treatment-kernel cube. Therefore a closed
+interval strictly inside
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>−</mi><mn>0.8</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(-0.8,0)</annotation></semantics></math>
+remains excluded for observed laws sufficiently close to
+<code>anti_45_45</code>. At
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>η</mi><mo>=</mo><mn>1</mn><mi>/</mi><mn>10</mn><mo>,</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">\eta=1/10{,}000</annotation></semantics></math>,
+the following exact calculation verifies exclusion of
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>3</mn><mi>/</mi><mn>5</mn><mo>,</mo><mi>−</mi><mn>1</mn><mi>/</mi><mn>5</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-3/5,-1/5]</annotation></semantics></math>.
+The two constructed effects lie on opposite sides, so this full-support
+law has a disconnected identified set.</p>
+<div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">q</span> <span class="op">&lt;-</span> <span class="fu">gmp</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/gmp/man/bigrational.html" class="external-link">as.bigq</a></span></span>
+<span><span class="va">p_full</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/quit.html" class="external-link">q</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">9999</span>, <span class="fl">9999</span>, <span class="fl">89982001</span>, <span class="fl">9998001</span>, <span class="fl">9998001</span>, <span class="fl">89982001</span>, <span class="fl">9999</span>, <span class="fl">9999</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="fl">200000000</span></span>
+<span><span class="va">g</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/uc_ate_gap_certify.html">uc_ate_gap_certify</a></span><span class="op">(</span><span class="va">p_full</span>, <span class="fu"><a href="https://rdrr.io/r/base/quit.html" class="external-link">q</a></span><span class="op">(</span><span class="st">"-3/5"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/quit.html" class="external-link">q</a></span><span class="op">(</span><span class="st">"-1/5"</span><span class="op">)</span>, exact <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>                       max_nodes <span class="op">=</span> <span class="fl">500L</span>, return_proof <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>status <span class="op">=</span> <span class="va">g</span><span class="op">$</span><span class="va">status</span>, evidence <span class="op">=</span> <span class="va">g</span><span class="op">$</span><span class="va">evidence</span>,</span>
+<span>  replayed <span class="op">=</span> <span class="fu"><a href="../reference/uc_check_proof.html">uc_check_proof</a></span><span class="op">(</span><span class="va">g</span><span class="op">$</span><span class="va">certify</span><span class="op">$</span><span class="va">proof</span><span class="op">)</span><span class="op">$</span><span class="va">valid</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##                status              evidence              replayed </span></span>
+<span><span class="co">##                 "gap" "rational_refutation"                "TRUE"</span></span></code></pre>
 </div>
 <div class="section level3">
 <h3 id="relation-to-the-manski-and-balkepearl-bounds">6.3 Relation to the Manski and Balke–Pearl Bounds<a class="anchor" aria-label="anchor" href="#relation-to-the-manski-and-balkepearl-bounds"></a>
@@ -1803,34 +1681,23 @@ and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mn>1</mn><mo>∣</mo><mi>Y</mi><mo>≡</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>4</mn><mi>/</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">P(X = 1 \mid Y \equiv 1) = 4/5</annotation></semantics></math>,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>=</mo><mn>1</mn><mo>∣</mo><mi>Y</mi><mo>≡</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mi>/</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">P(X = 1 \mid Y \equiv 0) = 1/5</annotation></semantics></math>:
 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>100</mn><mspace width="0.167em"></mspace><msup><mi>p</mi><mo>*</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>:</mo><mspace width="1.0em"></mspace><mn>000</mn><mo>:</mo><mn>36</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>100</mn><mo>:</mo><mn>1</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>010</mn><mo>:</mo><mn>9</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>110</mn><mo>:</mo><mn>4</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>001</mn><mo>:</mo><mn>4</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>101</mn><mo>:</mo><mn>9</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>011</mn><mo>:</mo><mn>1</mn><mo>,</mo><mspace width="0.278em"></mspace><mn>111</mn><mo>:</mo><mn>36</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">100\,p^*(x,y,z): \quad 000{:}36,\; 100{:}1,\; 010{:}9,\; 110{:}4,\; 001{:}4,\; 101{:}9,\; 011{:}1,\; 111{:}36.</annotation></semantics></math>
-At
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>p</mi><mo>*</mo></msup><annotation encoding="application/x-tex">p^*</annotation></semantics></math>,
-both of Pearl’s instrumental inequalities equal
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mi>/</mi><mn>10</mn><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">9/10 &lt; 1</annotation></semantics></math>
-and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>p</mi><mo>*</mo></msup><mo>∈</mo><msub><mi mathvariant="script">ℳ</mi><mrow><mi mathvariant="normal">I</mi><mi mathvariant="normal">V</mi></mrow></msub></mrow><annotation encoding="application/x-tex">p^* \in \mathcal{M}_{\mathrm{IV}}</annotation></semantics></math>,
-so no test of the IV model can reject it at any sample size; the sharp
-IV (Balke–Pearl) identified set is
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>11</mn><mi>/</mi><mn>25</mn><mo>,</mo><mn>16</mn><mi>/</mi><mn>25</mn><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>0.44</mn><mo>,</mo><mn>0.64</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[11/25, 16/25] = [0.44, 0.64]</annotation></semantics></math>
-(<code>pStar_inIVModelATE_iff</code>), strictly excluding the true UC
-effect
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\delta = 0</annotation></semantics></math>,
-whereas the exact UC identified set is the entire Manski interval
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>1</mn><mi>/</mi><mn>5</mn><mo>,</mo><mn>4</mn><mi>/</mi><mn>5</mn><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>0.20</mn><mo>,</mo><mn>0.80</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-1/5, 4/5] = [-0.20, 0.80]</annotation></semantics></math>
-(<code>pStar_inUCModelATE_iff</code>). Conversely, on the interior
-IV-compatible showcase distribution
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>0</mn><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>1</mn><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">p(0,y,z) = 1/8</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.3</mn></mrow><annotation encoding="application/x-tex">p(1,1,0) = 0.3</annotation></semantics></math>,
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">p(1,0,1) = 0.2</annotation></semantics></math>),
-all three intervals are strictly nested: Balke–Pearl
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0.0404</mn><mo>,</mo><mn>0.0606</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[0.0404, 0.0606]</annotation></semantics></math><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>⊊</mo><annotation encoding="application/x-tex">\subsetneq</annotation></semantics></math>
-UC
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>⊊</mo><annotation encoding="application/x-tex">\subsetneq</annotation></semantics></math>
-Evans
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>0.25</mn><mo>,</mo><mn>0.35</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-0.25, 0.35]</annotation></semantics></math><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>⊊</mo><annotation encoding="application/x-tex">\subsetneq</annotation></semantics></math>
-Manski
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>0.45</mn><mo>,</mo><mn>0.55</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-0.45, 0.55]</annotation></semantics></math>.</p>
-<div class="sourceCode" id="cb56"><pre class="downlit sourceCode r">
+Both of Pearl’s instrumental inequalities equal
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mi>/</mi><mn>10</mn><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">9/10&lt;1</annotation></semantics></math>.
+The UC realization above and the IV realizations in
+<code>pStar_inIVModelATE_iff</code> generate the same observed law
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>p</mi><mo>*</mo></msup><annotation encoding="application/x-tex">p^*</annotation></semantics></math>.
+Their observable data are therefore indistinguishable. Lean gives the
+sharp IV identified set
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>11</mn><mi>/</mi><mn>25</mn><mo>,</mo><mn>16</mn><mi>/</mi><mn>25</mn><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mn>0.44</mn><mo>,</mo><mn>0.64</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[11/25,16/25]=[0.44,0.64]</annotation></semantics></math>,
+which excludes the effect
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>
+of the displayed UC realization. The exact UC identified set equals the
+Manski interval
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>1</mn><mi>/</mi><mn>5</mn><mo>,</mo><mn>4</mn><mi>/</mi><mn>5</mn><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mo stretchy="false" form="prefix">[</mo><mi>−</mi><mn>0.20</mn><mo>,</mo><mn>0.80</mn><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[-1/5,4/5]=[-0.20,0.80]</annotation></semantics></math>
+(<code>pStar_inUCModelATE_iff</code>). The second IV-compatible example
+below compares the numerical UC extrema with the Balke–Pearl, Evans, and
+Manski bounds.</p>
+<div class="sourceCode" id="cb51"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p_star</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/uc_dist.html">uc_dist</a></span><span class="op">(</span><span class="fl">0.36</span>, <span class="fl">0.01</span>, <span class="fl">0.09</span>, <span class="fl">0.04</span>, <span class="fl">0.04</span>, <span class="fl">0.09</span>, <span class="fl">0.01</span>, <span class="fl">0.36</span><span class="op">)</span></span>
 <span><span class="va">p_show</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/uc_dist.html">uc_dist</a></span><span class="op">(</span><span class="fl">0.125</span>, <span class="fl">0</span>, <span class="fl">0.125</span>, <span class="fl">0.3</span>, <span class="fl">0.125</span>, <span class="fl">0.2</span>, <span class="fl">0.125</span>, <span class="fl">0</span><span class="op">)</span></span>
 <span></span>
@@ -1847,8 +1714,9 @@ Manski
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"[%.3f, %.3f]"</span>, <span class="fu"><a href="../reference/uc_evans_ate_bounds.html">uc_evans_ate_bounds</a></span><span class="op">(</span><span class="va">p_show</span><span class="op">)</span><span class="op">$</span><span class="va">ate_lo</span>, <span class="fu"><a href="../reference/uc_evans_ate_bounds.html">uc_evans_ate_bounds</a></span><span class="op">(</span><span class="va">p_show</span><span class="op">)</span><span class="op">$</span><span class="va">ate_hi</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"[%.3f, %.3f]"</span>, <span class="fu"><a href="../reference/uc_evans_ate_bounds.html">uc_evans_ate_bounds</a></span><span class="op">(</span><span class="va">p_star</span><span class="op">)</span><span class="op">$</span><span class="va">ate_lo</span>, <span class="fu"><a href="../reference/uc_evans_ate_bounds.html">uc_evans_ate_bounds</a></span><span class="op">(</span><span class="va">p_star</span><span class="op">)</span><span class="op">$</span><span class="va">ate_hi</span><span class="op">)</span></span>
 <span>  <span class="op">)</span>,</span>
-<span>  UC_sharp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"lo in [%.4f, %.4f], hi in [%.4f, %.4f]"</span>, <span class="va">show_lo</span><span class="op">$</span><span class="va">outer</span>, <span class="va">show_lo</span><span class="op">$</span><span class="va">inner</span>, <span class="va">show_hi</span><span class="op">$</span><span class="va">inner</span>, <span class="va">show_hi</span><span class="op">$</span><span class="va">outer</span><span class="op">)</span>,</span>
+<span>  UC <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"witnesses %.4f and %.4f, outer [%.4f, %.4f] (numerical)"</span>,</span>
+<span>            <span class="va">show_lo</span><span class="op">$</span><span class="va">inner</span>, <span class="va">show_hi</span><span class="op">$</span><span class="va">inner</span>, <span class="va">show_lo</span><span class="op">$</span><span class="va">outer</span>, <span class="va">show_hi</span><span class="op">$</span><span class="va">outer</span><span class="op">)</span>,</span>
 <span>    <span class="st">"[-0.200, 0.800] (exact, Lean)"</span></span>
 <span>  <span class="op">)</span>,</span>
 <span>  Balke_Pearl <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
@@ -1860,24 +1728,23 @@ Manski
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.3f, %.3f"</span>, <span class="fu"><a href="../reference/uc_pearl_iv_check.html">uc_pearl_iv_check</a></span><span class="op">(</span><span class="va">p_star</span><span class="op">)</span><span class="op">$</span><span class="va">values</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="fu"><a href="../reference/uc_pearl_iv_check.html">uc_pearl_iv_check</a></span><span class="op">(</span><span class="va">p_star</span><span class="op">)</span><span class="op">$</span><span class="va">values</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">tbl_iv</span>, caption <span class="op">=</span> <span class="st">"ATE bounds across nested models: Manski &gt;= Evans &gt;= UC &gt;= Balke-Pearl (on IV-compatible p), and p* where Balke-Pearl excludes the true UC ATE = 0."</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">tbl_iv</span>, caption <span class="op">=</span> <span class="st">"ATE calculations for two IV-compatible tables. The exact UC set for p* contains zero."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
-<caption>ATE bounds across nested models: Manski &gt;= Evans &gt;= UC
-&gt;= Balke-Pearl (on IV-compatible p), and p* where Balke-Pearl
-excludes the true UC ATE = 0.</caption>
+<caption>ATE calculations for two IV-compatible tables. The exact UC set
+for p* contains zero.</caption>
 <colgroup>
-<col width="13%">
 <col width="12%">
-<col width="12%">
-<col width="37%">
-<col width="13%">
 <col width="10%">
+<col width="10%">
+<col width="45%">
+<col width="11%">
+<col width="8%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Distribution</th>
 <th align="left">Manski</th>
 <th align="left">Evans</th>
-<th align="left">UC_sharp</th>
+<th align="left">UC</th>
 <th align="left">Balke_Pearl</th>
 <th align="left">Pearl_IV_max</th>
 </tr></thead>
@@ -1886,7 +1753,8 @@ excludes the true UC ATE = 0.</caption>
 <td align="left">showcase</td>
 <td align="left">[-0.450, 0.550]</td>
 <td align="left">[-0.250, 0.350]</td>
-<td align="left">lo in [-0.0875, -0.0833], hi in [0.1093, 0.1139]</td>
+<td align="left">witnesses -0.0833 and 0.1093, outer [-0.0875, 0.1139]
+(numerical)</td>
 <td align="left">[0.0404, 0.0606]</td>
 <td align="left">0.556, 0.990</td>
 </tr>

@@ -22,6 +22,8 @@
   : Whether a fast certificate is valid for a constraint set
 - [`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md)
   : Certified membership by spatial branch-and-bound
+- [`uc_check_proof()`](https://sachsmc.github.io/uc-dag/r/reference/uc_check_proof.md)
+  : Replay a rational branch-and-bound refutation
 - [`uc_dist()`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)
   : Construct a distribution on the binary cube
 - [`uc_dist_from_array()`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist_from_array.md)

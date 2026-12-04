@@ -110,11 +110,11 @@ classicality in minimal no-input causal network: A noise-robust witness.
 
 Useful links:
 
-- <https://sachsmc.github.io/uc-dag-hermes/>
+- <https://sachsmc.github.io/uc-dag/r/>
 
-- <https://github.com/sachsmc/uc-dag-hermes>
+- <https://github.com/sachsmc/uc-dag>
 
-- Report bugs at <https://github.com/sachsmc/uc-dag-hermes/issues>
+- Report bugs at <https://github.com/sachsmc/uc-dag/issues>
 
 ## Author
 

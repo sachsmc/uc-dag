@@ -1,7 +1,10 @@
 # Is a given ATE value compatible with the model?
 
-Decides whether some UC realization of `p` (or of a relaxation) has ATE
-exactly `delta`.
+Checks a single effect value, with status `"feasible"`, `"infeasible"`,
+or `"unknown"`. The default positive verdict uses a witness within
+`tol_member` of the observed law and the requested effect. Exact mode
+requires a rational witness of both the law and the effect for a
+positive verdict. A query can remain unknown within budget.
 
 ## Usage
 
@@ -22,7 +25,8 @@ uc_ate_feasible(
   tol_prune = 1e-07,
   escalate = TRUE,
   escalate_nodes = 5000L,
-  escalate_time = 300
+  escalate_time = 300,
+  return_proof = FALSE
 )
 ```
 
@@ -37,12 +41,14 @@ uc_ate_feasible(
 
 - delta:
 
-  The ATE value to test, in \\(\[-1, 1\]\\).
+  A single finite numeric or
+  [`gmp::bigq`](https://rdrr.io/pkg/gmp/man/bigrational.html) effect
+  value. Pass a rational value to specify the exact target in exact
+  mode.
 
 - mode:
 
-  `"full"`, `"relaxation_126"`, `"decoupled_104"` or `"custom"`, as in
-  [`uc_membership_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md).
+  `"full"`, `"relaxation_126"`, `"decoupled_104"` or `"custom"`.
 
 - n_restarts:
 
@@ -74,8 +80,8 @@ uc_ate_feasible(
 
 - exact:
 
-  If `TRUE`, skip the floating-point closed-form certificates and verify
-  every branch-and-bound pruning bound in
+  If `TRUE`, skip the fast closed-form checks and verify every
+  branch-and-bound pruning bound in
   [`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md)
   in exact rational arithmetic (for boxes whose floating-point LP bound
   exceeds `tol_prune`), making refutation (`"non_member"` / `"fails"` /
@@ -84,12 +90,19 @@ uc_ate_feasible(
   `"passes"` / `"feasible"`) are still witnessed in floating point to
   within L1 tolerance `tol_member` (default `1e-10`), so a non-UC
   distribution within `tol_member` of the model can still return a
-  positive verdict under `exact = TRUE`.
+  positive verdict under `exact = TRUE` unless `require_exact_witness`
+  is also set. A double `p` is read as the rational law with exactly its
+  binary64 values; the first such call in a session warns (see
+  [`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md)).
 
-- max_nodes, time_limit:
+- max_nodes:
 
-  Budget for
-  [`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md).
+  Maximum box expansions per branch-and-bound stage.
+
+- time_limit:
+
+  Shared elapsed-time budget in seconds, including the heuristic and
+  escalation. An individual solver call can finish later.
 
 - tol_member:
 
@@ -109,47 +122,19 @@ uc_ate_feasible(
 
 - escalate_nodes, escalate_time:
 
-  Budget (nodes, seconds) of the escalated run.
+  Budget (nodes, seconds) of the escalated run, further limited by
+  `max_nodes` and the time remaining.
+
+- return_proof:
+
+  Retain a replayable certificate for a rational branch-and-bound
+  refutation, including after escalation.
 
 ## Value
 
-A list with
-
-- `status`: `"feasible"`, `"infeasible"` or `"unknown"`;
-
-- `feasible`: `TRUE`, `FALSE` or `NA`;
-
-- `delta`: the argument;
-
-- `certificate`, `stage`, `margin`, `alpha`, `beta`, `verification`,
-  `distance_lb`, `budget`: as in
-  [`uc_membership_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)
-  (`certificate` may also be `"evans"` with stage `"evans_ate_bounds"`
-  when `delta` is outside the Evans ATE interval);
-
-- `ate_witness`: the ATE of the witness, or `NA`.
-
-## Details
-
-The stages parallel
-[`uc_membership_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md):
-closed-form certificates
-([`uc_evans_bounds()`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_bounds.md),
-[`uc_k159_poly_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_k159_poly_check.md),
-[`uc_antidiag_cross_ratio_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_antidiag_cross_ratio_check.md),
-[`uc_spp_witness_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_spp_witness_check.md))
-and the Evans 4.2 interval for the ATE (when
-[`uc_certificate_allowed()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certificate_allowed.md)
-permits them for the mode and `pure = FALSE`), a heuristic witness
-search with \\(P(Y(1) = 0) = P(Y(0) = 0) - \delta\\) imposed (Lean:
-`inUCModelATE_iff_4d_t_eliminated`), and then, if `certify = TRUE`,
-[`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md)
-restricted to realizations with ATE `delta`, with the same escalation to
-exact arithmetic. A witness must have ATE within `tol_member` of
-`delta`. `"infeasible"` from the branch-and-bound carries the same
-guarantee as `"non_member"` in
-[`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md):
-rigorous with certificate `"bnb_exact"`, floating-point with `"bnb"`.
+A list with `status`, `feasible`, `delta`, `certificate`, `stage`,
+`evidence`, `exact_target`, `proof`, and witness and budget details.
+`rational_witness` holds the exact witness when available.
 
 ## References
 
