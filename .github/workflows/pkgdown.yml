@@ -1,28 +1,17 @@
 name: pkgdown site check
 
-# Rebuilds the committed pkgdown site (r-pkg/docs/) and checks it for broken
-# internal links, so the checked-in site cannot drift from the sources. It also
-# checks that the pkgdown copy of the shared website theme (site/theme/ →
-# r-pkg/pkgdown/extra.css, extra.js) is up to date. This workflow only *checks*
-# the site; pages.yml publishes it, with the Lean book, at
+# Builds and checks pkgdown from source. Pages uses the checked artifact from
+# this workflow and publishes it together with the Lean book at
 # https://sachsmc.github.io/uc-dag/r/.
 #
 # Rebuild locally with:  node site/sync-theme.mjs && (cd r-pkg && Rscript -e 'pkgdown::build_site()')
 
 on:
-  push:
-    branches: [master]
-    paths: ["r-pkg/**", "site/theme/**", ".github/workflows/pkgdown.yml"]
-  pull_request:
-    paths: ["r-pkg/**", "site/theme/**", ".github/workflows/pkgdown.yml"]
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
-
-concurrency:
-  group: pkgdown-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   build:
@@ -41,6 +30,9 @@ jobs:
         run: node site/sync-theme.mjs --check
 
       - uses: r-lib/actions/setup-pandoc@v2
+        with:
+          # Keep the MathJax delimiters in pkgdown's generated Markdown.
+          pandoc-version: "3.13"
 
       - uses: r-lib/actions/setup-r@v2
         with:
@@ -59,3 +51,9 @@ jobs:
       - name: Check for broken internal links
         working-directory: r-pkg
         run: Rscript tools/check_site_links.R docs
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uc-dag-pkgdown
+          path: r-pkg/docs/
+          include-hidden-files: true

@@ -5,7 +5,7 @@ The project website at <https://sachsmc.github.io/uc-dag/> has three parts:
 | Path | Contents | Source |
 |---|---|---|
 | `/` | The overview page, rendered from the top-level `README.md` | `site/build-pages.mjs` |
-| `/r/` | The pkgdown site of the R package `ucbinary` | `r-pkg/docs/` (committed; rebuild with pkgdown) |
+| `/r/` | The pkgdown site of the R package `ucbinary` | `r-pkg/docs/` (local preview copy; CI builds from source) |
 | `/lean/` | The Lean book (Verso) and its API reference (doc-gen4) | `lean/_site/` (built by `lean/build-web.sh`) |
 
 All three use one design: the same colours, fonts, top bar and light / dark / auto control. It is defined once, in `site/theme/`.
@@ -38,4 +38,4 @@ cd lean && ./build-web.sh && cd ..      # Lean book → lean/_site/ (needs Lean 
 node site/build-pages.mjs --serve       # assemble _pages/ and preview it at http://127.0.0.1:8100/
 ```
 
-`build-pages.mjs` needs `pandoc` on `PATH` (or set `PANDOC`). `.github/workflows/pages.yml` runs the same two steps and deploys `_pages/` to GitHub Pages.
+`build-pages.mjs` needs `pandoc` on `PATH` (or set `PANDOC`). `.github/workflows/pages.yml` assembles the checked pkgdown artifact and the Lean book and deploys `_pages/` to GitHub Pages.

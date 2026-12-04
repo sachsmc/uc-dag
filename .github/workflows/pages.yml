@@ -3,7 +3,7 @@ name: Project website
 # Builds the whole project website and publishes it to GitHub Pages at
 # https://sachsmc.github.io/uc-dag/ :
 #   /        the overview page, rendered from README.md (site/build-pages.mjs)
-#   /r/      the pkgdown site of the R package, committed in r-pkg/docs/
+#   /r/      the pkgdown site built and checked by pkgdown.yml
 #   /lean/   the Lean book (Verso) and API reference (doc-gen4), built here from lean/
 # The Lean step also builds the library and audits the proofs. The assembled site is
 # always uploaded as a downloadable artifact. It is published from master when the
@@ -13,9 +13,9 @@ name: Project website
 on:
   push:
     branches: [master]
-    paths: ["lean/**", "r-pkg/docs/**", "r-pkg/pkgdown/**", "site/**", "README.md", ".github/workflows/pages.yml"]
+    paths: ["lean/**", "r-pkg/**", "site/**", "README.md", ".github/workflows/pages.yml", ".github/workflows/pkgdown.yml"]
   pull_request:
-    paths: ["lean/**", "r-pkg/docs/**", "r-pkg/pkgdown/**", "site/**", "README.md", ".github/workflows/pages.yml"]
+    paths: ["lean/**", "r-pkg/**", "site/**", "README.md", ".github/workflows/pages.yml", ".github/workflows/pkgdown.yml"]
   workflow_dispatch:
     inputs:
       deploy:
@@ -33,7 +33,11 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  pkgdown:
+    uses: ./.github/workflows/pkgdown.yml
+
   build:
+    needs: pkgdown
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -59,6 +63,12 @@ jobs:
         working-directory: lean
         run: node scripts/build-web.mjs
       - uses: r-lib/actions/setup-pandoc@v2
+      - name: Use the checked pkgdown build
+        run: rm -rf r-pkg/docs
+      - uses: actions/download-artifact@v4
+        with:
+          name: uc-dag-pkgdown
+          path: r-pkg/docs
       - name: Assemble the website (overview page, R package site, Lean book)
         run: node site/build-pages.mjs
       - uses: actions/upload-artifact@v4
