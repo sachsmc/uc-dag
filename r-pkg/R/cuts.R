@@ -17,7 +17,7 @@
 #' (\eqn{x = 0} or \eqn{x = 1}); in complement form the cut is a sum of Evans
 #' single-cell bounds. The 204 facets fall into 24 orbits (`orbit`) under the
 #' global relabeling group [uc_symmetries()] and 12 classes (`class12`) under
-#' the full order-64 relabeling group [uc_symmetries_full()], each class a
+#' the order-64 variable-relabeling group [uc_symmetries_full()], each class a
 #' union of orbits.
 #'
 #' Orbit 1 (8 cuts) is exactly Evans's Theorem 4.2 ([uc_evans_bounds()]). The
@@ -25,7 +25,7 @@
 #' have no \eqn{s t} term in the parameterization of [uc_exact_st_check()]; they
 #' form six of the twelve classes, so being decoupled is a property of the
 #' class. The 126-cut relaxation adds orbits \{24, 17, 14, 21\}; it is not a
-#' union of classes, so it is not closed under the full relabeling group.
+#' union of classes, so it is not closed under the variable-relabeling group.
 #'
 #' The facet enumeration uses [rcdd::scdd()] and takes under a second; the
 #' result is cached for the session.
@@ -34,6 +34,9 @@
 #'   * `P`: `204 x 8` 0/1 matrix of right-hand-side coefficients on \eqn{p};
 #'   * `M`: `204 x 16` 0/1 matrix of left-hand-side coefficients on
 #'     \eqn{\mathrm{vec}(\alpha \beta^\top)};
+#'   * `id`: stable cut identifier `1 + 16 * mask(U0) + mask(U1)`. In each
+#'     mask the bit index is `y + 2 * z`. Row numbers keep their original order.
+#'   * `orbit_id`, `class_id`: smallest stable cut identifier in the orbit or class.
 #'   * `orbit`: orbit label (1 to 24) of each cut under [uc_symmetries()];
 #'   * `class12`: class label (1 to 12) of each cut under
 #'     [uc_symmetries_full()];
@@ -101,20 +104,40 @@ uc_build_cuts <- function() {
     }
   }
 
-  canon_P <- matrix(0, length(mixed), 8)
-  canon_M <- matrix(0, length(mixed), 16)
+  ids <- integer(length(mixed))
   for (k in seq_along(mixed)) {
     r <- mixed[k]
     for (j in 1:256) {
       dp <- P_256[j, ] - P_mat[r, ]
       dm <- (-M_256[j, ]) - M_mat[r, ]
       if (length(unique(dp)) == 1L && length(unique(dm)) == 1L && (dp[1] + dm[1] == b_vec[r])) {
-        canon_P[k, ] <- P_256[j, ]
-        canon_M[k, ] <- M_256[j, ]
+        ids[k] <- j
         break
       }
     }
   }
+  # Freeze the original mapping from documented row numbers to subset pairs.
+  # Enumeration order from cdd must not affect API rows or the Lean examples.
+  legacy_ids <- c(
+    255, 191, 223, 159, 127, 63, 95, 151, 55, 87, 183, 215, 119, 125, 221, 189, 93, 61,
+    157, 23, 31, 21, 29, 149, 53, 85, 181, 213, 117, 25, 153, 57, 89, 185, 217, 121,
+    115, 211, 179, 83, 51, 147, 27, 19, 123, 219, 187, 91, 59, 155, 146, 26, 18, 178,
+    50, 210, 82, 114, 28, 20, 136, 142, 40, 168, 46, 174, 72, 200, 104, 226, 229,
+    230, 227, 228, 231, 232, 78, 206, 110, 233, 234, 237, 238, 172, 44, 140, 76,
+    204, 108, 235, 236, 79, 47, 111, 143, 207, 175, 239, 240, 166, 38, 134, 70, 198,
+    102, 132, 138, 36, 164, 42, 170, 68, 196, 100, 74, 202, 106, 34, 162, 130, 30, 22,
+    24, 194, 66, 98, 252, 124, 220, 92, 156, 60, 188, 116, 212, 84, 180, 52, 148, 186,
+    58, 154, 90, 218, 122, 150, 54, 182, 86, 214, 118, 103, 199, 167, 71, 39, 135, 109,
+    205, 173, 77, 45, 141, 107, 203, 171, 75, 43, 139, 101, 197, 165, 69, 37, 133, 254,
+    126, 222, 94, 158, 62, 190, 152, 56, 184, 88, 99, 195, 163, 67, 216, 35, 120, 131,
+    248, 105, 201, 169, 73, 41, 137, 192, 224, 128
+  )
+  if (anyDuplicated(ids) || !setequal(ids, legacy_ids)) {
+    stop("Enumerated transport facets differ from the documented set.")
+  }
+  ids <- as.integer(legacy_ids)
+  canon_P <- P_256[ids, , drop = FALSE]
+  canon_M <- M_256[ids, , drop = FALSE]
 
   # Partition into 24 Z_2^3 x Z_2 symmetry orbits
   syms <- uc_symmetries()
@@ -128,7 +151,7 @@ uc_build_cuts <- function() {
     orbit[mems] <- max(orbit) + 1L
   }
 
-  # Partition into 12 classes under the full order-64 relabeling group
+  # Partition into 12 classes under the order-64 variable-relabeling group
   syms_full <- uc_symmetries_full()
   class12 <- integer(nrow(canon_P))
   for (k in seq_len(nrow(canon_P))) {
@@ -147,8 +170,11 @@ uc_build_cuts <- function() {
   res <- list(
     P = canon_P,
     M = canon_M,
+    id = ids,
     orbit = orbit,
     class12 = class12,
+    orbit_id = as.integer(stats::ave(ids, orbit, FUN = min)),
+    class_id = as.integer(stats::ave(ids, class12, FUN = min)),
     D0 = D0,
     decoupled_orbits = decoupled_orbits,
     relaxation_126_orbits = sufficient_126_orbits,

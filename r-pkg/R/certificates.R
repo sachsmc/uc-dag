@@ -13,7 +13,7 @@
 #' is necessary for UC membership but not sufficient.
 #'
 #' @param p Length-8 distribution in canonical order (see [uc_dist()]).
-#' @param tol Floating-point tolerance on the interval and discriminant tests.
+#' @param tol Nonnegative tolerance on the interval and discriminant tests.
 #' @return A list with `ok` (`TRUE` if the condition holds for both
 #'   \eqn{\xi = 0, 1}), and `x0`, `x1`: `NULL` if the condition fails for that
 #'   \eqn{\xi}, otherwise a list with `b_lo`, `b_hi` (the feasible interval
@@ -33,24 +33,47 @@
 #' uc_evans_bounds(uc_dist(0, 0, 0.80, 0.10, 0.05, 0.05, 0, 0))$ok
 #' @export
 uc_evans_bounds <- function(p, tol = 1e-12) {
+  p_in <- p
   p <- .uc_validate_p(p)
+  tol <- .uc_nonnegative_scalar(tol, "tol")
+  p_q <- NULL
   ev_xi <- function(xi) {
-    p00 <- p[uc_idx(xi, 0L, 0L)]
-    p01 <- p[uc_idx(xi, 0L, 1L)]
-    p10 <- p[uc_idx(xi, 1L, 0L)]
-    p11 <- p[uc_idx(xi, 1L, 1L)]
-    lo <- p00 + p01
-    hi <- 1 - p10 - p11
-    if (lo > hi + tol) return(NULL)
-    d1 <- (1 + p00 - p11)^2 - 4 * p00
-    d2 <- (1 + p01 - p10)^2 - 4 * p01
-    if (d1 < -tol || d2 < -tol) return(NULL)
-    d1 <- max(0, d1); d2 <- max(0, d2)
-    lo <- max(lo, ((1 + p00 - p11) - sqrt(d1)) / 2, ((1 + p01 - p10) - sqrt(d2)) / 2)
-    hi <- min(hi, ((1 + p00 - p11) + sqrt(d1)) / 2, ((1 + p01 - p10) + sqrt(d2)) / 2)
-    if (lo > hi + tol) return(NULL)
+    cells <- uc_idx(xi, c(0L, 0L, 1L, 1L), c(0L, 1L, 0L, 1L))
+    a <- p[cells]
+    center <- 1 + a[1:2] - a[4:3]
+    disc <- center^2 - 4 * a[1:2]
+    radius <- sqrt(pmax(0, disc))
+    lo <- max(a[1] + a[2], (center - radius) / 2)
+    hi <- min(1 - a[3] - a[4], (center + radius) / 2)
+
+    # Confirm every potential rejection. Also evaluate small discriminants
+    # exactly before taking square roots to keep the numerical endpoints useful.
+    if (any(disc < 64 * .Machine$double.eps) || lo > hi) {
+      if (is.null(p_q)) p_q <<- .uc_as_exact_p(if (inherits(p_in, "bigq")) p_in else p)
+      b <- p_q[cells]
+      center_q <- 1 + b[1:2] - b[4:3]
+      d <- center_q^2 - 4 * b[1:2]
+      tol_q <- gmp::as.bigq(tol)
+      if (any(d < -tol_q)) return(NULL)
+      d[d < 0] <- 0L
+
+      # The doubled endpoints are l_i - sqrt(d_i), h_j + sqrt(d_j).
+      # Compare each pair by isolating the two radicals before squaring.
+      l <- c(2 * (b[1] + b[2]), center_q)
+      h <- c(2 * (1 - b[3] - b[4]), center_q)
+      d <- c(gmp::as.bigq(0), d)
+      for (i in seq_along(l)) for (j in seq_along(h)) {
+        r <- l[i] - h[j] - 2 * tol_q
+        if (r <= 0) next
+        excess <- r^2 - d[i] - d[j]
+        if (excess > 0 && excess^2 > 4 * d[i] * d[j]) return(NULL)
+      }
+      radius <- sqrt(as.numeric(d))
+      lo <- max((as.numeric(l) - radius) / 2)
+      hi <- min((as.numeric(h) + radius) / 2)
+    }
     lo <- max(0, min(1, lo)); hi <- max(lo, min(1, hi))
-    list(b_lo = lo, b_hi = hi, p00 = p00, p01 = p01, p10 = p10, p11 = p11)
+    list(b_lo = lo, b_hi = hi, p00 = a[1], p01 = a[2], p10 = a[3], p11 = a[4])
   }
   e0 <- ev_xi(0L)
   e1 <- ev_xi(1L)
@@ -70,8 +93,8 @@ uc_evans_bounds <- function(p, tol = 1e-12) {
 #' \eqn{U_{141}(1 - p_{101}) < p_{101} p_{110}} and
 #' \eqn{U_{143}(1 - p_{101}) < p_{101} p_{110}}, membership requires
 #' \eqn{p_{000} p_{110} \le U_{141} U_{143}}. The check is applied to all 64
-#' images of `p` under [uc_symmetries_full()]. The comparisons use `tol`, so a
-#' failure is a floating-point (not exact) certificate.
+#' images of `p` under [uc_symmetries_full()]. A proposed violation is
+#' confirmed with rational comparisons using `tol`.
 #'
 #' @inheritParams uc_evans_bounds
 #' @return A list with `ok` (`FALSE` if some symmetric image violates the
@@ -85,7 +108,10 @@ uc_evans_bounds <- function(p, tol = 1e-12) {
 #' uc_k159_poly_check(p_k159)   # ... but is refuted here
 #' @export
 uc_k159_poly_check <- function(p, tol = 1e-12) {
+  p_in <- p
   p <- .uc_validate_p(p)
+  tol <- .uc_nonnegative_scalar(tol, "tol")
+  p_q <- NULL
   check_one <- function(q) {
     p000 <- q[uc_idx(0L, 0L, 0L)]; p100 <- q[uc_idx(1L, 0L, 0L)]
     p010 <- q[uc_idx(0L, 1L, 0L)]; p110 <- q[uc_idx(1L, 1L, 0L)]
@@ -101,7 +127,11 @@ uc_k159_poly_check <- function(p, tol = 1e-12) {
     TRUE
   }
   for (g in uc_symmetries_full()) {
-    if (!check_one(p[order(g$pp)])) return(list(ok = FALSE, symmetry = g$label))
+    ix <- order(g$pp)
+    if ((tol == 0 && inherits(p_in, "bigq")) || !check_one(p[ix])) {
+      if (is.null(p_q)) p_q <- .uc_as_exact_p(if (inherits(p_in, "bigq")) p_in else p)
+      if (!check_one(p_q[ix])) return(list(ok = FALSE, symmetry = g$label))
+    }
   }
   list(ok = TRUE, symmetry = NULL)
 }
@@ -118,7 +148,7 @@ uc_k159_poly_check <- function(p, tol = 1e-12) {
 #' The law is derived from the full bilinear model, not from a subset of the
 #' cuts, so it is used as a certificate only in full mode
 #' ([uc_certificate_allowed()]). A distribution is treated as lying on the face
-#' when the diagonal mass is at most `tol`, and as violating the law when
+#' when all four diagonal masses are exactly zero, and as violating the law when
 #' \eqn{|ab - cd| >} `tol`.
 #'
 #' @inheritParams uc_evans_bounds
@@ -130,18 +160,25 @@ uc_k159_poly_check <- function(p, tol = 1e-12) {
 #' uc_antidiag_cross_ratio_check(uc_dist(0, 0, 0.40, 0.05, 0.05, 0.50, 0, 0))$ok
 #' @export
 uc_antidiag_cross_ratio_check <- function(p, tol = 1e-10) {
+  p_in <- p
   p <- .uc_validate_p(p)
+  tol <- .uc_nonnegative_scalar(tol, "tol")
+  p_q <- NULL
   check_one <- function(q) {
     diag_sum <- q[uc_idx(0L,0L,0L)] + q[uc_idx(1L,0L,0L)] + q[uc_idx(0L,1L,1L)] + q[uc_idx(1L,1L,1L)]
     a <- q[uc_idx(0L,1L,0L)]; b <- q[uc_idx(0L,0L,1L)]
     c <- q[uc_idx(1L,1L,0L)]; d <- q[uc_idx(1L,0L,1L)]
-    if (diag_sum <= tol && a > tol && b > tol && c > tol && d > tol) {
+    if (diag_sum == 0 && a > 0 && b > 0 && c > 0 && d > 0) {
       if (abs(a * b - c * d) > tol) return(FALSE)
     }
     TRUE
   }
   for (g in uc_symmetries_full()) {
-    if (!check_one(p[order(g$pp)])) return(list(ok = FALSE, symmetry = g$label))
+    ix <- order(g$pp)
+    if ((tol == 0 && inherits(p_in, "bigq")) || !check_one(p[ix])) {
+      if (is.null(p_q)) p_q <- .uc_as_exact_p(if (inherits(p_in, "bigq")) p_in else p)
+      if (!check_one(p_q[ix])) return(list(ok = FALSE, symmetry = g$label))
+    }
   }
   list(ok = TRUE, symmetry = NULL)
 }
@@ -165,10 +202,10 @@ uc_antidiag_cross_ratio_check <- function(p, tol = 1e-10) {
 #'
 #' If \eqn{R^2 - 4 s_5 s_8 < -\mathrm{tol}} on some image (a Lemma 1
 #' violation, which cannot occur when Evans 4.2 holds), that image's witness
-#' value is `-Inf` and the check returns `ok = FALSE`. Otherwise `value` is the
-#' minimum of \eqn{W} over all 64 images, and `p` is refuted when
-#' `value < -tol`. Like the other closed-form checks, this is a floating-point
-#' (not exact) certificate. Because \eqn{W} is derived from the full UC model
+#' value is `-Inf` and the check returns `ok = FALSE`. The remaining witness
+#' values are displayed numerically. Proposed violations of \eqn{W \ge -tol}
+#' are confirmed using rational comparisons without evaluating the radical.
+#' Because \eqn{W} is derived from the full UC model
 #' rather than a subset of the 204 cuts, [uc_certificate_allowed()] permits it
 #' in full mode only.
 #'
@@ -203,15 +240,20 @@ uc_antidiag_cross_ratio_check <- function(p, tol = 1e-10) {
 #' uc_spp_witness_check(p_q30)
 #' @export
 uc_spp_witness_check <- function(p, tol = 1e-12) {
+  p_in <- p
   p <- .uc_validate_p(p)
+  tol <- .uc_nonnegative_scalar(tol, "tol")
   i1 <- uc_idx(0L, 0L, 0L); i2 <- uc_idx(0L, 1L, 0L)
   i3 <- uc_idx(0L, 0L, 1L); i4 <- uc_idx(0L, 1L, 1L)
   i5 <- uc_idx(1L, 0L, 0L); i6 <- uc_idx(1L, 1L, 0L)
   i7 <- uc_idx(1L, 0L, 1L); i8 <- uc_idx(1L, 1L, 1L)
   min_w <- Inf
-  min_sym <- NULL
+  bad_sym <- NULL
+  min_bad <- Inf
+  p_q <- NULL
   for (g in uc_symmetries_full()) {
-    q <- p[order(g$pp)]
+    ix <- order(g$pp)
+    q <- p[ix]
     s1 <- q[i1]; s2 <- q[i2]; s3 <- q[i3]; s4 <- q[i4]
     s5 <- q[i5]; s6 <- q[i6]; s7 <- q[i7]; s8 <- q[i8]
     R <- 1 - s5 - s8
@@ -225,13 +267,39 @@ uc_spp_witness_check <- function(p, tol = 1e-12) {
       G <- s2 + s3 + s6
       w <- 2 * M * (R + D - 2 * s7 - 2 * m) + G^2
     }
+    if (disc < 64 * .Machine$double.eps || w < -tol) {
+      if (is.null(p_q)) p_q <- .uc_as_exact_p(if (inherits(p_in, "bigq")) p_in else p)
+      r <- p_q[ix[c(i1, i2, i3, i4, i5, i6, i7, i8)]]
+      Rq <- 1 - r[5] - r[8]
+      dq <- Rq^2 - 4 * r[5] * r[8]
+      tol_q <- gmp::as.bigq(tol)
+      bad <- dq < -tol_q
+      w <- -Inf
+      if (!bad) {
+        if (dq < 0) dq <- gmp::as.bigq(0)
+        Mq <- max(r[c(1, 4)])
+        mq <- min(r[c(1, 4)])
+        Gq2 <- sum(r[c(2, 3, 6)])^2
+        if (Mq > 0) {
+          # W < -tol iff the isolated radical is below a positive threshold.
+          threshold <- 2 * (r[7] + mq) - Rq - (Gq2 + tol_q) / (2 * Mq)
+          bad <- threshold > 0 && dq < threshold^2
+        }
+        w <- 2 * as.numeric(Mq) *
+          (as.numeric(Rq - 2 * (r[7] + mq)) + sqrt(as.numeric(dq))) + as.numeric(Gq2)
+      }
+      if (bad && (is.null(bad_sym) || w < min_bad)) {
+        bad_sym <- g$label
+        min_bad <- w
+      }
+      if (!bad) w <- max(-tol, w)
+    }
     if (w < min_w) {
       min_w <- w
-      min_sym <- g$label
     }
   }
-  ok <- is.finite(min_w) && (min_w >= -tol)
-  list(ok = ok, value = min_w, symmetry = if (ok) NULL else min_sym)
+  if (!is.null(bad_sym)) return(list(ok = FALSE, value = min(min_bad, min_w), symmetry = bad_sym))
+  list(ok = TRUE, value = min_w, symmetry = NULL)
 }
 
 #' Whether a fast certificate is valid for a constraint set
@@ -261,6 +329,7 @@ uc_spp_witness_check <- function(p, tol = 1e-12) {
 #' @export
 uc_certificate_allowed <- function(cert, mode = c("full", "relaxation"), cut_rows = NULL) {
   mode <- match.arg(mode)
+  cert <- match.arg(cert, c("evans", "k159", "cross_ratio", "spp_w"))
   if (mode == "full") return(TRUE)
   cuts <- uc_build_cuts()
   switch(cert,

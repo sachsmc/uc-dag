@@ -12,7 +12,8 @@ uc_ate_bracket(
   time_limit = Inf,
   exact = FALSE,
   tol_member = 1e-10,
-  init_witness = NULL
+  init_witness = NULL,
+  return_proof = FALSE
 )
 }
 \arguments{
@@ -20,62 +21,55 @@ uc_ate_bracket(
 example from \code{\link[=uc_dist]{uc_dist()}}), or a \link[gmp:bigrational]{gmp::bigq} vector for an exact rational
 distribution.}
 
-\item{side}{\code{"upper"} for the largest ATE, \code{"lower"} for the smallest.}
+\item{side}{\code{"upper"} for the largest ATE or \code{"lower"} for the smallest.}
 
 \item{gap_tol}{Target width of the bracket.}
 
 \item{max_nodes}{Maximum number of boxes to expand before giving up with
 status \code{"unknown"}.}
 
-\item{time_limit}{Maximum elapsed time in seconds before giving up with
-status \code{"unknown"}.}
+\item{time_limit}{Elapsed-time budget in seconds, checked between solver
+calls. An individual solver call can finish after the deadline.}
 
 \item{exact}{If \code{TRUE}, discard boxes only on bounds verified in exact
-rational arithmetic, making \code{"non_member"} rigorous. Slower.}
+rational arithmetic, making \code{"non_member"} rigorous. Slower. A double \code{p}
+is read as the rational law with exactly its binary64 values, so pass a
+\link[gmp:bigrational]{gmp::bigq} vector to give a decimal or rational law exactly. The first
+such call in a session warns (condition class \code{ucbinary_exact_double});
+\code{options(ucbinary.warn_exact_double = FALSE)} silences the warning.}
 
 \item{tol_member}{A candidate is accepted as a witness when its a posteriori
 residual is at most this.}
 
-\item{init_witness}{Optional starting realization \code{list(alpha = , beta = )},
-for example from \code{\link[=uc_membership_check]{uc_membership_check()}}.}
+\item{init_witness}{Optional starting candidate \code{list(alpha = ..., beta = ...)}.}
+
+\item{return_proof}{With \code{exact = TRUE}, return the rational refutation and
+its partition for \code{\link[=uc_check_proof]{uc_check_proof()}}.}
 }
 \value{
-A list with
-\itemize{
-\item \code{side}: the argument;
-\item \code{inner}: the ATE of the best realization found (\code{NA_real_} if no
-realization was found within the budget);
-\item \code{outer}: the bound on the extreme ATE (\code{NA_real_} if the root LP failed
-or no relaxation box remained feasible);
-\item \code{outer_exact}: with \code{exact = TRUE}, the bound proved in exact
-arithmetic, otherwise \code{NA};
-\item \code{witness}: the realization attaining \code{inner}: a list with \code{alpha},
-\code{beta}, \code{residual} and \code{ate};
-\item \code{nodes}: number of boxes expanded;
-\item \code{complete}: \code{FALSE} if the budget ran out.
-}
+A list with \code{side}, \code{inner}, \code{inner_approx}, \code{outer},
+\code{outer_exact}, \code{inner_rational}, \code{outer_rational}, \code{witness},
+\code{approximate_witness}, \code{exact_target}, \code{outer_proof}, \code{nodes},
+\code{complete} and \code{numerical_complete}. In default mode \code{inner} is numerical.
+In exact mode it displays \code{inner_rational} when available. \code{outer_exact}
+is an outward-rounded display of \code{outer_rational}. A missing endpoint or
+bound is represented by \code{NA} in the numeric fields.
 }
 \description{
-Brackets the maximum (\code{side = "upper"}) or minimum (\code{side = "lower"}) ATE
-over all UC realizations of \code{p} between an attained value and a bound.
+Searches for the largest or smallest compatible ATE. The numerical
+search returns \code{inner_approx} from a tolerance witness and \code{outer} from
+floating-point LP relaxations. The latter is a numerical estimate.
 }
 \details{
-A branch-and-bound over \eqn{(\alpha, \beta)} optimizes the ATE over the
-McCormick relaxation with the transport constraints imposed exactly.
-Incumbents come from the exact LP with \eqn{\alpha} fixed and are verified a
-posteriori, so \code{inner} is the ATE of a realization (residual at most
-\code{tol_member}). \code{outer} is the relaxation bound at termination: no
-realization has a more extreme ATE, up to LP tolerance. The search stops
-when \code{outer} and \code{inner} differ by at most \code{gap_tol} (\code{complete = TRUE}) or
-when the budget runs out (\code{complete = FALSE}, and \code{outer} is the bound
-reached).
+With \code{exact = TRUE}, the function independently tries to recover an exact
+rational witness and to verify a one-sided bound. The numerical search
+guides this verification. Exact-mode completion requires an attained
+endpoint and a verified bound within \code{gap_tol}. A rational witness is
+sufficient for exact attainment. Failure to recover one can leave the
+endpoint unresolved.
 
-With \code{exact = TRUE}, a final exact-arithmetic run of \code{\link[=uc_ate_gap_certify]{uc_ate_gap_certify()}}
-proves that no realization has an ATE beyond \code{outer_exact} (\code{outer}
-widened by \code{gap_tol}).
-
-The function assumes that \code{p} is in the model; use \code{\link[=uc_ate_bounds]{uc_ate_bounds()}}, which
-checks membership first, otherwise.
+This function assumes compatibility. Use \code{\link[=uc_ate_bounds]{uc_ate_bounds()}} for a search
+that checks membership first.
 }
 \examples{
 d <- uc_sample_true(1, alpha_shape = 0.5, seed = 3)

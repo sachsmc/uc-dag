@@ -19,7 +19,9 @@ uc_membership_check(
   tol_prune = 1e-07,
   escalate = TRUE,
   escalate_nodes = 5000L,
-  escalate_time = 300
+  escalate_time = 300,
+  return_proof = FALSE,
+  require_exact_witness = FALSE
 )
 }
 \arguments{
@@ -47,7 +49,7 @@ cross-ratio law, or the Sihag--Patra--Pan witness (\code{\link[=uc_spp_witness_c
 \item{certify}{If \code{TRUE}, run \code{\link[=uc_certify]{uc_certify()}} when the heuristic finds no
 witness; if \code{FALSE}, report \code{"unknown"} instead.}
 
-\item{exact}{If \code{TRUE}, skip the floating-point closed-form certificates and
+\item{exact}{If \code{TRUE}, skip the fast closed-form checks and
 verify every branch-and-bound pruning bound in \code{\link[=uc_certify]{uc_certify()}} in exact
 rational arithmetic (for boxes whose floating-point LP bound exceeds
 \code{tol_prune}), making refutation (\code{"non_member"} / \code{"fails"} /
@@ -56,9 +58,14 @@ rational arithmetic (for boxes whose floating-point LP bound exceeds
 \code{"passes"} / \code{"feasible"}) are still witnessed in floating point to within
 L1 tolerance \code{tol_member} (default \code{1e-10}), so a non-UC distribution
 within \code{tol_member} of the model can still return a positive verdict under
-\code{exact = TRUE}.}
+\code{exact = TRUE} unless \code{require_exact_witness} is also set. A double \code{p} is
+read as the rational law with exactly its binary64 values; the first such
+call in a session warns (see \code{\link[=uc_certify]{uc_certify()}}).}
 
-\item{max_nodes, time_limit}{Budget for \code{\link[=uc_certify]{uc_certify()}}.}
+\item{max_nodes}{Maximum box expansions per branch-and-bound stage.}
+
+\item{time_limit}{Shared elapsed-time budget in seconds, including the
+heuristic and escalation. An individual solver call can finish later.}
 
 \item{tol_member}{A candidate is accepted as a witness when its a posteriori
 residual is at most this.}
@@ -69,7 +76,13 @@ residual is at most this.}
 with \code{tol_prune = 1e-11}.}
 
 \item{escalate_nodes, escalate_time}{Budget (nodes, seconds) of the
-escalated run.}
+escalated run, further limited by \code{max_nodes} and the time remaining.}
+
+\item{return_proof}{Retain a replayable certificate for a rational
+branch-and-bound refutation, including after escalation.}
+
+\item{require_exact_witness}{With \code{exact = TRUE}, require a rational
+witness for a positive verdict.}
 }
 \value{
 A list with
@@ -77,7 +90,7 @@ A list with
 \item \code{status}: \code{"member"}, \code{"non_member"} or \code{"unknown"} in full mode;
 \code{"passes"}, \code{"fails"} or \code{"unknown"} for relaxations;
 \item \code{in_uc} (full mode only): \code{TRUE}, \code{FALSE} or \code{NA};
-\item \code{certificate}: \code{"witness"}, \code{"bnb"}, \code{"bnb_exact"}, \code{"evans"},
+\item \code{certificate}: \code{"witness"}, \code{"rational_witness"}, \code{"bnb"}, \code{"bnb_exact"}, \code{"evans"},
 \code{"k159"}, \code{"cross_ratio"}, \code{"spp_w"}, or \code{NA} when unknown;
 \item \code{stage}: a label of the deciding stage, such as \code{"witness:full"},
 \code{"bnb_exact:full"}, \code{"evans_4.2"}, \code{"uc_k159_poly:<symmetry>"},
@@ -86,6 +99,10 @@ A list with
 \item \code{margin}: the best merit of the heuristic search (non-negative when it
 found a point satisfying the cuts);
 \item \code{alpha}, \code{beta}: the witness, if any;
+\item \code{evidence}: the guarantee of the verdict, such as \code{"rational_refutation"},
+\code{"floating_point_refutation"} or \code{"witness_within_tolerance"};
+\item \code{exact_target}, \code{rational_witness}, \code{proof}: the rational target and any
+requested proof or exact witness available for it;
 \item \code{verification}: \code{\link[=uc_verify_witness]{uc_verify_witness()}} applied to the witness, if any;
 \item \code{distance_lb}: lower bound on the residual for a branch-and-bound
 non-member (see \code{\link[=uc_certify]{uc_certify()}}), otherwise \code{NA};
@@ -127,10 +144,10 @@ found whose distribution is within L1 distance \code{tol_member} (default
 \code{1e-10}) of \code{p}, checked in floating point (even when \code{exact = TRUE}).
 \code{"non_member"} means the branch-and-bound discarded every box (or a
 closed-form certificate failed); \code{distance_lb} then bounds the L1 distance
-from \code{p} to the model from below. The certificate field says how reliable
-this is: \code{"bnb_exact"} is a proof of non-membership in exact rational
-arithmetic; \code{"bnb"}, \code{"evans"}, \code{"k159"}, \code{"cross_ratio"} and \code{"spp_w"} are
-floating-point computations (reliable up to LP and rounding error).
+from \code{p} to the model from below for a rational branch-and-bound proof.
+The fast inequalities verify proposed violations in rational arithmetic; for
+a double \code{p} they refer to the law with exactly its binary64 values.
+The \code{"bnb"} certificate relies on floating-point LP decisions.
 
 \strong{Relaxations.} The relaxation modes decide feasibility of a subset of the
 204 cuts in \code{\link[=uc_build_cuts]{uc_build_cuts()}} instead of the full model, and report

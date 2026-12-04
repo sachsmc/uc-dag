@@ -11,7 +11,10 @@ uc_ate_bounds(
   exact = FALSE,
   n_restarts = 25L,
   seed = 42L,
-  max_nodes = 30000L
+  max_nodes = 30000L,
+  time_limit = Inf,
+  tol_member = 1e-10,
+  return_proof = FALSE
 )
 }
 \arguments{
@@ -19,75 +22,59 @@ uc_ate_bounds(
 example from \code{\link[=uc_dist]{uc_dist()}}), or a \link[gmp:bigrational]{gmp::bigq} vector for an exact rational
 distribution.}
 
-\item{grid_n}{Number of grid points between the inner bounds used to look
-for gaps.}
+\item{grid_n}{Number of candidate ATE values to test between the endpoints.
+Use zero to skip gap discovery.}
 
-\item{gap_tol}{Tolerance of the ATE brackets and margin of the gap
-intervals.}
+\item{gap_tol}{Width requested of each bracket and margin for widening gaps.}
 
-\item{exact}{If \code{TRUE}, certify the outer bounds and the gaps in exact
-rational arithmetic.}
+\item{exact}{Use rational attainment and exclusion checks. A double \code{p} is
+read as the rational law with exactly its binary64 values (see
+\code{\link[=uc_certify]{uc_certify()}}); pass a \link[gmp:bigrational]{gmp::bigq} vector for a decimal law.}
 
 \item{n_restarts}{Number of Nelder-Mead restarts in the heuristic witness
 search.}
 
 \item{seed}{Random seed for the restarts.}
 
-\item{max_nodes}{Node budget of each branch-and-bound run.}
+\item{max_nodes}{Maximum box expansions per branch-and-bound search.}
+
+\item{time_limit}{Shared elapsed-time budget in seconds. Individual solver
+calls can finish after the deadline.}
+
+\item{tol_member}{A candidate is accepted as a witness when its a posteriori
+residual is at most this.}
+
+\item{return_proof}{Retain available rational refutation proofs, including
+for gaps and outer bounds.}
 }
 \value{
-A list with
-\itemize{
-\item \code{status}, \code{in_uc}: the membership of \code{p}, as in
-\code{\link[=uc_membership_check]{uc_membership_check()}}; the remaining fields are \code{NA} or empty unless
-\code{status} is \code{"member"};
-\item \code{evans_bounds}: the Evans 4.2 ATE interval;
-\item \code{inner}: the smallest and largest ATE attained by verified
-realizations (\code{NA_real_} for a side if no witness was found);
-\item \code{outer}: bounds that no realization exceeds (up to LP tolerance);
-\item \code{outer_exact}: with \code{exact = TRUE}, the outer bounds proved in exact
-arithmetic, otherwise \code{NA};
-\item \code{complete}: \code{TRUE} if both lower and upper \code{\link[=uc_ate_bracket]{uc_ate_bracket()}} runs
-converged within \code{gap_tol}, \code{FALSE} if either hit its budget (in which
-case a warning is also emitted), or \code{NA} when \code{status} is not \code{"member"};
-\item \code{bracket_complete}: named logical vector \code{c(lower = , upper = )} giving
-the \code{complete} flag of each bracket;
-\item \code{uc_bounds}: equal to \code{inner};
-\item \code{certified_gaps}: a list of intervals \code{c(lo, hi)} containing no
-attainable ATE;
-\item \code{disconnected}: \code{TRUE} if a certified gap lies strictly between the
-inner bounds, which proves that the identified set is not an interval;
-\item \code{connectedness}: always \code{"not_certified"} (see Details);
-\item \code{grid}, \code{grid_status}, \code{feasible}: the grid values, their
-\code{\link[=uc_ate_feasible]{uc_ate_feasible()}} status, and whether each is \code{"feasible"};
-\item \code{witnesses}: the realizations attaining the lower and upper inner
-bounds (\code{lo}, \code{hi}).
-}
+Membership \code{status}, \code{in_uc} and evidence. For a compatible law the
+result also contains \code{evans_bounds}, numeric and rational endpoint fields
+as in \code{\link[=uc_ate_bracket]{uc_ate_bracket()}}, \code{complete}, \code{bracket_complete}, and
+\code{numerical_complete}. \code{uc_bounds} is an alias for \code{inner}. Gap results
+appear in \code{numerical_gaps}, \code{certified_gaps}, and \code{rational_gaps}.
+\code{rational_witnesses} records exact support for endpoint and gap claims.
+The \code{grid}, \code{grid_status} and \code{feasible} fields summarize numerical gap
+discovery. With \code{return_proof = TRUE}, \code{outer_proofs} and \code{gap_proofs}
+retain the relevant rational search partitions.
 }
 \description{
-Computes the sharp bounds on the average treatment effect
-\eqn{P(Y(1) = 1) - P(Y(0) = 1)} under the UC model for a distribution \code{p},
-and certifies gaps: intervals of ATE values that no realization attains.
+Checks compatibility and searches for extreme ATE values and possible
+gaps in between. The two \code{\link[=uc_ate_bracket]{uc_ate_bracket()}} calls handle the extreme values.
+Numerical checks at individual ATE values propose candidate gaps. Each
+reported rational gap is verified with \code{\link[=uc_ate_gap_certify]{uc_ate_gap_certify()}}.
 }
 \details{
-The steps are: Evans 4.2 bounds (\code{\link[=uc_evans_ate_bounds]{uc_evans_ate_bounds()}}); a membership
-check (\code{\link[=uc_membership_check]{uc_membership_check()}}), stopping if \code{p} is not a member; an upper
-and a lower bracket (\code{\link[=uc_ate_bracket]{uc_ate_bracket()}}); then a grid of \code{grid_n} ATE values
-between the inner bounds (plus 0 when it lies inside), each tested with
-\code{\link[=uc_ate_feasible]{uc_ate_feasible()}}. Each run of consecutive infeasible grid values is
-submitted to \code{\link[=uc_ate_gap_certify]{uc_ate_gap_certify()}}, first widened to the neighbouring
-feasible values (less \code{gap_tol}), then, if that fails, as the run itself.
+\code{disconnected} is true only when a rational refutation excludes an interval
+strictly between two rational witnesses for the same law. It is false when
+the search has found no such proof. \code{connectedness} is always
+\code{"not_certified"}.
 
-The UC identified set of the ATE need not be an interval (the model is not
-convex): for \code{anti_45_45} it is \{-0.8, 0\}, with a certified gap in
-between. Gaps are found only between grid points, so the absence of a
-certified gap does not show that the identified set is connected; this is
-recorded as \code{connectedness = "not_certified"}.
-
-If either \code{\link[=uc_ate_bracket]{uc_ate_bracket()}} call exhausts \code{max_nodes} before closing the
-\code{inner}--\code{outer} gap to \code{gap_tol}, \code{complete} is \code{FALSE} (with per-side
-status in \code{bracket_complete}) and a warning is emitted; in that case \code{outer}
-remains valid while \code{inner} may not be sharp.
+With \code{exact = TRUE}, the membership stage requires rational attainment and
+the ATE brackets distinguish exact results from numerical proposals.
+\code{complete} refers to numerical convergence in default mode and to an
+exact bracket of the requested width in exact mode. A warning identifies
+sides that did not converge.
 }
 \examples{
 \donttest{

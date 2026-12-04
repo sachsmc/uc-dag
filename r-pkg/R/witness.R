@@ -118,8 +118,9 @@ uc_verify_witness <- function(p, alpha, beta, cut_rows = NULL) {
 
 # Heuristic witness search over the Evans box (warm start for uc_certify).
 # delta = NULL searches (b0, b1, a0, a1); otherwise b1 = b0 - delta and (b0, a0, a1).
-.uc_search_witness <- function(p, rows, prob, n_restarts = 25L, seed = 42L, delta = NULL, tol_member = 1e-10) {
-  ev <- uc_evans_bounds(p)
+.uc_search_witness <- function(p, rows, prob, n_restarts = 25L, seed = 42L, delta = NULL,
+                               tol_member = 1e-10, remaining = function() Inf) {
+  ev <- uc_evans_bounds(if (is.null(prob$p_exact)) p else prob$p_exact)
   if (!ev$ok) return(list(found = FALSE, merit = -Inf))
   cuts <- uc_build_cuts()
   e0 <- ev$x0; e1 <- ev$x1
@@ -152,6 +153,7 @@ uc_verify_witness <- function(p, alpha, beta, cut_rows = NULL) {
   }
   best <- list(merit = -Inf)
   try_u <- function(u) {
+    if (remaining() <= 0) return(FALSE)
     res <- eval_u(u)
     if (res$merit > best$merit) best <<- res
     if (is.null(res$alpha)) return(FALSE)
@@ -163,23 +165,30 @@ uc_verify_witness <- function(p, alpha, beta, cut_rows = NULL) {
   dims <- if (is.null(delta)) 4L else 3L
   if (!is.null(delta) && b0_min > b0_max + 1e-12) return(list(found = FALSE, merit = b0_max - b0_min))
   starts <- as.matrix(expand.grid(rep(list(c(0, 0.5, 1)), dims)))    # all faces of the search box
-  for (i in seq_len(nrow(starts))) if (try_u(starts[i, ])) return(best)
+  for (i in seq_len(nrow(starts))) {
+    if (remaining() <= 0) break
+    if (try_u(starts[i, ])) return(best)
+  }
   if (n_restarts > 0L) {
     if (!is.null(seed)) set.seed(seed)
     for (rr in seq_len(n_restarts)) {
-      fit <- optim(runif(dims), function(u) -eval_u(u)$merit + 10 * sum(pmax(0, -u) + pmax(0, u - 1)),
+      if (remaining() <= 0) break
+      fit <- optim(runif(dims), function(u) {
+        if (remaining() <= 0) return(1e6)
+        -eval_u(u)$merit + 10 * sum(pmax(0, -u) + pmax(0, u - 1))
+      },
                    method = "Nelder-Mead", control = list(maxit = 200))
       if (try_u(fit$par)) return(best)
     }
   }
   # Polish the best endpoint with alternating exact LPs (full mode, no ATE constraint).
-  if (!is.null(best$ab) && prob$mode == "full" && is.null(delta)) {
+  if (!is.null(best$ab) && prob$mode == "full" && is.null(delta) && remaining() > 0) {
     ab <- best$ab
     s0 <- 0.5 * (max(0, ab[1] + ab[2] - 1) + min(ab[1], ab[2]))
     t0 <- 0.5 * (max(0, ab[3] + ab[4] - 1) + min(ab[3], ab[4]))
     al <- c(s0, ab[2] - s0, ab[1] - s0, 1 - ab[1] - ab[2] + s0)
     be <- c(t0, ab[4] - t0, ab[3] - t0, 1 - ab[3] - ab[4] + t0)
-    c0 <- .uc_polish(prob, al, be, tol = tol_member)
+    c0 <- .uc_polish(prob, al, be, tol = tol_member, remaining = remaining)
     if (c0$resid <= tol_member) return(c(best, list(found = TRUE, cand = c0)))
   }
   c(best, list(found = FALSE))

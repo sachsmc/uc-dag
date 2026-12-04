@@ -9,7 +9,7 @@ uc_antidiag_cross_ratio_check(p, tol = 1e-10)
 \arguments{
 \item{p}{Length-8 distribution in canonical order (see \code{\link[=uc_dist]{uc_dist()}}).}
 
-\item{tol}{Floating-point tolerance on the interval and discriminant tests.}
+\item{tol}{Nonnegative tolerance on the interval and discriminant tests.}
 }
 \value{
 A list with \code{ok} and \code{symmetry}, as for \code{\link[=uc_k159_poly_check]{uc_k159_poly_check()}}.
@@ -26,7 +26,7 @@ all 64 images of \code{p} under \code{\link[=uc_symmetries_full]{uc_symmetries_f
 The law is derived from the full bilinear model, not from a subset of the
 cuts, so it is used as a certificate only in full mode
 (\code{\link[=uc_certificate_allowed]{uc_certificate_allowed()}}). A distribution is treated as lying on the face
-when the diagonal mass is at most \code{tol}, and as violating the law when
+when all four diagonal masses are exactly zero, and as violating the law when
 \eqn{|ab - cd| >} \code{tol}.
 }
 \examples{

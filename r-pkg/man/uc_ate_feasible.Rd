@@ -20,7 +20,8 @@ uc_ate_feasible(
   tol_prune = 1e-07,
   escalate = TRUE,
   escalate_nodes = 5000L,
-  escalate_time = 300
+  escalate_time = 300,
+  return_proof = FALSE
 )
 }
 \arguments{
@@ -28,10 +29,10 @@ uc_ate_feasible(
 example from \code{\link[=uc_dist]{uc_dist()}}), or a \link[gmp:bigrational]{gmp::bigq} vector for an exact rational
 distribution.}
 
-\item{delta}{The ATE value to test, in \eqn{[-1, 1]}.}
+\item{delta}{A single finite numeric or \code{gmp::bigq} effect value. Pass a
+rational value to specify the exact target in exact mode.}
 
-\item{mode}{\code{"full"}, \code{"relaxation_126"}, \code{"decoupled_104"} or \code{"custom"},
-as in \code{\link[=uc_membership_check]{uc_membership_check()}}.}
+\item{mode}{\code{"full"}, \code{"relaxation_126"}, \code{"decoupled_104"} or \code{"custom"}.}
 
 \item{n_restarts}{Number of Nelder-Mead restarts in the heuristic witness
 search.}
@@ -47,7 +48,7 @@ cross-ratio law, or the Sihag--Patra--Pan witness (\code{\link[=uc_spp_witness_c
 \item{certify}{If \code{TRUE}, run \code{\link[=uc_certify]{uc_certify()}} when the heuristic finds no
 witness; if \code{FALSE}, report \code{"unknown"} instead.}
 
-\item{exact}{If \code{TRUE}, skip the floating-point closed-form certificates and
+\item{exact}{If \code{TRUE}, skip the fast closed-form checks and
 verify every branch-and-bound pruning bound in \code{\link[=uc_certify]{uc_certify()}} in exact
 rational arithmetic (for boxes whose floating-point LP bound exceeds
 \code{tol_prune}), making refutation (\code{"non_member"} / \code{"fails"} /
@@ -56,9 +57,14 @@ rational arithmetic (for boxes whose floating-point LP bound exceeds
 \code{"passes"} / \code{"feasible"}) are still witnessed in floating point to within
 L1 tolerance \code{tol_member} (default \code{1e-10}), so a non-UC distribution
 within \code{tol_member} of the model can still return a positive verdict under
-\code{exact = TRUE}.}
+\code{exact = TRUE} unless \code{require_exact_witness} is also set. A double \code{p} is
+read as the rational law with exactly its binary64 values; the first such
+call in a session warns (see \code{\link[=uc_certify]{uc_certify()}}).}
 
-\item{max_nodes, time_limit}{Budget for \code{\link[=uc_certify]{uc_certify()}}.}
+\item{max_nodes}{Maximum box expansions per branch-and-bound stage.}
+
+\item{time_limit}{Shared elapsed-time budget in seconds, including the
+heuristic and escalation. An individual solver call can finish later.}
 
 \item{tol_member}{A candidate is accepted as a witness when its a posteriori
 residual is at most this.}
@@ -69,38 +75,22 @@ residual is at most this.}
 with \code{tol_prune = 1e-11}.}
 
 \item{escalate_nodes, escalate_time}{Budget (nodes, seconds) of the
-escalated run.}
+escalated run, further limited by \code{max_nodes} and the time remaining.}
+
+\item{return_proof}{Retain a replayable certificate for a rational
+branch-and-bound refutation, including after escalation.}
 }
 \value{
-A list with
-\itemize{
-\item \code{status}: \code{"feasible"}, \code{"infeasible"} or \code{"unknown"};
-\item \code{feasible}: \code{TRUE}, \code{FALSE} or \code{NA};
-\item \code{delta}: the argument;
-\item \code{certificate}, \code{stage}, \code{margin}, \code{alpha}, \code{beta}, \code{verification},
-\code{distance_lb}, \code{budget}: as in \code{\link[=uc_membership_check]{uc_membership_check()}}
-(\code{certificate} may also be \code{"evans"} with stage \code{"evans_ate_bounds"}
-when \code{delta} is outside the Evans ATE interval);
-\item \code{ate_witness}: the ATE of the witness, or \code{NA}.
-}
+A list with \code{status}, \code{feasible}, \code{delta}, \code{certificate},
+\code{stage}, \code{evidence}, \code{exact_target}, \code{proof}, and witness and budget
+details. \code{rational_witness} holds the exact witness when available.
 }
 \description{
-Decides whether some UC realization of \code{p} (or of a relaxation) has ATE
-exactly \code{delta}.
-}
-\details{
-The stages parallel \code{\link[=uc_membership_check]{uc_membership_check()}}: closed-form certificates
-(\code{\link[=uc_evans_bounds]{uc_evans_bounds()}}, \code{\link[=uc_k159_poly_check]{uc_k159_poly_check()}},
-\code{\link[=uc_antidiag_cross_ratio_check]{uc_antidiag_cross_ratio_check()}}, \code{\link[=uc_spp_witness_check]{uc_spp_witness_check()}}) and the Evans
-4.2 interval for the ATE (when \code{\link[=uc_certificate_allowed]{uc_certificate_allowed()}} permits them for
-the mode and \code{pure = FALSE}), a heuristic
-witness search with \eqn{P(Y(1) = 0) = P(Y(0) = 0) - \delta} imposed
-(Lean: \code{inUCModelATE_iff_4d_t_eliminated}), and then, if \code{certify = TRUE},
-\code{\link[=uc_certify]{uc_certify()}} restricted to realizations with ATE \code{delta}, with the same
-escalation to exact arithmetic. A witness must have ATE within \code{tol_member}
-of \code{delta}. \code{"infeasible"} from the branch-and-bound carries the same
-guarantee as \code{"non_member"} in \code{\link[=uc_certify]{uc_certify()}}: rigorous with certificate
-\code{"bnb_exact"}, floating-point with \code{"bnb"}.
+Checks a single effect value, with status \code{"feasible"}, \code{"infeasible"},
+or \code{"unknown"}. The default positive verdict uses a witness within
+\code{tol_member} of the observed law and the requested effect. Exact mode
+requires a rational witness of both the law and the effect for a positive
+verdict. A query can remain unknown within budget.
 }
 \examples{
 p4545 <- uc_dist(0, 0, 0.45, 0.05, 0.05, 0.45, 0, 0)

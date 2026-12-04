@@ -9,7 +9,7 @@ uc_evans_bounds(p, tol = 1e-12)
 \arguments{
 \item{p}{Length-8 distribution in canonical order (see \code{\link[=uc_dist]{uc_dist()}}).}
 
-\item{tol}{Floating-point tolerance on the interval and discriminant tests.}
+\item{tol}{Nonnegative tolerance on the interval and discriminant tests.}
 }
 \value{
 A list with \code{ok} (\code{TRUE} if the condition holds for both

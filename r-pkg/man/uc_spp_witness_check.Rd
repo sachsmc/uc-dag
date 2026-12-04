@@ -9,7 +9,7 @@ uc_spp_witness_check(p, tol = 1e-12)
 \arguments{
 \item{p}{Length-8 distribution in canonical order (see \code{\link[=uc_dist]{uc_dist()}}).}
 
-\item{tol}{Floating-point tolerance on the interval and discriminant tests.}
+\item{tol}{Nonnegative tolerance on the interval and discriminant tests.}
 }
 \value{
 A list with
@@ -42,10 +42,10 @@ and Lemma 1 proves \eqn{R^2 - 4 s_5 s_8 \ge 0}.
 
 If \eqn{R^2 - 4 s_5 s_8 < -\mathrm{tol}} on some image (a Lemma 1
 violation, which cannot occur when Evans 4.2 holds), that image's witness
-value is \code{-Inf} and the check returns \code{ok = FALSE}. Otherwise \code{value} is the
-minimum of \eqn{W} over all 64 images, and \code{p} is refuted when
-\code{value < -tol}. Like the other closed-form checks, this is a floating-point
-(not exact) certificate. Because \eqn{W} is derived from the full UC model
+value is \code{-Inf} and the check returns \code{ok = FALSE}. The remaining witness
+values are displayed numerically. Proposed violations of \eqn{W \ge -tol}
+are confirmed using rational comparisons without evaluating the radical.
+Because \eqn{W} is derived from the full UC model
 rather than a subset of the 204 cuts, \code{\link[=uc_certificate_allowed]{uc_certificate_allowed()}} permits it
 in full mode only.
 }

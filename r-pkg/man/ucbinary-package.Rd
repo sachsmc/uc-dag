@@ -91,9 +91,9 @@ classicality in minimal no-input causal network: A noise-robust witness.
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://sachsmc.github.io/uc-dag-hermes/}
-  \item \url{https://github.com/sachsmc/uc-dag-hermes}
-  \item Report bugs at \url{https://github.com/sachsmc/uc-dag-hermes/issues}
+  \item \url{https://sachsmc.github.io/uc-dag/r/}
+  \item \url{https://github.com/sachsmc/uc-dag}
+  \item Report bugs at \url{https://github.com/sachsmc/uc-dag/issues}
 }
 
 }

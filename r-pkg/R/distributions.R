@@ -56,6 +56,57 @@ uc_idx <- function(x, y, z) {
   p / sum(p)
 }
 
+.uc_nonnegative_scalar <- function(x, name, allow_inf = FALSE, whole = FALSE) {
+  if (!is.numeric(x) || length(x) != 1L || is.na(x) || x < 0 ||
+      (!allow_inf && !is.finite(x)) || (whole && x != floor(x))) {
+    stop(sprintf("%s must be a nonnegative %s%s.", name,
+                 if (whole) "integer" else "number", if (allow_inf) " or Inf" else ""))
+  }
+  x
+}
+
+.uc_deadline <- function(time_limit) {
+  end <- proc.time()[["elapsed"]] + .uc_nonnegative_scalar(time_limit, "time_limit", allow_inf = TRUE)
+  function() max(0, end - proc.time()[["elapsed"]])
+}
+
+# Verdict metadata shared by the membership and ATE entry points.
+.uc_evidence <- function(status, certificate) {
+  if (is.na(certificate)) return("unresolved")
+  if (certificate == "witness") return("witness_within_tolerance")
+  if (certificate == "rational_witness") return("rational_witness")
+  if (certificate == "bnb") return("floating_point_refutation")
+  if (status %in% c("member", "passes", "feasible")) return("numerical_screen_pass")
+  "rational_refutation"
+}
+
+# Nesting depth of the exported solver entry points, and whether the double-input
+# warning has been shown in this session.
+.uc_state <- new.env(parent = emptyenv())
+.uc_state$depth <- 0L
+.uc_state$warned_double <- FALSE
+
+# First call in each exported entry point with an `exact` argument. The outermost call
+# warns once per session when exact arithmetic is requested for a double `p`; nested
+# calls, such as the exact escalation of the default mode, stay silent. Returns the
+# function to register with on.exit().
+.uc_enter <- function(p, exact) {
+  if (.uc_state$depth == 0L && isTRUE(exact) && !inherits(p, "bigq") &&
+      !.uc_state$warned_double && !isFALSE(getOption("ucbinary.warn_exact_double"))) {
+    .uc_state$warned_double <- TRUE
+    warning(structure(
+      class = c("ucbinary_exact_double", "warning", "condition"),
+      list(message = paste(
+        "exact = TRUE reads the double vector `p` as the rational law with exactly its",
+        "binary64 values, so a decimal law rounded on input can lie just outside the model.",
+        "Pass a gmp::bigq vector to give a decimal or rational law exactly. This warning is",
+        "shown once per session; options(ucbinary.warn_exact_double = FALSE) silences it."),
+        call = NULL)))
+  }
+  .uc_state$depth <- .uc_state$depth + 1L
+  function() .uc_state$depth <- max(0L, .uc_state$depth - 1L)
+}
+
 #' Construct a distribution on the binary cube
 #'
 #' Validates eight cell probabilities and returns them as a named vector in
@@ -120,7 +171,7 @@ uc_dist_from_array <- function(arr, tol = 1e-10) {
 #' Each element acts on distributions through `pp` and on the 16 cells of the
 #' response-type table \eqn{M = \alpha \beta^\top} through `pm`; the image of a
 #' distribution `p` is `p[order(g$pp)]`. The cut table of [uc_build_cuts()] is
-#' partitioned into 24 orbits under this group. For the full order-64 relabeling
+#' partitioned into 24 orbits under this group. For the order-64 variable-relabeling
 #' group (adding arm-specific flips of \eqn{Y} and \eqn{Z}), see
 #' [uc_symmetries_full()]. The result is cached for the session.
 #'

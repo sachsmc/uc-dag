@@ -26,6 +26,9 @@ if (!exists("uc_certify", mode = "function")) {
     library(ucbinary)
   }
 }
+# The benchmark tables are double vectors by design. The exact component reads them as the
+# rational laws with exactly their binary64 values, so the one-time warning is not needed.
+options(ucbinary.warn_exact_double = FALSE)
 
 uc_bench_draws <- function() {
   set.seed(999)
@@ -37,11 +40,25 @@ uc_bench_named <- function() {
        p_diag = c(0.113468, 0.030549, 3e-06, 0, 6.3e-05, 6e-06, 0.221597, 0.634314))
 }
 
-.bench_row <- function(name, p, r) {
+.bench_map <- function(x, f) {
+  jobs <- as.integer(Sys.getenv("UC_BENCH_JOBS", "1"))
+  if (is.na(jobs) || jobs < 1L) stop("UC_BENCH_JOBS must be a positive integer.")
+  if (jobs == 1L || .Platform$OS.type == "windows") return(lapply(x, f))
+  out <- parallel::mclapply(x, f, mc.cores = jobs, mc.set.seed = FALSE)
+  if (any(vapply(out, function(x) is.null(x) || inherits(x, "try-error"), logical(1)))) {
+    stop("A benchmark worker failed. Rerun the affected component with one worker.")
+  }
+  out
+}
+
+.bench_row <- function(name, r, elapsed) {
   data.frame(name = name, status = r$status, certificate = r$certificate,
+             evidence = r$evidence, stage = r$stage,
              distance_lb = if (is.null(r$distance_lb)) NA_real_ else r$distance_lb,
              nodes = if (is.null(r$budget)) 0L else r$budget$nodes,
-             seconds = if (is.null(r$budget)) NA_real_ else r$budget$seconds,
+             seconds = elapsed,
+             exact_target = if (is.null(r$exact_target)) NA_character_ else
+               paste(as.character(r$exact_target), collapse = ","),
              stringsAsFactors = FALSE)
 }
 
@@ -50,10 +67,11 @@ uc_bench_gaps <- function(verbose = TRUE) {
   draws <- uc_bench_draws()
   ev <- which(vapply(draws, function(p) uc_evans_bounds(p)$ok, logical(1)))
   cand <- c(uc_bench_named(), setNames(draws[ev], paste0("g", ev)))
-  out <- do.call(rbind, lapply(names(cand), function(nm) {
+  out <- do.call(rbind, .bench_map(names(cand), function(nm) {
+    start <- proc.time()[["elapsed"]]
     r <- uc_membership_check(cand[[nm]])
     if (verbose && r$status != "member") message(sprintf("  %s: %s (%s)", nm, r$status, r$certificate))
-    .bench_row(nm, cand[[nm]], r)
+    .bench_row(nm, r, proc.time()[["elapsed"]] - start)
   }))
   attr(out, "n_draws") <- length(draws); attr(out, "n_evans_pass") <- length(ev)
   out
@@ -77,15 +95,17 @@ uc_bench_slice_43 <- function() {
 }
 
 .bench_classify <- function(pts, heuristic_restarts) {
-  r <- lapply(pts$p, uc_membership_check)
+  r <- .bench_map(pts$p, uc_membership_check)
   pts$status <- vapply(r, `[[`, character(1), "status")
   pts$certificate <- vapply(r, function(z) if (is.na(z$certificate)) NA_character_ else z$certificate, character(1))
+  pts$evidence <- vapply(r, `[[`, character(1), "evidence")
+  pts$stage <- vapply(r, `[[`, character(1), "stage")
   pts$distance_lb <- vapply(r, function(z) if (is.null(z$distance_lb)) NA_real_ else z$distance_lb, numeric(1))
   # the original vignette classification (heuristic search only, no certification)
-  pts$heuristic <- vapply(seq_len(nrow(pts)), function(k) {
+  pts$heuristic <- unlist(.bench_map(seq_len(nrow(pts)), function(k) {
     if (!is.na(pts$certificate[k]) && pts$certificate[k] %in% c("evans", "k159", "cross_ratio", "spp_w")) return(pts$status[k])
     uc_membership_check(pts$p[[k]], n_restarts = heuristic_restarts, certify = FALSE)$status
-  }, character(1))
+  }), use.names = FALSE)
   pts
 }
 
@@ -147,8 +167,10 @@ uc_bench_specificity <- function(slices = NULL) {
   }
   res <- lapply(names(sets), function(nm) {
     P <- sets[[nm]]
-    cert <- vapply(P, function(p) uc_membership_check(p)$status, character(1))
-    heur <- function(nr) vapply(P, function(p) uc_membership_check(p, n_restarts = nr, certify = FALSE)$status, character(1))
+    cert <- unlist(.bench_map(P, function(p) uc_membership_check(p)$status), use.names = FALSE)
+    heur <- function(nr) unlist(.bench_map(P, function(p) {
+      uc_membership_check(p, n_restarts = nr, certify = FALSE)$status
+    }), use.names = FALSE)
     h6 <- heur(6L); h25 <- heur(25L)
     h200 <- if (nm == "S4") heur(200L) else rep(NA_character_, length(P))
     data.frame(set = nm, n = length(P),
@@ -178,17 +200,17 @@ uc_bench_relaxations <- function(gaps) {
   gap_names <- gaps$name[gaps$status == "non_member"]
   getp <- function(nm) if (nm %in% names(named)) named[[nm]] else draws[[as.integer(sub("g", "", nm))]]
   fam <- uc_bench_families()
-  # All 204 cuts are equivalent to UC; that column uses the transport formulation (the
-  # classification of record). In cut form at tol_member = 1e-10, g74 (L1 distance to UC
-  # ~1e-9) cannot be separated, because the cut-violation and transport residuals differ.
+  # The legacy "All 204 cuts" column stores the full reference pipeline,
+  # including its fast checks. The vignette labels it as the reference.
   full_rows <- seq_len(nrow(uc_build_cuts()$P))
-  m <- sapply(fam, function(rows) vapply(gap_names, function(nm) {
+  m <- sapply(fam, function(rows) unlist(.bench_map(gap_names, function(nm) {
     if (length(rows) == length(full_rows)) {
-      s <- uc_membership_check(getp(nm))$status
+      s <- gaps$status[match(nm, gaps$name)]
       return(switch(s, member = "passes", non_member = "fails", "unknown"))
     }
     uc_membership_check(getp(nm), mode = "custom", cut_rows = rows, pure = TRUE)$status
-  }, character(1)))
+  }), use.names = FALSE))
+  rownames(m) <- gap_names
   k159 <- vapply(gap_names, function(nm) if (uc_k159_poly_check(getp(nm))$ok) "passes" else "fails", character(1))
   cbind(`uc_k159_poly` = k159, m)
 }
@@ -217,12 +239,14 @@ uc_bench_ate <- function() {
                 `UC draw 6` = list(p = td[[6]]$p, true_ate = td[[6]]$ate, grid_n = 11L),
                 `UC draw 11` = list(p = td[[11]]$p, true_ate = td[[11]]$ate, grid_n = 11L),
                 `UC draw 12` = list(p = td[[12]]$p, true_ate = td[[12]]$ate, grid_n = 11L))
-  bounds <- lapply(cases, function(cs) c(uc_ate_bounds(cs$p, grid_n = cs$grid_n), list(true_ate = cs$true_ate)))
+  bounds <- .bench_map(cases, function(cs) c(uc_ate_bounds(cs$p, grid_n = cs$grid_n), list(true_ate = cs$true_ate)))
   p3 <- td[[3]]$p
   ev3 <- uc_evans_ate_bounds(p3)
   ds <- seq(ev3$ate_lo, ev3$ate_hi, length.out = 25L)
-  prof <- data.frame(delta = ds, status = vapply(ds, function(d) uc_ate_feasible(p3, d)$status, character(1)),
-                     stringsAsFactors = FALSE)
+  r <- .bench_map(ds, function(d) uc_ate_feasible(p3, d))
+  prof <- data.frame(delta = ds, status = vapply(r, `[[`, character(1), "status"),
+                     evidence = vapply(r, `[[`, character(1), "evidence"),
+                     stage = vapply(r, `[[`, character(1), "stage"))
   list(bounds = bounds, profile3 = prof)
 }
 
@@ -238,19 +262,51 @@ uc_bench_exact <- function(gaps, slices) {
     k <- which(s$status == "non_member" & s$certificate != "evans")
     P[sprintf("%s(%d,%d)", sl, s$i[k], s$j[k])] <- s$p[k]
   }
-  do.call(rbind, lapply(names(P), function(nm) {
-    .bench_row(nm, P[[nm]], uc_membership_check(P[[nm]], exact = TRUE, max_nodes = 50000L))
+  do.call(rbind, .bench_map(names(P), function(nm) {
+    start <- proc.time()[["elapsed"]]
+    r <- uc_membership_check(P[[nm]], exact = TRUE, max_nodes = 50000L)
+    .bench_row(nm, r, proc.time()[["elapsed"]] - start)
   }))
 }
 
+.bench_manifest <- function() {
+  source <- if (file.exists("inst/scripts/certify_benchmarks.R")) {
+    files <- c(list.files("R", full.names = TRUE), "DESCRIPTION", "inst/scripts/certify_benchmarks.R")
+    tools::md5sum(files)
+  } else NULL
+  revision <- if (length(source) && nzchar(Sys.which("git"))) {
+    out <- system2("git", c("rev-parse", "HEAD"), stdout = TRUE, stderr = FALSE)
+    if (length(out) == 1L) out else NA_character_
+  } else NA_character_
+  # TRUE when the fingerprinted sources differ from the recorded revision.
+  dirty <- if (!is.na(revision)) {
+    status <- system2("git", c("status", "--porcelain", "--", "R", "DESCRIPTION",
+                               "inst/scripts/certify_benchmarks.R"), stdout = TRUE, stderr = FALSE)
+    length(status) > 0L
+  } else NA
+  packages <- c("ucbinary", "lpSolve", "gmp", "rcdd")
+  list(revision = revision, dirty = dirty, source_md5 = source, r = R.version.string,
+       platform = R.version$platform,
+       packages = setNames(vapply(packages, function(p) as.character(packageVersion(p)), ""), packages),
+       methods = lapply(c("uc_membership_check", "uc_certify", "uc_ate_feasible", "uc_ate_bounds"), function(nm) {
+         list(function_name = nm, defaults = vapply(formals(get(nm)), deparse1, ""))
+       }),
+       seeds = c(sparse = 999L, true_uc = 123L, deterministic = 2026L, faces = 2027L, ate = 7L))
+}
+
 uc_bench_all <- function(components = c("gaps", "slices", "specificity", "relaxations", "anatomy", "ate", "exact"),
-                         cache = file.path("inst", "extdata", "uc_benchmarks.rds")) {
-  res <- if (file.exists(cache)) readRDS(cache) else list()
+                         cache = Sys.getenv("UC_BENCH_CACHE", file.path("inst", "extdata", "uc_benchmarks.rds"))) {
+  all_components <- c("gaps", "slices", "specificity", "relaxations", "anatomy", "ate", "exact")
+  if (any(!components %in% all_components)) stop("Unknown benchmark component.")
+  res <- if (file.exists(cache) && !setequal(components, all_components)) readRDS(cache) else list()
+  manifest <- .bench_manifest()
   timing <- if (is.null(res$timing)) list() else res$timing
+  provenance <- if (is.null(res$provenance)) list() else res$provenance
   run <- function(nm, expr) {
     message(sprintf("[%s] %s ...", format(Sys.time(), "%H:%M:%S"), nm))
     t0 <- proc.time()[["elapsed"]]; val <- expr
     timing[[nm]] <<- proc.time()[["elapsed"]] - t0
+    provenance[[nm]] <<- c(list(created = Sys.time()), manifest)
     message(sprintf("    done in %.0f s", timing[[nm]]))
     val
   }
@@ -262,6 +318,7 @@ uc_bench_all <- function(components = c("gaps", "slices", "specificity", "relaxa
   if ("ate" %in% components) res$ate <- run("ate", uc_bench_ate())
   if ("exact" %in% components) res$exact <- run("exact", uc_bench_exact(res$gaps, res$slices))
   res$timing <- timing
+  res$provenance <- provenance
   res$created <- Sys.time()
   dir.create(dirname(cache), showWarnings = FALSE, recursive = TRUE)
   saveRDS(res, cache)

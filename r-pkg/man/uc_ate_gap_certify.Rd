@@ -11,7 +11,8 @@ uc_ate_gap_certify(
   exact = FALSE,
   max_nodes = 20000L,
   time_limit = Inf,
-  tol_member = 1e-10
+  tol_member = 1e-10,
+  return_proof = FALSE
 )
 }
 \arguments{
@@ -19,29 +20,33 @@ uc_ate_gap_certify(
 example from \code{\link[=uc_dist]{uc_dist()}}), or a \link[gmp:bigrational]{gmp::bigq} vector for an exact rational
 distribution.}
 
-\item{lo, hi}{The ATE interval to exclude.}
+\item{lo, hi}{Numeric or \code{gmp::bigq} endpoints of the ATE interval to exclude.}
 
 \item{exact}{If \code{TRUE}, discard boxes only on bounds verified in exact
-rational arithmetic, making \code{"non_member"} rigorous. Slower.}
+rational arithmetic, making \code{"non_member"} rigorous. Slower. A double \code{p}
+is read as the rational law with exactly its binary64 values, so pass a
+\link[gmp:bigrational]{gmp::bigq} vector to give a decimal or rational law exactly. The first
+such call in a session warns (condition class \code{ucbinary_exact_double});
+\code{options(ucbinary.warn_exact_double = FALSE)} silences the warning.}
 
 \item{max_nodes}{Maximum number of boxes to expand before giving up with
 status \code{"unknown"}.}
 
-\item{time_limit}{Maximum elapsed time in seconds before giving up with
-status \code{"unknown"}.}
+\item{time_limit}{Elapsed-time budget in seconds, checked between solver
+calls. An individual solver call can finish after the deadline.}
 
 \item{tol_member}{A candidate is accepted as a witness when its a posteriori
 residual is at most this.}
+
+\item{return_proof}{With \code{exact = TRUE}, return the rational refutation and
+its partition for \code{\link[=uc_check_proof]{uc_check_proof()}}.}
 }
 \value{
-A list with
-\itemize{
-\item \code{status}: \code{"gap"} (certified: no realization has ATE in the interval;
-a proof when \code{exact = TRUE}), \code{"not_gap"} (a realization with ATE in
-the interval was found), or \code{"unknown"} (budget exhausted);
-\item \code{interval}: \code{c(lo, hi)};
-\item \code{certify}: the full \code{\link[=uc_certify]{uc_certify()}} result.
-}
+A list with \code{status} (\code{"gap"}, \code{"not_gap"} or \code{"unknown"}),
+\code{interval}, \code{interval_exact} when exact mode is requested, \code{evidence},
+and the full \code{certify} result. A gap is verified in rational arithmetic
+in exact mode. A positive counterexample in exact mode carries a
+rational witness for the target law and effect range.
 }
 \description{
 Certifies that no UC realization of \code{p} has its ATE in \eqn{[lo, hi]}, by

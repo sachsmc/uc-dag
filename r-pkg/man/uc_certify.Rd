@@ -16,7 +16,9 @@ uc_certify(
   exact = FALSE,
   certificates = TRUE,
   warm_start = NULL,
-  verbose = FALSE
+  verbose = FALSE,
+  return_proof = FALSE,
+  require_exact_witness = FALSE
 )
 }
 \arguments{
@@ -36,8 +38,8 @@ ATE \eqn{P(Y(1) = 1) - P(Y(0) = 1)} lies in \eqn{[lo, hi]}.}
 \item{max_nodes}{Maximum number of boxes to expand before giving up with
 status \code{"unknown"}.}
 
-\item{time_limit}{Maximum elapsed time in seconds before giving up with
-status \code{"unknown"}.}
+\item{time_limit}{Elapsed-time budget in seconds, checked between solver
+calls. An individual solver call can finish after the deadline.}
 
 \item{tol_prune}{A box is discarded only when its LP bound exceeds this
 threshold (in exact mode, additionally only when a rational bound is
@@ -47,26 +49,42 @@ positive).}
 residual is at most this.}
 
 \item{exact}{If \code{TRUE}, discard boxes only on bounds verified in exact
-rational arithmetic, making \code{"non_member"} rigorous. Slower.}
+rational arithmetic, making \code{"non_member"} rigorous. Slower. A double \code{p}
+is read as the rational law with exactly its binary64 values, so pass a
+\link[gmp:bigrational]{gmp::bigq} vector to give a decimal or rational law exactly. The first
+such call in a session warns (condition class \code{ucbinary_exact_double});
+\code{options(ucbinary.warn_exact_double = FALSE)} silences the warning.}
 
-\item{certificates}{If \code{TRUE}, try the closed-form certificates first (not
-used in exact mode, since they are evaluated in floating point).}
+\item{certificates}{If \code{TRUE}, try the closed-form certificates first.
+Exact mode uses the rational branch-and-bound path.}
 
 \item{warm_start}{Optional list of candidates \code{list(alpha = , beta = )} to
 check before the search.}
 
 \item{verbose}{If \code{TRUE}, report progress every 500 nodes.}
+
+\item{return_proof}{With \code{exact = TRUE}, return the rational refutation and
+its partition for \code{\link[=uc_check_proof]{uc_check_proof()}}.}
+
+\item{require_exact_witness}{With \code{exact = TRUE}, accept a positive result
+only after recovering a rational witness for the exact target. Approximate
+candidates can guide the search.}
 }
 \value{
 A list with
 \itemize{
 \item \code{status}: \code{"member"}, \code{"non_member"} or \code{"unknown"} in full mode;
 \code{"passes"}, \code{"fails"} or \code{"unknown"} in relaxation mode;
-\item \code{certificate}: how the status was obtained: \code{"witness"}, \code{"bnb"}
+\item \code{certificate}: how the status was obtained: \code{"witness"},
+\code{"rational_witness"}, \code{"bnb"}
 (floating-point branch-and-bound), \code{"bnb_exact"} (exact),
 \code{"evans"}, \code{"k159"}, \code{"cross_ratio"}, \code{"spp_w"} (closed-form checks), or
 \code{NA} when unknown;
 \item \code{mode}, \code{exact}: the arguments;
+\item \code{evidence}: the guarantee of the verdict;
+\item \code{exact_target}: the rational law used in an exact computation, or \code{NULL};
+\item \code{proof}: optional replay data for a rational branch-and-bound
+refutation. Check it with \code{\link[=uc_check_proof]{uc_check_proof()}}.
 \item \code{distance_lb}: for a branch-and-bound non-member, the lower bound on
 the residual described above; otherwise \code{NA};
 \item \code{witness}: for a member, a list with \code{alpha}, \code{beta}, \code{residual} and
@@ -99,7 +117,8 @@ largest McCormick gap. The search visits boxes in order of their bound.
 (and transport plan) whose residual, recomputed a posteriori in floating
 point, is at most \code{tol_member}. In full mode this means \code{p} is within L1
 distance \code{tol_member} of a UC distribution. Inaccuracy of the LP can only
-make acceptance stricter. This holds in both arithmetic modes.
+make acceptance stricter. Set \code{require_exact_witness = TRUE} with exact
+mode to require rational attainment.
 \item \code{status = "non_member"} (or \code{"fails"}): every box was discarded.
 \code{distance_lb} is the smallest bound over the discarded boxes, a lower
 bound on the L1 distance from \code{p} to the model (full mode) or on the total
@@ -122,7 +141,8 @@ in exact mode with a smaller threshold.
 With \code{certificates = TRUE} (and \code{exact = FALSE}), the closed-form checks
 \code{\link[=uc_evans_bounds]{uc_evans_bounds()}}, \code{\link[=uc_k159_poly_check]{uc_k159_poly_check()}},
 \code{\link[=uc_antidiag_cross_ratio_check]{uc_antidiag_cross_ratio_check()}} and \code{\link[=uc_spp_witness_check]{uc_spp_witness_check()}} are tried
-first, when \code{\link[=uc_certificate_allowed]{uc_certificate_allowed()}} permits them for the mode.
+first, when \code{\link[=uc_certificate_allowed]{uc_certificate_allowed()}} permits them for the mode. They
+verify proposed refutations against the rational target.
 
 With \code{ate_range}, only realizations whose ATE \eqn{\beta_3 - \beta_2} lies
 in \eqn{[lo, hi]} count: the ATE constraint is relaxed with slack variables

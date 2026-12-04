@@ -12,6 +12,9 @@ A list with
 \item \code{P}: \verb{204 x 8} 0/1 matrix of right-hand-side coefficients on \eqn{p};
 \item \code{M}: \verb{204 x 16} 0/1 matrix of left-hand-side coefficients on
 \eqn{\mathrm{vec}(\alpha \beta^\top)};
+\item \code{id}: stable cut identifier \code{1 + 16 * mask(U0) + mask(U1)}. In each
+mask the bit index is \code{y + 2 * z}. Row numbers keep their original order.
+\item \code{orbit_id}, \code{class_id}: smallest stable cut identifier in the orbit or class.
 \item \code{orbit}: orbit label (1 to 24) of each cut under \code{\link[=uc_symmetries]{uc_symmetries()}};
 \item \code{class12}: class label (1 to 12) of each cut under
 \code{\link[=uc_symmetries_full]{uc_symmetries_full()}};
@@ -40,7 +43,7 @@ and 20 are redundant. In each redundant cut one side is an entire arm
 (\eqn{x = 0} or \eqn{x = 1}); in complement form the cut is a sum of Evans
 single-cell bounds. The 204 facets fall into 24 orbits (\code{orbit}) under the
 global relabeling group \code{\link[=uc_symmetries]{uc_symmetries()}} and 12 classes (\code{class12}) under
-the full order-64 relabeling group \code{\link[=uc_symmetries_full]{uc_symmetries_full()}}, each class a
+the order-64 variable-relabeling group \code{\link[=uc_symmetries_full]{uc_symmetries_full()}}, each class a
 union of orbits.
 
 Orbit 1 (8 cuts) is exactly Evans's Theorem 4.2 (\code{\link[=uc_evans_bounds]{uc_evans_bounds()}}). The
@@ -48,7 +51,7 @@ Orbit 1 (8 cuts) is exactly Evans's Theorem 4.2 (\code{\link[=uc_evans_bounds]{u
 have no \eqn{s t} term in the parameterization of \code{\link[=uc_exact_st_check]{uc_exact_st_check()}}; they
 form six of the twelve classes, so being decoupled is a property of the
 class. The 126-cut relaxation adds orbits \{24, 17, 14, 21\}; it is not a
-union of classes, so it is not closed under the full relabeling group.
+union of classes, so it is not closed under the variable-relabeling group.
 
 The facet enumeration uses \code{\link[rcdd:scdd]{rcdd::scdd()}} and takes under a second; the
 result is cached for the session.
