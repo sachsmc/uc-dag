@@ -14,7 +14,7 @@ Run everything **from this directory** (`review/independent/`). R scripts load t
 | Script | What it does |
 |---|---|
 | `mccormick.py` | Spatial branch-and-bound over (α, β), with McCormick envelopes for α⊗β and the exact transport constraints. Decides UC membership: `member` (with witness), `nonmember`, or `unknown` at the node limit. A box is discarded when its relaxed L1 residual exceeds 1e-7. Usage: `python3 mccormick.py reference/dists.csv <max_nodes> [names...]` |
-| `ate_bnb.py` | Certified brackets for the ATE maximum and minimum (branch-and-bound on the ATE over the same relaxation; incumbents from the exact LP with α fixed). Usage: `python3 ate_bnb.py reference/dists.csv <names...>` |
+| `ate_bnb.py` | Numerical brackets for the ATE maximum and minimum (branch-and-bound on the ATE over the same relaxation, with incumbents from the fixed-α LP). Usage: `python3 ate_bnb.py reference/dists.csv <names...>` |
 | `oracle.py` | An earlier Lipschitz-grid version over β. Correct but slow; kept for the record. |
 
 ## Checks of the R module and the vignette
@@ -44,9 +44,9 @@ Run everything **from this directory** (`review/independent/`). R scripts load t
 | `slice.csv`, `slice_w.csv` | Fig 4.1B points (name suffix `_c<R class>`) and the independent witnesses for the points R misclassified. |
 | `slice43.csv`, `slice43_w.csv` | Fig 4.3 points and witnesses (full precision). |
 | `boundary_members.csv`, `boundary_w.csv` | Near-boundary members (λ and p) and their witnesses. |
-| `ate_brackets.txt` | Certified ATE brackets for `p4545`, draws 3, 6, 11 and 12, and `p_ok`. |
+| `ate_brackets.txt` | Archived numerical ATE brackets for `p4545`, draws 3, 6, 11 and 12, and `p_ok`. |
 | `w12.txt` | An (α, β) witness for draw 12 (ATE ≈ 0.6166). |
 
 ## Caveats
 
-The solvers run in floating point (HiGHS tolerances), not exact arithmetic. A `nonmember` verdict means the relaxed L1 residual exceeds 1e-7 on every box. A `member` verdict comes with a witness, and these were re-checked in R. Six near-boundary witnesses verified only to about 1e-8. `mccormick.py` accepts a witness whose LP residual is ≤ 1e-9, which includes slightly negative LP values. That is how `g74` was misclassified; treat any distribution within about 1e-8 of the model as unresolved by these scripts.
+The solvers use floating-point HiGHS. The current membership script repairs each candidate transport plan to fit its product supplies, reconstructs the observed law, and accepts when the L1 residual is at most 1e-10. It keeps boxes after LP failures other than reported infeasibility. The archived results predate those changes, including the negative-residual acceptance described for `g74`. Use the R rational solver to verify close refutations.

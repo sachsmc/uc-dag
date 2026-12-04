@@ -2,8 +2,9 @@
 
 Variables: alpha[4], beta[4] (response-type distributions for Z and Y), M[16] relaxing
 alpha_i*beta_j, w0[16] (mass sent to x=0), e+/e-[8] residual slacks.
-Transport constraints are exact (independent of the R cut tables).
-A box is pruned when the LP relaxation's minimal L1 residual exceeds TOL_CERT.
+The model uses direct transport constraints independent of the R cut tables.
+Pruning uses floating-point LP decisions. Acceptance uses the residual of an
+explicit repaired transport plan.
 """
 import numpy as np, csv, sys, time, heapq
 from scipy.optimize import linprog
@@ -67,7 +68,7 @@ def relax(Aeq, beq, aL, aU, bL, bU, cost=COST, extra_ub=None):
     return res
 
 def exact_resid(p, alpha, beta):
-    """Min L1 residual of transport for fixed M = alpha x beta (exact LP)."""
+    """Reconstruct a transport plan with fixed M and measure its L1 residual."""
     alpha = np.clip(alpha, 0, None); alpha /= alpha.sum()
     beta = np.clip(beta, 0, None); beta /= beta.sum()
     Aeq, beq = base_eq(p)
@@ -78,7 +79,12 @@ def exact_resid(p, alpha, beta):
             lo[iM(i, j)] = hi[iM(i, j)] = alpha[i] * beta[j]
             hi[iW(i, j)] = alpha[i] * beta[j]
     res = linprog(COST, A_eq=Aeq, b_eq=beq, bounds=list(zip(lo, hi)), method="highs")
-    return res.fun if res.status == 0 else np.inf
+    if res.status != 0:
+        return np.inf
+    mass = np.outer(alpha, beta).ravel()
+    w0 = np.clip(res.x[24:40], 0, mass)
+    p_hat = Aeq[10:18, 8:40] @ np.r_[mass, w0]
+    return np.abs(p_hat - p).sum()
 
 def polish(p, alpha, beta, iters=30):
     """Alternating exact LPs: fix beta -> best alpha, fix alpha -> best beta."""
@@ -113,31 +119,33 @@ def polish(p, alpha, beta, iters=30):
         if best[0] < 1e-10: break
     return best
 
-def decide(p, max_nodes=20000, tol_cert=1e-7, tol_feas=1e-9, verbose=False):
+def decide(p, max_nodes=20000, tol_cert=1e-7, tol_feas=1e-10, verbose=False):
     Aeq, beq = base_eq(p)
     root = (np.zeros(4), np.ones(4), np.zeros(4), np.ones(4))
     heap = []; cnt = 0; nodes = 0
     res = relax(Aeq, beq, *root)
-    if res.status != 0 or res.fun > tol_cert:
+    if res.status == 2 or (res.status == 0 and res.fun > tol_cert):
         return ("nonmember", 0, res.fun)
-    heapq.heappush(heap, (res.fun, cnt, root, res.x)); cnt += 1
+    heapq.heappush(heap, (res.fun if res.status == 0 else 0, cnt, root, res.x)); cnt += 1
     best_resid = np.inf
     while heap:
         lb, _, box, x = heapq.heappop(heap)
         nodes += 1
         if nodes > max_nodes:
             return ("unknown", nodes, dict(open=len(heap) + 1, best_resid=best_resid, min_lb=lb))
-        alpha, beta = x[0:4], x[4:8]
-        v = exact_resid(p, alpha, beta)
-        if v > tol_feas and lb < 1e-6 and nodes % 25 == 1:
-            v, alpha, beta = polish(p, alpha, beta, iters=10)
-        best_resid = min(best_resid, v)
-        if v <= tol_feas:
-            return ("member", nodes, dict(alpha=np.round(alpha, 5), beta=np.round(beta, 5), resid=v, alpha_raw=alpha.copy(), beta_raw=beta.copy()))
         aL, aU, bL, bU = box
-        # branch variable: largest McCormick gap
-        gap = np.array([[abs(x[iM(i, j)] - alpha[i] * beta[j]) for j in range(4)] for i in range(4)])
-        i, j = np.unravel_index(np.argmax(gap * 1 + 1e-12 * ((aU - aL)[:, None] + (bU - bL)[None, :])), gap.shape)
+        i, j = np.argmax(aU - aL), np.argmax(bU - bL)
+        if x is not None:
+            alpha, beta = x[0:4], x[4:8]
+            v = exact_resid(p, alpha, beta)
+            if v > tol_feas and lb < 1e-6 and nodes % 25 == 1:
+                v, alpha, beta = polish(p, alpha, beta, iters=10)
+            best_resid = min(best_resid, v)
+            if v <= tol_feas:
+                return ("member", nodes, dict(alpha=np.round(alpha, 5), beta=np.round(beta, 5), resid=v, alpha_raw=alpha.copy(), beta_raw=beta.copy()))
+            gap = np.abs(x[8:24].reshape(4, 4) - np.outer(alpha, beta))
+            if gap.max() >= 1e-12:
+                i, j = np.unravel_index(np.argmax(gap), gap.shape)
         if (aU[i] - aL[i]) >= (bU[j] - bL[j]):
             var, lo, hi = ("a", i, None), aL[i], aU[i]
         else:
@@ -155,9 +163,9 @@ def decide(p, max_nodes=20000, tol_cert=1e-7, tol_feas=1e-9, verbose=False):
             if nb[0].sum() > 1 + 1e-12 or nb[1].sum() < 1 - 1e-12 or nb[2].sum() > 1 + 1e-12 or nb[3].sum() < 1 - 1e-12:
                 continue
             r = relax(Aeq, beq, *nb)
-            if r.status != 0 or r.fun > tol_cert:
+            if r.status == 2 or (r.status == 0 and r.fun > tol_cert):
                 continue
-            heapq.heappush(heap, (r.fun, cnt, tuple(nb), r.x)); cnt += 1
+            heapq.heappush(heap, (r.fun if r.status == 0 else lb, cnt, tuple(nb), r.x)); cnt += 1
     return ("nonmember", nodes, None)
 
 if __name__ == "__main__":
