@@ -1,0 +1,583 @@
+<div id="uc-probability-tour">
+  <style>
+    #uc-probability-tour {
+      --tour-ink: var(--foreground, CanvasText);
+      --tour-paper: var(--background, Canvas);
+      --tour-muted: var(--muted-foreground, color-mix(in srgb, CanvasText 72%, Canvas));
+      --tour-rule: var(--border, color-mix(in srgb, CanvasText 24%, Canvas));
+      --tour-iv: var(--viz-series-1, light-dark(#246080,#84c8e8));
+      --tour-uc: var(--viz-series-2, light-dark(#087062,#72d0bf));
+      --tour-full: var(--viz-series-3, light-dark(#885320,#efb278));
+      display: grid;
+      gap: calc(var(--font-size-base, 14px) * 1.2);
+      color: var(--tour-ink);
+    }
+    #uc-probability-tour .tour-head { display: grid; gap: .25em; }
+    #uc-probability-tour .tour-controls {
+      display: flex; flex-wrap: wrap; align-items: end;
+      gap: .75em 1.1em;
+    }
+    #uc-probability-tour .tour-field {
+      display: flex; flex-direction: column; min-width: 0; gap: .2em;
+    }
+    #uc-probability-tour .tour-field[hidden] { display: none; }
+    #uc-probability-tour .tour-slider { flex: 1 1 10em; min-width: 8em; }
+    #uc-probability-tour .tour-zoom { flex: 1 1 8em; min-width: 7em; max-width: 13em; }
+    #uc-probability-tour .tour-panels {
+      display: grid; gap: 1em;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    #uc-probability-tour .tour-panel {
+      display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: .26em;
+    }
+    #uc-probability-tour .tour-heading {
+      display: grid; align-content: start; gap: .14em;
+    }
+    #uc-probability-tour .tour-meta { color: var(--tour-muted); }
+    #uc-probability-tour .tour-canvas { width: 100%; aspect-ratio: 1.08; display: block; }
+    #uc-probability-tour .tour-key {
+      display: flex; flex-wrap: wrap; align-items: center; gap: .35em 1.3em;
+    }
+    #uc-probability-tour .tour-key-item { display: inline-flex; align-items: center; gap: .4em; }
+    #uc-probability-tour .tour-dash {
+      width: 1.35em; border-block-start: 1px dashed var(--tour-iv);
+    }
+    #uc-probability-tour .tour-corner {
+      height: .55em; width: .55em; box-sizing: border-box;
+      border: 1px solid var(--tour-full); border-radius: 50%;
+    }
+    #uc-probability-tour .tour-swatches {
+      position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none;
+    }
+    #uc-probability-tour .tour-loadings { justify-self: start; max-width: 100%; }
+    #uc-probability-tour .tour-loadings table { margin-top: .5em; border-collapse: collapse; }
+    #uc-probability-tour .tour-loadings th,
+    #uc-probability-tour .tour-loadings td {
+      padding: .18em .75em .18em 0; text-align: right; font-weight: 400;
+    }
+    #uc-probability-tour .tour-loadings th:first-child { text-align: left; }
+    @media (max-width: 705px) {
+      #uc-probability-tour .tour-panels { grid-template-columns: repeat(3,minmax(0,1fr)); gap: .55em; }
+    }
+    @media (max-width: 565px) {
+      #uc-probability-tour .tour-panels { grid-template-columns: 1fr; gap: 1em; }
+      #uc-probability-tour .tour-panel {
+        width: 100%; max-width: 26em; justify-self: center;
+        grid-row: auto; grid-template-rows: auto auto;
+      }
+    }
+  </style>
+
+  <div class="tour-head">
+    <h1>Observable probability spaces</h1>
+    <p class="text-small tour-meta">Binary X, Y, Z · P(Z = 1) = ½ · shared view and scale</p>
+  </div>
+
+  <div class="tour-controls viz-controls">
+    <label class="form-label tour-field">
+      <span class="text-small">Projection</span>
+      <select class="form-select" data-control="projection">
+        <option value="0">Diagonal pair · 000 / 011</option>
+        <option value="1">Diagonal pair · 010 / 001</option>
+        <option value="2">Diagonal pair · 100 / 111</option>
+        <option value="3">Diagonal pair · 110 / 101</option>
+        <option value="tour">Grand tour</option>
+      </select>
+    </label>
+    <button class="btn btn-primary" data-control="play" type="button" aria-pressed="false">Play grand tour</button>
+    <label class="form-label tour-field tour-slider" data-field="frame" hidden>
+      <span class="text-small">Tour position <span class="tabular-nums" data-value="frame"></span></span>
+      <input class="form-range" data-control="frame" type="range" min="0" value="0" step="1">
+    </label>
+    <label class="form-label tour-field">
+      <span class="text-small">Zoom target</span>
+      <select class="form-select" data-control="focus">
+        <option value="shoulder">Curved shoulder</option>
+        <option value="corner">Opposite-outcome corner</option>
+        <option value="center">Projection center</option>
+        <optgroup label="Fully confounded corners"></optgroup>
+      </select>
+    </label>
+    <label class="form-label tour-field tour-zoom">
+      <span class="text-small">Zoom <span class="tabular-nums" data-value="zoom">1×</span></span>
+      <input class="form-range" data-control="zoom" type="range" min="0" max="4" value="0" step=".05">
+    </label>
+  </div>
+
+  <div class="tour-panels">
+    <section class="tour-panel" aria-label="Instrumental variable">
+      <div class="tour-heading">
+        <h2>Instrumental variable</h2><span class="text-small tour-meta">Exact</span>
+      </div>
+      <canvas class="tour-canvas" role="img"></canvas>
+    </section>
+    <section class="tour-panel" aria-label="Unrelated confounding">
+      <div class="tour-heading">
+        <h2>Unrelated confounding</h2><span class="text-small tour-meta" data-value="uc">Curve approximation</span>
+      </div>
+      <canvas class="tour-canvas" role="img"></canvas>
+    </section>
+    <section class="tour-panel" aria-label="Full confounding">
+      <div class="tour-heading">
+        <h2>Full confounding</h2><span class="text-small tour-meta">Exact</span>
+      </div>
+      <canvas class="tour-canvas" role="img"></canvas>
+    </section>
+  </div>
+
+  <div class="tour-key text-small tour-meta">
+    <span class="tour-key-item"><span class="tour-dash" aria-hidden="true"></span><span data-value="reference">IV limit in comparison panels</span></span>
+    <span class="tour-key-item"><span class="tour-corner" aria-hidden="true"></span>Fully confounded corner projections</span>
+    <span data-value="axes"></span>
+  </div>
+
+  <details class="tour-loadings text-small tour-meta" data-field="loadings" hidden>
+    <summary class="cursor-interaction">Projection loadings</summary>
+    <table aria-label="Coefficients of probability cells in the current tour axes">
+      <thead><tr><th scope="col">Cell</th><th scope="col">Score 1</th><th scope="col">Score 2</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </details>
+  <div class="sr-only" aria-live="polite" data-value="selection"></div>
+  <div class="tour-swatches" aria-hidden="true">
+    <i style="color:var(--tour-ink)"></i><i style="color:var(--tour-muted)"></i>
+    <i style="color:var(--tour-rule)"></i><i style="color:var(--tour-paper)"></i>
+    <i style="color:var(--tour-iv)"></i><i style="color:var(--tour-uc)"></i>
+    <i style="color:var(--tour-full)"></i>
+  </div>
+</div>
+
+<script>
+(() => {
+  const root = document.getElementById("uc-probability-tour");
+  const data =
+@PROBABILITY_TOUR_DATA@
+  ;
+  const control = key => root.querySelector(`[data-control="${key}"]`);
+  const field = key => root.querySelector(`[data-field="${key}"]`);
+  const value = key => root.querySelector(`[data-value="${key}"]`);
+  const projection = control("projection");
+  const play = control("play");
+  const scrub = control("frame");
+  const focus = control("focus");
+  const zoom = control("zoom");
+  const canvases = Array.from(root.querySelectorAll("canvas"));
+  const ucLayer = document.createElement("canvas");
+  const ucContext = ucLayer.getContext("2d", { willReadFrequently: true });
+  const swatches = Array.from(root.querySelectorAll(".tour-swatches i"));
+  const loadings = field("loadings");
+  const loadingRows = data.cells.map(cell => {
+    const row = document.createElement("tr");
+    const name = document.createElement("th");
+    name.scope = "row";
+    name.textContent = cell;
+    const columns = [document.createElement("td"), document.createElement("td")];
+    row.append(name, ...columns);
+    loadings.querySelector("tbody").append(row);
+    return columns;
+  });
+  const lastFrame = data.bases.length - 1;
+  scrub.max = lastFrame;
+  focus.querySelector("optgroup").append(...data.unrestricted.map((law, index) => {
+    const cells = data.cells.filter((_, j) => law[j] > 0);
+    return new Option(cells.join(" / "), String(index));
+  }));
+
+  const modelNames = ["Instrumental variable", "Unrelated confounding", "Full confounding"];
+  let animation = 0;
+  let playing = false;
+  let frame = 0;
+  let clock = 0;
+  let cached = null;
+
+  function turn(a, b, c) {
+    return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  }
+
+  function hull(points) {
+    if (points.length < 2) return points.slice();
+    points.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const sorted = [points[0]];
+    for (let i = 1; i < points.length; i++) {
+      const previous = sorted[sorted.length - 1];
+      if (points[i][0] !== previous[0] || points[i][1] !== previous[1]) {
+        sorted.push(points[i]);
+      }
+    }
+    if (sorted.length < 3) return sorted;
+    const lower = [];
+    const upper = [];
+    const append = (chain, point) => {
+      while (chain.length > 1 && turn(chain[chain.length - 2], chain[chain.length - 1], point) <= 0) {
+        chain.pop();
+      }
+      chain.push(point);
+    };
+    for (let i = 0; i < sorted.length; i++) {
+      append(lower, sorted[i]);
+      append(upper, sorted[sorted.length - 1 - i]);
+    }
+    return lower.slice(0, -1).concat(upper.slice(0, -1));
+  }
+
+  function project(law, basis) {
+    let x = 0, y = 0;
+    for (let i = 0; i < law.length; i++) {
+      x += law[i] * basis[i][0];
+      y += law[i] * basis[i][1];
+    }
+    return [x, y];
+  }
+
+  function projectFiber(fiber, basis) {
+    // At fixed alpha the distribution is linear in the remaining variables.
+    // In a group, all its source points have the same instrument mass; the
+    // slice combines directly matching groups and pairs on opposite sides.
+    const groups = [];
+    const alpha = fiber.alpha;
+    function group(i) {
+      groups[i] ??= hull(data.uc.maps[i].map(cells => {
+        let x = 0, y = 0;
+        for (let j = 0; j < alpha.length; j++) {
+          const point = basis[cells[j]];
+          x += alpha[j] * point[0];
+          y += alpha[j] * point[1];
+        }
+        return [x, y];
+      }));
+      return groups[i];
+    }
+    if (fiber.on.length === 1 && !fiber.pairs?.length) return group(fiber.on[0]);
+    const candidates = fiber.on.flatMap(group);
+    for (const [lo, hi, weight] of fiber.pairs ?? []) {
+      const complement = 1 - weight;
+      const mixed = [];
+      for (const a of group(lo)) {
+        for (const b of group(hi)) {
+          mixed.push([complement * a[0] + weight * b[0], complement * a[1] + weight * b[1]]);
+        }
+      }
+      candidates.push(...hull(mixed));
+    }
+    return hull(candidates);
+  }
+
+  function geometry() {
+    const mode = projection.value;
+    const touring = mode === "tour";
+    const key = touring ? `tour-${frame}` : mode;
+    if (cached?.key === key) return cached;
+    const cells = data.diagonals[touring ? 0 : Number(mode)];
+    const basis = touring ? data.bases[frame] : null;
+    const transform = touring ? law => project(law, basis) : law => cells.map(i => law[i]);
+    const corners = data.unrestricted.map(transform);
+    const iv = hull(data.iv.map(transform));
+    const unrestricted = hull(corners.slice());
+    const uc = touring ? data.uc.fibers.map(fiber => projectFiber(fiber, basis)) : [data.diagonal_region];
+    cached = { key, touring, transform, cells, corners, iv, unrestricted, uc, basis };
+    return cached;
+  }
+
+  function anchor(geom) {
+    if (focus.value === "center") return geom.touring ? [0, 0] : [.25, .25];
+    if (focus.value !== "corner" && focus.value !== "shoulder") return geom.corners[Number(focus.value)];
+
+    // Lift the requested two-coordinate camera target to a distribution in
+    // the common slice, then track the same law through subsequent planes.
+    const [left, right] = geom.cells;
+    const law = Array(8).fill(0);
+    const shoulder = focus.value === "shoulder";
+    law[left] = shoulder ? .105 : .5;
+    law[right] = shoulder ? (1 - Math.sqrt(.105)) ** 2 : .5;
+    for (const index of [left, right]) {
+      const start = index < 4 ? 0 : 4;
+      for (let k = start; k < start + 4; k++) {
+        if (k !== index) law[k] = (.5 - law[index]) / 3;
+      }
+    }
+    return geom.transform(law);
+  }
+
+  function ticks(min, max, intervals) {
+    const target = (max - min) / intervals;
+    const stepPower = 10 ** Math.floor(Math.log10(target));
+    const raw = target / stepPower;
+    const step = (raw > 7.5 ? 10 : raw > 3.5 ? 5 : raw > 1.5 ? 2 : 1) * stepPower;
+    const first = Math.ceil((min + 1e-9) / step);
+    const last = Math.floor((max - 1e-9) / step);
+    const digits = Math.max(0, Math.ceil(-Math.log10(step)));
+    return Array.from({ length: Math.max(0, last - first + 1) }, (_, index) => {
+      const val = (first + index) * step;
+      return [val, val.toFixed(digits).replace(/^-/, "−")];
+    });
+  }
+
+  function draw(canvas, model, geom, camera, theme) {
+    const [ink, muted, rule, paper, ivColor, ucColor, fullColor] = theme;
+    const series = [ivColor, ucColor, fullColor][model];
+    const rect = canvas.getBoundingClientRect();
+    const width = Math.round(rect.width);
+    const height = Math.round(rect.height);
+    if (!width || !height) return;
+    const ratio = Math.min(2, window.devicePixelRatio || 1);
+    const pixelsWide = Math.round(width * ratio);
+    const pixelsHigh = Math.round(height * ratio);
+    if (canvas.width !== pixelsWide || canvas.height !== pixelsHigh) {
+      canvas.width = pixelsWide;
+      canvas.height = pixelsHigh;
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(pixelsWide / width, 0, 0, pixelsHigh / height, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+
+    const left = 57, top = 7;
+    const size = Math.min(width - left - 11, height - top - 40);
+    if (size <= 10) return;
+    const right = left + size, bottom = top + size;
+    const [cx, cy, span] = camera;
+    const xMin = cx - span / 2, xMax = cx + span / 2;
+    const yMin = cy - span / 2, yMax = cy + span / 2;
+    const xOf = x => left + (x - xMin) * size / span;
+    const yOf = y => bottom - (y - yMin) * size / span;
+    const intervals = Math.max(3, Math.floor(size / 42));
+    const xTicks = ticks(xMin, xMax, intervals);
+    const yTicks = ticks(yMin, yMax, intervals);
+    const line = (x1, y1, x2, y2) => {
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+    };
+    const path = (target, points, close = true) => {
+      if (!points.length) return;
+      target.moveTo(xOf(points[0][0]), yOf(points[0][1]));
+      for (let i = 1; i < points.length; i++) target.lineTo(xOf(points[i][0]), yOf(points[i][1]));
+      if (close) target.closePath();
+    };
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(left, top, size, size);
+    ctx.clip();
+    ctx.strokeStyle = rule;
+    ctx.globalAlpha = .67;
+    ctx.beginPath();
+    for (const [x] of xTicks) line(xOf(x), top, xOf(x), bottom);
+    for (const [y] of yTicks) line(left, yOf(y), right, yOf(y));
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    if (model === 1 && geom.touring) {
+      if (ucLayer.width !== pixelsWide || ucLayer.height !== pixelsHigh) {
+        ucLayer.width = pixelsWide;
+        ucLayer.height = pixelsHigh;
+      }
+      ucContext.setTransform(pixelsWide / width, 0, 0, pixelsHigh / height, 0, 0);
+      ucContext.clearRect(0, 0, width, height);
+      ucContext.fillStyle = ucColor;
+      // Fill the convex fibers separately to avoid a compound path with
+      // hundreds of overlapping rings. Apply opacity to their union once.
+      for (const polygon of geom.uc) {
+        if (polygon.length < 3) continue;
+        ucContext.beginPath();
+        path(ucContext, polygon);
+        ucContext.fill();
+      }
+      ctx.globalAlpha = .32;
+      ctx.drawImage(ucLayer, 0, 0, width, height);
+      ctx.globalAlpha = 1;
+    } else {
+      const polygon = model === 0 ? geom.iv : model === 1 ? geom.uc[0] : geom.unrestricted;
+      ctx.beginPath();
+      path(ctx, polygon);
+      ctx.fillStyle = series;
+      ctx.globalAlpha = .22;
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = series;
+      ctx.lineWidth = 1.7;
+      ctx.lineJoin = "round";
+      ctx.stroke();
+    }
+
+    if (model > 0) {
+      ctx.beginPath();
+      if (geom.touring) path(ctx, geom.iv);
+      else path(ctx, [[0, .5], [.5, 0]], false);
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = ivColor;
+      ctx.lineWidth = 1.1;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    if (model === 2) {
+      // Draw all projected ambient corners, including those inside a shadow.
+      ctx.strokeStyle = fullColor;
+      ctx.fillStyle = paper;
+      ctx.lineWidth = 1.1;
+      const seen = new Set();
+      for (const [x, y] of geom.corners) {
+        const h = xOf(x), v = yOf(y);
+        const key = `${h.toFixed(5)},${v.toFixed(5)}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        ctx.beginPath();
+        ctx.arc(h, v, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    const font = getComputedStyle(root).fontFamily;
+    ctx.font = `11px ${font}`;
+    ctx.strokeStyle = rule;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    line(left, top, left, bottom);
+    line(left, bottom, right, bottom);
+    ctx.stroke();
+    ctx.fillStyle = muted;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    for (const [x, label] of xTicks) ctx.fillText(label, xOf(x), bottom + 6);
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    for (const [y, label] of yTicks) ctx.fillText(label, left - 5, yOf(y));
+    const labels = geom.touring ? ["Score 1", "Score 2"] : geom.cells.map(i => `p(${data.cells[i]})`);
+    ctx.fillStyle = ink;
+    ctx.textAlign = "center";
+    ctx.fillText(labels[0], (left + right) / 2, bottom + 29);
+    ctx.save();
+    ctx.translate(11, (top + bottom) / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText(labels[1], 0, 0);
+    ctx.restore();
+
+    const description = geom.touring ? "Shared orthogonal projection of the fixed-marginal joint laws."
+      : `Horizontal ${labels[0]}, vertical ${labels[1]}.`;
+    const region = geom.touring ? ["Exact IV hull.", "Union of sliced UC polytopes from the response-law mesh.", "Exact full-confounding hull."]
+      : ["Triangle, with sum at most one half.", "Curved region, with the sum of square roots at most one.",
+          "Square, with both probabilities at most one half."];
+    canvas.setAttribute("aria-label", `${modelNames[model]}. ${description} ${region[model]}`);
+  }
+
+  function render() {
+    const geom = geometry();
+    const amount = 2 ** Number(zoom.value);
+    const center = geom.touring ? 0 : .25;
+    const goal = anchor(geom);
+    const pan = Math.min(1, amount - 1);
+    const camera = [center + (goal[0] - center) * pan, center + (goal[1] - center) * pan,
+      (geom.touring ? 1.32 : .64) / amount];
+    const theme = swatches.map(element => getComputedStyle(element).color);
+    canvases.forEach((canvas, model) => draw(canvas, model, geom, camera, theme));
+    field("frame").hidden = !geom.touring;
+    loadings.hidden = !geom.touring;
+    value("zoom").textContent = `${Number(amount.toFixed(1))}×`;
+    value("frame").textContent = `${Math.round(frame / lastFrame * 100)}%`;
+    zoom.setAttribute("aria-valuetext", `${Number(amount.toFixed(1))} times`);
+    scrub.setAttribute("aria-valuetext", `Frame ${frame + 1} of ${lastFrame + 1}`);
+    value("reference").textContent = geom.touring ? "IV outline in comparison panels" : "IV limit in comparison panels";
+    value("uc").textContent = geom.touring
+      ? `Inner mesh · ${data.uc.fibers.length} polytopes` : "Curve approximation";
+    value("axes").textContent = geom.touring ? "Axes · orthogonal probability scores" : "Axes · joint cell probabilities";
+    if (geom.touring && loadings.open) {
+      geom.basis.forEach((pair, i) => pair.forEach((coefficient, j) => {
+        loadingRows[i][j].textContent = coefficient.toFixed(3).replace(/^-/, "−");
+      }));
+    }
+  }
+
+  function announce() {
+    value("selection").textContent =
+      `${projection.selectedOptions[0].text}. Zoom ${value("zoom").textContent}, ${focus.selectedOptions[0].text}.`;
+  }
+
+  function save() {
+    window.openai?.setWidgetState?.({
+      modelContent: { projection: projection.value, frame, zoom: Number(zoom.value), target: focus.value }
+    })?.catch(() => {});
+  }
+
+  function restore(state) {
+    const saved = state?.modelContent;
+    if (!saved) return;
+    if (Array.from(projection.options).some(option => option.value === saved.projection)) {
+      projection.value = saved.projection;
+    }
+    if (Array.from(focus.options).some(option => option.value === saved.target)) focus.value = saved.target;
+    if (Number.isFinite(saved.zoom)) zoom.value = Math.max(0, Math.min(4, saved.zoom));
+    if (Number.isInteger(saved.frame)) frame = Math.max(0, Math.min(lastFrame, saved.frame));
+    scrub.value = frame;
+  }
+
+  function setPlaying(active) {
+    playing = active;
+    play.setAttribute("aria-pressed", String(active));
+    play.textContent = active ? "Pause grand tour" : "Play grand tour";
+    if (active) {
+      clock = 0;
+      animation = requestAnimationFrame(advance);
+    } else {
+      cancelAnimationFrame(animation);
+    }
+  }
+
+  function advance(time) {
+    const interval = 1000 / 24;
+    if (!playing) return;
+    if (!clock || time - clock >= interval) {
+      clock = !clock || time - clock > 2 * interval ? time : clock + interval;
+      frame = Math.min(lastFrame, frame + 1);
+      scrub.value = frame;
+      render();
+      if (frame === lastFrame) {
+        setPlaying(false);
+        save();
+        return;
+      }
+    }
+    animation = requestAnimationFrame(advance);
+  }
+
+  play.addEventListener("click", () => {
+    if (playing) {
+      setPlaying(false);
+    } else {
+      projection.value = "tour";
+      if (frame === lastFrame) frame = 0;
+      scrub.value = frame;
+      render();
+      setPlaying(true);
+    }
+    announce();
+    save();
+  });
+  projection.addEventListener("change", () => {
+    setPlaying(false);
+    render();
+    announce();
+    save();
+  });
+  scrub.addEventListener("input", () => {
+    setPlaying(false);
+    frame = Number(scrub.value);
+    render();
+  });
+  scrub.addEventListener("change", () => { announce(); save(); });
+  focus.addEventListener("change", () => { render(); announce(); save(); });
+  zoom.addEventListener("input", render);
+  zoom.addEventListener("change", () => { announce(); save(); });
+  loadings.addEventListener("toggle", render);
+  window.addEventListener("openai:set_globals", event => {
+    restore(event.detail?.globals?.widgetState);
+    render();
+  });
+  new ResizeObserver(render).observe(canvases[0]);
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+  new MutationObserver(render).observe(document.documentElement, {
+    attributes: true, attributeFilter: ["class", "data-theme", "style"]
+  });
+  restore(window.openai?.widgetState);
+  render();
+})();
+</script>
