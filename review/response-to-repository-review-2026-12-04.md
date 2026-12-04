@@ -41,3 +41,13 @@ The vignettes now describe population-law calculations and sampling uncertainty.
 
 The refreshed cache passed all 35 reference-regression assertions.
 The rebuilt pkgdown site passed checks across 35 HTML files and 1,009 internal links. The complete staged website also passed its local link check. The pkgdown workflow pins the Pandoc version used for published Markdown. The local offline build separately enabled inline TeX conversion with the available Pandoc version. [setup-pandoc inputs](https://github.com/r-lib/actions/tree/v2/setup-pandoc)
+
+## Follow-up
+
+A second check of these changes, before they were committed, led to the following additions.
+
+- Exact mode warns once per session when `p` is a double vector. Exact arithmetic reads the binary64 values as the law, so a rounded decimal can lie just outside the model. The decimal law `c(0, 0, .45, .15, .1, .3, 0, 0)` lies on the cross-ratio curve, but its double rounding does not. A `gmp::bigq` vector specifies a decimal law exactly.
+- The pkgdown site is built with Pandoc 3.13, the version pinned in CI. The committed Markdown keeps its MathJax delimiters. This replaces the offline build described above. The link check covered 35 HTML files and 1,012 internal links.
+- The benchmark cache is recomputed from the committed code (`1e4cfb6`). Every component records that revision and source fingerprints that match it, and the verdicts match the earlier run. The manifest also records whether the fingerprinted sources differ from the recorded revision.
+- The section references in the README and the characterization vignette are fixed. The documentation calls the order-64 group the variable-relabeling group throughout. The dissemination outline describes `require_exact_witness`.
+- The full R suite passed all 888 live assertions, including a test of the warning. `R CMD check --no-manual` finished with `Status: OK`.
