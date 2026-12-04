@@ -65,9 +65,11 @@ the independent cross-checks in `review/independent/`. No Lean proof depends on 
   `uc_orbit1_orbit7_4d_necessary`, but does not apply the lemmas to the 104 cuts.
 * **Eliminating `s`.** For fixed `(a₀, a₁, b₀, b₁)`, the remaining question about `s` is
   decided numerically in R.
-* **The final search.** Whether some `(a₀, a₁, b₀, b₁)` works has no closed form. The R
-  function `uc_certify()` decides it by branch-and-bound, with witnesses for membership and
-  certified lower bounds on the distance to the model for non-membership.
+* **The final search.** The four-marginal formulation is used to search for witnesses.
+  The R function `uc_certify()` branches over the two response-type simplices. It can
+  return a witness within tolerance, a refutation, or an unknown result. Exact mode
+  verifies refutations in rational arithmetic. We have not derived a concise
+  quantifier-free description of the binary model.
 * **The Evans interval for the treatment effect.** For `p4545`, Lean proves that Evans's
   bounds allow the effect `-2/5`, which UC excludes. That they allow all of `[-4/5, 0]` is
   computed in R.

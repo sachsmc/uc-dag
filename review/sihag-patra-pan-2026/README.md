@@ -124,16 +124,16 @@ A multistart search over the UC parameterization (300 starts) finds a minimum of
 
 - SPP's D1 strategy reproduces `p_Q` to machine precision for all θ ≥ θ* = 39.710440°, where `s₆₀ = 0`. Below θ* it has a negative weight. Their θ = 0 strategy is also exact.
 - `W_min = 0` at θ_W = 39.709615°.
-- So for θ ∈ (θ_W, θ*), SPP have neither a violation of W nor a classical model. Our oracle supplies the classical models: the true boundary on this family is within 5 × 10⁻⁶ degrees of θ_W.
+- For θ between θ_W and θ*, the archived solver found witnesses within tolerance at the tabulated angles. The smallest such angle differs from θ_W by about 5 × 10⁻⁶ degrees.
 
-The claim that W is "tight on the classical boundary" of this family is therefore correct, but SPP's own evidence does not establish it; at four significant figures the two thresholds look equal.
+The numerical results support close agreement with the witness threshold. Equality of thresholds would require exact attainment evidence and an argument covering the intervening angles.
 
 ## 5. The dispute about the I′ bound of Lauand et al.
 
 SPP §VIII and App. D.2 say that the I′ ≤ 2.562 bound of Lauand, Poderini, Rabelo and Chaves (PRL 135, 090201) is wrong, and that the correct bound is 2.603.
 - D2 is a UC member: our oracle finds a witness, and their D3 strategy reproduces D2 to 6 × 10⁻¹⁷.
 - On the arXiv record: v1 of arXiv:2404.12790 gives the bound √3/2 + 6/7 ≈ 2.562278895 for its penalized inequality (9). v2 (12 Oct 2026) separates I (the E± subspace, bound 2.562) from I′ (with penalties) and states C_I′ = 11/6 + 4√3/9 ≈ 2.60313, with a classical strategy reaching 2.60311.
-- So SPP's value agrees with what the authors already had; the correction is valid only against v1, and presumably against the published PRL, which I did not check.
+- SPP's value agrees with the revised arXiv preprint. The comparison here concerns the two arXiv versions.
 - I did not check SPP's separate claim that Lauand et al.'s measurement-noise model is unphysical.
 
 ## 6. What each work has that the other lacks

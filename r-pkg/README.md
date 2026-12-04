@@ -2,13 +2,15 @@
 
 Certified membership and causal bounds for the binary **unrelated confounding (UC)** model.
 
-The UC graph (Evans 2012, arXiv:1209.2978, Figure 3) has binary observed variables $(X, Y, Z)$, edges $X \to Y$ and $X \to Z$, and two *independent* latent confounders: $U_1$ of $X$ and $Z$, $U_2$ of $X$ and $Y$. `ucbinary` decides whether a distribution of $(X, Y, Z)$ is compatible with this graph, and bounds the average treatment effect $P(Y(1) = 1) - P(Y(0) = 1)$ over all compatible models. Every answer comes with a certificate:
+The UC graph (Evans 2012, arXiv:1209.2978, Figure 3) has binary observed variables $(X, Y, Z)$, edges $X \to Y$ and $X \to Z$, and two independent latent confounders. $U_1$ affects $X$ and $Z$, and $U_2$ affects $X$ and $Y$. `ucbinary` checks compatibility and bounds the average treatment effect $P(Y(1) = 1) - P(Y(0) = 1)$ for a supplied population distribution $p$. A calculation on sample proportions is conditional on those proportions. Statistical inference requires propagating sampling uncertainty in $p$.
 
-* **member**: an explicit realization (response-type distributions and treatment assignment) reproducing $p$ to within L1 distance `tol_member` ($10^{-10}$), checked in floating point (even when `exact = TRUE`);
-* **non_member**: a lower bound on the L1 distance from $p$ to the model, from a spatial branch-and-bound over McCormick relaxations, optionally with every pruning bound verified in exact rational arithmetic (`exact = TRUE`, certifying non-membership rigorously above `tol_prune`);
+The membership check reports one of three statuses.
+
+* **member** gives a witness within L1 tolerance by default. Use `exact = TRUE, require_exact_witness = TRUE` to require a rational realization.
+* **non_member** gives a refutation. The fast checks verify proposed violations in rational arithmetic. The solver distinguishes floating-point LP refutations from `bnb_exact` proofs.
 * **unknown**: the search budget ran out (never reported as non-membership).
 
-The reduction behind the solver (UC models ⇔ products of response-type distributions ⇔ all 256 bilinear Hall cut inequalities) is proved in Lean 4 in the [`lean/` directory](https://github.com/sachsmc/uc-dag/tree/master/lean); the reduction from 256 cuts to 204 facets, their 24 orbits under the order-16 group of global relabelings, and their 12 classes under the full order-64 relabeling group, is computed in R via exact rational facet enumeration (`rcdd`).
+The reduction behind the solver (UC models ⇔ products of response-type distributions ⇔ all 256 bilinear Hall cut inequalities) is proved in Lean 4 in the [`lean/` directory](https://github.com/sachsmc/uc-dag/tree/master/lean); the reduction from 256 cuts to 204 facets, their 24 orbits under the order-16 group of global relabelings, and their 12 classes under the order-64 group of variable relabelings that preserve the response-type product structure, is computed in R via exact rational facet enumeration (`rcdd`).
 
 ## Installation
 
@@ -40,9 +42,11 @@ uc_membership_check(uc_dist(0, 0, 0.40, 0.05, 0.05, 0.50, 0, 0))$status   # "non
 
 # An exact rational proof of non-membership
 q <- gmp::as.bigq(c("0", "0", "2/5", "1/20", "1/20", "1/2", "0", "0"))
-uc_certify(q, exact = TRUE)[c("status", "certificate", "distance_lb")]
+check <- uc_certify(q, exact = TRUE, return_proof = TRUE)
+check[c("status", "certificate", "distance_lb")]
+uc_check_proof(check$proof)
 
-# ATE bounds: here the identified set is {-0.8, 0}, with a certified gap in between
+# Numerical ATE calculations for the example with exact Lean identified set {-0.8, 0}
 b <- uc_ate_bounds(p)
 b$inner; b$certified_gaps; b$disconnected
 ```
@@ -96,11 +100,11 @@ Then check it for broken internal links (base R, no dependencies):
 Rscript tools/check_site_links.R docs
 ```
 
-The `pkgdown site check` workflow (`.github/workflows/pkgdown.yml`) runs those same two steps on every change under `r-pkg/`, so the committed site cannot drift from the sources. `pkgdown::build_site()` needs a recent pandoc (>= 2.11, e.g. 3.x); with an older pandoc the `llms.txt` (`docs/**/*.md`) step fails.
+Pages publishes the artifact built and link-checked by the reusable pkgdown workflow. The committed copy is available for offline browsing. The pkgdown build requires a recent Pandoc to generate the Markdown pages.
 
 ## Related work
 
-The binary characterization this package is built on also appears, independently and informally, as Theorem 2 of S. Sihag, P. Patra and A. K. Pan, *Full characterization of classicality in minimal no-input causal network: A noise-robust witness*, arXiv:2612.00261 (2026). Their supply–demand (Gale) criterion is the same statement as the Lean theorem `binary_UC_iff_cuts`: for binary variables their system is the $256$ cut inequalities, cell for cell. They group the $224$ non-trivial inequalities into $15$ symmetry classes; twenty of them are redundant, so the irredundant system is the $204$ facets computed here, and their class `C30o` is Evans (2012) Theorem 4.2 (Orbit 1). Their symmetry group (order $64$) is the full relabeling group. Their Theorem 1 gives a closed-form necessary condition, `W ≥ 0`, implemented as `uc_spp_witness_check()` and formalized in Lean as `uc_spp_witness_nonneg`; it is not a complete characterization. The claim-by-claim comparison and its verification scripts are kept in `review/sihag-patra-pan-2026/` of the source repository, outside this package.
+The binary characterization this package is built on also appears, independently and informally, as Theorem 2 of S. Sihag, P. Patra and A. K. Pan, *Full characterization of classicality in minimal no-input causal network: A noise-robust witness*, arXiv:2612.00261 (2026). Their supply–demand (Gale) criterion is the same statement as the Lean theorem `binary_UC_iff_cuts`: for binary variables their system is the $256$ cut inequalities, cell for cell. They group the $224$ non-trivial inequalities into $15$ symmetry classes; twenty of them are redundant, so the irredundant system is the $204$ facets computed here, and their class `C30o` is Evans (2012) Theorem 4.2 (Orbit 1). Their order-64 variable-relabeling group preserves the response-type product structure. Their Theorem 1 gives a closed-form necessary condition, `W ≥ 0`, implemented as `uc_spp_witness_check()` and formalized in Lean as `uc_spp_witness_nonneg`; it is not a complete characterization. The claim-by-claim comparison and its verification scripts are kept in `review/sihag-patra-pan-2026/` of the source repository, outside this package.
 
 ## License
 

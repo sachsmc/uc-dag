@@ -71,12 +71,13 @@ full comparison.
 These steps are computed by the R package `ucbinary` in [`../r-pkg/`](../r-pkg) and are not used by any proof:
 
 - the reduction of the 256 cuts to 204 facets, their 24 symmetry orbits under the order-16
-  group of global relabelings, and their 12 classes under the full order-64 relabeling group
+  group of global relabelings, and their 12 classes under the order-64 variable-relabeling group
   (exact facet enumeration with `rcdd`, cross-checked by LP);
 - that each of the 104 cuts in the 9 decoupled orbits is free of `s` or of `t` (Lean proves
   the general separation lemmas but does not apply them to those cuts);
-- the elimination of `s` for fixed `(a₀, a₁, b₀, b₁)`, and the final search over
-  `(a₀, a₁, b₀, b₁)`, which has no closed form;
+- the elimination of `s` for fixed `(a₀, a₁, b₀, b₁)` and the witness search over those
+  four marginals. The global search branches over the two response-type simplices. We have
+  not derived a concise quantifier-free description of the binary model;
 - that Evans's bounds allow every effect in `[-4/5, 0]` for `p4545` (Lean proves `-2/5`).
 
 ## Check it yourself

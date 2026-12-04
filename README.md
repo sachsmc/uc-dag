@@ -4,7 +4,9 @@ Characterization of the marginal constraints on $(X, Y, Z)$ implied by the **Unr
 
 $$U_1 \to X,\quad U_1 \to Z,\quad U_2 \to X,\quad U_2 \to Y,\quad X \to Z,\quad X \to Y,\qquad U_1 \perp\!\!\!\perp U_2.$$
 
-It has two parts. Exact equivalences are proved in Lean 4 and published as a literate website. The R package `ucbinary` decides membership of a binary distribution and bounds the ATE with a certified branch-and-bound.
+Exact equivalences are proved in Lean 4 and published as a literate website. The R package `ucbinary` checks compatibility and bounds the ATE for a supplied binary population distribution. A sample frequency table can be used as a plug-in estimate, with the result conditional on that table. Statistical inference requires accounting for sampling uncertainty.
+
+Lean proves that one observed law has the two-point ATE set $\{-0.8,0\}$. A second example is strictly compatible with a binary IV model and with UC. It has IV ATE set $[0.44,0.64]$ and UC ATE set $[-0.2,0.8]$. The same observations permit different causal conclusions under the two graphs.
 
 ## Website
 
@@ -41,31 +43,26 @@ The proofs are `sorry`-free and use only the standard axioms (`[propext, Classic
 `UCConstraints/Scope.lean` records what is proved and what is computed in R. To build the website, a Verso book plus a doc-gen4 API reference, run `lean/build-web.sh`. `.github/workflows/pages.yml` publishes it, with the R package site, to GitHub Pages.
 
 **Not formalized in Lean (computed in R):**
-- the reduction from 256 cuts to 204 facet cuts (32 trivial, 20 redundant), their 24 symmetry orbits under the order-16 group of global relabelings, and their 12 classes under the full order-64 relabeling group (computed with `rcdd` in exact rational arithmetic and cross-checked by LP);
+- the reduction from 256 cuts to 204 mixed facets of the lifted transport polytope in $(p,M)$ (32 trivial, 20 redundant). The facets have 24 orbits under global relabelings and 12 under the order-64 variable-relabeling group that preserves the response-type product structure;
 - the fact that each of the 104 cuts in the 9 decoupled orbits is free of `s` or of `t`;
 - the elimination of `s` for fixed `(a₀, a₁, b₀, b₁)`;
-- the outer existential over `(a₀, a₁, b₀, b₁)`, which has no closed form.
+- the four-marginal witness search and the global branch-and-bound over the two response-type simplices. We have not derived a concise quantifier-free description of the binary model.
 
 ### R: `r-pkg/` (the `ucbinary` package)
 
 - `uc_build_cuts()`: the 204 facet cuts and their orbits.
-- Fast certificates: `uc_evans_bounds()` (Evans 4.2), `uc_antidiag_cross_ratio_check()`, `uc_k159_poly_check()` and `uc_spp_witness_check()` (the Sihag–Patra–Pan witness).
-- `uc_exact_st_check()`: exact `(s, t)` elimination for fixed `(a₀, a₁, b₀, b₁)`.
-- **`uc_certify()`**: the certified decision procedure, a spatial branch-and-bound with McCormick envelopes. It returns one of three answers:
-  - `member`, with a verified witness;
-  - `non_member`, with a lower bound on the L1 distance to the model;
-  - `unknown`, when the budget runs out.
-
-  It runs in floating point by default. With `exact = TRUE`, non-membership is proved in exact rational arithmetic (for boxes above `tol_prune`), while membership is still witnessed in floating point within L1 tolerance `tol_member` (default `1e-10`).
+- Fast checks cover Evans 4.2, the cross-ratio law, the k159 polynomial, and the Sihag–Patra–Pan witness. Proposed violations are confirmed in rational arithmetic.
+- `uc_exact_st_check()` implements $(s,t)$ elimination for fixed interventional marginals using floating-point arithmetic.
+- `uc_certify()` searches with McCormick relaxations and reports `member`, `non_member`, or `unknown`. The `evidence` field distinguishes tolerance witnesses, floating-point refutations, and rational refutations. Use `exact = TRUE, return_proof = TRUE` to obtain replay data for a rational branch-and-bound refutation. Check it with `uc_check_proof()`. Use `require_exact_witness = TRUE` as well to require rational evidence of a positive verdict.
 - `uc_membership_check()`: the user-facing check. It runs the certificates, then a heuristic witness search, then `uc_certify()`. If the result is `unknown`, it retries once in exact mode.
 - ATE & model comparisons: `uc_evans_ate_bounds()`, `uc_manski_ate_bounds()`, `uc_pearl_iv_check()`, `uc_balke_pearl_bounds()`, `uc_ate_feasible()`, `uc_ate_bracket()`, `uc_ate_gap_certify()` and `uc_ate_bounds()`. Together they compare Manski, Evans, UC (inner/outer bounds plus certified gaps), and binary IV (Balke–Pearl) bounds.
 - Vignettes:
   - `vignette("getting-started", package = "ucbinary")` is a tutorial.
   - `vignette("characterization", package = "ucbinary")` gives the mathematical summary, how the R results correspond to the Lean theorems, and the certified benchmarks. It reads `inst/extdata/uc_benchmarks.rds`; set `UC_RECOMPUTE=1` to recompute.
-- `inst/scripts/certify_benchmarks.R`: recomputes the benchmark cache (about an hour).
+- `inst/scripts/certify_benchmarks.R`: recomputes the benchmark cache and records provenance. Set `UC_BENCH_JOBS` to use parallel workers on Unix.
 - `exploratory/`: the historical exploratory scripts (`01`–`47`). They are not part of the package, and their membership and coverage conclusions are superseded (see `exploratory/EXPLORATORY.md`).
 
-Specificity, meaning how often true UC distributions are rejected, is measured on five test sets (917 distributions in total) in the characterization vignette (§4.4, §5.3). On all five test sets (917 distributions), the certified procedure never reports `non_member` for a true UC distribution (default mode uses floating-point LP bounds; in `exact = TRUE` mode, non-membership is proved in exact rational arithmetic for the exact rational distribution). The heuristic search alone misses some boundary and face cases.
+The archived benchmark reports zero `non_member` and zero `unknown` results in each of five validation sets. They include 600 known UC tables generated from latent parameters, 26 numerically selected near-boundary tables, and 291 grid points selected using the same membership pipeline. See the characterization vignette (§4.4, §5.3) for the selection rules, observed false-rejection counts, and heuristic misses.
 
 ## Related work
 
@@ -74,9 +71,11 @@ S. Sihag, P. Patra and A. K. Pan, *Full characterization of classicality in mini
 - **Their Theorem 2 is `binary_UC_iff_cuts`.** SPP prove that classicality is equivalent to the existence of response-type distributions $\alpha, \beta$ satisfying the supply–demand (Gale) inequalities. For binary variables their system is the same as the $256$ cut inequalities, cell for cell. Theirs is a paper proof for binary variables; ours is a Lean proof (`binary_UC_iff_cuts`), together with the general reduction `inUCModel_iff_inUCBilinear` for arbitrary finite observed alphabets.
 - **224 inequalities, 204 facets.** SPP group the $224$ non-trivial inequalities into $15$ symmetry classes. Twenty of those inequalities are redundant — sums of Evans single-cell bounds — so the irredundant system is our $204$ facets in $12$ classes. Their class `C30o` is Evans (2012) Theorem 4.2 (Orbit 1).
 - **Their Theorem 1 is the witness `W ≥ 0`.** It is a closed-form necessary condition, used in `uc_membership_check()` as the fast certificate `uc_spp_witness_check()` (certificate `"spp_w"`), and formalized in Lean as `uc_spp_witness_nonneg` (with `uc_spp_disc_nonneg` and `sppW_pointMass` in `lean/UCConstraints/BinaryCubeWitness.lean`). It is **not** a complete characterization: neither work gives a quantifier-free description of the model.
-- **Their symmetry group (order 64) is the full relabeling group** of the $256$ cuts and $204$ facets; `uc_symmetries()` is its order-$16$ subgroup of global flips.
+- **Their order-64 group** consists of variable relabelings preserving the response-type product structure. `uc_symmetries()` gives the order-16 subgroup of global flips and outcome exchange. The transport graph alone admits additional bin permutations.
 
 The claim-by-claim comparison, with its verification scripts and outputs, is in [`review/sihag-patra-pan-2026/`](review/sihag-patra-pan-2026/README.md).
+
+Lauand et al. study quantum nonclassicality for the same graph. General discrete causal inference already uses polynomial programming and spatial branch-and-bound. The contribution here is the UC-specific transport formulation, its verification, and the ATE results. [Lauand et al.](https://arxiv.org/abs/2404.12790) · [Duarte et al.](https://arxiv.org/abs/2109.13471) · [Inflation completeness](https://arxiv.org/abs/1707.06476)
 
 ## Quick Verification
 
