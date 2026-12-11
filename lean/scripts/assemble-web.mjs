@@ -3,6 +3,7 @@
 import { cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { gunzipSync, gzipSync } from "node:zlib";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const escape = s => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
@@ -27,17 +28,23 @@ function relativeAsset(page, target, html) {
 }
 
 // Verso embeds the goal state after every tactic step. The proofs here work with large
-// sums over the binary cube, so those states run to tens of kilobytes each and pages to
-// tens of megabytes. States above the limit are replaced by a short note; smaller ones
-// are kept, so short proofs can still be stepped through on the page.
+// sums over the binary cube, so those states run to tens of kilobytes each, and inline they
+// would make the chapters tens of megabytes (over 500 MB in all). States above the limit are
+// moved out of the page into gzip-compressed JSON chunks next to it (about 14 MB in all:
+// consecutive states share most of their text). The page keeps a placeholder that
+// site-assets/navigation.js fills in when the reader hovers over or opens that tactic.
+// Smaller states stay inline.
 export const TACTIC_STATE_LIMIT = 20000;
-const OMITTED = '<span class="tactic-state-omitted">This goal state is too large for the website. ' +
-  "Open the file in a Lean editor to see it.</span>";
-export function slimTacticStates(html, limit = TACTIC_STATE_LIMIT) {
-  const open = '<span class="tactic-state">';
+export const STATE_CHUNK_BYTES = 2e6;
+const STATE_OPEN = '<span class="tactic-state">';
+const LOADING = '<span class="tactic-state-loading">Loading the goal state…</span>';
+// `chunkPath(n)` gives the path of chunk `n` as written in the page (relative to its base).
+export function externalizeTacticStates(html, chunkPath, limit = TACTIC_STATE_LIMIT, chunkBytes = STATE_CHUNK_BYTES) {
   const tag = /<span\b|<\/span>/g;
-  let out = "", from = 0, kept = 0, dropped = 0;
-  for (let start = html.indexOf(open); start !== -1; start = html.indexOf(open, from)) {
+  const chunks = [];
+  let current = [], size = 0;
+  let out = "", from = 0, kept = 0, moved = 0;
+  for (let start = html.indexOf(STATE_OPEN); start !== -1; start = html.indexOf(STATE_OPEN, from)) {
     tag.lastIndex = start;
     let depth = 0, end = -1;
     for (let m = tag.exec(html); m; m = tag.exec(html)) {
@@ -45,12 +52,108 @@ export function slimTacticStates(html, limit = TACTIC_STATE_LIMIT) {
       if (depth === 0) { end = m.index + m[0].length; break; }
     }
     if (end === -1) throw new Error("Unbalanced tactic state in Verso output");
-    if (end - start > limit) { out += html.slice(from, start) + open + OMITTED + "</span>"; dropped++; }
-    else { out += html.slice(from, end); kept++; }
+    if (end - start > limit) {
+      if (size >= chunkBytes) { chunks.push(current); current = []; size = 0; }
+      const inner = html.slice(start + STATE_OPEN.length, end - "</span>".length);
+      const ref = `${chunkPath(chunks.length)}#${current.length}`;
+      current.push(inner); size += inner.length; moved++;
+      out += html.slice(from, start) + `<span class="tactic-state" data-uc-state="${ref}">${LOADING}</span>`;
+    } else {
+      out += html.slice(from, end); kept++;
+    }
     from = end;
   }
-  return { html: out + html.slice(from), kept, dropped };
+  if (current.length) chunks.push(current);
+  return { html: out + html.slice(from), kept, moved, chunks };
 }
+// Verso nests a tactic inside the label of the tactic that encloses it in the syntax tree.
+// Combinators and long tactic sequences are left-nested, so the label of each enclosing
+// node starts with its first child, and a long chain nests hundreds deep (over 1300 levels
+// in ManskiIVComparison). Browsers cap the depth of the parsed document (Chromium at 512)
+// and re-parent anything deeper. That leaves hollow tactics on which Verso's own page script
+// stops, and the hovers and tactic popups after that point on the page are lost. Below
+// MAX_TACTIC_NESTING enclosing tactics the markup is left as Verso wrote it. Deeper down, a
+// tactic whose label starts with another tactic has that child moved out of the label to just
+// before it, so the parent's label keeps only its own text (for example `<;> simp`). The source
+// text keeps its order and every tactic keeps its goal state. Only the code blocks are
+// rewritten, and goal states (which contain no tactics) are not entered.
+export const MAX_TACTIC_NESTING = 100;
+const VOID_ELEMENTS = new Set(["input", "br", "img", "wbr", "hr", "meta", "link"]);
+function parseFragment(src) {
+  const root = { children: [] }, stack = [root];
+  const re = /<\/?([a-zA-Z][a-zA-Z0-9-]*)\b[^>]*>/g;
+  let from = 0;
+  for (let m = re.exec(src); m; m = re.exec(src)) {
+    if (m.index > from) stack.at(-1).children.push(src.slice(from, m.index));
+    from = m.index + m[0].length;
+    const name = m[1].toLowerCase();
+    if (m[0][1] === "/") {
+      const node = stack.pop();
+      if (node.name !== name) throw new Error(`Mismatched </${name}> in Verso output`);
+      node.close = m[0];
+    } else if (VOID_ELEMENTS.has(name)) {
+      stack.at(-1).children.push({ name, open: m[0], children: [], close: "" });
+    } else {
+      const node = { name, open: m[0], children: [], close: "" };
+      stack.at(-1).children.push(node);
+      stack.push(node);
+    }
+  }
+  if (stack.length !== 1) throw new Error("Unclosed element in Verso output");
+  if (from < src.length) root.children.push(src.slice(from));
+  return root.children;
+}
+const serializeFragment = nodes => nodes.map(n => typeof n === "string" ? n : n.open + serializeFragment(n.children) + n.close).join("");
+const isTacticNode = n => typeof n !== "string" && n.open === '<span class="tactic">';
+const isBlankNode = n => typeof n === "string" ? n.trim() === "" :
+  n.open === '<span class="inter-text">' && n.children.every(c => typeof c === "string" && c.trim() === "");
+function flattenNode(node, depth, counts) {
+  if (typeof node === "string" || node.open.startsWith(STATE_OPEN.slice(0, -1))) return [node];
+  if (!isTacticNode(node)) {
+    node.children = node.children.flatMap(c => flattenNode(c, depth, counts));
+    return [node];
+  }
+  const label = node.children.find(c => typeof c !== "string" && c.name === "label");
+  const hoisted = [];
+  if (label) {
+    let kids = label.children;
+    while (depth >= MAX_TACTIC_NESTING) {
+      const i = kids.findIndex(c => !isBlankNode(c));
+      if (i === -1 || !isTacticNode(kids[i])) break;
+      hoisted.push(...kids.slice(0, i + 1).flatMap(c => flattenNode(c, depth, counts)));
+      kids = kids.slice(i + 1);
+      counts.hoisted++;
+    }
+    label.children = kids.flatMap(c => flattenNode(c, depth + 1, counts));
+  }
+  for (const child of node.children) {
+    if (child !== label && typeof child !== "string") child.children = child.children.flatMap(c => flattenNode(c, depth + 1, counts));
+  }
+  return [...hoisted, node];
+}
+export function flattenTacticNesting(html) {
+  const counts = { hoisted: 0 };
+  const open = '<code class="hl lean block"';
+  let out = "", from = 0;
+  for (let start = html.indexOf(open); start !== -1; start = html.indexOf(open, from)) {
+    const tag = /<code\b|<\/code>/g;
+    tag.lastIndex = start;
+    let depth = 0, end = -1;
+    for (let m = tag.exec(html); m; m = tag.exec(html)) {
+      depth += m[0] === "</code>" ? -1 : 1;
+      if (depth === 0) { end = m.index + m[0].length; break; }
+    }
+    if (end === -1) throw new Error("Unbalanced code block in Verso output");
+    const block = html.slice(start, end);
+    out += html.slice(from, start) + (block.includes('<span class="tactic">')
+      ? serializeFragment(parseFragment(block).flatMap(n => flattenNode(n, 0, counts))) : block);
+    from = end;
+  }
+  return { html: out + html.slice(from), hoisted: counts.hoisted };
+}
+
+export const encodeStateChunk = chunk => gzipSync(JSON.stringify(chunk), { level: 9 });
+export const decodeStateChunk = bytes => JSON.parse(gunzipSync(bytes).toString("utf8"));
 
 const BOOK_ROUTES = { Guide: "guide", Scope: "scope" };
 const RESOURCES = ["README.md", "docs/prose-style.md", "UCConstraints/Test/Smoke.lean", "literate.toml",
@@ -144,14 +247,29 @@ export async function assemble(book, api, record = {}) {
   const literateCss = join(site, "literate.css");
   if (existsSync(literateCss)) writeFileSync(literateCss, scopeDarkMedia(readFileSync(literateCss, "utf8")));
 
-  // Book pages: drop oversized goal states; set the colour mode before first paint.
-  let kept = 0, dropped = 0;
+  // Book pages: flatten tactic nesting too deep for browsers, move oversized goal states into
+  // compressed chunks, and set the colour mode before first paint.
+  let kept = 0, moved = 0, chunkCount = 0, chunkBytes = 0, hoisted = 0;
   for (const file of files(site).filter(x => x.endsWith(".html"))) {
-    const slim = slimTacticStates(readFileSync(file, "utf8"));
-    kept += slim.kept; dropped += slim.dropped;
-    writeFileSync(file, withThemeInit(slim.html));
+    const html = readFileSync(file, "utf8");
+    const pageDir = relative(site, dirname(file)).split(sep).join("/") || "root";
+    const target = n => `goal-states/${pageDir}/${n}.json.gz`;
+    const flat = flattenTacticNesting(html);
+    hoisted += flat.hoisted;
+    const out = externalizeTacticStates(flat.html, n => relativeAsset(file, target(n), html));
+    kept += out.kept; moved += out.moved;
+    out.chunks.forEach((chunk, n) => {
+      const path = join(site, target(n));
+      mkdirSync(dirname(path), { recursive: true });
+      const bytes = encodeStateChunk(chunk);
+      writeFileSync(path, bytes);
+      chunkCount++; chunkBytes += bytes.length;
+    });
+    writeFileSync(file, withThemeInit(out.html));
   }
-  console.log(`Goal states: kept ${kept}, replaced ${dropped} larger than ${TACTIC_STATE_LIMIT / 1000} kB.`);
+  console.log(`Goal states: ${kept} inline, ${moved} larger than ${TACTIC_STATE_LIMIT / 1000} kB loaded on demand ` +
+    `from ${chunkCount} chunks (${(chunkBytes / 1e6).toFixed(1)} MB compressed); ` +
+    `${hoisted} tactics moved out of labels nested deeper than ${MAX_TACTIC_NESTING}.`);
 
   // Chapters with their own route get a redirect at the module path too.
   for (const [module, route] of Object.entries(BOOK_ROUTES)) {

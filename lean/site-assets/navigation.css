@@ -118,8 +118,9 @@ a { text-decoration-thickness: from-font; text-underline-offset: .15em; }
 .hl.lean .tactic:has(.tactic-toggle:not(:checked)) > label:hover,
 :root[data-theme] .hl.lean .tactic:has(.tactic-toggle:not(:checked)) > label:hover { background-color: var(--uc-bg-muted); }
 
-/* Goal states too large for the website (see scripts/assemble-web.mjs). */
-.tactic-state-omitted { display: block; padding: .3em .5em; font-family: var(--uc-font-sans); font-style: italic; color: var(--uc-fg-muted); }
+/* Goal states loaded on demand, and the note shown if one cannot be loaded
+   (see scripts/assemble-web.mjs and the end of navigation.js). */
+.tactic-state-loading, .tactic-state-omitted { display: block; padding: .3em .5em; font-family: var(--uc-font-sans); font-style: italic; color: var(--uc-fg-muted); }
 
 /* ------------------------------------------------------- doc-gen4 API reference */
 :root[data-theme="light"], :root[data-theme="dark"] {

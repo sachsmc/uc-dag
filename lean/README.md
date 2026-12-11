@@ -110,9 +110,21 @@ previews it at `http://127.0.0.1:8000/`; use it rather than opening the files di
 that search works. `./build-web.sh --no-api` skips the API reference, which is faster.
 
 Verso includes the goal state after every tactic step. The proofs here manipulate large
-sums, so the build replaces goal states larger than 20 kB with a note (see
-`scripts/assemble-web.mjs`); smaller ones stay, and each chapter page stays under a few
-megabytes.
+sums, so inline these states would make the chapters tens of megabytes each (over 500 MB in
+all). The build (`scripts/assemble-web.mjs`) therefore keeps goal states up to 20 kB in the
+page. It moves larger ones into gzip-compressed JSON chunks under `_site/goal-states/`
+(about 14 MB in all), and `site-assets/navigation.js` fetches a state when the reader first
+hovers over or opens its tactic. Every goal state is available, and each chapter page stays
+under a few megabytes.
+
+Verso also nests each tactic inside the label of the tactic that encloses it, so long
+combinator chains nested over a thousand levels deep. Browsers cap the depth of a parsed
+page (Chromium at 512) and re-parent anything deeper, which stopped the page script and
+lost the hovers further down. Below 100 enclosing tactics the build leaves Verso's markup
+as it is. Deeper down, it moves a tactic's leading child tactic out of the label to just
+before it, without changing the source text or dropping any goal state.
+`scripts/check-web.mjs` fails the build if a goal state is missing from its chunk or a page
+is nested deeper than 400 elements.
 
 ### Publishing on GitHub Pages
 

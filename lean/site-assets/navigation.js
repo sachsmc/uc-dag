@@ -50,3 +50,74 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", addNavigation);
   else addNavigation();
 })();
+
+// Goal states larger than 20 kB are not inlined in the page (scripts/assemble-web.mjs):
+// the page has a placeholder `<span class="tactic-state" data-uc-state="chunk#index">`, and
+// the state itself is entry `index` of a gzip-compressed JSON array in `chunk`. A state is
+// fetched the first time the reader hovers over, focuses or opens its tactic. Verso's own
+// script (in the page) creates the tactic's popup when the page loads, so once the state
+// has arrived the popup content is replaced, and if the tactic is pinned open the toggle's
+// change event is fired again so that Verso adds hovers to the newly inserted tokens.
+(() => {
+  const chunks = new Map();
+  const loadChunk = url => {
+    if (!chunks.has(url)) {
+      chunks.set(url, fetch(url).then(response => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.arrayBuffer();
+      }).then(async buffer => {
+        const bytes = new Uint8Array(buffer);
+        // Servers may or may not decode the .gz themselves; check the gzip magic number.
+        const text = bytes[0] === 0x1f && bytes[1] === 0x8b
+          ? await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text()
+          : new TextDecoder().decode(bytes);
+        return JSON.parse(text);
+      }));
+      chunks.get(url).catch(() => chunks.delete(url));
+    }
+    return chunks.get(url);
+  };
+  const popupContent = state => {
+    const content = document.createElement("span");
+    const copy = state.cloneNode(true);
+    copy.style.display = "block";
+    content.append(copy);
+    content.style.display = "block";
+    content.className = "hl lean popup";
+    return content;
+  };
+  const fill = async state => {
+    if (state.dataset.ucLoaded) return;
+    state.dataset.ucLoaded = "pending";
+    const [file, index] = state.dataset.ucState.split("#");
+    try {
+      const chunk = await loadChunk(new URL(file, document.baseURI).href);
+      const html = chunk[Number(index)];
+      if (typeof html !== "string") throw new Error("missing entry");
+      state.innerHTML = html;
+      state.dataset.ucLoaded = "yes";
+    } catch (error) {
+      delete state.dataset.ucLoaded;
+      state.innerHTML = '<span class="tactic-state-omitted">This goal state could not be loaded. ' +
+        "Reload the page, or open the file in a Lean editor to see it.</span>";
+      return;
+    }
+    const tactic = state.parentElement;
+    if (tactic?._tippy) tactic._tippy.setContent(popupContent(state));
+    const toggle = tactic?.querySelector(":scope > input.tactic-toggle");
+    if (toggle?.checked) toggle.dispatchEvent(new Event("change"));
+  };
+  const stateOf = tactic => tactic?.querySelector(":scope > .tactic-state[data-uc-state]");
+  const onTactic = event => {
+    const state = stateOf(event.target.closest?.(".tactic"));
+    if (state) fill(state);
+  };
+  document.addEventListener("pointerover", onTactic, { passive: true });
+  document.addEventListener("focusin", onTactic);
+  document.addEventListener("change", event => {
+    if (event.target.matches?.("input.tactic-toggle") && event.target.checked) {
+      const state = stateOf(event.target.parentElement);
+      if (state) fill(state);
+    }
+  }, true);
+})();
