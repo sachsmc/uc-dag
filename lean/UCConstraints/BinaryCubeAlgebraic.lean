@@ -35,7 +35,7 @@ global relabeling of `X`, `Y`, `Z` together with the swap of `Y` and `Z`. Flippi
 `Z`, in a single arm of `X` is a symmetry too; these moves generate a group of order 64,
 under which the 204 facets fall into 12 classes, each a union of the 24 orbits (the R
 function `uc_symmetries_full()`). Lean does not use that enumeration; each theorem below
-names its cut by the sets `U₀` and `U₁`.
+names its cut by the sets `E₀` and `E₁`.
 
 ## Results
 
@@ -197,50 +197,50 @@ theorem exists_betaOf_eq {β : RespY Bool Bool → ℝ}
 
 Each cut below is stated for coordinates `(a₀, a₁, s, b₀, b₁, t)` that satisfy all cut
 inequalities, which is what `binary_UC_iff_cuts` provides for a UC distribution. Elements of
-`U₀` and `U₁` are `(y, z)` cells.
+`E₀` and `E₁` are `(y, z)` cells.
 -/
 
-/-- **Cut 141 (Orbit 7).** `U₀ = {(0, 0), (1, 0)}` (`Z(0) = 0`) and `U₁ = {(0, 0), (1, 1)}`
+/-- **Cut 141 (Orbit 7).** `E₀ = {(0, 0), (1, 0)}` (`Z(0) = 0`) and `E₁ = {(0, 0), (1, 1)}`
 (`Y(1) = Z(1)`). The trapped mass `s · b₁ + (a₀ - s)(1 - b₁)` does not involve `t`. -/
 theorem uc_orbit7_cut141 {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
-    (hcuts : ∀ (U₀ U₁ : Finset (Bool × Bool)),
-      ∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁,
+    (hcuts : ∀ (E₀ E₁ : Finset (Bool × Bool)),
+      ∑ yz₀ ∈ E₀, ∑ yz₁ ∈ E₁,
         alphaOf a₀ a₁ s (mkRespZ yz₀.2 yz₁.2) * betaOf b₀ b₁ t (mkRespY yz₀.1 yz₁.1) ≤
-        ∑ yz ∈ U₀, p (false, yz.1, yz.2) + ∑ yz ∈ U₁, p (true, yz.1, yz.2)) :
+        ∑ yz ∈ E₀, p (false, yz.1, yz.2) + ∑ yz ∈ E₁, p (true, yz.1, yz.2)) :
     s * b₁ + (a₀ - s) * (1 - b₁) ≤
       p (false, false, false) + p (false, true, false) +
       p (true, false, false) + p (true, true, true) := by
-  let U₀ : Finset (Bool × Bool) := {(false, false), (true, false)}
-  let U₁ : Finset (Bool × Bool) := {(false, false), (true, true)}
-  have h := hcuts U₀ U₁
-  have hU0 : ∀ (f : Bool × Bool → ℝ), ∑ yz ∈ U₀, f yz = f (false, false) + f (true, false) := by
-    intro f; dsimp [U₀]; rw [Finset.sum_insert (by simp), Finset.sum_singleton]
-  have hU1 : ∀ (f : Bool × Bool → ℝ), ∑ yz ∈ U₁, f yz = f (false, false) + f (true, true) := by
-    intro f; dsimp [U₁]; rw [Finset.sum_insert (by simp), Finset.sum_singleton]
-  simp_rw [hU0] at h
-  simp_rw [hU1] at h
+  let E₀ : Finset (Bool × Bool) := {(false, false), (true, false)}
+  let E₁ : Finset (Bool × Bool) := {(false, false), (true, true)}
+  have h := hcuts E₀ E₁
+  have hE0 : ∀ (f : Bool × Bool → ℝ), ∑ yz ∈ E₀, f yz = f (false, false) + f (true, false) := by
+    intro f; dsimp [E₀]; rw [Finset.sum_insert (by simp), Finset.sum_singleton]
+  have hE1 : ∀ (f : Bool × Bool → ℝ), ∑ yz ∈ E₁, f yz = f (false, false) + f (true, true) := by
+    intro f; dsimp [E₁]; rw [Finset.sum_insert (by simp), Finset.sum_singleton]
+  simp_rw [hE0] at h
+  simp_rw [hE1] at h
   simp only [alphaOf_mk, betaOf_mk] at h
   linarith
 
-/-- **Cut 143 (Orbit 7).** `U₀ = {(0, 0), (0, 1)}` (`Y(0) = 0`) and `U₁ = {(0, 0), (1, 1)}`
+/-- **Cut 143 (Orbit 7).** `E₀ = {(0, 0), (0, 1)}` (`Y(0) = 0`) and `E₁ = {(0, 0), (1, 1)}`
 (`Y(1) = Z(1)`). The trapped mass `t · a₁ + (b₀ - t)(1 - a₁)` does not involve `s`. -/
 theorem uc_orbit7_cut143 {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
-    (hcuts : ∀ (U₀ U₁ : Finset (Bool × Bool)),
-      ∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁,
+    (hcuts : ∀ (E₀ E₁ : Finset (Bool × Bool)),
+      ∑ yz₀ ∈ E₀, ∑ yz₁ ∈ E₁,
         alphaOf a₀ a₁ s (mkRespZ yz₀.2 yz₁.2) * betaOf b₀ b₁ t (mkRespY yz₀.1 yz₁.1) ≤
-        ∑ yz ∈ U₀, p (false, yz.1, yz.2) + ∑ yz ∈ U₁, p (true, yz.1, yz.2)) :
+        ∑ yz ∈ E₀, p (false, yz.1, yz.2) + ∑ yz ∈ E₁, p (true, yz.1, yz.2)) :
     t * a₁ + (b₀ - t) * (1 - a₁) ≤
       p (false, false, false) + p (false, false, true) +
       p (true, false, false) + p (true, true, true) := by
-  let U₀ : Finset (Bool × Bool) := {(false, false), (false, true)}
-  let U₁ : Finset (Bool × Bool) := {(false, false), (true, true)}
-  have h := hcuts U₀ U₁
-  have hU0 : ∀ (f : Bool × Bool → ℝ), ∑ yz ∈ U₀, f yz = f (false, false) + f (false, true) := by
-    intro f; dsimp [U₀]; rw [Finset.sum_insert (by simp), Finset.sum_singleton]
-  have hU1 : ∀ (f : Bool × Bool → ℝ), ∑ yz ∈ U₁, f yz = f (false, false) + f (true, true) := by
-    intro f; dsimp [U₁]; rw [Finset.sum_insert (by simp), Finset.sum_singleton]
-  simp_rw [hU0] at h
-  simp_rw [hU1] at h
+  let E₀ : Finset (Bool × Bool) := {(false, false), (false, true)}
+  let E₁ : Finset (Bool × Bool) := {(false, false), (true, true)}
+  have h := hcuts E₀ E₁
+  have hE0 : ∀ (f : Bool × Bool → ℝ), ∑ yz ∈ E₀, f yz = f (false, false) + f (false, true) := by
+    intro f; dsimp [E₀]; rw [Finset.sum_insert (by simp), Finset.sum_singleton]
+  have hE1 : ∀ (f : Bool × Bool → ℝ), ∑ yz ∈ E₁, f yz = f (false, false) + f (true, true) := by
+    intro f; dsimp [E₁]; rw [Finset.sum_insert (by simp), Finset.sum_singleton]
+  simp_rw [hE0] at h
+  simp_rw [hE1] at h
   simp only [alphaOf_mk, betaOf_mk] at h
   linarith
 
@@ -263,31 +263,31 @@ small (made precise by the hypotheses), every UC distribution satisfies
 /-- **Orbit 1 (`cut 99`)**: `a₀ * b₀ ≥ p (false, false, false)`. -/
 private lemma uc_orbit1_cut99 {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
     (hp : p ∈ stdSimplex ℝ (Bool × Bool × Bool))
-    (hcuts : ∀ (U₀ U₁ : Finset (Bool × Bool)),
-      ∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁,
+    (hcuts : ∀ (E₀ E₁ : Finset (Bool × Bool)),
+      ∑ yz₀ ∈ E₀, ∑ yz₁ ∈ E₁,
         alphaOf a₀ a₁ s (mkRespZ yz₀.2 yz₁.2) * betaOf b₀ b₁ t (mkRespY yz₀.1 yz₁.1) ≤
-        ∑ yz ∈ U₀, p (false, yz.1, yz.2) + ∑ yz ∈ U₁, p (true, yz.1, yz.2)) :
+        ∑ yz ∈ E₀, p (false, yz.1, yz.2) + ∑ yz ∈ E₁, p (true, yz.1, yz.2)) :
     p (false, false, false) ≤ a₀ * b₀ := by
-  let U₀ : Finset (Bool × Bool) := {(true, false), (false, true), (true, true)}
-  let U₁ : Finset (Bool × Bool) := Finset.univ
-  have h := hcuts U₀ U₁
-  have hU0_sum : ∀ (f : Bool × Bool → ℝ),
-      ∑ yz ∈ U₀, f yz = f (true, false) + f (false, true) + f (true, true) := by
-    intro f; dsimp [U₀]
+  let E₀ : Finset (Bool × Bool) := {(true, false), (false, true), (true, true)}
+  let E₁ : Finset (Bool × Bool) := Finset.univ
+  have h := hcuts E₀ E₁
+  have hE0_sum : ∀ (f : Bool × Bool → ℝ),
+      ∑ yz ∈ E₀, f yz = f (true, false) + f (false, true) + f (true, true) := by
+    intro f; dsimp [E₀]
     rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]
     ring
-  have hLHS : (∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁,
+  have hLHS : (∑ yz₀ ∈ E₀, ∑ yz₁ ∈ E₁,
       alphaOf a₀ a₁ s (mkRespZ yz₀.2 yz₁.2) * betaOf b₀ b₁ t (mkRespY yz₀.1 yz₁.1)) =
       1 - a₀ * b₀ := by
-    rw [hU0_sum]
-    simp only [U₁, Fintype.sum_prod_type, Fintype.sum_bool, alphaOf_mk, betaOf_mk]
+    rw [hE0_sum]
+    simp only [E₁, Fintype.sum_prod_type, Fintype.sum_bool, alphaOf_mk, betaOf_mk]
     ring
-  have hRHS : (∑ yz ∈ U₀, p (false, yz.1, yz.2)) + (∑ yz ∈ U₁, p (true, yz.1, yz.2)) =
+  have hRHS : (∑ yz ∈ E₀, p (false, yz.1, yz.2)) + (∑ yz ∈ E₁, p (true, yz.1, yz.2)) =
       1 - p (false, false, false) := by
-    rw [hU0_sum]
+    rw [hE0_sum]
     have htot := hp.2
     rw [Fintype.sum_prod_type, Fintype.sum_bool] at htot
-    simp only [U₁, Fintype.sum_prod_type, Fintype.sum_bool] at htot ⊢
+    simp only [E₁, Fintype.sum_prod_type, Fintype.sum_bool] at htot ⊢
     linarith
   rw [hLHS, hRHS] at h
   linarith
@@ -295,31 +295,31 @@ private lemma uc_orbit1_cut99 {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
 /-- **Orbit 1 (`cut 176`)**: `p (true, true, false) ≤ a₁ * (1 - b₁)`. -/
 private lemma uc_orbit1_cut176 {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
     (hp : p ∈ stdSimplex ℝ (Bool × Bool × Bool))
-    (hcuts : ∀ (U₀ U₁ : Finset (Bool × Bool)),
-      ∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁,
+    (hcuts : ∀ (E₀ E₁ : Finset (Bool × Bool)),
+      ∑ yz₀ ∈ E₀, ∑ yz₁ ∈ E₁,
         alphaOf a₀ a₁ s (mkRespZ yz₀.2 yz₁.2) * betaOf b₀ b₁ t (mkRespY yz₀.1 yz₁.1) ≤
-        ∑ yz ∈ U₀, p (false, yz.1, yz.2) + ∑ yz ∈ U₁, p (true, yz.1, yz.2)) :
+        ∑ yz ∈ E₀, p (false, yz.1, yz.2) + ∑ yz ∈ E₁, p (true, yz.1, yz.2)) :
     p (true, true, false) ≤ a₁ * (1 - b₁) := by
-  let U₀ : Finset (Bool × Bool) := Finset.univ
-  let U₁ : Finset (Bool × Bool) := {(false, false), (false, true), (true, true)}
-  have h := hcuts U₀ U₁
-  have hU1_sum : ∀ (f : Bool × Bool → ℝ),
-      ∑ yz ∈ U₁, f yz = f (false, false) + f (false, true) + f (true, true) := by
-    intro f; dsimp [U₁]
+  let E₀ : Finset (Bool × Bool) := Finset.univ
+  let E₁ : Finset (Bool × Bool) := {(false, false), (false, true), (true, true)}
+  have h := hcuts E₀ E₁
+  have hE1_sum : ∀ (f : Bool × Bool → ℝ),
+      ∑ yz ∈ E₁, f yz = f (false, false) + f (false, true) + f (true, true) := by
+    intro f; dsimp [E₁]
     rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]
     ring
-  have hLHS : (∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁,
+  have hLHS : (∑ yz₀ ∈ E₀, ∑ yz₁ ∈ E₁,
       alphaOf a₀ a₁ s (mkRespZ yz₀.2 yz₁.2) * betaOf b₀ b₁ t (mkRespY yz₀.1 yz₁.1)) =
       1 - a₁ * (1 - b₁) := by
-    simp_rw [hU1_sum]
-    simp only [U₀, Fintype.sum_prod_type, Fintype.sum_bool, alphaOf_mk, betaOf_mk]
+    simp_rw [hE1_sum]
+    simp only [E₀, Fintype.sum_prod_type, Fintype.sum_bool, alphaOf_mk, betaOf_mk]
     ring
-  have hRHS : (∑ yz ∈ U₀, p (false, yz.1, yz.2)) + (∑ yz ∈ U₁, p (true, yz.1, yz.2)) =
+  have hRHS : (∑ yz ∈ E₀, p (false, yz.1, yz.2)) + (∑ yz ∈ E₁, p (true, yz.1, yz.2)) =
       1 - p (true, true, false) := by
-    rw [hU1_sum]
+    rw [hE1_sum]
     have htot := hp.2
     rw [Fintype.sum_prod_type, Fintype.sum_bool] at htot
-    simp only [U₀, Fintype.sum_prod_type, Fintype.sum_bool] at htot ⊢
+    simp only [E₀, Fintype.sum_prod_type, Fintype.sum_bool] at htot ⊢
     linarith
   rw [hLHS, hRHS] at h
   linarith
@@ -327,31 +327,31 @@ private lemma uc_orbit1_cut176 {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
 /-- **Orbit 1 (`cut 127`)**: `p (true, false, true) ≤ (1 - a₁) * b₁`. -/
 private lemma uc_orbit1_cut127 {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
     (hp : p ∈ stdSimplex ℝ (Bool × Bool × Bool))
-    (hcuts : ∀ (U₀ U₁ : Finset (Bool × Bool)),
-      ∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁,
+    (hcuts : ∀ (E₀ E₁ : Finset (Bool × Bool)),
+      ∑ yz₀ ∈ E₀, ∑ yz₁ ∈ E₁,
         alphaOf a₀ a₁ s (mkRespZ yz₀.2 yz₁.2) * betaOf b₀ b₁ t (mkRespY yz₀.1 yz₁.1) ≤
-        ∑ yz ∈ U₀, p (false, yz.1, yz.2) + ∑ yz ∈ U₁, p (true, yz.1, yz.2)) :
+        ∑ yz ∈ E₀, p (false, yz.1, yz.2) + ∑ yz ∈ E₁, p (true, yz.1, yz.2)) :
     p (true, false, true) ≤ (1 - a₁) * b₁ := by
-  let U₀ : Finset (Bool × Bool) := Finset.univ
-  let U₁ : Finset (Bool × Bool) := {(false, false), (true, false), (true, true)}
-  have h := hcuts U₀ U₁
-  have hU1_sum : ∀ (f : Bool × Bool → ℝ),
-      ∑ yz ∈ U₁, f yz = f (false, false) + f (true, false) + f (true, true) := by
-    intro f; dsimp [U₁]
+  let E₀ : Finset (Bool × Bool) := Finset.univ
+  let E₁ : Finset (Bool × Bool) := {(false, false), (true, false), (true, true)}
+  have h := hcuts E₀ E₁
+  have hE1_sum : ∀ (f : Bool × Bool → ℝ),
+      ∑ yz ∈ E₁, f yz = f (false, false) + f (true, false) + f (true, true) := by
+    intro f; dsimp [E₁]
     rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]
     ring
-  have hLHS : (∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁,
+  have hLHS : (∑ yz₀ ∈ E₀, ∑ yz₁ ∈ E₁,
       alphaOf a₀ a₁ s (mkRespZ yz₀.2 yz₁.2) * betaOf b₀ b₁ t (mkRespY yz₀.1 yz₁.1)) =
       1 - (1 - a₁) * b₁ := by
-    simp_rw [hU1_sum]
-    simp only [U₀, Fintype.sum_prod_type, Fintype.sum_bool, alphaOf_mk, betaOf_mk]
+    simp_rw [hE1_sum]
+    simp only [E₀, Fintype.sum_prod_type, Fintype.sum_bool, alphaOf_mk, betaOf_mk]
     ring
-  have hRHS : (∑ yz ∈ U₀, p (false, yz.1, yz.2)) + (∑ yz ∈ U₁, p (true, yz.1, yz.2)) =
+  have hRHS : (∑ yz ∈ E₀, p (false, yz.1, yz.2)) + (∑ yz ∈ E₁, p (true, yz.1, yz.2)) =
       1 - p (true, false, true) := by
-    rw [hU1_sum]
+    rw [hE1_sum]
     have htot := hp.2
     rw [Fintype.sum_prod_type, Fintype.sum_bool] at htot
-    simp only [U₀, Fintype.sum_prod_type, Fintype.sum_bool] at htot ⊢
+    simp only [E₀, Fintype.sum_prod_type, Fintype.sum_bool] at htot ⊢
     linarith
   rw [hLHS, hRHS] at h
   linarith
@@ -582,13 +582,13 @@ lemma pK159_not_inUCModel : ¬ InUCModel pK159 := by
     (by norm_num [pK159]) (by norm_num [pK159])
   norm_num [pK159] at h
 
-/-- The cut inequality of `binary_UC_iff_cuts` for one pair `(U₀, U₁)` of sets of `(y, z)`
-cells: the piles trapped in `U₀` at `X = 0` and `U₁` at `X = 1` weigh at most what `p` puts
+/-- The cut inequality of `binary_UC_iff_cuts` for one pair `(E₀, E₁)` of sets of `(y, z)`
+cells: the piles trapped in `E₀` at `X = 0` and `E₁` at `X = 1` weigh at most what `p` puts
 there. -/
 def CutHolds (p : BinCubeDist) (α : RespZ Bool Bool → ℝ) (β : RespY Bool Bool → ℝ)
-    (U₀ U₁ : Finset (Bool × Bool)) : Prop :=
-  ∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁, α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1) ≤
-    ∑ yz ∈ U₀, p (false, yz.1, yz.2) + ∑ yz ∈ U₁, p (true, yz.1, yz.2)
+    (E₀ E₁ : Finset (Bool × Bool)) : Prop :=
+  ∑ yz₀ ∈ E₀, ∑ yz₁ ∈ E₁, α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1) ≤
+    ∑ yz ∈ E₀, p (false, yz.1, yz.2) + ∑ yz ∈ E₁, p (true, yz.1, yz.2)
 
 /-- The eight Orbit-1 cuts, the single-cell bounds: `(all cells except (y, z), all cells)`
 for `X = 0` and `(all cells, all cells except (y, z))` for `X = 1`. Leaving out the cell
@@ -604,7 +604,7 @@ def orbit1Pairs : List (Finset (Bool × Bool) × Finset (Bool × Bool)) :=
    (Finset.univ, {(false, false), (false, true), (true, true)}),
    (Finset.univ, {(false, false), (false, true), (true, false)})]
 
-/-- The two Orbit-24 cuts: `U₀ = U₁ = {y = z}` and `U₀ = U₁ = {y ≠ z}` (the Orbit-24 rows of
+/-- The two Orbit-24 cuts: `E₀ = E₁ = {y = z}` and `E₀ = E₁ = {y ≠ z}` (the Orbit-24 rows of
 `uc_build_cuts()`). -/
 def orbit24Pairs : List (Finset (Bool × Bool) × Finset (Bool × Bool)) :=
   [({(false, false), (true, true)}, {(false, false), (true, true)}),
@@ -616,16 +616,16 @@ distribution is not UC: it breaks the Orbit-1 and Orbit-7 inequality `uc_k159_po
 theorem orbit24_incomplete_for_UC :
     ∃ p ∈ stdSimplex ℝ (Bool × Bool × Bool),
       (∃ α ∈ stdSimplex ℝ (RespZ Bool Bool), ∃ β ∈ stdSimplex ℝ (RespY Bool Bool),
-        ∀ U ∈ orbit1Pairs ++ orbit24Pairs, CutHolds p α β U.1 U.2) ∧
+        ∀ E ∈ orbit1Pairs ++ orbit24Pairs, CutHolds p α β E.1 E.2) ∧
       ¬ InUCModel p := by
   refine ⟨pK159, pK159_mem_stdSimplex,
     ⟨alphaOf (1 / 5) (1 / 5) (1 / 5), (alphaOf_mem_iff _ _ _).2 (by norm_num),
      betaOf (1 / 5) (4 / 5) 0, (betaOf_mem_iff _ _ _).2 (by norm_num), ?_⟩,
     pK159_not_inUCModel⟩
-  intro U hU
+  intro E hE
   simp only [orbit1Pairs, orbit24Pairs, List.cons_append, List.nil_append, List.mem_cons,
-    List.not_mem_nil, or_false] at hU
-  rcases hU with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+    List.not_mem_nil, or_false] at hE
+  rcases hE with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     simp [CutHolds, Finset.sum_insert, Fintype.sum_prod_type, pK159] <;>
     norm_num
 
@@ -659,13 +659,13 @@ theorem uc_d175_cuts {p : BinCubeDist}
   obtain ⟨a₀, a₁, s, _, _, hs0, hsa0, hsa1, hsum_a, rfl⟩ := exists_alphaOf_eq hα
   obtain ⟨b₀, b₁, t, _, _, ht0, htb0, htb1, hsum_b, rfl⟩ := exists_betaOf_eq hβ
   refine ⟨a₀, a₁, s, b₀, b₁, t, hs0, hsa0, hsa1, hsum_a, ht0, htb0, htb1, hsum_b, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · -- cut 203: U₀ = {(0,0),(0,1),(1,1)}, U₁ = univ -> a₀*(1-b₀) ≥ p010
+  · -- cut 203: E₀ = {(0,0),(0,1),(1,1)}, E₁ = univ -> a₀*(1-b₀) ≥ p010
     have h := hcuts {(false, false), (false, true), (true, true)} Finset.univ
-    have hU0 : ∀ f : Bool × Bool → ℝ,
+    have hE0 : ∀ f : Bool × Bool → ℝ,
         ∑ yz ∈ ({(false, false), (false, true), (true, true)} : Finset (Bool × Bool)), f yz =
           f (false, false) + f (false, true) + f (true, true) := by
       intro f; rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]; ring
-    simp_rw [hU0] at h
+    simp_rw [hE0] at h
     simp only [Fintype.sum_prod_type, Fintype.sum_bool, alphaOf_mk, betaOf_mk] at h
     have hEq :
         (a₀ - s) * (b₀ - t) + s * (b₀ - t) + ((a₀ - s) * t + s * t) +
@@ -678,13 +678,13 @@ theorem uc_d175_cuts {p : BinCubeDist}
     rw [Fintype.sum_prod_type, Fintype.sum_bool] at htot
     simp only [Fintype.sum_prod_type, Fintype.sum_bool] at htot
     linarith
-  · -- cut 202: U₀ = {(0,0),(1,0),(1,1)}, U₁ = univ -> (1-a₀)*b₀ ≥ p001
+  · -- cut 202: E₀ = {(0,0),(1,0),(1,1)}, E₁ = univ -> (1-a₀)*b₀ ≥ p001
     have h := hcuts {(false, false), (true, false), (true, true)} Finset.univ
-    have hU0 : ∀ f : Bool × Bool → ℝ,
+    have hE0 : ∀ f : Bool × Bool → ℝ,
         ∑ yz ∈ ({(false, false), (true, false), (true, true)} : Finset (Bool × Bool)), f yz =
           f (false, false) + f (true, false) + f (true, true) := by
       intro f; rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]; ring
-    simp_rw [hU0] at h
+    simp_rw [hE0] at h
     simp only [Fintype.sum_prod_type, Fintype.sum_bool, alphaOf_mk, betaOf_mk] at h
     have hEq :
         (a₀ - s) * (b₀ - t) + s * (b₀ - t) + ((a₀ - s) * t + s * t) +
@@ -697,47 +697,47 @@ theorem uc_d175_cuts {p : BinCubeDist}
     rw [Fintype.sum_prod_type, Fintype.sum_bool] at htot
     simp only [Fintype.sum_prod_type, Fintype.sum_bool] at htot
     linarith
-  · -- cut 195: U₀ = univ, U₁ = {(0,0),(1,0),(0,1)} -> (1-a₁)*(1-b₁) ≥ p111
+  · -- cut 195: E₀ = univ, E₁ = {(0,0),(1,0),(0,1)} -> (1-a₁)*(1-b₁) ≥ p111
     have h := hcuts Finset.univ {(false, false), (true, false), (false, true)}
-    have hU1 : ∀ f : Bool × Bool → ℝ,
+    have hE1 : ∀ f : Bool × Bool → ℝ,
         ∑ yz ∈ ({(false, false), (true, false), (false, true)} : Finset (Bool × Bool)), f yz =
           f (false, false) + f (true, false) + f (false, true) := by
       intro f; rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]; ring
-    simp_rw [hU1] at h
+    simp_rw [hE1] at h
     simp only [Fintype.sum_prod_type, Fintype.sum_bool, alphaOf_mk, betaOf_mk] at h
     ring_nf at h
     have htot := hp.2
     rw [Fintype.sum_prod_type, Fintype.sum_bool] at htot
     simp only [Fintype.sum_prod_type, Fintype.sum_bool] at htot
     linarith
-  · -- cut 43 (Orbit 15): U₀ = {(0,0)}, U₁ = {(1,0), (1,1)}
+  · -- cut 43 (Orbit 15): E₀ = {(0,0)}, E₁ = {(1,0), (1,1)}
     have h := hcuts {(false, false)} {(true, false), (true, true)}
     rw [Finset.sum_singleton, Finset.sum_singleton] at h
-    have hU1 : ∀ f : Bool × Bool → ℝ,
+    have hE1 : ∀ f : Bool × Bool → ℝ,
         ∑ yz ∈ ({(true, false), (true, true)} : Finset (Bool × Bool)), f yz =
           f (true, false) + f (true, true) := by
       intro f; rw [Finset.sum_insert (by simp), Finset.sum_singleton]
-    simp_rw [hU1] at h
+    simp_rw [hE1] at h
     simp only [alphaOf_mk, betaOf_mk] at h
     linarith
-  · -- cut 23 (Orbit 15): U₀ = {(0,0)}, U₁ = {(0,1), (1,1)}
+  · -- cut 23 (Orbit 15): E₀ = {(0,0)}, E₁ = {(0,1), (1,1)}
     have h := hcuts {(false, false)} {(false, true), (true, true)}
     rw [Finset.sum_singleton, Finset.sum_singleton] at h
-    have hU1 : ∀ f : Bool × Bool → ℝ,
+    have hE1 : ∀ f : Bool × Bool → ℝ,
         ∑ yz ∈ ({(false, true), (true, true)} : Finset (Bool × Bool)), f yz =
           f (false, true) + f (true, true) := by
       intro f; rw [Finset.sum_insert (by simp), Finset.sum_singleton]
-    simp_rw [hU1] at h
+    simp_rw [hE1] at h
     simp only [alphaOf_mk, betaOf_mk] at h
     linarith
-  · -- cut 95 (Orbit 17): U₀ = {(1,1)}, U₁ = {(1,0), (0,1), (1,1)}
+  · -- cut 95 (Orbit 17): E₀ = {(1,1)}, E₁ = {(1,0), (0,1), (1,1)}
     have h := hcuts {(true, true)} {(true, false), (false, true), (true, true)}
     rw [Finset.sum_singleton, Finset.sum_singleton] at h
-    have hU1 : ∀ f : Bool × Bool → ℝ,
+    have hE1 : ∀ f : Bool × Bool → ℝ,
         ∑ yz ∈ ({(true, false), (false, true), (true, true)} : Finset (Bool × Bool)), f yz =
           f (true, false) + f (false, true) + f (true, true) := by
       intro f; rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]; ring
-    simp_rw [hU1] at h
+    simp_rw [hE1] at h
     simp only [alphaOf_mk, betaOf_mk] at h
     linarith
 

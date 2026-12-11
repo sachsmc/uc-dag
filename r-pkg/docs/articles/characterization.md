@@ -53,9 +53,9 @@ computed in R.
     max-flow duality on the $`4 \times 4`$ coupling table
     $`M(r_Z, r_Y) = \alpha(r_Z)\beta(r_Y)`$, a kernel $`q`$ transporting
     $`M`$ to $`p`$ exists if and only if, for all $`256`$ subset pairs
-    $`(U_0, U_1)`$ of $`\{0,1\}^2`$,
+    $`(E_0, E_1)`$ of $`\{0,1\}^2`$,
     ``` math
-    \sum_{(y_0, z_0) \in U_0}\sum_{(y_1, z_1) \in U_1} \alpha(z_0, z_1)\,\beta(y_0, y_1) \;\le\; \sum_{(y,z)\in U_0} p(0, y, z) + \sum_{(y,z)\in U_1} p(1, y, z).
+    \sum_{(y_0, z_0) \in E_0}\sum_{(y_1, z_1) \in E_1} \alpha(z_0, z_1)\,\beta(y_0, y_1) \;\le\; \sum_{(y,z)\in E_0} p(0, y, z) + \sum_{(y,z)\in E_1} p(1, y, z).
     ```
     **R (`uc_build_cuts`).** Exact rational enumeration with `rcdd`
     gives 204 mixed facets of the lifted transport polytope in

@@ -44,8 +44,8 @@ be poured into the bins to fill each one exactly. For fixed `α` and `β` this i
 transportation problem, and the max-flow min-cut theorem (in Hall's form) answers it: the
 pouring is possible exactly when, **for every set of bins, the piles trapped in that set,
 which can reach no bin outside it, weigh no more than the set holds.** With binary `X`, a
-set of bins is a pair `(U₀, U₁)` of sets of `(y, z)` cells, one for each arm `X = 0` and
-`X = 1`. When `Y` and `Z` are binary as well, there are `16 × 16 = 256` such pairs, so
+set of bins is a pair `(E₀, E₁)` of sets of `(y, z)` cells, one for each arm `X = 0` and
+`X = 1` (these are sets of observed cells, not the unobserved `U₁`, `U₂`). When `Y` and `Z` are binary as well, there are `16 × 16 = 256` such pairs, so
 `256` *cut inequalities*.
 
 Everything else follows from this picture.

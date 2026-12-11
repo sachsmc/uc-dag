@@ -54,8 +54,8 @@ Each step below states which part is proved in Lean (`sorry`-free, using only th
    $$p(x, y, z) = \sum_{r_Z(x)=z,\, r_Y(x)=y} \alpha(r_Z)\,\beta(r_Y)\,q(r_Z, r_Y)(x).$$
 
 2. **Transport and cut equivalence (Lean, `BinaryCuts.lean`: `transport_exists_iff_cuts`, `binary_UC_iff_cuts`).**
-   By Hall / max-flow duality on the $4 \times 4$ coupling table $M(r_Z, r_Y) = \alpha(r_Z)\beta(r_Y)$, a kernel $q$ transporting $M$ to $p$ exists if and only if, for all $256$ subset pairs $(U_0, U_1)$ of $\{0,1\}^2$,
-   $$\sum_{(y_0, z_0) \in U_0}\sum_{(y_1, z_1) \in U_1} \alpha(z_0, z_1)\,\beta(y_0, y_1) \;\le\; \sum_{(y,z)\in U_0} p(0, y, z) + \sum_{(y,z)\in U_1} p(1, y, z).$$
+   By Hall / max-flow duality on the $4 \times 4$ coupling table $M(r_Z, r_Y) = \alpha(r_Z)\beta(r_Y)$, a kernel $q$ transporting $M$ to $p$ exists if and only if, for all $256$ subset pairs $(E_0, E_1)$ of $\{0,1\}^2$,
+   $$\sum_{(y_0, z_0) \in E_0}\sum_{(y_1, z_1) \in E_1} \alpha(z_0, z_1)\,\beta(y_0, y_1) \;\le\; \sum_{(y,z)\in E_0} p(0, y, z) + \sum_{(y,z)\in E_1} p(1, y, z).$$
    **R (`uc_build_cuts`).** Exact rational enumeration with `rcdd` gives 204 mixed facets of the lifted transport polytope in $(p,M)$. Of the other cuts, 32 are trivial and 20 are redundant. The 204 facets form 12 classes under the order-64 variable-relabeling group and 24 orbits under the order-16 subgroup. The independent LP check verifies that these facets are irredundant and imply all 256 cuts in the lifted formulation. Every observed point mass is UC, so the observational convex hull is the whole simplex.
 
    Theorem 2 of Sihag, Patra and Pan (2026) gives the same existential transport characterization for binary variables. The Lean cut theorem covers binary treatment with arbitrary finite outcomes. It follows from a reduction covering arbitrary finite observed alphabets and arbitrary measurable latent spaces. See §2.2.

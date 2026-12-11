@@ -12,7 +12,9 @@
 #' \deqn{\sum_{i,j} M_{k,\,i + 4(j-1)}\, \alpha_i \beta_j \le \sum_c P_{k,c}\, p_c .}
 #' The cuts are the Hall (max-flow/min-cut) conditions for transporting
 #' \eqn{\alpha \beta^\top} onto \eqn{p}: of the 256 conditions, one per pair of
-#' subsets \eqn{(U_0, U_1)} of \eqn{\{0,1\}^2}, 32 are trivial, 204 are facets
+#' subsets \eqn{(E_0, E_1)} of \eqn{\{0,1\}^2} (the sets of observed
+#' \eqn{(y, z)} cells tested at \eqn{x = 0} and \eqn{x = 1}; unrelated to the
+#' latent \eqn{U_1, U_2}), 32 are trivial, 204 are facets
 #' and 20 are redundant. In each redundant cut one side is an entire arm
 #' (\eqn{x = 0} or \eqn{x = 1}); in complement form the cut is a sum of Evans
 #' single-cell bounds. The 204 facets fall into 24 orbits (`orbit`) under the
@@ -34,7 +36,7 @@
 #'   * `P`: `204 x 8` 0/1 matrix of right-hand-side coefficients on \eqn{p};
 #'   * `M`: `204 x 16` 0/1 matrix of left-hand-side coefficients on
 #'     \eqn{\mathrm{vec}(\alpha \beta^\top)};
-#'   * `id`: stable cut identifier `1 + 16 * mask(U0) + mask(U1)`. In each
+#'   * `id`: stable cut identifier `1 + 16 * mask(E0) + mask(E1)`. In each
 #'     mask the bit index is `y + 2 * z`. Row numbers keep their original order.
 #'   * `orbit_id`, `class_id`: smallest stable cut identifier in the orbit or class.
 #'   * `orbit`: orbit label (1 to 24) of each cut under [uc_symmetries()];
@@ -91,12 +93,12 @@ uc_build_cuts <- function() {
   M_256 <- matrix(0, nrow = 256, ncol = 16)
   row <- 0L
   for (i0 in 1:16) {
-    u0 <- subsets4[i0, ]
+    E0 <- subsets4[i0, ]
     for (i1 in 1:16) {
-      u1 <- subsets4[i1, ]; row <- row + 1L
-      for (k in which(u0 == 1L)) P_256[row, uc_idx(0L, yz_pairs$y[k], yz_pairs$z[k])] <- 1
-      for (k in which(u1 == 1L)) P_256[row, uc_idx(1L, yz_pairs$y[k], yz_pairs$z[k])] <- 1
-      for (k0 in which(u0 == 1L)) for (k1 in which(u1 == 1L)) {
+      E1 <- subsets4[i1, ]; row <- row + 1L
+      for (k in which(E0 == 1L)) P_256[row, uc_idx(0L, yz_pairs$y[k], yz_pairs$z[k])] <- 1
+      for (k in which(E1 == 1L)) P_256[row, uc_idx(1L, yz_pairs$y[k], yz_pairs$z[k])] <- 1
+      for (k0 in which(E0 == 1L)) for (k1 in which(E1 == 1L)) {
         iz <- 1L + yz_pairs$z[k0] + 2L * yz_pairs$z[k1]
         iy <- 1L + yz_pairs$y[k0] + 2L * yz_pairs$y[k1]
         M_256[row, iz + 4L * (iy - 1L)] <- 1

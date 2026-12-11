@@ -13,7 +13,7 @@ removes one of the six, the coupling `t`, exactly.
 
 The key observation is that `β = betaOf b₀ b₁ t` is affine in `t`, so once
 `(a₀, a₁, b₀, b₁, s)` are fixed, every cut is a *linear* inequality in `t`:
-`w · t ≤ r`, with `w = cutW a₀ a₁ s U` and `r = cutR p a₀ a₁ b₀ b₁ s U`. A real number `t`
+`w · t ≤ r`, with `w = cutW a₀ a₁ s E` and `r = cutR p a₀ a₁ b₀ b₁ s E`. A real number `t`
 in an interval satisfying finitely many such inequalities exists exactly when every lower
 bound is below every upper bound. This is one step of Fourier–Motzkin elimination. Here it
 is done without dividing by `w`: a lower bound `r_j / w_j ≤ t` (from `w_j < 0`) and an upper
@@ -173,18 +173,18 @@ theorem exists_decoupled_st_eliminated_iff
         fun k => hL (Sum.inr k), fun l => hU (Sum.inr l)⟩
   rw [hs_iff, ht_iff, exists_Icc_bounds_iff, exists_Icc_bounds_iff]
   constructor
-  · rintro ⟨⟨ha0, hU0, hL0, hLU⟩, ⟨hb0, hU0', hL0', hLU'⟩⟩
+  · rintro ⟨⟨ha0, hE0, hL0, hLU⟩, ⟨hb0, hE0', hL0', hLU'⟩⟩
     refine ⟨⟨ha0, ?_, ?_, ?_, ?_, ?_, ?_⟩, ⟨hb0, ?_, ?_, ?_, ?_, ?_, ?_⟩⟩
-    · exact hU0 (Sum.inl ())
+    · exact hE0 (Sum.inl ())
     · have := hLU (Sum.inl ()) (Sum.inl ()); dsimp [L_S, U_S] at this; linarith
     · have := hL0 (Sum.inl ()); dsimp [L_S] at this; linarith
-    · intro j; exact ⟨hU0 (Sum.inr j), hLU (Sum.inl ()) (Sum.inr j)⟩
+    · intro j; exact ⟨hE0 (Sum.inr j), hLU (Sum.inl ()) (Sum.inr j)⟩
     · intro i; exact ⟨hL0 (Sum.inr i), hLU (Sum.inr i) (Sum.inl ())⟩
     · intro i j; exact hLU (Sum.inr i) (Sum.inr j)
-    · exact hU0' (Sum.inl ())
+    · exact hE0' (Sum.inl ())
     · have := hLU' (Sum.inl ()) (Sum.inl ()); dsimp [L_T, U_T] at this; linarith
     · have := hL0' (Sum.inl ()); dsimp [L_T] at this; linarith
-    · intro l; exact ⟨hU0' (Sum.inr l), hLU' (Sum.inl ()) (Sum.inr l)⟩
+    · intro l; exact ⟨hE0' (Sum.inr l), hLU' (Sum.inl ()) (Sum.inr l)⟩
     · intro k; exact ⟨hL0' (Sum.inr k), hLU' (Sum.inr k) (Sum.inl ())⟩
     · intro k l; exact hLU' (Sum.inr k) (Sum.inr l)
   · rintro ⟨⟨ha0, ha1, ha01, ha11, hUj, hLi, hLij⟩, ⟨hb0, hb1, hb01, hb11, hUl, hLk, hLkl⟩⟩
@@ -281,17 +281,17 @@ theorem exists_Icc_linear_cuts_iff {ι : Type*} [Fintype ι]
 /-!
 ## Eliminating `t` from all 256 cuts
 
-For a pair `U = (U₀, U₁)`, the cut inequality is rewritten as `cutW · t ≤ cutR`, where
+For a pair `E = (E₀, E₁)`, the cut inequality is rewritten as `cutW · t ≤ cutR`, where
 `cutW` collects the coefficient of `t` and `cutR` everything else.
 -/
 
-/-- The right-hand side of the cut `U`: what `p` puts in `U₀` at `X = 0` and `U₁` at `X = 1`. -/
-def cutRHS (p : BinCubeDist) (U : Finset (Bool × Bool) × Finset (Bool × Bool)) : ℝ :=
-  ∑ yz ∈ U.1, p (false, yz.1, yz.2) + ∑ yz ∈ U.2, p (true, yz.1, yz.2)
+/-- The right-hand side of the cut `E`: what `p` puts in `E₀` at `X = 0` and `E₁` at `X = 1`. -/
+def cutRHS (p : BinCubeDist) (E : Finset (Bool × Bool) × Finset (Bool × Bool)) : ℝ :=
+  ∑ yz ∈ E.1, p (false, yz.1, yz.2) + ∑ yz ∈ E.2, p (true, yz.1, yz.2)
 
-/-- The coefficient of `t` in the trapped mass of the cut `U`. -/
-def cutW (a₀ a₁ s : ℝ) (U : Finset (Bool × Bool) × Finset (Bool × Bool)) : ℝ :=
-  ∑ yz₀ ∈ U.1, ∑ yz₁ ∈ U.2,
+/-- The coefficient of `t` in the trapped mass of the cut `E`. -/
+def cutW (a₀ a₁ s : ℝ) (E : Finset (Bool × Bool) × Finset (Bool × Bool)) : ℝ :=
+  ∑ yz₀ ∈ E.1, ∑ yz₁ ∈ E.2,
     alphaOf a₀ a₁ s (mkRespZ yz₀.2 yz₁.2) *
       (match yz₀.1, yz₁.1 with
        | false, false => 1
@@ -300,11 +300,11 @@ def cutW (a₀ a₁ s : ℝ) (U : Finset (Bool × Bool) × Finset (Bool × Bool)
        | true, true => 1)
 
 /-- The right-hand side minus the part of the trapped mass that does not involve `t`, so that
-the cut inequality reads `cutW a₀ a₁ s U * t ≤ cutR p a₀ a₁ b₀ b₁ s U`. -/
+the cut inequality reads `cutW a₀ a₁ s E * t ≤ cutR p a₀ a₁ b₀ b₁ s E`. -/
 def cutR (p : BinCubeDist) (a₀ a₁ b₀ b₁ s : ℝ)
-    (U : Finset (Bool × Bool) × Finset (Bool × Bool)) : ℝ :=
-  cutRHS p U -
-    ∑ yz₀ ∈ U.1, ∑ yz₁ ∈ U.2,
+    (E : Finset (Bool × Bool) × Finset (Bool × Bool)) : ℝ :=
+  cutRHS p E -
+    ∑ yz₀ ∈ E.1, ∑ yz₁ ∈ E.2,
       alphaOf a₀ a₁ s (mkRespZ yz₀.2 yz₁.2) *
         (match yz₀.1, yz₁.1 with
          | false, false => 0
@@ -326,24 +326,24 @@ private lemma betaOf_decomp (b₀ b₁ t : ℝ) (y₀ y₁ : Bool) :
        | true, true => 1) * t := by
   cases y₀ <;> cases y₁ <;> simp [betaOf_mk] <;> ring
 
-/-- The cut inequality for `U`, in the coordinates, is `cutW * t ≤ cutR`. -/
+/-- The cut inequality for `E`, in the coordinates, is `cutW * t ≤ cutR`. -/
 lemma cutBilinear_le_iff_cutW_cutR (p : BinCubeDist) (a₀ a₁ b₀ b₁ s t : ℝ)
-    (U : Finset (Bool × Bool) × Finset (Bool × Bool)) :
-    (∑ yz₀ ∈ U.1, ∑ yz₁ ∈ U.2,
+    (E : Finset (Bool × Bool) × Finset (Bool × Bool)) :
+    (∑ yz₀ ∈ E.1, ∑ yz₁ ∈ E.2,
         alphaOf a₀ a₁ s (mkRespZ yz₀.2 yz₁.2) * betaOf b₀ b₁ t (mkRespY yz₀.1 yz₁.1) ≤
-      cutRHS p U) ↔
-      cutW a₀ a₁ s U * t ≤ cutR p a₀ a₁ b₀ b₁ s U := by
+      cutRHS p E) ↔
+      cutW a₀ a₁ s E * t ≤ cutR p a₀ a₁ b₀ b₁ s E := by
   have hEq :
-      (∑ yz₀ ∈ U.1, ∑ yz₁ ∈ U.2,
+      (∑ yz₀ ∈ E.1, ∑ yz₁ ∈ E.2,
           alphaOf a₀ a₁ s (mkRespZ yz₀.2 yz₁.2) * betaOf b₀ b₁ t (mkRespY yz₀.1 yz₁.1)) =
-        (∑ yz₀ ∈ U.1, ∑ yz₁ ∈ U.2,
+        (∑ yz₀ ∈ E.1, ∑ yz₁ ∈ E.2,
           alphaOf a₀ a₁ s (mkRespZ yz₀.2 yz₁.2) *
             (match yz₀.1, yz₁.1 with
              | false, false => 0
              | true, false => b₁
              | false, true => b₀
              | true, true => 1 - b₀ - b₁)) +
-        cutW a₀ a₁ s U * t := by
+        cutW a₀ a₁ s E * t := by
     simp_rw [betaOf_decomp, mul_add, Finset.sum_add_distrib]
     congr 1
     simp only [cutW, Finset.sum_mul, mul_assoc]
@@ -363,28 +363,28 @@ theorem binary_UC_iff_5d_t_eliminated (p : BinCubeDist)
       ∃ a₀ a₁ b₀ b₁ s : ℝ,
         0 ≤ s ∧ s ≤ a₀ ∧ s ≤ a₁ ∧ a₀ + a₁ - 1 ≤ s ∧
         max (0 : ℝ) (b₀ + b₁ - 1) ≤ min b₀ b₁ ∧
-        (∀ U : Finset (Bool × Bool) × Finset (Bool × Bool),
-          0 < cutW a₀ a₁ s U →
-            cutW a₀ a₁ s U * max (0 : ℝ) (b₀ + b₁ - 1) ≤ cutR p a₀ a₁ b₀ b₁ s U) ∧
-        (∀ U : Finset (Bool × Bool) × Finset (Bool × Bool),
-          cutW a₀ a₁ s U < 0 →
-            cutW a₀ a₁ s U * min b₀ b₁ ≤ cutR p a₀ a₁ b₀ b₁ s U) ∧
-        (∀ U : Finset (Bool × Bool) × Finset (Bool × Bool),
-          cutW a₀ a₁ s U = 0 → 0 ≤ cutR p a₀ a₁ b₀ b₁ s U) ∧
-        (∀ U V : Finset (Bool × Bool) × Finset (Bool × Bool),
-          0 < cutW a₀ a₁ s U → cutW a₀ a₁ s V < 0 →
-            cutW a₀ a₁ s V * cutR p a₀ a₁ b₀ b₁ s U ≤
-              cutW a₀ a₁ s U * cutR p a₀ a₁ b₀ b₁ s V) := by
+        (∀ E : Finset (Bool × Bool) × Finset (Bool × Bool),
+          0 < cutW a₀ a₁ s E →
+            cutW a₀ a₁ s E * max (0 : ℝ) (b₀ + b₁ - 1) ≤ cutR p a₀ a₁ b₀ b₁ s E) ∧
+        (∀ E : Finset (Bool × Bool) × Finset (Bool × Bool),
+          cutW a₀ a₁ s E < 0 →
+            cutW a₀ a₁ s E * min b₀ b₁ ≤ cutR p a₀ a₁ b₀ b₁ s E) ∧
+        (∀ E : Finset (Bool × Bool) × Finset (Bool × Bool),
+          cutW a₀ a₁ s E = 0 → 0 ≤ cutR p a₀ a₁ b₀ b₁ s E) ∧
+        (∀ E F : Finset (Bool × Bool) × Finset (Bool × Bool),
+          0 < cutW a₀ a₁ s E → cutW a₀ a₁ s F < 0 →
+            cutW a₀ a₁ s F * cutR p a₀ a₁ b₀ b₁ s E ≤
+              cutW a₀ a₁ s E * cutR p a₀ a₁ b₀ b₁ s F) := by
   rw [binary_UC_iff_cuts p hp]
   constructor
   · rintro ⟨α, hα, β, hβ, hcuts⟩
     obtain ⟨a₀, a₁, s, _, _, hs0, hsa0, hsa1, hsum_a, rfl⟩ := exists_alphaOf_eq hα
     obtain ⟨b₀, b₁, t, _, _, ht0, htb0, htb1, hsum_b, rfl⟩ := exists_betaOf_eq hβ
     have ht_mem : ∃ t : ℝ, max (0 : ℝ) (b₀ + b₁ - 1) ≤ t ∧ t ≤ min b₀ b₁ ∧
-        ∀ U : Finset (Bool × Bool) × Finset (Bool × Bool),
-          cutW a₀ a₁ s U * t ≤ cutR p a₀ a₁ b₀ b₁ s U := by
-      refine ⟨t, max_le ht0 hsum_b, le_min htb0 htb1, fun U => ?_⟩
-      exact (cutBilinear_le_iff_cutW_cutR p a₀ a₁ b₀ b₁ s t U).1 (hcuts U.1 U.2)
+        ∀ E : Finset (Bool × Bool) × Finset (Bool × Bool),
+          cutW a₀ a₁ s E * t ≤ cutR p a₀ a₁ b₀ b₁ s E := by
+      refine ⟨t, max_le ht0 hsum_b, le_min htb0 htb1, fun E => ?_⟩
+      exact (cutBilinear_le_iff_cutW_cutR p a₀ a₁ b₀ b₁ s t E).1 (hcuts E.1 E.2)
     rw [exists_Icc_linear_cuts_iff] at ht_mem
     exact ⟨a₀, a₁, b₀, b₁, s, hs0, hsa0, hsa1, hsum_a, ht_mem⟩
   · rintro ⟨a₀, a₁, b₀, b₁, s, hs0, hsa0, hsa1, hsum_a, htbds⟩
@@ -398,8 +398,8 @@ theorem binary_UC_iff_5d_t_eliminated (p : BinCubeDist)
          le_trans ht_hi (min_le_left _ _),
          le_trans ht_hi (min_le_right _ _),
          le_trans (le_max_right _ _) ht_lo⟩
-    refine ⟨alphaOf a₀ a₁ s, hα, betaOf b₀ b₁ t, hβ, fun U₀ U₁ => ?_⟩
-    exact (cutBilinear_le_iff_cutW_cutR p a₀ a₁ b₀ b₁ s t (U₀, U₁)).2 (htcuts (U₀, U₁))
+    refine ⟨alphaOf a₀ a₁ s, hα, betaOf b₀ b₁ t, hβ, fun E₀ E₁ => ?_⟩
+    exact (cutBilinear_le_iff_cutW_cutR p a₀ a₁ b₀ b₁ s t (E₀, E₁)).2 (htcuts (E₀, E₁))
 
 /-!
 ## Single cuts and a necessary condition in four unknowns
@@ -412,57 +412,57 @@ these are, so its mass is at most the two cells together. The Orbit-14 cuts, suc
 /-- **The 16 singleton cuts.** One pile, the one whose bins are `(0, y₀, z₀)` and
 `(1, y₁, z₁)`, weighs at most `p(0, y₀, z₀) + p(1, y₁, z₁)`. -/
 theorem uc_singleton_cut {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
-    (hcuts : ∀ (U₀ U₁ : Finset (Bool × Bool)),
-      ∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁,
+    (hcuts : ∀ (E₀ E₁ : Finset (Bool × Bool)),
+      ∑ yz₀ ∈ E₀, ∑ yz₁ ∈ E₁,
         alphaOf a₀ a₁ s (mkRespZ yz₀.2 yz₁.2) * betaOf b₀ b₁ t (mkRespY yz₀.1 yz₁.1) ≤
-        ∑ yz ∈ U₀, p (false, yz.1, yz.2) + ∑ yz ∈ U₁, p (true, yz.1, yz.2))
+        ∑ yz ∈ E₀, p (false, yz.1, yz.2) + ∑ yz ∈ E₁, p (true, yz.1, yz.2))
     (y₀ z₀ y₁ z₁ : Bool) :
     alphaOf a₀ a₁ s (mkRespZ z₀ z₁) * betaOf b₀ b₁ t (mkRespY y₀ y₁) ≤
       p (false, y₀, z₀) + p (true, y₁, z₁) := by
   have h := hcuts {(y₀, z₀)} {(y₁, z₁)}
   simpa only [Finset.sum_singleton] using h
 
-/-- **Cut 9 (Orbit 7).** `U₀ = {(0, 0), (1, 0)}` (`Z(0) = 0`) and `U₁ = {(1, 0), (0, 1)}`
+/-- **Cut 9 (Orbit 7).** `E₀ = {(0, 0), (1, 0)}` (`Z(0) = 0`) and `E₁ = {(1, 0), (0, 1)}`
 (`Y(1) ≠ Z(1)`). The trapped mass does not involve `t`. -/
 theorem uc_orbit7_cut9 {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
-    (hcuts : ∀ (U₀ U₁ : Finset (Bool × Bool)),
-      ∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁,
+    (hcuts : ∀ (E₀ E₁ : Finset (Bool × Bool)),
+      ∑ yz₀ ∈ E₀, ∑ yz₁ ∈ E₁,
         alphaOf a₀ a₁ s (mkRespZ yz₀.2 yz₁.2) * betaOf b₀ b₁ t (mkRespY yz₀.1 yz₁.1) ≤
-        ∑ yz ∈ U₀, p (false, yz.1, yz.2) + ∑ yz ∈ U₁, p (true, yz.1, yz.2)) :
+        ∑ yz ∈ E₀, p (false, yz.1, yz.2) + ∑ yz ∈ E₁, p (true, yz.1, yz.2)) :
     (a₀ - s) * b₁ + s * (1 - b₁) ≤
       p (false, false, false) + p (false, true, false) +
       p (true, true, false) + p (true, false, true) := by
-  let U₀ : Finset (Bool × Bool) := {(false, false), (true, false)}
-  let U₁ : Finset (Bool × Bool) := {(true, false), (false, true)}
-  have h := hcuts U₀ U₁
-  have hU0 : ∀ (f : Bool × Bool → ℝ), ∑ yz ∈ U₀, f yz = f (false, false) + f (true, false) := by
-    intro f; dsimp [U₀]; rw [Finset.sum_insert (by simp), Finset.sum_singleton]
-  have hU1 : ∀ (f : Bool × Bool → ℝ), ∑ yz ∈ U₁, f yz = f (true, false) + f (false, true) := by
-    intro f; dsimp [U₁]; rw [Finset.sum_insert (by simp), Finset.sum_singleton]
-  simp_rw [hU0] at h
-  simp_rw [hU1] at h
+  let E₀ : Finset (Bool × Bool) := {(false, false), (true, false)}
+  let E₁ : Finset (Bool × Bool) := {(true, false), (false, true)}
+  have h := hcuts E₀ E₁
+  have hE0 : ∀ (f : Bool × Bool → ℝ), ∑ yz ∈ E₀, f yz = f (false, false) + f (true, false) := by
+    intro f; dsimp [E₀]; rw [Finset.sum_insert (by simp), Finset.sum_singleton]
+  have hE1 : ∀ (f : Bool × Bool → ℝ), ∑ yz ∈ E₁, f yz = f (true, false) + f (false, true) := by
+    intro f; dsimp [E₁]; rw [Finset.sum_insert (by simp), Finset.sum_singleton]
+  simp_rw [hE0] at h
+  simp_rw [hE1] at h
   simp only [alphaOf_mk, betaOf_mk] at h
   linarith
 
-/-- **Cut 10 (Orbit 7).** `U₀ = {(0, 0), (0, 1)}` (`Y(0) = 0`) and `U₁ = {(1, 0), (0, 1)}`
+/-- **Cut 10 (Orbit 7).** `E₀ = {(0, 0), (0, 1)}` (`Y(0) = 0`) and `E₁ = {(1, 0), (0, 1)}`
 (`Y(1) ≠ Z(1)`). The trapped mass does not involve `s`. -/
 theorem uc_orbit7_cut10 {p : BinCubeDist} {a₀ a₁ s b₀ b₁ t : ℝ}
-    (hcuts : ∀ (U₀ U₁ : Finset (Bool × Bool)),
-      ∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁,
+    (hcuts : ∀ (E₀ E₁ : Finset (Bool × Bool)),
+      ∑ yz₀ ∈ E₀, ∑ yz₁ ∈ E₁,
         alphaOf a₀ a₁ s (mkRespZ yz₀.2 yz₁.2) * betaOf b₀ b₁ t (mkRespY yz₀.1 yz₁.1) ≤
-        ∑ yz ∈ U₀, p (false, yz.1, yz.2) + ∑ yz ∈ U₁, p (true, yz.1, yz.2)) :
+        ∑ yz ∈ E₀, p (false, yz.1, yz.2) + ∑ yz ∈ E₁, p (true, yz.1, yz.2)) :
     (b₀ - t) * a₁ + t * (1 - a₁) ≤
       p (false, false, false) + p (false, false, true) +
       p (true, true, false) + p (true, false, true) := by
-  let U₀ : Finset (Bool × Bool) := {(false, false), (false, true)}
-  let U₁ : Finset (Bool × Bool) := {(true, false), (false, true)}
-  have h := hcuts U₀ U₁
-  have hU0 : ∀ (f : Bool × Bool → ℝ), ∑ yz ∈ U₀, f yz = f (false, false) + f (false, true) := by
-    intro f; dsimp [U₀]; rw [Finset.sum_insert (by simp), Finset.sum_singleton]
-  have hU1 : ∀ (f : Bool × Bool → ℝ), ∑ yz ∈ U₁, f yz = f (true, false) + f (false, true) := by
-    intro f; dsimp [U₁]; rw [Finset.sum_insert (by simp), Finset.sum_singleton]
-  simp_rw [hU0] at h
-  simp_rw [hU1] at h
+  let E₀ : Finset (Bool × Bool) := {(false, false), (false, true)}
+  let E₁ : Finset (Bool × Bool) := {(true, false), (false, true)}
+  have h := hcuts E₀ E₁
+  have hE0 : ∀ (f : Bool × Bool → ℝ), ∑ yz ∈ E₀, f yz = f (false, false) + f (false, true) := by
+    intro f; dsimp [E₀]; rw [Finset.sum_insert (by simp), Finset.sum_singleton]
+  have hE1 : ∀ (f : Bool × Bool → ℝ), ∑ yz ∈ E₁, f yz = f (true, false) + f (false, true) := by
+    intro f; dsimp [E₁]; rw [Finset.sum_insert (by simp), Finset.sum_singleton]
+  simp_rw [hE0] at h
+  simp_rw [hE1] at h
   simp only [alphaOf_mk, betaOf_mk] at h
   linarith
 
@@ -520,74 +520,74 @@ theorem uc_orbit1_orbit7_4d_necessary {p : BinCubeDist}
   have h10 := uc_orbit7_cut10 hcuts
   -- Also prove Evans bounds directly for THESE (a₀, a₁, b₀, b₁) via singleton / 3-cell cuts:
   have h000 : p (false, false, false) ≤ a₀ * b₀ := by
-    let U₀ : Finset (Bool × Bool) := {(true, false), (false, true), (true, true)}
-    have h := hcuts U₀ Finset.univ
-    have hU0 : ∀ f : Bool × Bool → ℝ, ∑ yz ∈ U₀, f yz = f (true, false) + f (false, true) + f (true, true) := by
-      intro f; dsimp [U₀]; rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]; ring
-    simp_rw [hU0] at h
+    let E₀ : Finset (Bool × Bool) := {(true, false), (false, true), (true, true)}
+    have h := hcuts E₀ Finset.univ
+    have hE0 : ∀ f : Bool × Bool → ℝ, ∑ yz ∈ E₀, f yz = f (true, false) + f (false, true) + f (true, true) := by
+      intro f; dsimp [E₀]; rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]; ring
+    simp_rw [hE0] at h
     simp only [Fintype.sum_prod_type, Fintype.sum_bool, alphaOf_mk, betaOf_mk] at h
     ring_nf at h
     have htot := hp.2; rw [sum_bool_triple] at htot; linarith
   have h001 : p (false, false, true) ≤ (1 - a₀) * b₀ := by
-    let U₀ : Finset (Bool × Bool) := {(false, false), (true, false), (true, true)}
-    have h := hcuts U₀ Finset.univ
-    have hU0 : ∀ f : Bool × Bool → ℝ, ∑ yz ∈ U₀, f yz = f (false, false) + f (true, false) + f (true, true) := by
-      intro f; dsimp [U₀]; rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]; ring
-    simp_rw [hU0] at h
+    let E₀ : Finset (Bool × Bool) := {(false, false), (true, false), (true, true)}
+    have h := hcuts E₀ Finset.univ
+    have hE0 : ∀ f : Bool × Bool → ℝ, ∑ yz ∈ E₀, f yz = f (false, false) + f (true, false) + f (true, true) := by
+      intro f; dsimp [E₀]; rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]; ring
+    simp_rw [hE0] at h
     simp only [Fintype.sum_prod_type, Fintype.sum_bool, alphaOf_mk, betaOf_mk] at h
     ring_nf at h
     have htot := hp.2; rw [sum_bool_triple] at htot; linarith
   have h010 : p (false, true, false) ≤ a₀ * (1 - b₀) := by
-    let U₀ : Finset (Bool × Bool) := {(false, false), (false, true), (true, true)}
-    have h := hcuts U₀ Finset.univ
-    have hU0 : ∀ f : Bool × Bool → ℝ, ∑ yz ∈ U₀, f yz = f (false, false) + f (false, true) + f (true, true) := by
-      intro f; dsimp [U₀]; rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]; ring
-    simp_rw [hU0] at h
+    let E₀ : Finset (Bool × Bool) := {(false, false), (false, true), (true, true)}
+    have h := hcuts E₀ Finset.univ
+    have hE0 : ∀ f : Bool × Bool → ℝ, ∑ yz ∈ E₀, f yz = f (false, false) + f (false, true) + f (true, true) := by
+      intro f; dsimp [E₀]; rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]; ring
+    simp_rw [hE0] at h
     simp only [Fintype.sum_prod_type, Fintype.sum_bool, alphaOf_mk, betaOf_mk] at h
     ring_nf at h
     have htot := hp.2; rw [sum_bool_triple] at htot; linarith
   have h011 : p (false, true, true) ≤ (1 - a₀) * (1 - b₀) := by
-    let U₀ : Finset (Bool × Bool) := {(false, false), (true, false), (false, true)}
-    have h := hcuts U₀ Finset.univ
-    have hU0 : ∀ f : Bool × Bool → ℝ, ∑ yz ∈ U₀, f yz = f (false, false) + f (true, false) + f (false, true) := by
-      intro f; dsimp [U₀]; rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]; ring
-    simp_rw [hU0] at h
+    let E₀ : Finset (Bool × Bool) := {(false, false), (true, false), (false, true)}
+    have h := hcuts E₀ Finset.univ
+    have hE0 : ∀ f : Bool × Bool → ℝ, ∑ yz ∈ E₀, f yz = f (false, false) + f (true, false) + f (false, true) := by
+      intro f; dsimp [E₀]; rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]; ring
+    simp_rw [hE0] at h
     simp only [Fintype.sum_prod_type, Fintype.sum_bool, alphaOf_mk, betaOf_mk] at h
     ring_nf at h
     have htot := hp.2; rw [sum_bool_triple] at htot; linarith
   have h100 : p (true, false, false) ≤ a₁ * b₁ := by
-    let U₁ : Finset (Bool × Bool) := {(true, false), (false, true), (true, true)}
-    have h := hcuts Finset.univ U₁
-    have hU1 : ∀ f : Bool × Bool → ℝ, ∑ yz ∈ U₁, f yz = f (true, false) + f (false, true) + f (true, true) := by
-      intro f; dsimp [U₁]; rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]; ring
-    simp_rw [hU1] at h
+    let E₁ : Finset (Bool × Bool) := {(true, false), (false, true), (true, true)}
+    have h := hcuts Finset.univ E₁
+    have hE1 : ∀ f : Bool × Bool → ℝ, ∑ yz ∈ E₁, f yz = f (true, false) + f (false, true) + f (true, true) := by
+      intro f; dsimp [E₁]; rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]; ring
+    simp_rw [hE1] at h
     simp only [Fintype.sum_prod_type, Fintype.sum_bool, alphaOf_mk, betaOf_mk] at h
     ring_nf at h
     have htot := hp.2; rw [sum_bool_triple] at htot; linarith
   have h101 : p (true, false, true) ≤ (1 - a₁) * b₁ := by
-    let U₁ : Finset (Bool × Bool) := {(false, false), (true, false), (true, true)}
-    have h := hcuts Finset.univ U₁
-    have hU1 : ∀ f : Bool × Bool → ℝ, ∑ yz ∈ U₁, f yz = f (false, false) + f (true, false) + f (true, true) := by
-      intro f; dsimp [U₁]; rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]; ring
-    simp_rw [hU1] at h
+    let E₁ : Finset (Bool × Bool) := {(false, false), (true, false), (true, true)}
+    have h := hcuts Finset.univ E₁
+    have hE1 : ∀ f : Bool × Bool → ℝ, ∑ yz ∈ E₁, f yz = f (false, false) + f (true, false) + f (true, true) := by
+      intro f; dsimp [E₁]; rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]; ring
+    simp_rw [hE1] at h
     simp only [Fintype.sum_prod_type, Fintype.sum_bool, alphaOf_mk, betaOf_mk] at h
     ring_nf at h
     have htot := hp.2; rw [sum_bool_triple] at htot; linarith
   have h110 : p (true, true, false) ≤ a₁ * (1 - b₁) := by
-    let U₁ : Finset (Bool × Bool) := {(false, false), (false, true), (true, true)}
-    have h := hcuts Finset.univ U₁
-    have hU1 : ∀ f : Bool × Bool → ℝ, ∑ yz ∈ U₁, f yz = f (false, false) + f (false, true) + f (true, true) := by
-      intro f; dsimp [U₁]; rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]; ring
-    simp_rw [hU1] at h
+    let E₁ : Finset (Bool × Bool) := {(false, false), (false, true), (true, true)}
+    have h := hcuts Finset.univ E₁
+    have hE1 : ∀ f : Bool × Bool → ℝ, ∑ yz ∈ E₁, f yz = f (false, false) + f (false, true) + f (true, true) := by
+      intro f; dsimp [E₁]; rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]; ring
+    simp_rw [hE1] at h
     simp only [Fintype.sum_prod_type, Fintype.sum_bool, alphaOf_mk, betaOf_mk] at h
     ring_nf at h
     have htot := hp.2; rw [sum_bool_triple] at htot; linarith
   have h111 : p (true, true, true) ≤ (1 - a₁) * (1 - b₁) := by
-    let U₁ : Finset (Bool × Bool) := {(false, false), (true, false), (false, true)}
-    have h := hcuts Finset.univ U₁
-    have hU1 : ∀ f : Bool × Bool → ℝ, ∑ yz ∈ U₁, f yz = f (false, false) + f (true, false) + f (false, true) := by
-      intro f; dsimp [U₁]; rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]; ring
-    simp_rw [hU1] at h
+    let E₁ : Finset (Bool × Bool) := {(false, false), (true, false), (false, true)}
+    have h := hcuts Finset.univ E₁
+    have hE1 : ∀ f : Bool × Bool → ℝ, ∑ yz ∈ E₁, f yz = f (false, false) + f (true, false) + f (false, true) := by
+      intro f; dsimp [E₁]; rw [Finset.sum_insert (by simp), Finset.sum_insert (by simp), Finset.sum_singleton]; ring
+    simp_rw [hE1] at h
     simp only [Fintype.sum_prod_type, Fintype.sum_bool, alphaOf_mk, betaOf_mk] at h
     ring_nf at h
     have htot := hp.2; rw [sum_bool_triple] at htot; linarith

@@ -19,7 +19,7 @@ A list with
 - `M`: `204 x 16` 0/1 matrix of left-hand-side coefficients on
   \\(\mathrm{vec}(\alpha \beta^\top)\\);
 
-- `id`: stable cut identifier `1 + 16 * mask(U0) + mask(U1)`. In each
+- `id`: stable cut identifier `1 + 16 * mask(E0) + mask(E1)`. In each
   mask the bit index is `y + 2 * z`. Row numbers keep their original
   order.
 
@@ -49,12 +49,13 @@ response-type distributions \\(\alpha\\) (for \\(Z\\)) and \\(\beta\\)
 M\_{k,\\,i + 4(j-1)}\\, \alpha_i \beta_j \le \sum_c P\_{k,c}\\, p_c
 .\$\$ The cuts are the Hall (max-flow/min-cut) conditions for
 transporting \\(\alpha \beta^\top\\) onto \\(p\\): of the 256
-conditions, one per pair of subsets \\((U_0, U_1)\\) of
-\\(\\{0,1\\}^2\\), 32 are trivial, 204 are facets and 20 are redundant.
-In each redundant cut one side is an entire arm (\\(x = 0\\) or \\(x =
-1\\)); in complement form the cut is a sum of Evans single-cell bounds.
-The 204 facets fall into 24 orbits (`orbit`) under the global relabeling
-group
+conditions, one per pair of subsets \\((E_0, E_1)\\) of
+\\(\\{0,1\\}^2\\) (the sets of observed \\((y, z)\\) cells tested at
+\\(x = 0\\) and \\(x = 1\\); unrelated to the latent \\(U_1, U_2\\)), 32
+are trivial, 204 are facets and 20 are redundant. In each redundant cut
+one side is an entire arm (\\(x = 0\\) or \\(x = 1\\)); in complement
+form the cut is a sum of Evans single-cell bounds. The 204 facets fall
+into 24 orbits (`orbit`) under the global relabeling group
 [`uc_symmetries()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries.md)
 and 12 classes (`class12`) under the order-64 variable-relabeling group
 [`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries_full.md),

@@ -37,11 +37,14 @@ When can piles be poured to fill every bin exactly? An obvious obstruction is a 
 that some piles cannot escape: if every bin a pile can reach lies in a set `W`, then the
 pile must end up in `W`, so the trapped piles together must weigh no more than `W` holds.
 The max-flow min-cut theorem, here in the form of Hall's marriage condition, says that these
-obstructions are the only ones. A set of bins is a pair `(U₀, U₁)`: a set `U₀` of `(y, z)`
-cells in the `X = 0` arm and a set `U₁` in the `X = 1` arm. A pile is trapped when its
-`X = 0` bin is in `U₀` and its `X = 1` bin is in `U₁`, so the cut inequality reads
+obstructions are the only ones. A set of bins is a pair `(E₀, E₁)`: a set `E₀` of `(y, z)`
+cells in the `X = 0` arm and a set `E₁` in the `X = 1` arm. A pile is trapped when its
+`X = 0` bin is in `E₀` and its `X = 1` bin is in `E₁`. (`E₀` and `E₁` are sets of observed
+cells; they have nothing to do with the unobserved variables `U₁` and `U₂`.) In terms of
+potential outcomes, the trapped piles are the event that `(Y(0), Z(0)) ∈ E₀` and
+`(Y(1), Z(1)) ∈ E₁`, and the cut inequality reads
 
-`∑ over (y₀, z₀) ∈ U₀ and (y₁, z₁) ∈ U₁ of α(z₀, z₁) · β(y₀, y₁) ≤ ∑ over U₀ of p(0, y, z) + ∑ over U₁ of p(1, y, z)`.
+`∑ over (y₀, z₀) ∈ E₀ and (y₁, z₁) ∈ E₁ of α(z₀, z₁) · β(y₀, y₁) ≤ ∑ over E₀ of p(0, y, z) + ∑ over E₁ of p(1, y, z)`.
 
 With `Y` and `Z` binary there are four cells per arm, so `2⁴ · 2⁴ = 256` such inequalities.
 
@@ -536,7 +539,7 @@ end BipartiteTransport
 ## Binary treatment
 
 From here on `X` is `Bool`. A response type for `Z` is then a pair `(Z(0), Z(1))`, built by
-`mkRespZ z₀ z₁`, and similarly for `Y`. The cut inequalities are indexed by pairs `(U₀, U₁)`
+`mkRespZ z₀ z₁`, and similarly for `Y`. The cut inequalities are indexed by pairs `(E₀, E₁)`
 of finite sets of `(y, z)` cells.
 -/
 
@@ -603,7 +606,7 @@ private lemma sum_resp_pair (F : (ValY × ValZ) → (ValY × ValZ) → ℝ) :
 
 /-- **The pouring problem for fixed response-type distributions.** For binary `X` and fixed
 distributions `α`, `β`, there are conditional distributions `q` with `p = ucForward α β q` if
-and only if, for every pair `(U₀, U₁)`, the piles trapped in `U₀` (at `X = 0`) and `U₁`
+and only if, for every pair `(E₀, E₁)`, the piles trapped in `E₀` (at `X = 0`) and `E₁`
 (at `X = 1`) weigh no more than `p` puts there. -/
 theorem binary_transport_iff_cuts (p : Bool × ValY × ValZ → ℝ)
     (hp : p ∈ stdSimplex ℝ (Bool × ValY × ValZ))
@@ -611,55 +614,55 @@ theorem binary_transport_iff_cuts (p : Bool × ValY × ValZ → ℝ)
     (β : RespY Bool ValY → ℝ) (hβ : β ∈ stdSimplex ℝ (RespY Bool ValY)) :
     (∃ q : RespZ Bool ValZ × RespY Bool ValY → Bool → ℝ,
       (∀ r, q r ∈ stdSimplex ℝ Bool) ∧ p = ucForward α β q) ↔
-    ∀ (U₀ U₁ : Finset (ValY × ValZ)),
-      ∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁, α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1) ≤
-        ∑ yz ∈ U₀, p (false, yz.1, yz.2) + ∑ yz ∈ U₁, p (true, yz.1, yz.2) := by
+    ∀ (E₀ E₁ : Finset (ValY × ValZ)),
+      ∑ yz₀ ∈ E₀, ∑ yz₁ ∈ E₁, α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1) ≤
+        ∑ yz ∈ E₀, p (false, yz.1, yz.2) + ∑ yz ∈ E₁, p (true, yz.1, yz.2) := by
   constructor
-  · rintro ⟨q, hq, rfl⟩ U₀ U₁
+  · rintro ⟨q, hq, rfl⟩ E₀ E₁
     have hL :
-        (∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁, α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1)) =
+        (∑ yz₀ ∈ E₀, ∑ yz₁ ∈ E₁, α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1)) =
         ∑ rZ : RespZ Bool ValZ, ∑ rY : RespY Bool ValY,
-          if (rY false, rZ false) ∈ U₀ ∧ (rY true, rZ true) ∈ U₁
+          if (rY false, rZ false) ∈ E₀ ∧ (rY true, rZ true) ∈ E₁
           then α rZ * β rY else 0 := by
-      have heq1 : (∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁, α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1)) =
+      have heq1 : (∑ yz₀ ∈ E₀, ∑ yz₁ ∈ E₁, α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1)) =
           ∑ yz₀ : ValY × ValZ, ∑ yz₁ : ValY × ValZ,
-            if yz₀ ∈ U₀ ∧ yz₁ ∈ U₁ then α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1) else 0 := by
+            if yz₀ ∈ E₀ ∧ yz₁ ∈ E₁ then α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1) else 0 := by
         have hstep : ∀ yz₀ : ValY × ValZ,
-            (if yz₀ ∈ U₀ then ∑ yz₁ ∈ U₁, α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1) else 0) =
+            (if yz₀ ∈ E₀ then ∑ yz₁ ∈ E₁, α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1) else 0) =
             ∑ yz₁ : ValY × ValZ,
-              if yz₀ ∈ U₀ ∧ yz₁ ∈ U₁ then α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1) else 0 := by
+              if yz₀ ∈ E₀ ∧ yz₁ ∈ E₁ then α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1) else 0 := by
           intro yz₀
-          by_cases h0 : yz₀ ∈ U₀
+          by_cases h0 : yz₀ ∈ E₀
           · simp only [h0, true_and, ↓reduceIte]
             symm
-            rw [Finset.sum_ite_mem Finset.univ U₁, Finset.univ_inter]
+            rw [Finset.sum_ite_mem Finset.univ E₁, Finset.univ_inter]
           · simp only [h0, false_and, ↓reduceIte, Finset.sum_const_zero]
         simp_rw [← hstep]
         symm
-        rw [Finset.sum_ite_mem Finset.univ U₀, Finset.univ_inter]
+        rw [Finset.sum_ite_mem Finset.univ E₀, Finset.univ_inter]
       rw [heq1, ← sum_resp_pair (fun yz₀ yz₁ =>
-        if yz₀ ∈ U₀ ∧ yz₁ ∈ U₁ then α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1) else 0)]
+        if yz₀ ∈ E₀ ∧ yz₁ ∈ E₁ then α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1) else 0)]
       refine Finset.sum_congr rfl fun rZ _ => Finset.sum_congr rfl fun rY _ => ?_
       have hz : mkRespZ (rZ false) (rZ true) = rZ := by funext b; cases b <;> rfl
       have hy : mkRespY (rY false) (rY true) = rY := by funext b; cases b <;> rfl
       rw [hz, hy]
     have hR0 :
-        (∑ yz ∈ U₀, ucForward α β q (false, yz.1, yz.2)) =
+        (∑ yz ∈ E₀, ucForward α β q (false, yz.1, yz.2)) =
         ∑ rZ : RespZ Bool ValZ, ∑ rY : RespY Bool ValY,
-          if (rY false, rZ false) ∈ U₀ then α rZ * β rY * q (rZ, rY) false else 0 := by
+          if (rY false, rZ false) ∈ E₀ then α rZ * β rY * q (rZ, rY) false else 0 := by
       simp only [ucForward]
       rw [Finset.sum_comm]
       have hsw :
-          (∑ rZ : RespZ Bool ValZ, ∑ yz ∈ U₀, ∑ rY : RespY Bool ValY,
+          (∑ rZ : RespZ Bool ValZ, ∑ yz ∈ E₀, ∑ rY : RespY Bool ValY,
             if rZ false = yz.2 ∧ rY false = yz.1
             then α rZ * β rY * q (rZ, rY) false else 0) =
-          ∑ rZ : RespZ Bool ValZ, ∑ rY : RespY Bool ValY, ∑ yz ∈ U₀,
+          ∑ rZ : RespZ Bool ValZ, ∑ rY : RespY Bool ValY, ∑ yz ∈ E₀,
             if rZ false = yz.2 ∧ rY false = yz.1
             then α rZ * β rY * q (rZ, rY) false else 0 :=
         Finset.sum_congr rfl fun _ _ => Finset.sum_comm
       rw [hsw]
       refine Finset.sum_congr rfl fun rZ _ => Finset.sum_congr rfl fun rY _ => ?_
-      by_cases hmem : (rY false, rZ false) ∈ U₀
+      by_cases hmem : (rY false, rZ false) ∈ E₀
       · rw [if_pos hmem, Finset.sum_eq_single (rY false, rZ false)]
         · simp
         · intro yz _ hne
@@ -675,22 +678,22 @@ theorem binary_transport_iff_cuts (p : Bool × ValY × ValZ → ℝ)
         convert hyz using 1
         exact Prod.ext h2 h1
     have hR1 :
-        (∑ yz ∈ U₁, ucForward α β q (true, yz.1, yz.2)) =
+        (∑ yz ∈ E₁, ucForward α β q (true, yz.1, yz.2)) =
         ∑ rZ : RespZ Bool ValZ, ∑ rY : RespY Bool ValY,
-          if (rY true, rZ true) ∈ U₁ then α rZ * β rY * q (rZ, rY) true else 0 := by
+          if (rY true, rZ true) ∈ E₁ then α rZ * β rY * q (rZ, rY) true else 0 := by
       simp only [ucForward]
       rw [Finset.sum_comm]
       have hsw :
-          (∑ rZ : RespZ Bool ValZ, ∑ yz ∈ U₁, ∑ rY : RespY Bool ValY,
+          (∑ rZ : RespZ Bool ValZ, ∑ yz ∈ E₁, ∑ rY : RespY Bool ValY,
             if rZ true = yz.2 ∧ rY true = yz.1
             then α rZ * β rY * q (rZ, rY) true else 0) =
-          ∑ rZ : RespZ Bool ValZ, ∑ rY : RespY Bool ValY, ∑ yz ∈ U₁,
+          ∑ rZ : RespZ Bool ValZ, ∑ rY : RespY Bool ValY, ∑ yz ∈ E₁,
             if rZ true = yz.2 ∧ rY true = yz.1
             then α rZ * β rY * q (rZ, rY) true else 0 :=
         Finset.sum_congr rfl fun _ _ => Finset.sum_comm
       rw [hsw]
       refine Finset.sum_congr rfl fun rZ _ => Finset.sum_congr rfl fun rY _ => ?_
-      by_cases hmem : (rY true, rZ true) ∈ U₁
+      by_cases hmem : (rY true, rZ true) ∈ E₁
       · rw [if_pos hmem, Finset.sum_eq_single (rY true, rZ true)]
         · simp
         · intro yz _ hne
@@ -715,7 +718,7 @@ theorem binary_transport_iff_cuts (p : Bool × ValY × ValZ → ℝ)
     have hq0 : 0 ≤ q (rZ, rY) false := (hq (rZ, rY)).1 false
     have hq1 : 0 ≤ q (rZ, rY) true := (hq (rZ, rY)).1 true
     have hαβ : 0 ≤ α rZ * β rY := mul_nonneg (hα.1 rZ) (hβ.1 rY)
-    by_cases h0 : (rY false, rZ false) ∈ U₀ <;> by_cases h1 : (rY true, rZ true) ∈ U₁
+    by_cases h0 : (rY false, rZ false) ∈ E₀ <;> by_cases h1 : (rY true, rZ true) ∈ E₁
     · simp only [h0, h1, and_self, ↓reduceIte]
       nlinarith
     · simp only [h0, h1, and_false, ↓reduceIte, add_zero]
@@ -893,9 +896,9 @@ theorem binary_transport_iff_cuts (p : Bool × ValY × ValZ → ℝ)
 
 /-- **The cut characterization.** For binary `X` and any finite `Y`, `Z`, a distribution
 `p` is in the UC model if and only if there are distributions `α` of `Z`-response types and
-`β` of `Y`-response types satisfying every cut inequality: for all sets `U₀`, `U₁` of
-`(y, z)` cells, the mass of the pairs of response types whose `X = 0` cell is in `U₀` and
-whose `X = 1` cell is in `U₁` is at most `p(U₀ at X = 0) + p(U₁ at X = 1)`.
+`β` of `Y`-response types satisfying every cut inequality: for all sets `E₀`, `E₁` of
+`(y, z)` cells, the mass of the pairs of response types whose `X = 0` cell is in `E₀` and
+whose `X = 1` cell is in `E₁` is at most `p(E₀ at X = 0) + p(E₁ at X = 1)`.
 
 This is the same statement as Theorem 2 of Sihag, Patra and Pan (2026,
 arXiv:2612.00261): their classicality criterion is the existence of response-type
@@ -909,9 +912,9 @@ theorem binary_UC_iff_cuts (p : Bool × ValY × ValZ → ℝ)
     InUCModel p ↔
       ∃ α ∈ stdSimplex ℝ (RespZ Bool ValZ),
       ∃ β ∈ stdSimplex ℝ (RespY Bool ValY),
-      ∀ (U₀ U₁ : Finset (ValY × ValZ)),
-        ∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁, α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1) ≤
-          ∑ yz ∈ U₀, p (false, yz.1, yz.2) + ∑ yz ∈ U₁, p (true, yz.1, yz.2) := by
+      ∀ (E₀ E₁ : Finset (ValY × ValZ)),
+        ∑ yz₀ ∈ E₀, ∑ yz₁ ∈ E₁, α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1) ≤
+          ∑ yz ∈ E₀, p (false, yz.1, yz.2) + ∑ yz ∈ E₁, p (true, yz.1, yz.2) := by
   rw [inUCModel_iff_inUCBilinear]
   constructor
   · rintro ⟨α, hα, β, hβ, q, hq, hp_eq⟩

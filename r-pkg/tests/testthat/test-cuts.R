@@ -11,15 +11,15 @@ test_that("cut enumeration and orbit structure", {
 test_that("T7: Lean's orbit24_incomplete_for_UC pairs are R's Orbit-1 and Orbit-24 rows", {
   cuts <- uc_build_cuts()
   yz <- expand.grid(y = 0:1, z = 0:1)
-  pair_key <- function(U0, U1) {
+  pair_key <- function(E0, E1) {
     f <- function(U) paste(sort(apply(U, 1, paste, collapse = "")), collapse = ",")
-    paste(f(U0), f(U1), sep = "|")
+    paste(f(E0), f(E1), sep = "|")
   }
   row_key <- function(k) {
     P <- cuts$P[k, ]
-    U0 <- yz[P[uc_idx(0L, yz$y, yz$z)] == 1, , drop = FALSE]
-    U1 <- yz[P[uc_idx(1L, yz$y, yz$z)] == 1, , drop = FALSE]
-    pair_key(U0, U1)
+    E0 <- yz[P[uc_idx(0L, yz$y, yz$z)] == 1, , drop = FALSE]
+    E1 <- yz[P[uc_idx(1L, yz$y, yz$z)] == 1, , drop = FALSE]
+    pair_key(E0, E1)
   }
   lean_pairs <- c(
     lapply(seq_len(4), function(k) list(yz[-k, ], yz)),             # xi = 0: (univ.erase (y, z), univ)

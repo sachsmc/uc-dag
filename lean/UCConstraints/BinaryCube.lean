@@ -287,7 +287,7 @@ theorem inUCModel_implies_evansTheorem42 {p : BinCubeDist}
 /-!
 ## A cut across both arms
 
-Take as the set of bins the cells with `y = z`, in both arms: `U₀ = U₁ = {(0, 0), (1, 1)}`.
+Take as the set of bins the cells with `y = z`, in both arms: `E₀ = E₁ = {(0, 0), (1, 1)}`.
 A pile is trapped when `rY(0) = rZ(0)` and `rY(1) = rZ(1)`, that is, when `Y` and `Z`
 respond to `X` in the same way. This cut, from Orbit 24, links the two arms through the
 behaviour of one response type under both treatments.
@@ -296,33 +296,33 @@ behaviour of one response type under both treatments.
 /-- **The Orbit-24 cut.** If `α`, `β` satisfy all cut inequalities for `p`, the mass of the
 pairs of response types with `rY = rZ` is at most the total of the four cells with `y = z`. -/
 theorem uc_orbit24_diag_le {p : BinCubeDist} {α : RespZ Bool Bool → ℝ} {β : RespY Bool Bool → ℝ}
-    (hcuts : ∀ (U₀ U₁ : Finset (Bool × Bool)),
-      ∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁, α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1) ≤
-        ∑ yz ∈ U₀, p (false, yz.1, yz.2) + ∑ yz ∈ U₁, p (true, yz.1, yz.2)) :
+    (hcuts : ∀ (E₀ E₁ : Finset (Bool × Bool)),
+      ∑ yz₀ ∈ E₀, ∑ yz₁ ∈ E₁, α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1) ≤
+        ∑ yz ∈ E₀, p (false, yz.1, yz.2) + ∑ yz ∈ E₁, p (true, yz.1, yz.2)) :
     (∑ r : Bool → Bool, α r * β r) ≤
       p (false, false, false) + p (false, true, true) +
       p (true, false, false) + p (true, true, true) := by
-  let U : Finset (Bool × Bool) := {(false, false), (true, true)}
-  have h := hcuts U U
+  let E : Finset (Bool × Bool) := {(false, false), (true, true)}
+  have h := hcuts E E
   have hne : ((false, false) : Bool × Bool) ≠ (true, true) := by decide
-  have hU_sum : ∀ (f : Bool × Bool → ℝ), ∑ yz ∈ U, f yz = f (false, false) + f (true, true) := by
+  have hE_sum : ∀ (f : Bool × Bool → ℝ), ∑ yz ∈ E, f yz = f (false, false) + f (true, true) := by
     intro f
-    dsimp [U]
+    dsimp [E]
     rw [Finset.sum_insert (by simp), Finset.sum_singleton]
-  have hLHS : (∑ yz₀ ∈ U, ∑ yz₁ ∈ U, α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1)) =
+  have hLHS : (∑ yz₀ ∈ E, ∑ yz₁ ∈ E, α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1)) =
       ∑ r : Bool → Bool, α r * β r := by
-    rw [hU_sum]
-    simp_rw [hU_sum]
+    rw [hE_sum]
+    simp_rw [hE_sum]
     rw [← Equiv.sum_comp respZEquiv.symm, Fintype.sum_prod_type, Fintype.sum_bool,
       Fintype.sum_bool, Fintype.sum_bool]
     simp only [respZEquiv, Equiv.coe_fn_symm_mk]
     have heq_mk : ∀ a b : Bool, mkRespZ a b = mkRespY a b := fun _ _ => rfl
     simp_rw [heq_mk]
     ring
-  have hRHS : (∑ yz ∈ U, p (false, yz.1, yz.2)) + (∑ yz ∈ U, p (true, yz.1, yz.2)) =
+  have hRHS : (∑ yz ∈ E, p (false, yz.1, yz.2)) + (∑ yz ∈ E, p (true, yz.1, yz.2)) =
       p (false, false, false) + p (false, true, true) +
       p (true, false, false) + p (true, true, true) := by
-    rw [hU_sum, hU_sum]
+    rw [hE_sum, hE_sum]
     ring
   linarith
 
@@ -347,9 +347,9 @@ private lemma antidiag_diag_prod_zero {p : BinCubeDist}
     (h011 : p (false, true, true) = 0) (h111 : p (true, true, true) = 0)
     {α : RespZ Bool Bool → ℝ} {β : RespY Bool Bool → ℝ}
     (hα : α ∈ stdSimplex ℝ (RespZ Bool Bool)) (hβ : β ∈ stdSimplex ℝ (RespY Bool Bool))
-    (hcuts : ∀ (U₀ U₁ : Finset (Bool × Bool)),
-      ∑ yz₀ ∈ U₀, ∑ yz₁ ∈ U₁, α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1) ≤
-        ∑ yz ∈ U₀, p (false, yz.1, yz.2) + ∑ yz ∈ U₁, p (true, yz.1, yz.2)) :
+    (hcuts : ∀ (E₀ E₁ : Finset (Bool × Bool)),
+      ∑ yz₀ ∈ E₀, ∑ yz₁ ∈ E₁, α (mkRespZ yz₀.2 yz₁.2) * β (mkRespY yz₀.1 yz₁.1) ≤
+        ∑ yz ∈ E₀, p (false, yz.1, yz.2) + ∑ yz ∈ E₁, p (true, yz.1, yz.2)) :
     ∀ r : Bool → Bool, α r * β r = 0 := by
   have hsum := uc_orbit24_diag_le hcuts
   rw [h000, h011, h100, h111] at hsum

@@ -119,10 +119,12 @@ bin $`(0, Y(0), Z(0)) = (0, 1, 0)`$.
 
 When can the piles be split to fill the bins? Hall’s marriage theorem
 (equivalently, max-flow/min-cut) gives the answer: for every choice of a
-set $`U_0`$ of bins at $`X = 0`$ and a set $`U_1`$ of bins at $`X = 1`$,
-the piles that *can only* go into $`U_0 \cup U_1`$ must fit in them:
+set $`E_0`$ of bins at $`X = 0`$ and a set $`E_1`$ of bins at $`X = 1`$
+(sets of observed cells, not to be confused with the latent
+$`U_1, U_2`$), the piles that *can only* go into $`E_0 \cup E_1`$ must
+fit in them:
 ``` math
-\sum_{\text{piles } (i,j) \text{ with both destinations in } U_0 \cup U_1} \alpha_i \beta_j \;\le\; \sum_{\text{bins in } U_0 \cup U_1} p(x, y, z).
+\sum_{\text{piles } (i,j) \text{ with both destinations in } E_0 \cup E_1} \alpha_i \beta_j \;\le\; \sum_{\text{bins in } E_0 \cup E_1} p(x, y, z).
 ```
 There are $`2^4 \times 2^4 = 256`$ such conditions (equivalence with all
 256 cuts is proved in Lean: `binary_UC_iff_cuts`). They are bilinear in
@@ -167,7 +169,7 @@ For example, the two cuts of orbit 24:
 `#> a1*b1 + a2*b2 + a3*b3 + a4*b4 <= p000 + p100 + p011 + p111 `\
 `#> a4*b1 + a3*b2 + a2*b3 + a1*b4 <= p010 + p110 + p001 + p101`
 
-The first takes $`U_0`$ and $`U_1`$ to be the bins with $`y = z`$: the
+The first takes $`E_0`$ and $`E_1`$ to be the bins with $`y = z`$: the
 piles that are forced into those bins are those where $`Y`$ and $`Z`$
 have the same type, so $`P(\text{Y-type} = \text{Z-type})`$ can be at
 most $`P(Y = Z)`$. The second says the same for the bins with
@@ -288,7 +290,7 @@ benchmark of the characterization vignette:
 `#> [1] 245`\
 `#> `\
 `#> $seconds`\
-`#> [1] 0.41`
+`#> [1] 0.707`
 
 ### How the check works
 

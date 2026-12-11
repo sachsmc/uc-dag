@@ -99,8 +99,8 @@ In this realization $Z$ is a fair coin that ignores $X$, the treatment hurts 90%
 
 ### The cut (Hall) condition
 
-When can the piles be split to fill the bins? Hall's marriage theorem (equivalently, max-flow/min-cut) gives the answer: for every choice of a set $U_0$ of bins at $X = 0$ and a set $U_1$ of bins at $X = 1$, the piles that *can only* go into $U_0 \cup U_1$ must fit in them:
-$$\sum_{\text{piles } (i,j) \text{ with both destinations in } U_0 \cup U_1} \alpha_i \beta_j \;\le\; \sum_{\text{bins in } U_0 \cup U_1} p(x, y, z).$$
+When can the piles be split to fill the bins? Hall's marriage theorem (equivalently, max-flow/min-cut) gives the answer: for every choice of a set $E_0$ of bins at $X = 0$ and a set $E_1$ of bins at $X = 1$ (sets of observed cells, not to be confused with the latent $U_1, U_2$), the piles that *can only* go into $E_0 \cup E_1$ must fit in them:
+$$\sum_{\text{piles } (i,j) \text{ with both destinations in } E_0 \cup E_1} \alpha_i \beta_j \;\le\; \sum_{\text{bins in } E_0 \cup E_1} p(x, y, z).$$
 There are $2^4 \times 2^4 = 256$ such conditions (equivalence with all 256 cuts is proved in Lean: `binary_UC_iff_cuts`). They are bilinear in $(\alpha, \beta)$ and linear in $p$. `uc_build_cuts()` computes the minimal facet reduction in R using exact rational arithmetic (`rcdd`), yielding 204 facets. Relabeling the variables gives a group of order 64 (flipping the label of $X$, flipping $Y$ or $Z$ in a single arm, and swapping $Y$ with $Z$); under it the facets fall into 12 classes (`cuts$class12`), and under the order-16 subgroup of global flips of $X, Y, Z$ and the swap $Y \leftrightarrow Z$, into 24 orbits (`cuts$orbit`):
 
 ```{r cuts}
@@ -124,7 +124,7 @@ show_cut <- function(k) {
 for (k in cuts$rows_orbit24) show_cut(k)
 ```
 
-The first takes $U_0$ and $U_1$ to be the bins with $y = z$: the piles that are forced into those bins are those where $Y$ and $Z$ have the same type, so $P(\text{Y-type} = \text{Z-type})$ can be at most $P(Y = Z)$. The second says the same for the bins with $y \ne z$, which receive for sure only the piles where the type of $Z$ is the complement of the type of $Y$. The 8 cuts of orbit 1 are exactly Evans's Theorem 4.2 (`uc_evans_bounds()`). The difficulty is the existential quantifier: $p$ is in the model if *some* $(\alpha, \beta)$ satisfies all 204 cuts, and the cuts are not convex in $(\alpha, \beta)$.
+The first takes $E_0$ and $E_1$ to be the bins with $y = z$: the piles that are forced into those bins are those where $Y$ and $Z$ have the same type, so $P(\text{Y-type} = \text{Z-type})$ can be at most $P(Y = Z)$. The second says the same for the bins with $y \ne z$, which receive for sure only the piles where the type of $Z$ is the complement of the type of $Y$. The 8 cuts of orbit 1 are exactly Evans's Theorem 4.2 (`uc_evans_bounds()`). The difficulty is the existential quantifier: $p$ is in the model if *some* $(\alpha, \beta)$ satisfies all 204 cuts, and the cuts are not convex in $(\alpha, \beta)$.
 
 ## 3. Constructing a distribution
 

@@ -12,7 +12,7 @@ A list with
 \item \code{P}: \verb{204 x 8} 0/1 matrix of right-hand-side coefficients on \eqn{p};
 \item \code{M}: \verb{204 x 16} 0/1 matrix of left-hand-side coefficients on
 \eqn{\mathrm{vec}(\alpha \beta^\top)};
-\item \code{id}: stable cut identifier \code{1 + 16 * mask(U0) + mask(U1)}. In each
+\item \code{id}: stable cut identifier \code{1 + 16 * mask(E0) + mask(E1)}. In each
 mask the bit index is \code{y + 2 * z}. Row numbers keep their original order.
 \item \code{orbit_id}, \code{class_id}: smallest stable cut identifier in the orbit or class.
 \item \code{orbit}: orbit label (1 to 24) of each cut under \code{\link[=uc_symmetries]{uc_symmetries()}};
@@ -38,7 +38,9 @@ response-type distributions \eqn{\alpha} (for \eqn{Z}) and \eqn{\beta}
 \deqn{\sum_{i,j} M_{k,\,i + 4(j-1)}\, \alpha_i \beta_j \le \sum_c P_{k,c}\, p_c .}
 The cuts are the Hall (max-flow/min-cut) conditions for transporting
 \eqn{\alpha \beta^\top} onto \eqn{p}: of the 256 conditions, one per pair of
-subsets \eqn{(U_0, U_1)} of \eqn{\{0,1\}^2}, 32 are trivial, 204 are facets
+subsets \eqn{(E_0, E_1)} of \eqn{\{0,1\}^2} (the sets of observed
+\eqn{(y, z)} cells tested at \eqn{x = 0} and \eqn{x = 1}; unrelated to the
+latent \eqn{U_1, U_2}), 32 are trivial, 204 are facets
 and 20 are redundant. In each redundant cut one side is an entire arm
 (\eqn{x = 0} or \eqn{x = 1}); in complement form the cut is a sum of Evans
 single-cell bounds. The 204 facets fall into 24 orbits (\code{orbit}) under the

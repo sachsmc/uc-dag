@@ -50,7 +50,8 @@ Prose is checked against the signature. Never claim more than the Lean statement
   the 104 decoupled cuts, the elimination of `s` and the final search over `(a₀, a₁, b₀, b₁)`
   are computed in R. Say so whenever they come up, and point to `UCConstraints.Scope`.
 - Cut and orbit numbers (`cut 141`, `Orbit 7`) are the R package's (`uc_build_cuts()` in
-  `r-pkg/R/cuts.R`). Every Lean statement names its cut by `U₀` and `U₁`.
+  `r-pkg/R/cuts.R`). Every Lean statement names its cut by the cell sets `E₀` and `E₁` (one per arm of `X`).
+  Never call them `U₀`, `U₁`: `U₁` and `U₂` are the unobserved variables of the graph.
 - A result for one pair `(α, β)` is not a result for all pairs. A necessary condition is not
   a characterization.
 
