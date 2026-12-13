@@ -183,6 +183,7 @@ classicality in minimal no-input causal network: A noise-robust witness.
 \doi{10.48550/arXiv.2612.00261}
 }
 \seealso{
-\code{\link[=uc_certify]{uc_certify()}} for the solver, \code{\link[=uc_ate_bounds]{uc_ate_bounds()}} for causal
-effects, \code{vignette("getting-started", package = "ucbinary")}
+\code{\link[=uc_certify]{uc_certify()}} for the solver, \code{\link[=uc_ate_bounds]{uc_ate_bounds()}} and
+\code{vignette("ate-bounds", package = "ucbinary")} for causal effects,
+\code{vignette("getting-started", package = "ucbinary")}
 }

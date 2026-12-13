@@ -42,9 +42,10 @@
 #' * Average treatment effect: [uc_ate_bounds()], [uc_ate_bracket()],
 #'   [uc_ate_feasible()], [uc_ate_gap_certify()], [uc_evans_ate_bounds()].
 #'
-#' See `vignette("getting-started", package = "ucbinary")` for a tutorial and
-#' `vignette("characterization", package = "ucbinary")` for the mathematical
-#' background and the certified benchmark results.
+#' See `vignette("getting-started", package = "ucbinary")` for a tutorial,
+#' `vignette("ate-bounds", package = "ucbinary")` for bounds on the average
+#' treatment effect, and `vignette("characterization", package = "ucbinary")`
+#' for the mathematical background and the certified benchmark results.
 #'
 #' @section Conventions:
 #' A distribution is a length-8 vector in the order

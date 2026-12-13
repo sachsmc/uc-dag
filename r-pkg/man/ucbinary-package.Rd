@@ -53,9 +53,10 @@ underlying solver \code{\link[=uc_certify]{uc_certify()}}.
 \code{\link[=uc_ate_feasible]{uc_ate_feasible()}}, \code{\link[=uc_ate_gap_certify]{uc_ate_gap_certify()}}, \code{\link[=uc_evans_ate_bounds]{uc_evans_ate_bounds()}}.
 }
 
-See \code{vignette("getting-started", package = "ucbinary")} for a tutorial and
-\code{vignette("characterization", package = "ucbinary")} for the mathematical
-background and the certified benchmark results.
+See \code{vignette("getting-started", package = "ucbinary")} for a tutorial,
+\code{vignette("ate-bounds", package = "ucbinary")} for bounds on the average
+treatment effect, and \code{vignette("characterization", package = "ucbinary")}
+for the mathematical background and the certified benchmark results.
 }
 
 \section{Conventions}{

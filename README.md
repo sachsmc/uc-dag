@@ -58,6 +58,7 @@ The proofs are `sorry`-free and use only the standard axioms (`[propext, Classic
 - ATE & model comparisons: `uc_evans_ate_bounds()`, `uc_manski_ate_bounds()`, `uc_pearl_iv_check()`, `uc_balke_pearl_bounds()`, `uc_ate_feasible()`, `uc_ate_bracket()`, `uc_ate_gap_certify()` and `uc_ate_bounds()`. Together they compare Manski, Evans, UC (inner/outer bounds plus certified gaps), and binary IV (Balke–Pearl) bounds.
 - Vignettes:
   - `vignette("getting-started", package = "ucbinary")` is a tutorial.
+  - `vignette("ate-bounds", package = "ucbinary")` covers bounds on the average treatment effect: the two-point identified set of `p4545`, a full-support law whose identified set is two intervals, and a path of laws along which the gap closes. It reads `inst/extdata/uc_ate_family.rds`, written by `inst/scripts/ate_family.R`.
   - `vignette("characterization", package = "ucbinary")` gives the mathematical summary, how the R results correspond to the Lean theorems, and the certified benchmarks. It reads `inst/extdata/uc_benchmarks.rds`; set `UC_RECOMPUTE=1` to recompute.
 - `inst/scripts/certify_benchmarks.R`: recomputes the benchmark cache and records provenance. Set `UC_BENCH_JOBS` to use parallel workers on Unix.
 - `exploratory/`: the historical exploratory scripts (`01`–`47`). They are not part of the package, and their membership and coverage conclusions are superseded (see `exploratory/EXPLORATORY.md`).

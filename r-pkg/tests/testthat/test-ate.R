@@ -13,6 +13,36 @@ test_that("T5: ATE bounds and the certified gap of anti_45_45", {
             "the endpoints -0.80 and 0 are feasible on p4545")
 })
 
+test_that("T5b: a full-support law whose ATE identified set is two intervals", {
+  q <- gmp::as.bigq
+  p <- q(c(1, 1, 44, 4, 4, 44, 1, 1), 100)   # p000, p100, p010, p110, p001, p101, p011, p111
+  cuts <- uc_build_cuts()
+  min_slack <- function(alpha, beta) {
+    piles <- do.call(c, lapply(1:4, function(j) alpha * beta[j]))   # pile (i, j) at i + 4 (j - 1)
+    min(do.call(c, lapply(seq_len(nrow(cuts$P)), function(k)
+      sum(p[cuts$P[k, ] == 1]) - sum(piles[cuts$M[k, ] == 1]))))
+  }
+  # Explanations that attain the four ends of [-37/44, -3/4] and [-1/4, 1/44]; the types of
+  # Z (alpha) and Y (beta) are in the order never, 1 - x, x, always.
+  ends <- list(
+    list(ate = "-37/44", alpha = c("22/45", "1/45", "0", "22/45"), beta = c("9/440", "9/10", "13/220", "9/440")),
+    list(ate = "-3/4", alpha = c("2/5", "0", "1/5", "2/5"), beta = c("1/40", "17/20", "1/10", "1/40")),
+    list(ate = "-1/4", alpha = c("2/75", "2/25", "13/15", "2/75"), beta = c("3/8", "1/4", "0", "3/8")),
+    list(ate = "1/44", alpha = c("22/1075", "17/215", "22/25", "22/1075"), beta = c("43/88", "0", "1/44", "43/88")))
+  for (e in ends) {
+    a <- q(e$alpha); b <- q(e$beta)
+    expect_uc(sum(a) == 1 && sum(b) == 1 && all(a >= 0) && all(b >= 0),
+              paste("the witness for", e$ate, "is a pair of distributions"))
+    expect_uc(b[3] - b[2] == q(e$ate), paste("the witness has effect", e$ate))
+    expect_uc(min_slack(a, b) == 0, paste("the witness for", e$ate, "satisfies every cut, one with equality"))
+  }
+  g <- uc_ate_gap_certify(p, q(-3, 4) + q(1, 1000), q(-1, 4) - q(1, 1000), exact = TRUE)
+  expect_uc(g$status == "gap" && g$evidence == "rational_refutation",
+            "the effects in [-749/1000, -251/1000] are excluded in rational arithmetic")
+  g <- uc_ate_gap_certify(p, q(1, 44) + q(1, 1000), q(1), exact = TRUE)
+  expect_uc(g$status == "gap" && g$evidence == "rational_refutation", "the effects above 1/44 + 1/1000 are excluded")
+})
+
 test_that("T5: ATE brackets match the reference", {
   td <- uc_sample_true(15L, alpha_shape = 0.3, seed = 7L)
   b12 <- uc_ate_bracket(td[[12]]$p, "upper")

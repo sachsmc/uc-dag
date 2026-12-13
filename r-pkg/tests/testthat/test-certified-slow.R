@@ -98,3 +98,34 @@ test_that("certified benchmarks match the independent reference (slow)", {
                 "every headline non-member is certified in exact rational arithmetic")
   }
 })
+
+# The ATE identified sets along the path p_w of the "ate-bounds" vignette
+# (inst/scripts/ate_family.R; a few minutes with UC_BENCH_JOBS workers, about fifteen on one core).
+test_that("the ATE identified sets along the path p_w are certified (slow)", {
+  skip_if_not(Sys.getenv("UC_SLOW_TESTS") == "1", "set UC_SLOW_TESTS=1 to run the slow tests")
+  source(system.file("scripts", "ate_family.R", package = "ucbinary"), local = environment())
+  Fam <- if (Sys.getenv("UC_SLOW_FROM_CACHE") == "1") {
+    readRDS(system.file("extdata", "uc_ate_family.rds", package = "ucbinary"))
+  } else {
+    uc_family_all(cache = tempfile(fileext = ".rds"))
+  }
+  G <- Fam$grid
+  expect_uc(nrow(G) == 18L && all(G$inner_ok) && all(G$excluded),
+            "for every w on the grid the stated pieces are attained and everything else is excluded")
+  expect_uc(identical(G$n_pieces, ifelse(G$w < 1 / 60 - 1e-12, 2L, 1L)), "two pieces below w = 1/60, one from 1/60 on")
+  formula <- vapply(G$w_exact, function(w) {
+    paste(vapply(uc_family_pieces(gmp::as.bigq(w)), function(x) paste(as.character(x), collapse = " .. "), ""),
+          collapse = " ; ")
+  }, "")
+  expect_uc(identical(unname(formula), G$pieces_exact), "the certified pieces are the formulas of ate_family.R")
+  expect_uc(all(Fam$exclusions$status == "gap" & Fam$exclusions$evidence == "rational_refutation"),
+            "every exclusion is a rational refutation")
+  expect_uc(isTRUE(Fam$threshold$curve$ok) && isTRUE(Fam$threshold$curve$example$pouring_reproduces_p),
+            "at w = 1/60 the third explanation fills [-11/15, 0]")
+  expect_uc(Fam$threshold$below$status == "gap", "at w = 199/12000 the gap is still excluded")
+  W <- Fam$example$witnesses
+  expect_uc(all(W$matches & W$min_slack == "0" & W$pouring_found & W$pouring_reproduces_p),
+            "w = 1/100: the four ends are attained by witnesses with pourings")
+  expect_uc(all(Fam$example$exclusions$status == "gap"), "w = 1/100: exclusions with margins down to 1e-8")
+  expect_uc(isTRUE(Fam$example$bounds$disconnected), "w = 1/100: uc_ate_bounds() reports a disconnected set")
+})

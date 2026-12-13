@@ -152,8 +152,9 @@
 #' Sihag, S., Patra, P., and Pan, A. K. (2026). Full characterization of
 #' classicality in minimal no-input causal network: A noise-robust witness.
 #' \doi{10.48550/arXiv.2612.00261}
-#' @seealso [uc_certify()] for the solver, [uc_ate_bounds()] for causal
-#'   effects, `vignette("getting-started", package = "ucbinary")`
+#' @seealso [uc_certify()] for the solver, [uc_ate_bounds()] and
+#'   `vignette("ate-bounds", package = "ucbinary")` for causal effects,
+#'   `vignette("getting-started", package = "ucbinary")`
 #' @examples
 #' # In the model: an explicit witness
 #' p4545 <- uc_dist(0, 0, 0.45, 0.05, 0.05, 0.45, 0, 0)

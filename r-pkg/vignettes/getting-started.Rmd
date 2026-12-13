@@ -17,7 +17,7 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.align = "center")
 library(ucbinary)
 ```
 
-This vignette explains what the package computes and how to read its output. The mathematical background, the formal (Lean 4) proofs, and the certified benchmark results are in `vignette("characterization", package = "ucbinary")`.
+This vignette explains what the package computes and how to read its output. Bounds on the average treatment effect are in `vignette("ate-bounds", package = "ucbinary")`. The mathematical background, the formal (Lean 4) proofs, and the certified benchmark results are in `vignette("characterization", package = "ucbinary")`.
 
 ## 1. The unrelated confounding model
 
@@ -50,7 +50,7 @@ The package addresses two questions about $p$.
 1. **Membership.** Is there any structural causal model with this graph, with latent variables of any kind, that produces exactly $p$?
 2. **Causal bounds.** Over all such models, which values can the average treatment effect $\text{ATE} = P(Y(1) = 1) - P(Y(0) = 1)$ take?
 
-Both questions are harder than they look. The model is not convex: mixing two compatible distributions can give an incompatible one. The well-known necessary condition of Evans (2012, Theorem 4.2) is not sufficient. The set of possible ATE values need not even be an interval (Section 7).
+Both questions are harder than they look. The model is not convex: mixing two compatible distributions can give an incompatible one. The well-known necessary condition of Evans (2012, Theorem 4.2) is not sufficient. The set of possible ATE values need not even be an interval (Section 6).
 
 ## 2. Response types: piles and bins
 
@@ -261,54 +261,11 @@ c(orbits_1_24 = uc_membership_check(pK159, mode = "custom", cut_rows = which(o %
 
 ## 6. Bounds on the average treatment effect
 
-For a distribution in the model, the ATE is generally not identified. Evans's condition gives closed-form bounds; the UC model gives sharper ones. For the sampled model of Section 3:
+For a distribution in the model, the ATE is generally not identified. `uc_ate_bounds()` computes the UC identified set: it checks membership, brackets the smallest and largest effects, and certifies gaps in between. Evans's condition and Manski's no-assumption interval give simpler outer bounds (`uc_evans_ate_bounds()`, `uc_manski_ate_bounds()`). The identified set need not be an interval. For the law `p` of Section 2 it is the two points $-0.8$ and $0$, and a full-support law near `p` has an identified set made of two intervals.
 
-```{r ate-evans}
-p_true <- truth$p
-unlist(uc_evans_ate_bounds(p_true)[c("ate_lo", "ate_hi")])
-```
+These functions, the examples, and the relation to the binary IV model are in `vignette("ate-bounds", package = "ucbinary")`.
 
-In default mode, `uc_ate_bracket()` reports an `inner` value from a witness within tolerance and an `outer` estimate from floating-point LP relaxations.
-
-```{r ate-bracket}
-up <- uc_ate_bracket(p_true, "upper")
-lo <- uc_ate_bracket(p_true, "lower")
-rbind(lower = c(inner = lo$inner, outer = lo$outer),
-      upper = c(inner = up$inner, outer = up$outer))
-truth$ate
-```
-
-Here the numerical endpoints differ by less than `gap_tol` ($10^{-4}$) on each side. The lower estimate is tighter than the Evans lower bound. With `exact = TRUE`, `inner_rational` gives an attained ATE if the solver finds a rational witness, and `outer_rational` gives a separately verified one-sided bound if available. `outer_exact` displays that bound numerically. Exact-mode completion requires both guarantees. The witness value from the numerical search remains available as `inner_approx`.
-
-`uc_ate_feasible()` asks whether one particular ATE value is possible, and `uc_ate_bounds()` combines everything: it checks membership, computes both brackets, scans a grid of ATE values in between, and tries to certify the infeasible stretches as gaps.
-
-## 7. A disconnected identified set
-
-For the rational law `anti_45_45`, the Evans interval is $[-0.8,0]$. Lean proves the exact UC identified set $\{-0.8,0\}$ in `p4545_ate_iff`.
-
-```{r ate-4545}
-b <- uc_ate_bounds(p, grid_n = 9)
-b$evans_bounds
-b$inner
-data.frame(delta = b$grid, status = b$grid_status)
-b$certified_gaps
-b$disconnected
-```
-
-`numerical_gaps` records floating-point exclusions. `certified_gaps` lists independently rationally verified exclusions. The `disconnected` flag requires one such gap and rational witnesses on both sides for the same law. If the search misses a gap, the connectedness question remains open. Single values can be checked directly.
-
-```{r ate-feasible}
-sapply(c(-0.8, -0.4, 0), function(delta) uc_ate_feasible(p, delta)$status)
-```
-
-To make the gap a proof, use exact arithmetic:
-
-```{r ate-gap-exact}
-q4545 <- gmp::as.bigq(c("0", "0", "9/20", "1/20", "1/20", "9/20", "0", "0"))
-uc_ate_gap_certify(q4545, -0.79, -0.01, exact = TRUE)$status
-```
-
-## 8. Runtime expectations
+## 7. Runtime expectations
 
 Run times on a laptop depend strongly on the distribution. Distributions well inside the model, or clearly outside it, are settled in seconds. Distributions on or near the boundary of the model (or of the ATE range) can take far longer, because the branch-and-bound must close a very small gap:
 
