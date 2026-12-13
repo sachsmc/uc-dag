@@ -245,6 +245,8 @@ classicality in minimal no-input causal network: A noise-robust witness.
 [`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md)
 for the solver,
 [`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bounds.md)
+and
+[`vignette("ate-bounds", package = "ucbinary")`](https://sachsmc.github.io/uc-dag/r/articles/ate-bounds.md)
 for causal effects,
 [`vignette("getting-started", package = "ucbinary")`](https://sachsmc.github.io/uc-dag/r/articles/getting-started.md)
 

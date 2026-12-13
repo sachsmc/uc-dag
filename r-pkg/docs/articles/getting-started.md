@@ -4,7 +4,9 @@
 [`library`](https://rdrr.io/r/base/library.html)`(`[`ucbinary`](https://sachsmc.github.io/uc-dag/r/)`)`
 
 This vignette explains what the package computes and how to read its
-output. The mathematical background, the formal (Lean 4) proofs, and the
+output. Bounds on the average treatment effect are in
+[`vignette("ate-bounds", package = "ucbinary")`](https://sachsmc.github.io/uc-dag/r/articles/ate-bounds.md).
+The mathematical background, the formal (Lean 4) proofs, and the
 certified benchmark results are in
 [`vignette("characterization", package = "ucbinary")`](https://sachsmc.github.io/uc-dag/r/articles/characterization.md).
 
@@ -40,7 +42,7 @@ Both questions are harder than they look. The model is not convex:
 mixing two compatible distributions can give an incompatible one. The
 well-known necessary condition of Evans (2012, Theorem 4.2) is not
 sufficient. The set of possible ATE values need not even be an interval
-(Section 7).
+(Section 6).
 
 ## 2. Response types: piles and bins
 
@@ -290,7 +292,7 @@ benchmark of the characterization vignette:
 `#> [1] 245`\
 `#> `\
 `#> $seconds`\
-`#> [1] 0.707`
+`#> [1] 0.329`
 
 ### How the check works
 
@@ -429,93 +431,21 @@ orbit 7 is added:
 ## 6. Bounds on the average treatment effect
 
 For a distribution in the model, the ATE is generally not identified.
-Evans’s condition gives closed-form bounds; the UC model gives sharper
-ones. For the sampled model of Section 3:
-
-\
-`p_true`` ``<-`` ``truth``$``p`\
-[`unlist`](https://rdrr.io/r/base/unlist.html)`(`[`uc_evans_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_ate_bounds.md)`(``p_true``)``[`[`c`](https://rdrr.io/r/base/c.html)`(``"ate_lo"``, ``"ate_hi"``)``]``)`\
-`#>     ate_lo     ate_hi `\
-`#> -0.1683873  0.8316127`
-
-In default mode,
-[`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md)
-reports an `inner` value from a witness within tolerance and an `outer`
-estimate from floating-point LP relaxations.
-
-\
-`up`` ``<-`` `[`uc_ate_bracket`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md)`(``p_true``, ``"upper"``)`\
-`lo`` ``<-`` `[`uc_ate_bracket`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md)`(``p_true``, ``"lower"``)`\
-[`rbind`](https://rdrr.io/r/base/cbind.html)`(``lower ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``inner ``=`` ``lo``$``inner``, outer ``=`` ``lo``$``outer``)``,`\
-`      upper ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``inner ``=`` ``up``$``inner``, outer ``=`` ``up``$``outer``)``)`\
-`#>             inner       outer`\
-`#> lower -0.08008342 -0.08016861`\
-`#> upper  0.83152616  0.83161267`\
-`truth``$``ate`\
-`#> [1] 0.6671084`
-
-Here the numerical endpoints differ by less than `gap_tol` ($`10^{-4}`$)
-on each side. The lower estimate is tighter than the Evans lower bound.
-With `exact = TRUE`, `inner_rational` gives an attained ATE if the
-solver finds a rational witness, and `outer_rational` gives a separately
-verified one-sided bound if available. `outer_exact` displays that bound
-numerically. Exact-mode completion requires both guarantees. The witness
-value from the numerical search remains available as `inner_approx`.
-
-[`uc_ate_feasible()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_feasible.md)
-asks whether one particular ATE value is possible, and
 [`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bounds.md)
-combines everything: it checks membership, computes both brackets, scans
-a grid of ATE values in between, and tries to certify the infeasible
-stretches as gaps.
+computes the UC identified set: it checks membership, brackets the
+smallest and largest effects, and certifies gaps in between. Evans’s
+condition and Manski’s no-assumption interval give simpler outer bounds
+([`uc_evans_ate_bounds()`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_ate_bounds.md),
+[`uc_manski_ate_bounds()`](https://sachsmc.github.io/uc-dag/r/reference/uc_manski_ate_bounds.md)).
+The identified set need not be an interval. For the law `p` of Section 2
+it is the two points $`-0.8`$ and $`0`$, and a full-support law near `p`
+has an identified set made of two intervals.
 
-## 7. A disconnected identified set
+These functions, the examples, and the relation to the binary IV model
+are in
+[`vignette("ate-bounds", package = "ucbinary")`](https://sachsmc.github.io/uc-dag/r/articles/ate-bounds.md).
 
-For the rational law `anti_45_45`, the Evans interval is $`[-0.8,0]`$.
-Lean proves the exact UC identified set $`\{-0.8,0\}`$ in
-`p4545_ate_iff`.
-
-\
-`b`` ``<-`` `[`uc_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bounds.md)`(``p``, grid_n ``=`` ``9``)`\
-`b``$``evans_bounds`\
-`#> [1] -0.8  0.0`\
-`b``$``inner`\
-`#> [1] -0.8  0.0`\
-[`data.frame`](https://rdrr.io/r/base/data.frame.html)`(``delta ``=`` ``b``$``grid``, status ``=`` ``b``$``grid_status``)`\
-`#>   delta     status`\
-`#> 1  -0.8   feasible`\
-`#> 2  -0.7 infeasible`\
-`#> 3  -0.6 infeasible`\
-`#> 4  -0.5 infeasible`\
-`#> 5  -0.4 infeasible`\
-`#> 6  -0.3 infeasible`\
-`#> 7  -0.2 infeasible`\
-`#> 8  -0.1 infeasible`\
-`#> 9   0.0   feasible`\
-`b``$``certified_gaps`\
-`#> [[1]]`\
-`#> [1] -0.7999 -0.0001`\
-`b``$``disconnected`\
-`#> [1] TRUE`
-
-`numerical_gaps` records floating-point exclusions. `certified_gaps`
-lists independently rationally verified exclusions. The `disconnected`
-flag requires one such gap and rational witnesses on both sides for the
-same law. If the search misses a gap, the connectedness question remains
-open. Single values can be checked directly.
-
-\
-[`sapply`](https://rdrr.io/r/base/lapply.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``-``0.8``, ``-``0.4``, ``0``)``, ``function``(``delta``)`` `[`uc_ate_feasible`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_feasible.md)`(``p``, ``delta``)``$``status``)`\
-`#> [1] "feasible"   "infeasible" "feasible"`
-
-To make the gap a proof, use exact arithmetic:
-
-\
-`q4545`` ``<-`` ``gmp``::`[`as.bigq`](https://rdrr.io/pkg/gmp/man/bigrational.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``"0"``, ``"0"``, ``"9/20"``, ``"1/20"``, ``"1/20"``, ``"9/20"``, ``"0"``, ``"0"``)``)`\
-[`uc_ate_gap_certify`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_gap_certify.md)`(``q4545``, ``-``0.79``, ``-``0.01``, exact ``=`` ``TRUE``)``$``status`\
-`#> [1] "gap"`
-
-## 8. Runtime expectations
+## 7. Runtime expectations
 
 Run times on a laptop depend strongly on the distribution. Distributions
 well inside the model, or clearly outside it, are settled in seconds.

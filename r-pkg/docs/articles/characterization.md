@@ -27,7 +27,10 @@ al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC11566246/).
 Two exact examples motivate the calculations. The law `p4545` has just
 two ATE values, $`-0.8`$ and $`0`$. The full-support law `pStar` fits
 both binary IV and UC. Its IV ATE set is $`[0.44,0.64]`$ and its UC set
-is $`[-0.2,0.8]`$. Section 6 gives both examples.
+is $`[-0.2,0.8]`$. Both examples, and bounds on the ATE in general, are
+in
+[`vignette("ate-bounds", package = "ucbinary")`](https://sachsmc.github.io/uc-dag/r/articles/ate-bounds.md)
+(Section 6 lists the Lean results).
 
 ## 2. Reduction Chain: What Lean Proves and What R Computes
 
@@ -837,233 +840,26 @@ A separate live check uses 30 generatively constructed tables.
 
 ## 6. Bounds on the Average Treatment Effect (ATE)
 
-The Average Treatment Effect (ATE) of $`X`$ on $`Y`$ is
-``` math
-\text{ATE} := P(Y(X = 1) = 1) - P(Y(X = 0) = 1).
-```
-In the interventional–coupling parameterization
-$`\beta = \text{betaOf}(b_0, b_1, t)`$ (where $`b_0 = P(Y(0) = 0)`$ and
-$`b_1 = P(Y(1) = 0)`$), this is (`BinaryCubeATE.lean`: `ateOf_betaOf`)
-``` math
-\text{ATE} = (1 - b_1) - (1 - b_0) = b_0 - b_1.
-```
-
-### 6.1 Characterization of the UC ATE Set
-
-- **Evans Theorem 4.2 ATE bounds (`uc_evans_ate_bounds`).** Ignoring
-  cross-$`X`$ constraints gives independent intervals
-  $`b_0 \in [b_{0,\text{lo}}, b_{0,\text{hi}}]`$ and
-  $`b_1 \in [b_{1,\text{lo}}, b_{1,\text{hi}}]`$, hence the closed-form
-  outer interval
-  $`[b_{0,\text{lo}} - b_{1,\text{hi}},\; b_{0,\text{hi}} - b_{1,\text{lo}}]`$.
-- **UC ATE characterization (Lean:
-  `inUCModelATE_iff_4d_t_eliminated`).** A value $`\delta`$ is the ATE
-  of *some* measurable UC-SCM realizing $`p`$ if and only if
-  $`(a_0, a_1, b_0, s)`$ satisfies the division-free Fourier–Motzkin
-  cuts with $`b_1 = b_0 - \delta`$.
-- **Computation (R).**
-  - [`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md)
-    reports an approximate witness ATE in `inner_approx` and a
-    floating-point relaxation estimate in `outer`. With `exact = TRUE`,
-    `inner_rational` is an attained value if a rational witness was
-    recovered. `outer_rational` records the separately verified
-    one-sided bound, also displayed as `outer_exact`. Exact-mode
-    completion requires both guarantees and the requested bracket width.
-  - `uc_ate_feasible(p, delta)` checks a single value. Its default
-    positive result is a tolerance witness. Exact mode requires rational
-    attainment and can return `unknown`.
-  - `uc_ate_gap_certify(p, lo, hi)` checks an interval. An exact-mode
-    `gap` proves exclusion for the rational law.
-  - [`uc_ate_bounds()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bounds.md)
-    uses a grid to propose gaps. It reports `disconnected = TRUE` only
-    for a rationally verified gap strictly between two rational
-    witnesses for the same law. A missed gap leaves connectedness
-    unresolved.
-- **Disconnected identification and strict tightness.** Lean proves the
-  two-point set $`\{-0.80,0\}`$ for the rational law `anti_45_45`
-  (`p4545_ate_iff`). Evans 4.2 allows the whole interval $`[-0.80,0]`$.
-  Draw 3 below illustrates narrower numerical extrema on a different
-  law.
-
-\
-`b45`` ``<-`` ``bench``$``ate``$``bounds``$``anti_45_45`\
-[`cat`](https://rdrr.io/r/base/cat.html)`(``"anti_45_45 Evans ATE :"``, `[`round`](https://rdrr.io/r/base/Round.html)`(``b45``$``evans_bounds``, ``3``)``, ``"\n"``)`
-
-    ## anti_45_45 Evans ATE : -0.8 0
-
-\
-[`cat`](https://rdrr.io/r/base/cat.html)`(``"anti_45_45 exact set (Lean): {-0.8, 0}\n"``)`
-
-    ## anti_45_45 exact set (Lean): {-0.8, 0}
-
-\
-[`cat`](https://rdrr.io/r/base/cat.html)`(``"anti_45_45 numerical witness ATEs:"``, `[`round`](https://rdrr.io/r/base/Round.html)`(``b45``$``inner``, ``4``)``, ``"\n"``)`
-
-    ## anti_45_45 numerical witness ATEs: -0.8 0
-
-\
-`b3`` ``<-`` ``bench``$``ate``$``bounds``[[``"UC draw 3"``]``]`\
-[`cat`](https://rdrr.io/r/base/cat.html)`(`[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"\nUC draw 3 (generator ATE = %.3f)\n  Evans bounds [%.4f, %.4f]\n  Witness ATEs %.4f and %.4f\n  Numerical outer bounds [%.4f, %.4f]\n"``,`\
-`            ``b3``$``true_ate``, ``b3``$``evans_bounds``[``1``]``, ``b3``$``evans_bounds``[``2``]``, ``b3``$``inner``[``1``]``, ``b3``$``inner``[``2``]``, ``b3``$``outer``[``1``]``, ``b3``$``outer``[``2``]``)``)`
-
-    ## 
-    ## UC draw 3 (generator ATE = 0.667)
-    ##   Evans bounds [-0.1684, 0.8316]
-    ##   Witness ATEs -0.0801 and 0.8315
-    ##   Numerical outer bounds [-0.0802, 0.8316]
-
-### 6.2 Visualizing UC ATE Sets vs. Evans Theorem 4.2
-
-![The plot shows individual witness ATEs as dots, enclosing bounds as
-dashed lines, and the excluded gap of the exact two-point example as an
-orange
-interval.](characterization_files/figure-html/fig-ate-bounds-1.png)
-
-Left, numerical feasibility checks at sampled ATE values for draw 3.
-Right, separate markers for tolerance witnesses, enclosing bounds, and
-the exact two-point set for anti_45_45.
-
-**Full-support example.** In each of the two realizations of
-`anti_45_45`, independently flip the outcome bits $`Y`$ and $`Z`$ with
-probability $`\eta`$. Use the same flip for both potential responses of
-a given outcome. Each flip can be absorbed into the corresponding latent
-variable, preserving independence, and the treatment rule can continue
-to use the original types. The observed law after the flips is common to
-both realizations and has full support for $`0<\eta<1`$. The ATE values
-become $`-0.8(1-2\eta)`$ and $`0`$.
-
-The set of attainable $`(p,\mathrm{ATE})`$ pairs is compact. It is the
-continuous image of a product of the two finite simplices and the
-treatment-kernel cube. Therefore a closed interval strictly inside
-$`(-0.8,0)`$ remains excluded for observed laws sufficiently close to
-`anti_45_45`. At $`\eta=1/10{,}000`$, the following exact calculation
-verifies exclusion of $`[-3/5,-1/5]`$. The two constructed effects lie
-on opposite sides, so this full-support law has a disconnected
-identified set.
-
-\
-`q`` ``<-`` ``gmp``::`[`as.bigq`](https://rdrr.io/pkg/gmp/man/bigrational.html)\
-`p_full`` ``<-`` `[`q`](https://rdrr.io/r/base/quit.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``9999``, ``9999``, ``89982001``, ``9998001``, ``9998001``, ``89982001``, ``9999``, ``9999``)``)`` ``/`` ``200000000`\
-`g`` ``<-`` `[`uc_ate_gap_certify`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_gap_certify.md)`(``p_full``, `[`q`](https://rdrr.io/r/base/quit.html)`(``"-3/5"``)``, `[`q`](https://rdrr.io/r/base/quit.html)`(``"-1/5"``)``, exact ``=`` ``TRUE``,`\
-`                       max_nodes ``=`` ``500L``, return_proof ``=`` ``TRUE``)`\
-[`c`](https://rdrr.io/r/base/c.html)`(``status ``=`` ``g``$``status``, evidence ``=`` ``g``$``evidence``,`\
-`  replayed ``=`` `[`uc_check_proof`](https://sachsmc.github.io/uc-dag/r/reference/uc_check_proof.md)`(``g``$``certify``$``proof``)``$``valid``)`
-
-    ##                status              evidence              replayed 
-    ##                 "gap" "rational_refutation"                "TRUE"
-
-### 6.3 Relation to the Manski and Balke–Pearl Bounds
-
-The binary UC model sits strictly between two classical causal models on
-the same variables $`(X, Y, Z)`$ (formalized end-to-end in Lean 4 in
-`UCConstraints/ManskiIVComparison.lean`):
-
-- **Merged (Manski) model:** merges $`(U_1, U_2)`$ into a single
-  unrestricted latent $`U \to \{X, Y, Z\}`$. It imposes no constraints
-  on $`p`$ (`inMergedModel_iff_mem_stdSimplex`), and its sharp ATE
-  identified set is Manski’s (1990) no-assumption interval
-  ([`uc_manski_ate_bounds()`](https://sachsmc.github.io/uc-dag/r/reference/uc_manski_ate_bounds.md),
-  Lean: `inMergedModelATE_iff_manskiBounds`).
-- **Binary IV (Balke–Pearl) model:** removes the edge $`X \to Z`$ from
-  UC, so $`Z`$ is determined by $`U_1`$ alone and
-  $`Z \perp\!\!\!\perp (Y(0), Y(1))`$. Its observable constraints are
-  Pearl’s (1995) instrumental inequalities
-  ([`uc_pearl_iv_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_pearl_iv_check.md),
-  Lean: `inIVModel_implies_pearlIV`, complete in the binary case by
-  Bonet 2001), and its sharp ATE bounds are the 16-term
-  Balke–Pearl (1997) bounds
-  ([`uc_balke_pearl_bounds()`](https://sachsmc.github.io/uc-dag/r/reference/uc_balke_pearl_bounds.md),
-  Lean: `inIVModelATE_implies_balkePearl`).
-
-Because removing $`X \to Z`$ restricts UC and merging $`(U_1, U_2)`$
-relaxes it,
-``` math
-\mathcal{M}_{\mathrm{IV}} \subsetneq \mathcal{M}_{\mathrm{UC}} \subsetneq \Delta_7, \qquad [\mathrm{BP}(p)] \subseteq [\mathrm{UC}(p)] \subseteq [\mathrm{Manski}(p)] \quad \text{for every } p \in \mathcal{M}_{\mathrm{IV}}.
-```
-Strictness of both marginal inclusions is witnessed by
-$`p_2 = (1,1,1,0,0,0,0,1)/4 \in \mathcal{M}_{\mathrm{UC}} \setminus \mathcal{M}_{\mathrm{IV}}`$
-(Pearl’s $`X = 1`$ inequality equals $`4/3 > 1`$; Lean:
-`inUCModel_pUCNotIV`, `not_inIVModel_pUCNotIV`) and
-$`p_3 = (1,0,0,0,0,0,1,0)/2 \in \Delta_7 \setminus \mathcal{M}_{\mathrm{UC}}`$
-(`inMergedModel_pNotUC`, `not_inUCModel_pNotUC`).
-
-Crucially, **Balke–Pearl bounds are not valid under UC, even when the
-observed distribution is strictly interior to the IV model** (Lean:
-`balkePearl_invalid_under_UC`). Consider the full-support distribution
-$`p^*`$ generated by $`\alpha = (1/10, 0, 8/10, 1/10)`$ (so $`Z(x) = x`$
-for $`80\%`$ of units), $`Y(0) = Y(1) \sim \mathrm{Bern}(1/2)`$ (true
-ATE $`= 0`$), and $`P(X = 1 \mid Y \equiv 1) = 4/5`$,
-$`P(X = 1 \mid Y \equiv 0) = 1/5`$:
-``` math
-100\,p^*(x,y,z): \quad 000{:}36,\; 100{:}1,\; 010{:}9,\; 110{:}4,\; 001{:}4,\; 101{:}9,\; 011{:}1,\; 111{:}36.
-```
-Both of Pearl’s instrumental inequalities equal $`9/10<1`$. The UC
-realization above and the IV realizations in `pStar_inIVModelATE_iff`
-generate the same observed law $`p^*`$. Their observable data are
-therefore indistinguishable. Lean gives the sharp IV identified set
-$`[11/25,16/25]=[0.44,0.64]`$, which excludes the effect $`0`$ of the
-displayed UC realization. The exact UC identified set equals the Manski
-interval $`[-1/5,4/5]=[-0.20,0.80]`$ (`pStar_inUCModelATE_iff`). The
-second IV-compatible example below compares the numerical UC extrema
-with the Balke–Pearl, Evans, and Manski bounds.
-
-\
-`p_star`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)`(``0.36``, ``0.01``, ``0.09``, ``0.04``, ``0.04``, ``0.09``, ``0.01``, ``0.36``)`\
-`p_show`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)`(``0.125``, ``0``, ``0.125``, ``0.3``, ``0.125``, ``0.2``, ``0.125``, ``0``)`\
-\
-`show_lo`` ``<-`` `[`uc_ate_bracket`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md)`(``p_show``, ``"lower"``, gap_tol ``=`` ``5e-3``, max_nodes ``=`` ``1500L``)`\
-`show_hi`` ``<-`` `[`uc_ate_bracket`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md)`(``p_show``, ``"upper"``, gap_tol ``=`` ``5e-3``, max_nodes ``=`` ``1500L``)`\
-\
-`tbl_iv`` ``<-`` `[`data.frame`](https://rdrr.io/r/base/data.frame.html)`(`\
-`  Distribution ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"showcase"``, ``"p* (true ATE = 0)"``)``,`\
-`  Manski ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(`\
-`    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"[%.3f, %.3f]"``, `[`uc_manski_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_manski_ate_bounds.md)`(``p_show``)``$``ate_lo``, `[`uc_manski_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_manski_ate_bounds.md)`(``p_show``)``$``ate_hi``)``,`\
-`    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"[%.3f, %.3f]"``, `[`uc_manski_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_manski_ate_bounds.md)`(``p_star``)``$``ate_lo``, `[`uc_manski_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_manski_ate_bounds.md)`(``p_star``)``$``ate_hi``)`\
-`  ``)``,`\
-`  Evans ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(`\
-`    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"[%.3f, %.3f]"``, `[`uc_evans_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_ate_bounds.md)`(``p_show``)``$``ate_lo``, `[`uc_evans_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_ate_bounds.md)`(``p_show``)``$``ate_hi``)``,`\
-`    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"[%.3f, %.3f]"``, `[`uc_evans_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_ate_bounds.md)`(``p_star``)``$``ate_lo``, `[`uc_evans_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_ate_bounds.md)`(``p_star``)``$``ate_hi``)`\
-`  ``)``,`\
-`  UC ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(`\
-`    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"witnesses %.4f and %.4f, outer [%.4f, %.4f] (numerical)"``,`\
-`            ``show_lo``$``inner``, ``show_hi``$``inner``, ``show_lo``$``outer``, ``show_hi``$``outer``)``,`\
-`    ``"[-0.200, 0.800] (exact, Lean)"`\
-`  ``)``,`\
-`  Balke_Pearl ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(`\
-`    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"[%.4f, %.4f]"``, `[`uc_balke_pearl_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_balke_pearl_bounds.md)`(``p_show``)``$``ate_lo``, `[`uc_balke_pearl_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_balke_pearl_bounds.md)`(``p_show``)``$``ate_hi``)``,`\
-`    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"[%.4f, %.4f]"``, `[`uc_balke_pearl_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_balke_pearl_bounds.md)`(``p_star``)``$``ate_lo``, `[`uc_balke_pearl_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_balke_pearl_bounds.md)`(``p_star``)``$``ate_hi``)`\
-`  ``)``,`\
-`  Pearl_IV_max ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(`\
-`    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"%.3f, %.3f"``, `[`uc_pearl_iv_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_pearl_iv_check.md)`(``p_show``)``$``values``[``1``]``, `[`uc_pearl_iv_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_pearl_iv_check.md)`(``p_show``)``$``values``[``2``]``)``,`\
-`    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"%.3f, %.3f"``, `[`uc_pearl_iv_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_pearl_iv_check.md)`(``p_star``)``$``values``[``1``]``, `[`uc_pearl_iv_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_pearl_iv_check.md)`(``p_star``)``$``values``[``2``]``)`\
-`  ``)`\
-`)`\
-`knitr``::`[`kable`](https://rdrr.io/pkg/knitr/man/kable.html)`(``tbl_iv``, caption ``=`` ``"ATE calculations for two IV-compatible tables. The exact UC set for p* contains zero."``)`
-
-| Distribution | Manski | Evans | UC | Balke_Pearl | Pearl_IV_max |
-|:---|:---|:---|:---|:---|:---|
-| showcase | \[-0.450, 0.550\] | \[-0.250, 0.350\] | witnesses -0.0833 and 0.1093, outer \[-0.0875, 0.1139\] (numerical) | \[0.0404, 0.0606\] | 0.556, 0.990 |
-| p\* (true ATE = 0) | \[-0.200, 0.800\] | \[-0.200, 0.800\] | \[-0.200, 0.800\] (exact, Lean) | \[0.4400, 0.6400\] | 0.900, 0.900 |
-
-ATE calculations for two IV-compatible tables. The exact UC set for p\*
-contains zero. {.table}
+The ATE results are in
+[`vignette("ate-bounds", package = "ucbinary")`](https://sachsmc.github.io/uc-dag/r/articles/ate-bounds.md).
+In Lean, `ateOf_betaOf` writes the effect as $`b_0 - b_1`$,
+`inUCModelATE_iff_4d_t_eliminated` characterizes the compatible effects
+by cut inequalities with $`b_1 = b_0 - \delta`$,
+`inUCModelATE_implies_evans` gives Evans’s bounds, and `p4545_ate_iff`
+proves the two-point identified set $`\{-0.8, 0\}`$.
+`UCConstraints/ManskiIVComparison.lean` proves the proper inclusions of
+the binary IV, UC and merged (Manski) models, the sharpness of Manski’s
+bounds, the validity of the Balke–Pearl bounds under IV, and the
+counterexample `pStar`, for which the Balke–Pearl bounds exclude a UC
+effect. The vignette also gives a full-support law whose identified set
+is two intervals, and a path of laws along which the gap between them
+closes.
 
 ## References
 
-- Balke, A. and Pearl, J. (1997). Bounds on treatment effects from
-  studies with imperfect compliance. *Journal of the American
-  Statistical Association*, 92(439), 1171–1176.
-- Bonet, B. (2001). Instrumentality tests revisited. *Proceedings of the
-  17th Conference on Uncertainty in Artificial Intelligence (UAI)*,
-  48–55.
 - Evans, R. J. (2012). Graphical methods for inequality constraints in
   marginalized DAGs. *IEEE International Workshop on Machine Learning
   for Signal Processing*; arXiv:1209.2978.
-- Manski, C. F. (1990). Nonparametric bounds on treatment effects.
-  *American Economic Review*, 80(2), 319–323.
-- Pearl, J. (1995). On the testability of causal models with latent and
-  instrumental variables. *Proceedings of the 11th Conference on
-  Uncertainty in Artificial Intelligence (UAI)*, 435–443.
 - Sihag, S., Patra, P. and Pan, A. K. (2026). Full characterization of
   classicality in minimal no-input causal network: A noise-robust
   witness. arXiv:2612.00261.

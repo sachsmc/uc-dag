@@ -36,8 +36,9 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/characterization.html">Characterization of the Binary Unrelated Confounding (UC) Marginal Model</a></li>
-    <li><a class="dropdown-item" href="articles/getting-started.html">Getting started with ucbinary</a></li>
+<li><a class="dropdown-item" href="articles/getting-started.html">Getting started with ucbinary</a></li>
+    <li><a class="dropdown-item" href="articles/ate-bounds.html">Bounds on the average treatment effect</a></li>
+    <li><a class="dropdown-item" href="articles/characterization.html">Characterization of the Binary Unrelated Confounding (UC) Marginal Model</a></li>
   </ul>
 </li>
       </ul>
@@ -103,7 +104,7 @@
 <span><span class="co"># Numerical ATE calculations for the example with exact Lean identified set {-0.8, 0}</span></span>
 <span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/uc_ate_bounds.html">uc_ate_bounds</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
 <span><span class="va">b</span><span class="op">$</span><span class="va">inner</span>; <span class="va">b</span><span class="op">$</span><span class="va">certified_gaps</span>; <span class="va">b</span><span class="op">$</span><span class="va">disconnected</span></span></code></pre></div>
-<p>Start with the tutorial, <code><a href="articles/getting-started.html">vignette("getting-started", package = "ucbinary")</a></code>. The mathematical background, the correspondence with the Lean theorems, and the certified benchmark results are in <code><a href="articles/characterization.html">vignette("characterization", package = "ucbinary")</a></code>.</p>
+<p>Start with the tutorial, <code><a href="articles/getting-started.html">vignette("getting-started", package = "ucbinary")</a></code>. Bounds on the average treatment effect, including a full-support law whose identified set is two intervals, are in <code><a href="articles/ate-bounds.html">vignette("ate-bounds", package = "ucbinary")</a></code>. The mathematical background, the correspondence with the Lean theorems, and the certified benchmark results are in <code><a href="articles/characterization.html">vignette("characterization", package = "ucbinary")</a></code>.</p>
 </div>
 <div class="section level2">
 <h2 id="layout">Layout<a class="anchor" aria-label="anchor" href="#layout"></a>
@@ -134,11 +135,15 @@
 <tr>
 <td><code>vignettes/</code></td>
 <td>
-<code>getting-started.Rmd</code> (tutorial), <code>characterization.Rmd</code> (technical)</td>
+<code>getting-started.Rmd</code> (tutorial), <code>ate-bounds.Rmd</code> (bounds on the average treatment effect), <code>characterization.Rmd</code> (technical)</td>
 </tr>
 <tr>
 <td><code>inst/extdata/uc_benchmarks.rds</code></td>
-<td>certified benchmark results read by the technical vignette and the slow tests</td>
+<td>certified benchmark results read by the technical vignette, the ATE vignette and the slow tests</td>
+</tr>
+<tr>
+<td><code>inst/extdata/uc_ate_family.rds</code></td>
+<td>certified identified sets along the path of laws <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>w</mi></msub><annotation encoding="application/x-tex">p_w</annotation></semantics></math>, read by the ATE vignette and the slow tests</td>
 </tr>
 <tr>
 <td><code>inst/extdata/reference/</code></td>
@@ -147,6 +152,10 @@
 <tr>
 <td><code>inst/scripts/certify_benchmarks.R</code></td>
 <td>recomputes <code>uc_benchmarks.rds</code> (about an hour)</td>
+</tr>
+<tr>
+<td><code>inst/scripts/ate_family.R</code></td>
+<td>recomputes <code>uc_ate_family.rds</code> (a few minutes with <code>UC_BENCH_JOBS</code> workers, about fifteen on one core)</td>
 </tr>
 <tr>
 <td><code>tools/check_site_links.R</code></td>

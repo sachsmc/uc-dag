@@ -69,7 +69,9 @@ membership is witnessed in floating point to within `tol_member`.
 
 See
 [`vignette("getting-started", package = "ucbinary")`](https://sachsmc.github.io/uc-dag/r/articles/getting-started.md)
-for a tutorial and
+for a tutorial,
+[`vignette("ate-bounds", package = "ucbinary")`](https://sachsmc.github.io/uc-dag/r/articles/ate-bounds.md)
+for bounds on the average treatment effect, and
 [`vignette("characterization", package = "ucbinary")`](https://sachsmc.github.io/uc-dag/r/articles/characterization.md)
 for the mathematical background and the certified benchmark results.
 
