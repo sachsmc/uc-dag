@@ -1,4 +1,4 @@
-# uc-dag-hermes
+# uc-dag
 
 Characterization of the marginal constraints on $(X, Y, Z)$ implied by the **Unrelated Confounding (UC)** DAG (Evans 2012, arXiv:1209.2978, Figure 3):
 
