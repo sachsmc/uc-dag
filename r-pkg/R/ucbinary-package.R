@@ -41,7 +41,9 @@
 #'   [uc_symmetries_full()], [uc_exact_st_check()], [uc_verify_witness()].
 #' * Average treatment effect: [uc_ate_bounds()], [uc_ate_bracket()],
 #'   [uc_ate_feasible()], [uc_ate_gap_certify()], [uc_evans_ate_bounds()].
-#' * Sampling uncertainty in \eqn{p}: [uc_confidence_region()].
+#' * Sampling error: [uc_ate_confint()] (confidence set for the average treatment
+#'   effect, from counts) and [uc_confidence_region()] (confidence region for
+#'   \eqn{p}).
 #'
 #' See `vignette("getting-started", package = "ucbinary")` for a tutorial,
 #' `vignette("ate-bounds", package = "ucbinary")` for bounds on the average

@@ -1,0 +1,15 @@
+errors: 0  no witness: 29 
+               kind cases complete with_gap covered truth_missed feasible
+ near two intervals    91       34       66      87            0      643
+             random   240      240        0     236            0     2875
+ feasible_missed
+               0
+               0
+                    
+                      ok
+  near two intervals  91
+  random             240
+ [1] kind            n               status          complete       
+ [5] gaps            covered         truth_missed    feasible       
+ [9] feasible_missed cases           with_gap       
+<0 rows> (or 0-length row.names)
