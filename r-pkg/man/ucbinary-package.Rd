@@ -52,8 +52,8 @@ underlying solver \code{\link[=uc_certify]{uc_certify()}}.
 \item Average treatment effect: \code{\link[=uc_ate_bounds]{uc_ate_bounds()}}, \code{\link[=uc_ate_bracket]{uc_ate_bracket()}},
 \code{\link[=uc_ate_feasible]{uc_ate_feasible()}}, \code{\link[=uc_ate_gap_certify]{uc_ate_gap_certify()}}, \code{\link[=uc_evans_ate_bounds]{uc_evans_ate_bounds()}}.
 \item Sampling error: \code{\link[=uc_ate_confint]{uc_ate_confint()}} (confidence set for the average treatment
-effect, from counts) and \code{\link[=uc_confidence_region]{uc_confidence_region()}} (confidence region for
-\eqn{p}).
+effect, from counts, optionally with proofs in rational arithmetic) and
+\code{\link[=uc_confidence_region]{uc_confidence_region()}} (confidence region for \eqn{p}).
 }
 
 See \code{vignette("getting-started", package = "ucbinary")} for a tutorial,

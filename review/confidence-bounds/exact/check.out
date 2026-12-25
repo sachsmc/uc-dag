@@ -1,0 +1,4 @@
+acceptance.txt residual >= 15.703218314453876 cut-off 15.6 range -0.6 -0.4
+gap1.txt residual >= 15.602016980048237 cut-off 15.6 range -0.7071 -0.3553
+gap2.txt residual >= 15.61380866096481 cut-off 15.6 range -0.7873 -0.0029
+148 of 148 proofs accepted, 2578 leaves with multipliers

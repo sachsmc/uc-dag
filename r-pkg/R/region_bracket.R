@@ -9,6 +9,30 @@
 .uc_hi_optimal <- 7L
 .uc_hi_infeasible <- 8L
 
+# A HiGHS solver object with the options used here.
+.uc_highs_solver <- function(model) {
+  h <- highs::hi_new_solver(model)
+  for (o in list(list("output_flag", FALSE), list("threads", 1L), list("presolve", "off"), list("solver", "simplex"),
+                 list("simplex_iteration_limit", 20000L),
+                 list("primal_feasibility_tolerance", 1e-9), list("dual_feasibility_tolerance", 1e-9))) {
+    highs::hi_solver_set_option(h, o[[1L]], o[[2L]])
+  }
+  # HiGHS refuses threads = 1 if the session already started its thread pool with another number.
+  # The simplex method used here is serial in any case.
+  if (highs::hi_solver_run(h) < 0L) highs::hi_solver_set_option(h, "threads", 0L)
+  h
+}
+
+.uc_highs_row <- function(lo, up, i, v) list(lo = lo, up = up, i = as.integer(i), v = as.numeric(v))
+
+.uc_highs_add_rows <- function(h, rows) {
+  len <- vapply(rows, function(z) length(z$i), 0L)
+  st <- highs::hi_solver_add_rows(h, vapply(rows, `[[`, 0, "lo"), vapply(rows, `[[`, 0, "up"),
+                                  cumsum(c(0L, len))[seq_along(len)],
+                                  unlist(lapply(rows, `[[`, "i")), unlist(lapply(rows, `[[`, "v")))
+  if (st < 0L) stop("HiGHS could not add rows to the linear program.")
+}
+
 # The relaxation for one search, as a HiGHS object that is updated in place and keeps its basis.
 #
 # Columns (0-based): mass w[x, i, j] at 16 x + (i - 1) + 4 (j - 1), for X = x, Z type i, Y type j;
@@ -37,26 +61,11 @@
   if (iv) cu[ac[2:3] + 1L] <- 0
   highs::hi_model_set_lower(model, cl)
   highs::hi_model_set_upper(model, cu)
-  h <- highs::hi_new_solver(model)
-  for (o in list(list("output_flag", FALSE), list("threads", 1L), list("presolve", "off"), list("solver", "simplex"),
-                 list("simplex_iteration_limit", 20000L),
-                 list("primal_feasibility_tolerance", 1e-9), list("dual_feasibility_tolerance", 1e-9))) {
-    highs::hi_solver_set_option(h, o[[1L]], o[[2L]])
-  }
-  # HiGHS refuses threads = 1 if the session already started its thread pool with another number.
-  # The simplex method used here is serial in any case.
-  if (highs::hi_solver_run(h) < 0L) highs::hi_solver_set_option(h, "threads", 0L)
+  h <- .uc_highs_solver(model)
 
   nrows <- 0L
-  add_rows <- function(rows) {
-    len <- vapply(rows, function(z) length(z$i), 0L)
-    st <- highs::hi_solver_add_rows(h, vapply(rows, `[[`, 0, "lo"), vapply(rows, `[[`, 0, "up"),
-                                    cumsum(c(0L, len))[seq_along(len)],
-                                    unlist(lapply(rows, `[[`, "i")), unlist(lapply(rows, `[[`, "v")))
-    if (st < 0L) stop("HiGHS could not add rows to the linear program.")
-    nrows <<- nrows + length(rows)
-  }
-  row <- function(lo, up, i, v) list(lo = lo, up = up, i = as.integer(i), v = as.numeric(v))
+  add_rows <- function(rows) { .uc_highs_add_rows(h, rows); nrows <<- nrows + length(rows) }
+  row <- .uc_highs_row
   rows <- list(row(1, 1, 0:31, rep(1, 32)))
   for (k in 1:8) {
     d <- c((k - 1L) %% 2L, ((k - 1L) %/% 2L) %% 2L, (k - 1L) %/% 4L)
