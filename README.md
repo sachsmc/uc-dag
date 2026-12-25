@@ -15,15 +15,18 @@ The project website is <https://sachsmc.github.io/uc-dag/>. Its overview page is
 - **R package** (<https://sachsmc.github.io/uc-dag/r/>): the pkgdown site of `ucbinary`, with the function reference and the vignettes.
 - **Lean book** (<https://sachsmc.github.io/uc-dag/lean/>): the Lean development as a literate book, with an API reference.
 
+New to the model? The [grand tour](https://sachsmc.github.io/uc-dag/tour/) is an interactive introduction. It shows which data the IV, UC and full confounding models allow.
+
 ## Structure
 
-The repository has four parts:
+The repository has five parts:
 
 | Directory | Contents |
 |---|---|
 | [`lean/`](lean) | The Lean 4 project `UCConstraints`, written as a literate book with a website. See [`lean/README.md`](lean/README.md). |
 | [`r-pkg/`](r-pkg) | The R package `ucbinary`: certified membership checks and ATE bounds, with vignettes. See [`r-pkg/README.md`](r-pkg/README.md). |
 | [`review/`](review) | The independent reviews, implementation notes, and the independent cross-check scripts with their reference outputs (`review/independent/`). |
+| [`disseminate/`](disseminate) | Material for talks and papers, including the source of the [grand tour](disseminate/probability-tour). |
 | [`site/`](site) | The shared website design (`site/theme/`) and the script that assembles the website. See [`site/README.md`](site/README.md). |
 
 ### Lean: `lean/` (Lean 4 + Mathlib v4.31.0)

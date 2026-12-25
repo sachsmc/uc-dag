@@ -1,0 +1,78 @@
+/* The "Grand tour" page (/tour/). Loaded after tokens.css and landing.css. The display takes
+   its colours from the custom properties set here; the model colours match the slides. */
+:root {
+  --tour-iv-color: light-dark(#b45309, #efa35c);
+  --tour-uc-color: light-dark(#00788c, #5cc4d6);
+  --tour-full-color: light-dark(#5b6472, #a9b3c0);
+}
+.tour-iv { color: var(--tour-iv-color); font-weight: 650; }
+.tour-uc { color: var(--tour-uc-color); font-weight: 650; }
+.tour-full { color: var(--tour-full-color); font-weight: 650; }
+
+.uc-hero.uc-hero-tour { padding: 2.5rem 0 0; border-bottom: 0; }
+.uc-hero-tour .uc-lead { margin-bottom: .5rem; }
+
+/* The display is wider than the text column. */
+.uc-tour {
+  --foreground: var(--uc-fg);
+  --background: var(--uc-bg-subtle);
+  --muted-foreground: var(--uc-fg-muted);
+  --border: var(--uc-border-strong);
+  --viz-series-1: var(--tour-iv-color);
+  --viz-series-2: var(--tour-uc-color);
+  --viz-series-3: var(--tour-full-color);
+  --font-size-base: 15px;
+  box-sizing: border-box;
+  width: min(68rem, 100vw - 2.5rem);
+  margin: 2rem 0 2.5rem 50%;
+  transform: translateX(-50%);
+  padding: 1.25rem;
+  border: 1px solid var(--uc-border);
+  border-radius: var(--uc-radius-lg);
+  background: var(--uc-bg-subtle);
+  font-size: 15px;
+  line-height: 1.45;
+  scroll-margin-top: calc(var(--uc-nav-height) + .75rem);
+}
+.uc-readme .uc-tour h2 { margin: 0; padding: 0; border: 0; font-size: 1.02rem; }
+.uc-readme .uc-tour p { margin: 0; }
+.uc-tour .tour-head h2 { font-size: 1.2rem; }
+.uc-tour .text-small { font-size: .87rem; }
+.uc-tour .form-label { display: grid; gap: .2em; }
+.uc-tour .btn, .uc-tour .form-select {
+  padding: .45em .7em;
+  border: 1px solid var(--uc-border-strong);
+  border-radius: var(--uc-radius);
+  background: var(--uc-bg);
+  color: var(--uc-fg);
+  font: inherit;
+}
+.uc-tour .form-select { max-width: 100%; }
+.uc-tour .form-range { width: 100%; accent-color: var(--uc-accent); }
+.uc-tour .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.uc-readme .uc-tour table { width: auto; margin: .5em 0 0; }
+
+.uc-tour .btn, .uc-try { cursor: pointer; }
+.uc-tour .btn-primary, .uc-try {
+  border: 1px solid var(--uc-accent);
+  background: var(--uc-accent);
+  color: var(--uc-accent-contrast);
+}
+.uc-try { padding: .45rem .9rem; border-radius: 999px; font: 600 .9rem/1.3 var(--uc-font-sans); }
+.uc-tour .btn-primary:hover, .uc-try:hover { background: var(--uc-accent-hover); border-color: var(--uc-accent-hover); }
+.uc-tour :is(.btn, .form-select, .form-range, summary):focus-visible, .uc-try:focus-visible {
+  outline: 2px solid var(--uc-focus);
+  outline-offset: 2px;
+}
+.uc-readme > details { margin: 1rem 0; padding: .7rem 1rem; border: 1px solid var(--uc-border); border-radius: var(--uc-radius); }
+.uc-readme > details > summary { cursor: pointer; font-weight: 600; }
+.uc-readme > details[open] > summary { margin-bottom: .7rem; }
+
+/* On narrow screens the top bar wraps onto several rows; let it scroll away. */
+@media (max-width: 768px) {
+  .uc-tour-page .uc-topbar { position: static; }
+  .uc-tour { scroll-margin-top: .5rem; }
+}
+
+/* The overview page's cards: the tour takes the full second row. */
+.uc-card-wide { grid-column: 1 / -1; }

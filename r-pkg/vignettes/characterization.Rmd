@@ -160,6 +160,8 @@ The figures combine analytic results with results from `inst/scripts/certify_ben
 
 ### 4.1 2D Observable Slices: Non-Convexity and the Evans 4.2 Gap
 
+For an interactive view of the model from many directions, next to the IV and full confounding models, see the [grand tour](https://sachsmc.github.io/uc-dag/tour/).
+
 Consider the 2D family indexed by $(x, y) = (p_{010}, p_{101})$ with $p_{001} = 0.05$, $p_{110} = (1 - \varepsilon - 0.05) - x - y$, and symmetric diagonal mass $p_{000} = p_{111} = \varepsilon / 2$ ($p_{100} = p_{011} = 0$).
 
 - On the **anti-diagonal face** ($\varepsilon = 0$, left panel), write $(a,b,c,d)=(p_{010},p_{001},p_{110},p_{101})$. Evans 4.2 reduces to $\sqrt a+\sqrt b\le1$ and $\sqrt c+\sqrt d\le1$. For $a,b,c,d>0$, UC membership is equivalent to $ab=cd$. Necessity is `antidiag_face_cross_ratio`. For sufficiency, the nonnegative table with rows $(a,c)$ and $(d,b)$ has rank one and total mass one. Its row and column marginals define independent types for $Z$ (constant $0$ or $1$) and $Y$ ($1-X$ or $X$). For each pair, set $X$ to the arm with $(Y,Z)$ anti-diagonal. The four pairs produce the four specified masses. The midpoint between the marked compatible points falls off the curve and illustrates nonconvexity.

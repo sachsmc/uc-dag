@@ -50,7 +50,7 @@ The package addresses two questions about $p$.
 1. **Membership.** Is there any structural causal model with this graph, with latent variables of any kind, that produces exactly $p$?
 2. **Causal bounds.** Over all such models, which values can the average treatment effect $\text{ATE} = P(Y(1) = 1) - P(Y(0) = 1)$ take?
 
-Both questions are harder than they look. The model is not convex: mixing two compatible distributions can give an incompatible one. The well-known necessary condition of Evans (2012, Theorem 4.2) is not sufficient. The set of possible ATE values need not even be an interval (Section 6).
+Both questions are harder than they look. The model is not convex: mixing two compatible distributions can give an incompatible one (the [grand tour](https://sachsmc.github.io/uc-dag/tour/) shows this in pictures). The well-known necessary condition of Evans (2012, Theorem 4.2) is not sufficient. The set of possible ATE values need not even be an interval (Section 6).
 
 ## 2. Response types: piles and bins
 

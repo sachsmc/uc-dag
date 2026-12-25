@@ -3,6 +3,7 @@ name: Project website
 # Builds the whole project website and publishes it to GitHub Pages at
 # https://sachsmc.github.io/uc-dag/ :
 #   /        the overview page, rendered from README.md (site/build-pages.mjs)
+#   /tour/   the interactive grand tour (site/tour.md and disseminate/probability-tour/)
 #   /r/      the pkgdown site built and checked by pkgdown.yml
 #   /lean/   the Lean book (Verso) and API reference (doc-gen4), built here from lean/
 # The Lean step also builds the library and audits the proofs. The assembled site is
@@ -13,9 +14,9 @@ name: Project website
 on:
   push:
     branches: [master]
-    paths: ["lean/**", "r-pkg/**", "site/**", "README.md", ".github/workflows/pages.yml", ".github/workflows/pkgdown.yml"]
+    paths: ["lean/**", "r-pkg/**", "site/**", "disseminate/probability-tour/**", "README.md", ".github/workflows/pages.yml", ".github/workflows/pkgdown.yml"]
   pull_request:
-    paths: ["lean/**", "r-pkg/**", "site/**", "README.md", ".github/workflows/pages.yml", ".github/workflows/pkgdown.yml"]
+    paths: ["lean/**", "r-pkg/**", "site/**", "disseminate/probability-tour/**", "README.md", ".github/workflows/pages.yml", ".github/workflows/pkgdown.yml"]
   workflow_dispatch:
     inputs:
       deploy:
