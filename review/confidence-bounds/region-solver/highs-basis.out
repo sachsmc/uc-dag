@@ -1,0 +1,40 @@
+NULL
+NULL
+NULL
+NULL
+NULL
+[1] 0
+[1] 0
+[1] 0
+[1] 0
+[1] 0
+[1] 0
+cold                               status 7 iterations 72 obj -4.2313918659 basis valid TRUE
+again                              status 7 iterations 0 obj -4.2313918659 basis valid TRUE
+[1] 0
+bounds changed                     status 7 iterations 9 obj -4.1399254467 basis valid TRUE
+NULL
+coefficient changed                status 7 iterations 0 obj -4.1399254467 basis valid TRUE
+[1] 0
+row added                          status 7 iterations 43 obj -1.2896083272 basis valid TRUE
+[1] 0
+row bound changed                  status 7 iterations 0 obj -1.2896083272 basis valid TRUE
+[1] 0
+cleared (cold)                     status 7 iterations 87 obj -1.2896083272 basis valid TRUE
+ [1] "valid"                      "mip_node_count"            
+ [3] "simplex_iteration_count"    "ipm_iteration_count"       
+ [5] "qp_iteration_count"         "crossover_iteration_count" 
+ [7] "primal_solution_status"     "dual_solution_status"      
+ [9] "basis_validity"             "objective_function_value"  
+[11] "mip_dual_bound"             "mip_gap"                   
+[13] "num_primal_infeasibilities" "max_primal_infeasibility"  
+[15] "sum_primal_infeasibilities" "num_dual_infeasibilities"  
+[17] "max_dual_infeasibility"     "sum_dual_infeasibilities"  
+run (nothing to do)           127.5 us
+status                         10.0 us
+info                           13.0 us
+get_solution                   12.0 us
+set_coeff (one entry)          28.5 us
+change_variable_bounds         29.5 us
+change bound + run            401.0 us
+same, cold                   1229.0 us

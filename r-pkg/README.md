@@ -17,13 +17,13 @@ The reduction behind the solver (UC models ⇔ products of response-type distrib
 From a clone of the repository:
 
 ```r
-# install.packages(c("rcdd", "lpSolve", "gmp"))     # dependencies (CRAN)
+# install.packages(c("rcdd", "lpSolve", "gmp", "highs"))   # dependencies (CRAN)
 install.packages("r-pkg", repos = NULL, type = "source")
 # or, with the vignettes built:
 # devtools::install("r-pkg", build_vignettes = TRUE)
 ```
 
-`rcdd` needs the GMP library (`libgmp-dev` on Debian/Ubuntu, `gmp` on Homebrew).
+`rcdd` needs the GMP library (`libgmp-dev` on Debian/Ubuntu, `gmp` on Homebrew). `highs` needs CMake when it is built from source.
 
 ## Usage
 
