@@ -221,7 +221,7 @@
 .uc_safe_bound <- function(prob, box, duals) {
   neq <- nrow(prob$Aeq)
   ng <- nrow(prob$G0) + 80L
-  if (is.null(duals) || length(duals) < neq + ng ||
+  if (!.uc_plain(duals, na = TRUE) || length(duals) < neq + ng ||
       any(!is.finite(duals[seq_len(neq + ng)]))) {
     return(gmp::as.bigq(0))
   }

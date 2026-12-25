@@ -82,8 +82,8 @@
 .uc_leaf_bound <- function(prob, box, leaf) {
   q <- gmp::as.bigq
   # Each part on its own: c() would turn a bigq into its bytes.
-  if (!is.numeric(leaf$weight) || !is.numeric(leaf$lower) || !is.numeric(leaf$upper) || !is.numeric(leaf$ate) ||
-      !(is.null(leaf$row) || is.numeric(leaf$row))) return(NULL)
+  if (!.uc_plain(leaf$weight) || !.uc_plain(leaf$lower) || !.uc_plain(leaf$upper) || !.uc_plain(leaf$ate) ||
+      !(is.null(leaf$row) || .uc_plain(leaf$row))) return(NULL)
   mult <- c(leaf$weight, leaf$lower, leaf$upper, leaf$ate)
   if (length(leaf$weight) != length(leaf$row) || length(leaf$lower) != 16L || length(leaf$upper) != 16L ||
       length(leaf$ate) != 2L || !all(is.finite(mult)) || any(mult < 0) ||
@@ -332,8 +332,8 @@
 }
 
 # Replay a proof of .uc_region_exclude(). Everything except the multipliers and the splits is checked
-# or recomputed here from the counts, the cut-off and the effect range. Types are checked too: a
-# factor or a logical can pass a comparison and then mean something else as an index or a number.
+# or recomputed here from the counts, the cut-off and the effect range. Types are checked too; see
+# .uc_plain().
 .uc_check_region_proof <- function(proof) {
   invalid <- list(valid = FALSE, residual_lb = NA_real_, cutoff = NA_real_, claim = NA_character_)
   tryCatch({
@@ -344,8 +344,8 @@
     ok <- one_of(r$method, c("lr", "lr_chisq", "lr_finite", "box")) && one_of(model, c("uc", "iv", "none")) &&
       one_of(proof$branch, c("z", "y")) && is_q(r$counts, 8L) && all(r$counts >= 0) &&
       all(gmp::denominator(r$counts) == 1) && sum(r$counts) > 0 && is_q(r$cutoff, 1L) && r$cutoff >= 0 &&
-      is_q(ate, 2L) && ate[1L] <= ate[2L] && is.numeric(rows$cell) && all(rows$cell %in% 1:8) &&
-      is.numeric(rows$at) && length(rows$at) == length(rows$cell)
+      is_q(ate, 2L) && ate[1L] <= ate[2L] && .uc_plain(rows$cell) && all(rows$cell %in% 1:8) &&
+      .uc_plain(rows$at, na = TRUE) && length(rows$at) == length(rows$cell)
     if (box) ok <- ok && r$cutoff == 0 && is_q(r$lower, 8L) && is_q(r$upper, 8L) && all(rows$at %in% c(1, -1))
     else ok <- ok && all(rows$at[(r$counts > 0)[rows$cell]] > 0)
     if (!isTRUE(ok)) return(invalid)
@@ -358,7 +358,7 @@
     prob <- c(proof[c("branch", "model", "ate_range")], rows[c("cell", "intercept", "slope")], list(index = .uc_mass_index()))
     split <- function(item, box) {
       # Without independence the bound holds only for the whole range of the shares.
-      if (model == "none" || !isTRUE(item$at >= 0 && item$at <= 1) || length(item$coordinate) != 1L) return(NULL)
+      if (model == "none" || !.uc_plain(item$at) || length(item$at) != 1L || item$at < 0 || item$at > 1) return(NULL)
       .uc_split_shares(box, item$coordinate, item$at)
     }
     bound <- function(item, box) {

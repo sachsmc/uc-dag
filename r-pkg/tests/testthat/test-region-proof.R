@@ -172,6 +172,28 @@ test_that("forged proofs with fields of the wrong type are rejected", {
   # The label of `at` is -1, but its code is 2.
   bad(B, 1:8, factor(rep("-1", 8), levels = c("x", "-1")), list(leaf(1:8, rep(1, 8))))
 
+  # Compared as text these are 2 and 1, but as an index or a number they are not.
+  bad(R, I(c(2 - 1e-15, 1)), c(1e-3, .36), list(leaf(1:2, c(1, 1))))
+  bad(B, 1:8, I(rep(1 + 1e-15, 8)), list(leaf(1:8, rep(1, 8))))
+  # Two matrices: cell[row] reads (row, column) pairs, so rows of cell 1 are used for every cell.
+  bad(R, cbind(rep(1, 8), 1:8), rep(1 / 8, 16), list(leaf(cbind(1:8, 2), rep(1, 16))))
+  # A split point as text turns the other limits into text, which become NA and drop out of the bound.
+  cut <- c(.9, .9, .97, .9)
+  high <- lapply(1:4, function(k) lp$leaf(lp$solve(list(L = replace(numeric(4), k, cut[k]), U = rep(1, 4)), 60L)$dual))
+  w <- lp$rows()
+  steps <- list(k = c(1:4, 1, 1), at = c(as.list(cut), "1", cut[1]), second = c(high, list(empty), high[1]))
+  tree <- list()
+  for (i in 1:6) {
+    tree[[2 * i - 1]] <- list(type = "split", coordinate = steps$k[i], at = steps$at[[i]], children = 2 * i + 1:0)
+    tree[[2 * i]] <- steps$second[[i]]
+  }
+  l <- leaf(NULL, numeric(0)); l$upper <- rep(1000, 16); tree[[13]] <- l
+  bad(R, w$cell, w$at, tree)
+  # Version 1, multipliers as a factor
+  d <- .uc_bnb_problem(pStar, "full", NULL, NULL, p); n <- nrow(d$Aeq) + nrow(d$G0) + 80L
+  one <- list(version = 1L, p = p, mode = "full", cut_ids = NULL, ate_range = NULL, tree = list(list(type = "dual", duals = factor(rep(1, n)))))
+  expect_false(uc_check_proof(one)$valid)
+
   # A claim about the UC model must not be reported as one about every law.
   e <- .uc_region_exclude(uc_confidence_region(1000 * pStar), c(.9, 1))$proof
   expect_true(uc_check_proof(e)$valid)

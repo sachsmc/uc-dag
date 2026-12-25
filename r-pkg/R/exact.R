@@ -85,6 +85,11 @@
   TRUE
 }
 
+# Every number that a proof supplies must pass this: a plain vector without NA. Without it a value can
+# pass a check and then mean something else. A factor or I(2 - 1e-15) is compared by its text but used
+# as a number, a matrix used as an index reads (row, column) pairs, and sum() of a bigq drops NA.
+.uc_plain <- function(v, na = FALSE) is.numeric(v) && is.null(attributes(v)) && (na || !anyNA(v))
+
 # Walk a recorded partition from the root. Every node must be reached exactly once and every leaf
 # must have a bound. split() gives the two children of a box and bound() the bound of a leaf; both
 # return NULL to reject the proof. Returns the smallest bound, or NULL if the proof is not valid.
@@ -103,7 +108,7 @@
     seen[i] <- TRUE
     item <- tree[[i]]
     if (identical(item$type, "split")) {
-      if (!is.numeric(item$children) || length(item$children) != 2L || !is.numeric(item$coordinate) ||
+      if (!.uc_plain(item$children) || length(item$children) != 2L || !.uc_plain(item$coordinate) ||
           length(item$coordinate) != 1L || !item$coordinate %in% coordinates) return(NULL)
       children <- split(item, box)
       if (is.null(children)) return(NULL)
@@ -157,6 +162,7 @@ uc_check_proof <- function(proof) {
   tryCatch({
     p <- .uc_validate_p(proof$p)
     if (!inherits(proof$p, "bigq")) return(invalid)
+    if (!(is.null(proof$ate_range) || inherits(proof$ate_range, "bigq") || .uc_plain(proof$ate_range))) return(invalid)
     rows <- if (proof$mode == "relaxation") match(proof$cut_ids, uc_build_cuts()$id) else NULL
     prob <- .uc_bnb_problem(p, proof$mode, rows, proof$ate_range, proof$p)
     prob$ate_range_q <- proof$ate_range
