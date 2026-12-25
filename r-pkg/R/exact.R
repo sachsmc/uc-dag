@@ -90,6 +90,15 @@
 # as a number, a matrix used as an index reads (row, column) pairs, and sum() of a bigq drops NA.
 .uc_plain <- function(v, na = FALSE) is.numeric(v) && is.null(attributes(v)) && (na || !anyNA(v))
 
+# The same for the bigq values of a proof. An extra class can pass inherits(v, "bigq") and then select
+# other methods: c("bigz", "bigq") drops the denominators. So the class must be exactly "bigq", and the
+# values are rebuilt from their text, without names or shape. Returns them, or NULL to reject.
+.uc_plain_q <- function(v, len) {
+  if (!identical(class(v), "bigq")) return(NULL)
+  v <- gmp::as.bigq(as.character(v))
+  if (length(v) == len && !anyNA(v)) v
+}
+
 # Walk a recorded partition from the root. Every node must be reached exactly once and every leaf
 # must have a bound. split() gives the two children of a box and bound() the bound of a leaf; both
 # return NULL to reject the proof. Returns the smallest bound, or NULL if the proof is not valid.
@@ -160,12 +169,17 @@ uc_check_proof <- function(proof) {
   invalid <- list(valid = FALSE, distance_lb = NA_real_)
   if (!is.list(proof) || !identical(proof$version, 1L) || !length(proof$tree)) return(invalid)
   tryCatch({
-    p <- .uc_validate_p(proof$p)
-    if (!inherits(proof$p, "bigq")) return(invalid)
-    if (!(is.null(proof$ate_range) || inherits(proof$ate_range, "bigq") || .uc_plain(proof$ate_range))) return(invalid)
+    p_exact <- .uc_plain_q(proof$p, 8L)
+    if (is.null(p_exact)) return(invalid)
+    p <- .uc_validate_p(p_exact)
+    ate <- proof$ate_range
+    if (!is.null(ate)) {
+      ate <- .uc_plain_q(if (.uc_plain(ate)) gmp::as.bigq(ate) else ate, 2L)
+      if (is.null(ate)) return(invalid)
+    }
     rows <- if (proof$mode == "relaxation") match(proof$cut_ids, uc_build_cuts()$id) else NULL
-    prob <- .uc_bnb_problem(p, proof$mode, rows, proof$ate_range, proof$p)
-    prob$ate_range_q <- proof$ate_range
+    prob <- .uc_bnb_problem(p, proof$mode, rows, ate, p_exact)
+    prob$ate_range_q <- ate
     bound <- function(item, box) {
       b <- switch(item$type,
                   simplex = if (.uc_box_ok_exact(box)) 0 else Inf,

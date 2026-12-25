@@ -333,29 +333,35 @@
 
 # Replay a proof of .uc_region_exclude(). Everything except the multipliers and the splits is checked
 # or recomputed here from the counts, the cut-off and the effect range. Types are checked too; see
-# .uc_plain().
+# .uc_plain() and .uc_plain_q(). Only the checked copies of the fields are used.
 .uc_check_region_proof <- function(proof) {
   invalid <- list(valid = FALSE, residual_lb = NA_real_, cutoff = NA_real_, claim = NA_character_)
   tryCatch({
-    r <- proof$region; ate <- proof$ate_range; model <- proof$model; rows <- proof$rows
-    is_q <- function(v, len) inherits(v, "bigq") && length(v) == len && !anyNA(v)
-    one_of <- function(v, choices) is.character(v) && length(v) == 1L && v %in% choices
-    box <- isTRUE(r$method == "box")
-    ok <- one_of(r$method, c("lr", "lr_chisq", "lr_finite", "box")) && one_of(model, c("uc", "iv", "none")) &&
-      one_of(proof$branch, c("z", "y")) && is_q(r$counts, 8L) && all(r$counts >= 0) &&
-      all(gmp::denominator(r$counts) == 1) && sum(r$counts) > 0 && is_q(r$cutoff, 1L) && r$cutoff >= 0 &&
-      is_q(ate, 2L) && ate[1L] <= ate[2L] && .uc_plain(rows$cell) && all(rows$cell %in% 1:8) &&
-      .uc_plain(rows$at, na = TRUE) && length(rows$at) == length(rows$cell)
-    if (box) ok <- ok && r$cutoff == 0 && is_q(r$lower, 8L) && is_q(r$upper, 8L) && all(rows$at %in% c(1, -1))
-    else ok <- ok && all(rows$at[(r$counts > 0)[rows$cell]] > 0)
+    given <- proof$region; model <- proof$model; branch <- proof$branch
+    cell <- proof$rows$cell; at <- proof$rows$at
+    one_of <- function(v, choices) is.character(v) && is.null(attributes(v)) && length(v) == 1L && v %in% choices
+    if (!one_of(given$method, c("lr", "lr_chisq", "lr_finite", "box")) || !one_of(model, c("uc", "iv", "none")) ||
+        !one_of(branch, c("z", "y"))) return(invalid)
+    box <- given$method == "box"
+    ate <- .uc_plain_q(proof$ate_range, 2L)
+    r <- list(method = given$method, counts = .uc_plain_q(given$counts, 8L), cutoff = .uc_plain_q(given$cutoff, 1L),
+              lower = if (box) .uc_plain_q(given$lower, 8L), upper = if (box) .uc_plain_q(given$upper, 8L))
+    if (is.null(ate) || is.null(r$counts) || is.null(r$cutoff) || (box && (is.null(r$lower) || is.null(r$upper)))) return(invalid)
+    ok <- all(r$counts >= 0) && all(gmp::denominator(r$counts) == 1) && sum(r$counts) > 0 && r$cutoff >= 0 &&
+      ate[1L] <= ate[2L] && .uc_plain(cell) && all(cell %in% 1:8) && .uc_plain(at, na = TRUE) && length(at) == length(cell)
+    if (box) ok <- ok && r$cutoff == 0 && all(at %in% c(1, -1))
+    else ok <- ok && all(at[(r$counts > 0)[cell]] > 0)
     if (!isTRUE(ok)) return(invalid)
-    if (length(rows$cell)) {
-      again <- .uc_residual_rows(r, rows$cell, rows$at)
+    again <- NULL
+    if (length(cell)) {
+      again <- .uc_residual_rows(r, cell, at)
       for (v in c("intercept", "slope")) {
-        if (!is_q(rows[[v]], length(rows$cell)) || !all(rows[[v]] == again[[v]])) return(invalid)
+        stated <- .uc_plain_q(proof$rows[[v]], length(cell))
+        if (is.null(stated) || !isTRUE(all(stated == again[[v]]))) return(invalid)
       }
     }
-    prob <- c(proof[c("branch", "model", "ate_range")], rows[c("cell", "intercept", "slope")], list(index = .uc_mass_index()))
+    prob <- list(branch = branch, model = model, ate_range = ate, index = .uc_mass_index(),
+                 cell = cell, intercept = again$intercept, slope = again$slope)
     split <- function(item, box) {
       # Without independence the bound holds only for the whole range of the shares.
       if (model == "none" || !.uc_plain(item$at) || length(item$at) != 1L || item$at < 0 || item$at > 1) return(NULL)
@@ -365,7 +371,7 @@
       b <- switch(item$type, empty = if (.uc_shares_empty(prob, box)) Inf, dual = .uc_leaf_bound(prob, box, item))
       if (identical(b, Inf) || isTRUE(b > r$cutoff)) b
     }
-    lower <- .uc_replay(proof$tree, .uc_shares_root(proof$branch, model), 1:4, split, bound)
+    lower <- .uc_replay(proof$tree, .uc_shares_root(branch, model), 1:4, split, bound)
     if (is.null(lower)) return(invalid)
     num <- function(v) format(as.numeric(v), digits = 10L, trim = TRUE)
     claim <- paste0(c(uc = "Every law of the UC model", iv = "Every law of the IV model", none = "Every law")[[model]],

@@ -194,11 +194,49 @@ test_that("forged proofs with fields of the wrong type are rejected", {
   one <- list(version = 1L, p = p, mode = "full", cut_ids = NULL, ate_range = NULL, tree = list(list(type = "dual", duals = factor(rep(1, n)))))
   expect_false(uc_check_proof(one)$valid)
 
+  # With an extra class the rows equal the right ones, but their denominators are dropped.
+  extra <- function(v, k = c("bigz", "bigq")) { class(v) <- k; v }
+  for (z in list(list(R, rep(1 / 8, 8)), list(B, rep(-1, 8)))) {
+    f <- list(version = 2L, region = z[[1]], model = "uc", ate_range = q(c(-1, 1)), branch = "z",
+              rows = c(list(cell = 1:8, at = z[[2]]), .uc_residual_rows(z[[1]], 1:8, z[[2]])),
+              tree = list(leaf(1:8, rep(1, 8))))
+    f$rows$intercept <- extra(f$rows$intercept)
+    expect_false(uc_check_proof(f)$valid)
+  }
+
   # A claim about the UC model must not be reported as one about every law.
   e <- .uc_region_exclude(uc_confidence_region(1000 * pStar), c(.9, 1))$proof
   expect_true(uc_check_proof(e)$valid)
-  e$model <- factor("uc", levels = c("a", "b", "uc"))
-  expect_false(uc_check_proof(e)$valid)
+  x <- e; x$model <- factor("uc", levels = c("a", "b", "uc"))
+  expect_false(uc_check_proof(x)$valid)
+  for (f in list("model", "branch", c("region", "method"))) {
+    x <- e; x[[f]] <- extra(e[[f]], "noquote")
+    expect_false(uc_check_proof(x)$valid)
+  }
+  # In a valid proof, every bigq must have exactly the class bigq.
+  e <- .uc_region_exclude(uc_confidence_region(1000 * pStar, method = "box"), c(.95, 1))$proof
+  expect_true(uc_check_proof(e)$valid)
+  for (f in list(c("region", "counts"), c("region", "cutoff"), c("region", "lower"), c("region", "upper"),
+                 "ate_range", c("rows", "intercept"), c("rows", "slope"))) {
+    x <- e; x[[f]] <- extra(e[[f]])
+    expect_false(uc_check_proof(x)$valid)
+  }
+})
+
+test_that("version 1 proofs may have names or a matrix shape, but no extra class", {
+  p <- q(c(1, 1, 44, 4, 4, 44, 1, 1)) / 100
+  range <- q(c(-3, -2)) / 5
+  named <- range; names(named) <- c("lo", "hi")
+  for (r in list(named, gmp::matrix(range, nrow = 1))) {
+    z <- uc_certify(p, exact = TRUE, return_proof = TRUE, ate_range = r)$proof
+    expect_false(identical(attributes(z$ate_range), attributes(range)))
+    k <- uc_check_proof(z)
+    expect_true(k$valid && k$distance_lb > 0)
+  }
+  for (f in c("p", "ate_range")) {
+    x <- z; class(x[[f]]) <- c("bigz", "bigq")
+    expect_false(uc_check_proof(x)$valid)
+  }
 })
 
 test_that("proved sets contain the floating-point ones, up to gap_tol", {
