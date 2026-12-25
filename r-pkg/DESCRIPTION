@@ -26,7 +26,8 @@ Imports:
     gmp,
     lpSolve,
     rcdd,
-    stats
+    stats,
+    utils
 Suggests:
     knitr,
     rmarkdown,

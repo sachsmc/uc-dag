@@ -66,6 +66,8 @@ Start with the tutorial, `vignette("getting-started", package = "ucbinary")`. Bo
 | `inst/extdata/reference/` | copies of the independent reference results from `../review/independent/reference/` used by the slow tests |
 | `inst/scripts/certify_benchmarks.R` | recomputes `uc_benchmarks.rds` (about an hour) |
 | `inst/scripts/ate_family.R` | recomputes `uc_ate_family.rds` (a few minutes with `UC_BENCH_JOBS` workers, about fifteen on one core) |
+| `inst/extdata/uc_lr_cutoffs.csv` | cut-offs for `uc_confidence_region(method = "lr")`, with the largest tail found at each (a numerical search, not a proof) |
+| `inst/scripts/lr_cutoffs.R`, `lr_tail.cpp` | recompute `uc_lr_cutoffs.csv` (needs `Rcpp`; about 45 minutes with 15 `UC_BENCH_JOBS` workers) |
 | `tools/check_site_links.R` | checks the built pkgdown site in `docs/` for broken internal links (base R only) |
 | `exploratory/` | the historical exploratory scripts; not part of the package (see `exploratory/EXPLORATORY.md`) |
 
