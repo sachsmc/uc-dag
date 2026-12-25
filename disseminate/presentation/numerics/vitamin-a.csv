@@ -1,0 +1,5 @@
+model,lo,hi,source
+iv,-0.194622848,0.005393689,closed form (Balke and Pearl 1997; published as -0.1946 and 0.0054)
+manski,-0.5874082,0.4125918,closed form (Manski 1990)
+uc_outer,-0.5829693,0.4125918,uc_ate_bounds outer bound (floating point; converged at 1e-4)
+uc_inner,-0.5829013,0.4125486,uc_ate_bounds attained within tolerance

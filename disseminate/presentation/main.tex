@@ -1,0 +1,702 @@
+\documentclass[t,24pt,aspectratio=169]{beamer}
+
+
+\usepackage[round,authoryear]{natbib}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{amsmath}
+%\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{tikz}
+\usetikzlibrary{graphs}
+\usetikzlibrary{shapes,decorations,arrows,calc,arrows.meta,fit,positioning,shadings, matrix}
+\usetikzlibrary{shapes.geometric}
+
+\tikzstyle{block} = [rectangle, draw, text centered, text width = 3cm, minimum height=2em, minimum width=3.25cm]
+
+\newcommand\indep{\protect\mathpalette{\protect\independenT}{\perp}}
+\def\independenT#1#2{\mathrel{\rlap{$#1#2$}\mkern2mu{#1#2}}}
+
+\newtheorem{proposition}{Proposition}
+\newtheorem{condition}{Condition}
+\newtheorem{remark}{Remark}
+
+\def\Pr{{\text{P}}}
+
+\DeclareMathOperator{\Anobs}{Anobs}
+\DeclareMathOperator{\Paobs}{Paobs}
+\DeclareMathOperator{\Chobs}{Chobs}
+\DeclareMathOperator{\Disobs}{Disobs}
+
+
+
+\tikzset{rv/.style={circle, draw, inner sep=0.5mm, minimum size=7mm}}
+\tikzset{fv/.style={draw}}
+
+\newcommand{\bW}{\boldsymbol{W}}
+\newcommand{\bU}{\boldsymbol{U}}
+\newcommand{\bV}{\boldsymbol{V}}
+\newcommand{\bR}{\boldsymbol{R}}
+\DeclareMathOperator{\Do}{\mbox{do}}
+\DeclareMathOperator{\Pa}{\mbox{Pa}}
+
+\usepackage[normalem]{ulem}
+\usepackage{multicol}
+\usepackage{smartstyle}
+
+\input{numbers.tex} % numbers quoted on the slides, written by figures.R
+
+\toplinje{\textsc{Section of Biostatistics}} % The text at top. Remove the command if no text is desired
+
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\newif\ifbibliography
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{241,243,245}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.40,0.45,0.13}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\ExtensionTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.28,0.35,0.67}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.46,0.62}{#1}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.07,0.07,0.07}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+
+% natbib's break between author and year is lost under beamer's hyperref setup
+\makeatletter\AtBeginDocument{\renewcommand\hyper@natlinkbreak[2]{#1}}\makeatother
+
+\begin{document}
+
+% One colour per model, as in the figures (palette.R)
+\definecolor{ivcol}{HTML}{C56619}
+\definecolor{uccol}{HTML}{008197}
+\definecolor{fullcol}{HTML}{6B7280}
+\definecolor{truthcol}{HTML}{B4235A}
+\newcommand{\IV}[1]{\textcolor{ivcol}{\textbf{#1}}}
+\newcommand{\UC}[1]{\textcolor{uccol}{\textbf{#1}}}
+\newcommand{\Full}[1]{\textcolor{fullcol}{\textbf{#1}}}
+\newcommand{\source}[1]{{\footnotesize\textcolor{fullcol}{#1}}}
+\newcommand{\takeaway}[1]{\begin{beamercolorbox}[wd=\textwidth,sep=0.22cm]{block body}#1\end{beamercolorbox}}
+\tikzset{obs/.style={draw,circle,minimum size=7.5mm,inner sep=0pt}, lat/.style={draw,dashed,circle,minimum size=7.5mm,inner sep=0pt},
+  arr/.style={-{Latex[scale=1.1]}}}
+
+% The first slide. One can for instance change the main title, the subtitle, speaker, KU-unit and date
+{
+\setbeamertemplate{background}{\includegraphics[width=\paperwidth,height=\paperheight]{forside.pdf}}
+\begin{frame}
+     \begin{textblock*}{\textwidth}(0\textwidth,0.1\textheight)
+\begin{beamercolorbox}[wd=7.8cm,ht=7.3cm,sep=0.5cm]{hvidbox}
+           \includegraphics[width=4cm]{SMART_Biomed_logo_left_pos.png}
+            \noindent\textcolor{white}{\rule{6.8cm}{0.4pt}}
+        \end{beamercolorbox}
+    \end{textblock*}
+    \begin{textblock*}{\textwidth}(0\textwidth,0.1\textheight)
+        \begin{beamercolorbox}[wd=7.8cm,sep=0.5cm]{hvidbox}
+        \vspace{0cm}
+        
+                \Huge \textcolor{white}{The Binary Unrelated Confounding Model}
+                \vspace{0.15cm}
+                \par
+                \Large 
+                \vspace{0.1cm}
+                \par
+                \normalsize \textcolor{white}{\textbf{Michael C Sachs}}
+                \vspace{0.5cm}
+                \par
+                \small \textcolor{white}{Pioneer Centre for SMARTbiomed}
+                \par
+                \small \textcolor{white}{Section of Biostatistics, University of Copenhagen}
+        \end{beamercolorbox}
+    \end{textblock*}
+    \end{frame}
+}
+
+% A standard slide. It's important that [hoved] is included after \begin{frame}
+
+%{
+%\begin{frame}
+%    \frametitle{Outline}
+%  \tableofcontents
+%  \end{frame}
+%}
+
+\AtBeginSection[]
+{
+   \begin{frame}{Outline}
+       \tableofcontents[currentsection]
+   \end{frame}
+}
+
+
+\begin{frame}{A familiar problem: treatment, outcome, unmeasured confounding}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.42\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.92]
+\node[obs] (X) at (2,0) {$X$};
+\node[obs] (Z) at (0,-1.5) {$Z$};
+\node[obs] (Y) at (4,-1.5) {$Y$};
+\node[lat] (U1) at (0.6,1.5) {$U_1$};
+\node[lat] (U2) at (3.4,1.5) {$U_2$};
+\draw[arr] (X)--(Z); \draw[arr,very thick,uccol] (X)--(Y);
+\draw[arr] (U1)--(X); \draw[arr] (U1)--(Z);
+\draw[arr] (U2)--(X); \draw[arr] (U2)--(Y);
+\node[font=\scriptsize,align=center] at (0.6,2.25) {prescribing preference};
+\node[font=\scriptsize,align=center] at (3.6,2.25) {patient frailty};
+\node[font=\scriptsize] at (2.95,0) {drug};
+\node[font=\scriptsize,align=center] at (0,-2.2) {next patient's drug};
+\node[font=\scriptsize] at (4,-2.2) {outcome};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.56\textwidth}
+\begin{itemize}
+\item We want the \textbf{average effect of $X$ on $Y$}. Frailty $U_2$ is not measured.
+\item The physician's preference $U_1$ would make a good instrument, but we do not see it either.
+\item We see a \textbf{proxy} $Z$, recorded afterwards. Using the drug may itself change $Z$.
+\item The two hidden causes are \textbf{unrelated}: preference is independent of frailty.
+\end{itemize}
+\end{column}
+\end{columns}
+\vspace{0.25cm}
+\takeaway{This is the \UC{unrelated confounding (UC)} graph of \citet{evans2012graphical}. All three measured variables are binary.}
+\end{frame}
+
+
+\begin{frame}{UC sits between two models we already know}
+\vspace{0.1cm}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.32\textwidth}\centering
+\IV{Instrumental variable}\\[2mm]
+\begin{tikzpicture}[scale=0.68]
+\node[obs] (X) at (2,0) {$X$}; \node[obs] (Z) at (0,-1.4) {$Z$}; \node[obs] (Y) at (4,-1.4) {$Y$};
+\node[lat] (U1) at (0.7,1.5) {$U_1$}; \node[lat] (U2) at (3.3,1.5) {$U_2$};
+\draw[arr] (X)--(Y); \draw[arr] (U1)--(X); \draw[arr] (U1)--(Z); \draw[arr] (U2)--(X); \draw[arr] (U2)--(Y);
+\end{tikzpicture}\\[1mm]
+{\small $X$ does \textbf{not} affect $Z$}
+\end{column}
+\begin{column}{0.32\textwidth}\centering
+\UC{Unrelated confounding}\\[2mm]
+\begin{tikzpicture}[scale=0.68]
+\node[obs] (X) at (2,0) {$X$}; \node[obs] (Z) at (0,-1.4) {$Z$}; \node[obs] (Y) at (4,-1.4) {$Y$};
+\node[lat] (U1) at (0.7,1.5) {$U_1$}; \node[lat] (U2) at (3.3,1.5) {$U_2$};
+\draw[arr,uccol,very thick] (X)--(Z); \draw[arr] (X)--(Y); \draw[arr] (U1)--(X); \draw[arr] (U1)--(Z); \draw[arr] (U2)--(X); \draw[arr] (U2)--(Y);
+\end{tikzpicture}\\[1mm]
+{\small $X$ \textbf{may} affect $Z$}
+\end{column}
+\begin{column}{0.32\textwidth}\centering
+\Full{Full confounding}\\[2mm]
+\begin{tikzpicture}[scale=0.68]
+\node[obs] (X) at (2,0) {$X$}; \node[obs] (Z) at (0,-1.4) {$Z$}; \node[obs] (Y) at (4,-1.4) {$Y$};
+\node[lat] (U) at (2,1.5) {$U$};
+\draw[arr] (X)--(Z); \draw[arr] (X)--(Y); \draw[arr] (U)--(X); \draw[arr] (U)--(Z); \draw[arr] (U)--(Y);
+\end{tikzpicture}\\[1mm]
+{\small one shared hidden cause}
+\end{column}
+\end{columns}
+\vspace{0.3cm}
+\begin{itemize}
+\item \IV{IV}: sharp bounds and testable inequalities are known \citep{balke1997bounds}.
+\item \Full{Full confounding}: any data fit, and the bounds always have width 1 \citep{manski1990nonparametric}.
+\item \UC{UC}: neither the testable constraints nor the sharp bounds were fully known.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Two questions}
+\vspace{0.3cm}
+\begin{enumerate}
+\item \textbf{Can data contradict the model?}\\ Which of the possible distributions of $(X,Y,Z)$ could come from a UC graph?
+\vspace{0.3cm}
+\item \textbf{What does the model say about the effect?}\\ Which values of $P\{Y(1)=1\}-P\{Y(0)=1\}$ are compatible with the data?
+\end{enumerate}
+\vspace{0.4cm}
+\textbf{Why the usual tools stop short.} ``Two hidden causes are independent'' means that probabilities \emph{multiply}. The problem is no longer linear, so the linear programming behind the IV bounds does not apply.
+
+\vspace{0.4cm}
+\source{Throughout, the distribution of $(X,Y,Z)$ is treated as known. Sampling error comes on top of everything shown here.}
+\end{frame}
+
+
+\begin{frame}{What can the data look like? One view}
+\centering
+\includegraphics[width=0.97\textwidth]{figures/tour-diagonal.pdf}
+\vspace{0.1cm}
+\raggedright
+\begin{itemize}
+\item Each point is a possible value of two of the eight cell probabilities, with $P(Z=1)=\tfrac12$.
+\item \IV{IV} and \Full{full confounding} have straight edges. \UC{UC} has a \textbf{curved, inward-bending} edge.
+\item So two populations can each fit UC while their average does not.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{The grand tour: turning a six-dimensional shape}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.66\textwidth}
+\includegraphics[width=\textwidth]{figures/tour-frames.png}
+\end{column}
+\begin{column}{0.32\textwidth}
+\small
+Each column casts the shadow of all three models from the same direction.
+
+\vspace{0.2cm}
+The dashed line is always the \IV{IV} outline. What sticks out in the middle row is allowed by \UC{UC} but not by IV.
+
+\vspace{0.35cm}
+\href{run:grand-tour.mp4}{\UC{$\blacktriangleright$ Play the tour (28 s)}}
+
+\vspace{0.15cm}
+\href{run:../probability-tour/probability-tour.html}{\UC{$\blacktriangleright$ Interactive version}}
+\end{column}
+\end{columns}
+\vspace{0.1cm}
+\source{First column: the view on the previous slide. The others were picked to show where UC and IV differ; in most directions the difference is smaller. The UC shape is drawn from the inside as a union of 512 polytopes.}
+\end{frame}
+
+
+\begin{frame}{Idea 1: sort people by how they would respond}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+Every person has one of four types for $Y$:
+
+\vspace{0.2cm}
+{\small
+\begin{tabular}{lcc}
+\toprule
+ & untreated & treated \\
+ & $Y(0)$ & $Y(1)$ \\
+\midrule
+never & 0 & 0 \\
+hurt & 1 & 0 \\
+helped & 0 & 1 \\
+always & 1 & 1 \\
+\bottomrule
+\end{tabular}}
+
+\vspace{0.3cm}
+and one of the same four types for $Z$.
+
+\vspace{0.2cm}
+Effect $=$ share \textbf{helped} $-$ share \textbf{hurt}.
+\end{column}
+\begin{column}{0.48\textwidth}
+\centering
+\begin{tikzpicture}[x=0.92cm,y=0.72cm]
+\foreach \i/\a in {0/0.4,1/0.1,2/0.3,3/0.2} \foreach \j/\bb in {0/0.3,1/0.1,2/0.4,3/0.2} {
+  \pgfmathsetmacro{\shade}{min(100,\a*\bb*620)}
+  \fill[uccol!\shade] (\j,-\i) rectangle ++(1,-1); \draw[white,line width=1pt] (\j,-\i) rectangle ++(1,-1);
+}
+\foreach \j/\t in {0/never,1/hurt,2/helped,3/always} \node[font=\scriptsize,anchor=south] at (\j+0.5,0.02) {\t};
+\foreach \i/\t in {0/never,1/hurt,2/helped,3/always} \node[font=\scriptsize,anchor=east] at (-0.05,-\i-0.5) {\t};
+\node[font=\small] at (2,1.05) {$Y$ type}; \node[font=\small,rotate=90] at (-1.5,-2) {$Z$ type};
+\end{tikzpicture}
+
+\vspace{0.2cm}
+{\small 16 groups of people. Because the hidden causes are unrelated,}
+
+{\small $\text{group size}=\text{$Z$-type share}\times\text{$Y$-type share}$}
+\end{column}
+\end{columns}
+\vspace{0.25cm}
+\takeaway{Hidden causes of \emph{any} kind reduce to these $4+4$ shares, plus who gets treated in each group.}
+\end{frame}
+
+
+\begin{frame}{Idea 2: pouring 16 groups into 8 observed cells}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\centering
+\begin{tikzpicture}[x=0.62cm,y=0.62cm]
+\foreach \i in {0,...,3} \foreach \j in {0,...,3} \draw[fill=uccol!12,draw=white,line width=1pt] (\j,-\i) rectangle ++(1,-1);
+\fill[uccol] (2,-3) rectangle ++(1,-1);
+\node[font=\small] at (2,0.45) {16 groups};
+\foreach \k/\l in {0/{0,0},1/{1,0},2/{0,1},3/{1,1}} {
+  \draw[fill=fullcol!14] (6.4,-\k*0.62+0.55) rectangle ++(1.7,-0.55); \node[font=\scriptsize] at (7.25,-\k*0.62+0.275) {\l};
+  \draw[fill=fullcol!14] (6.4,-\k*0.62-2.75) rectangle ++(1.7,-0.55); \node[font=\scriptsize] at (7.25,-\k*0.62-3.025) {\l};
+}
+\draw[fill=uccol!45] (6.4,-0.69) rectangle ++(1.7,-0.55); \node[font=\scriptsize] at (7.25,-0.965) {0,1};
+\draw[fill=uccol!45] (6.4,-4.61) rectangle ++(1.7,-0.55); \node[font=\scriptsize] at (7.25,-4.885) {1,1};
+\node[font=\scriptsize,anchor=south] at (7.25,0.6) {$Y,Z$ if $X=0$};
+\node[font=\scriptsize,anchor=south] at (7.25,-2.72) {$Y,Z$ if $X=1$};
+\draw[arr,very thick,uccol] (3.05,-3.4) .. controls (4.6,-3.0) and (5,-1.2) .. (6.35,-0.97);
+\draw[arr,very thick,uccol] (3.05,-3.6) .. controls (4.6,-4) and (5,-4.8) .. (6.35,-4.89);
+\node[font=\scriptsize,align=center] at (1.6,-4.75) {$Z$: always, $Y$: helped};
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.49\textwidth}
+\begin{itemize}
+\item Each group can land in only \textbf{two} cells: one if untreated, one if treated.
+\item The model fits when the 16 groups can be poured so that every cell gets exactly its observed probability.
+\item Pick any set of cells. The groups that can go \emph{nowhere else} must fit in it:
+\end{itemize}
+\end{column}
+\end{columns}
+\vspace{0.1cm}
+\[
+\text{total size of the trapped groups}\;\le\;\text{total probability of the chosen cells}
+\]
+\source{This is a classical transport argument (max-flow min-cut, or Hall's marriage theorem).}
+\end{frame}
+
+
+\begin{frame}{Result 1: a complete test of the model}
+\takeaway{A distribution of $(X,Y,Z)$ fits UC \textbf{if and only if} some choice of type shares satisfies all $256$ ``trapped groups'' inequalities.}
+\vspace{0.25cm}
+\begin{itemize}
+\item Earlier conditions use only some of this information. \citet{evans2012graphical} corresponds to 8 of the 256.
+\item Only 204 are needed; the other 52 are trivial or follow from those.
+\item \citet{sihag2026characterizationclassicalityminimalnoinput} independently derived the same inequalities.
+\item We still have to \textbf{search} over the type shares. Nobody has a short formula in the observed probabilities alone.
+\end{itemize}
+\vspace{0.15cm}
+\textbf{Example.} When the four cells with $Y=Z$ are empty and the other four are not, the test is one equation:
+\[
+P(0,1,0)\,P(0,0,1)=P(1,1,0)\,P(1,0,1), \qquad P(x,y,z)=P(X{=}x,Y{=}y,Z{=}z).
+\]
+\end{frame}
+
+
+\begin{frame}{How we compute it, and why you can trust it}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\textbf{Search with guarantees} (R package \texttt{ucbinary})
+\begin{itemize}
+\item Split the possible type shares into boxes.
+\item In each box, solve an easier linear problem that contains the true one.
+\item Discard boxes that cannot work; split the rest.
+\item Exact fractions are available when a result must be a proof.
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\textbf{Checked by machine} (Lean 4)
+\begin{itemize}
+\item The reduction to types, the 256 inequalities and the key examples are formal proofs.
+\item Large language models helped find and write them. Lean checks every step, whoever wrote it.
+\item The R code was also reviewed and compared with an independent Python solver.
+\end{itemize}
+\end{column}
+\end{columns}
+\vspace{0.45cm}
+\takeaway{\small Code, proofs and vignettes: \url{https://sachsmc.github.io/uc-dag/}}
+\end{frame}
+
+
+\begin{frame}{Result 2: the possible effects need not form an interval}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.36\textwidth}
+{\small
+\begin{tabular}{lcc}
+\toprule
+ & $Y{=}1,Z{=}0$ & $Y{=}0,Z{=}1$ \\
+\midrule
+$X=0$ & 0.45 & 0.05 \\
+$X=1$ & 0.05 & 0.45 \\
+\bottomrule
+\end{tabular}}
+
+\vspace{0.1cm}
+\source{All other cells are 0.}
+\end{column}
+\begin{column}{0.62\textwidth}
+\includegraphics[width=\textwidth]{figures/two-points.pdf}
+\end{column}
+\end{columns}
+\vspace{0.1cm}
+Only two stories fit these data, and nothing in between does:
+\begin{itemize}
+\item Treatment hurts 90\% and helps 10\%, and $Z$ ignores treatment. Effect $-0.8$.
+\item Treatment does nothing to $Y$, and it is $Z$ that responds. Effect $0$.
+\end{itemize}
+\source{Proved in Lean. An IV analysis would report $-0.8$ as if it were identified.}
+\end{frame}
+
+
+\begin{frame}{The gap survives when no cell is empty}
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.6\textwidth}
+\includegraphics[width=\textwidth]{figures/two-intervals.pdf}
+\end{column}
+\begin{column}{0.38\textwidth}
+\small
+Start from the previous example and move a little probability into each empty cell.
+
+\vspace{0.25cm}
+At 1\% per cell the possible effects are
+\[
+[-0.84,-0.75]\,\cup\,[-0.25,0.02].
+\]
+The gap closes suddenly at $1/60\approx1.7\%$, when a third kind of story becomes possible.
+
+\vspace{0.25cm}
+\textbf{A single interval would hide this:} it would report effects that the data rule out.
+\end{column}
+\end{columns}
+\vspace{0.1cm}
+\source{Circles: end points certified in exact arithmetic. The curves between them are interpolated formulas.}
+\end{frame}
+
+
+\begin{frame}{Result 3: an IV analysis can be confidently wrong}
+A population in which treatment has \textbf{no effect} on $Y$, but does affect $Z$:
+
+\centering
+\includegraphics[width=0.8\textwidth]{figures/iv-misses.pdf}
+
+\raggedright
+\begin{itemize}
+\item The data pass the standard IV check with room to spare ($0.9$, where the limit is $1$).
+\item An IV model and a UC model generate \textbf{exactly the same data}. No test and no sample size can tell them apart.
+\item What separates them is subject-matter knowledge: could $X$ affect $Z$?
+\end{itemize}
+\source{Both intervals are sharp, and both are proved in Lean.}
+\end{frame}
+
+
+\begin{frame}{How often does this matter?}
+\vspace{0.1cm}
+In a pilot simulation we drew \PilotModelN{} populations from UC graphs, in which treatment generally affects $Z$.
+\vspace{0.35cm}
+
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.31\textwidth}\centering
+{\Huge\IV{\PilotFitPct}}\\[1mm]
+{\small pass the IV check anyway\\(\PilotFitN{} of \PilotModelN)}
+\end{column}
+\begin{column}{0.31\textwidth}\centering
+{\Huge\textcolor{truthcol}{\textbf{\PilotMissPct}}}\\[1mm]
+{\small of those have IV bounds that \textbf{miss} the true effect\\(\PilotMissN{} of \PilotFitN)}
+\end{column}
+\begin{column}{0.31\textwidth}\centering
+{\Huge\UC{0}}\\[1mm]
+{\small UC bounds miss the true effect, as the theory requires}
+\end{column}
+\end{columns}
+\vspace{0.6cm}
+\begin{itemize}
+\item The miss rate depends on how populations are drawn: from \PilotMissLo{} to \PilotMissHi{} across nine designs.
+\item These are mathematical populations, not a survey of real studies. No sampling error is involved.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{The price of safety: UC bounds are usually wide}
+\centering
+\includegraphics[width=0.74\textwidth]{figures/widths.pdf}
+
+\raggedright
+\vspace{-0.1cm}
+\begin{itemize}
+\item Without the UC assumption the width is always \Full{1}. UC typically trims it only a little.
+\item Real gains need treatment choice to be closely tied to the types. Then \WStrongNarrow{} to \WSparseNarrow{} of populations have width below 0.75.
+\item The bounds settle the \textbf{sign} of the effect in only \WSignLo{} to \WSignHi{} of populations.
+\end{itemize}
+\source{Pilot simulation, 150 draws per row (\WAnyN{} of 150 fit the model in the first row). Bars mark medians.}
+\end{frame}
+
+
+\begin{frame}{Real data: the vitamin A trial}
+\begingroup\small Villages in Sumatra were randomized to vitamin A supplementation ($Z$). Not every child assigned to it took it ($X$). Outcome: 12-month survival ($Y$); 23\,682 children \citep{balke1997bounds}.\par\endgroup
+
+\vspace{0.1cm}
+\centering
+\includegraphics[width=0.82\textwidth]{figures/vitamin-a.pdf}
+
+\raggedright
+\begin{itemize}
+\item Randomization comes before treatment, so here the \IV{IV} analysis is justified.
+\item \textbf{What if we could not rule out $X\to Z$?} Nearly all the information disappears.
+\item The precision of the IV bounds comes from that one missing arrow.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Take-home messages}
+\begin{enumerate}
+\item If treatment may affect your instrument or proxy, \textbf{IV bounds can exclude the truth}, and the data often cannot warn you.
+\item The \UC{unrelated confounding} model is a principled fallback. We now have a complete test and sharp effect bounds for binary variables.
+\item The possible effects can form \textbf{separate pieces}. Reporting only a lower and an upper bound can mislead.
+\item The bounds are usually wide. To learn more, collect better proxies or defend stronger assumptions.
+\end{enumerate}
+\vspace{0.2cm}
+\textbf{Next:} confidence statements for sampled data; covariates; more than two levels; several proxies.
+
+\vspace{0.3cm}
+\takeaway{\small R package, proofs and vignettes: \url{https://sachsmc.github.io/uc-dag/}}
+\end{frame}
+
+
+{
+\setbeamercolor{background canvas}{bg=smartteal}
+\begin{frame}
+     \vspace{0.9cm}
+     \begin{center}
+    \resizebox{.55\textwidth}{!}{\textcolor{white}{Thanks!}} \\ \vspace{2cm}
+     \includegraphics[width=6cm]{SMART_Biomed_logo_left_pos.png}
+     \end{center}
+\end{frame}
+}
+
+
+% ------------------------------------------------------------------ backup slides
+
+\begin{frame}{Backup: what the existing tools say about this graph}
+\small
+\begin{itemize}
+    \item \textbf{Markov model}: there are no observable independencies.
+    \item \textbf{Nested Markov model}: there are no observable generalized independencies (the model is saturated).
+    \item \textbf{Our earlier linear methods}: the DAG has c-degree 2 and cannot be reduced without loss by known methods. The best we can do is merge the two latents into one, which gives no constraints ($\boldsymbol{p} \in \Delta_7$) and the Manski bounds.
+    \item \textbf{Inflation} \citep{Wolfe_2019}: applies after unpacking the graph and rejects every incompatible distribution at some level, but the level needed is not known in advance.
+    \item \textbf{\texttt{autobounds}} \citep{duarte2023automated}: gives numeric bounds for a given observed distribution by general polynomial programming.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Backup: the model in formulas}
+Let $\alpha(r_Z)$ and $\beta(r_Y)$ be the type shares and $q(x \mid r_Z, r_Y)$ the probability of $X=x$ in a group. Then $\boldsymbol{p}$ is in the UC model if and only if
+\[
+\exists\, \alpha, \beta, q:\quad p(x, y, z) = \sum_{r_Z(x) = z,\; r_Y(x) = y} \alpha(r_Z)\, \beta(r_Y)\, q(x \mid r_Z, r_Y) \quad\text{for all } x,y,z.
+\]
+Eliminating $q$ (transport): for every $E_0, E_1 \subseteq \{0,1\}^2$, sets of cells $(y,z)$,
+\[
+\sum_{(r_Y(0),r_Z(0)) \in E_0,\; (r_Y(1),r_Z(1)) \in E_1} \alpha(r_Z)\, \beta(r_Y) \;\leq\; \sum_{(y,z) \in E_0} p(0, y, z) + \sum_{(y,z) \in E_1} p(1, y, z).
+\]
+{\small
+\begin{itemize}
+\item Eliminating $\alpha,\beta$ as well would give polynomial constraints in $\boldsymbol{p}$ alone. Tarski--Seidenberg says this is possible; cylindrical algebraic decomposition is far too slow here.
+\item Effect: $\beta(\text{helped})-\beta(\text{hurt})$. For fixed $\alpha$ the possible effects form an interval. Their union over $\alpha$ need not.
+\end{itemize}}
+\end{frame}
+
+
+\begin{frame}{Backup: closed-form conditions, all necessary, none sufficient}
+\small
+\begin{tabular}{p{0.3\textwidth}p{0.62\textwidth}}
+\toprule
+Condition & Status \\
+\midrule
+\citet{evans2012graphical}, Thm 4.2 & Equivalent to $p(x,y,z)\le P\{Y(x)=y\}\,P\{Z(x)=z\}$ for all cells. Accepts $(0,0,.40,.05,.05,.50,0,0)$, which is not UC. \\[1mm]
+Cross-ratio law & $p_{010}\,p_{001}=p_{110}\,p_{101}$ when these four cells are positive and the rest are empty; exact there. \\[1mm]
+A five-cut polynomial & Square-root free; catches cases Evans's condition misses. \\[1mm]
+\citet{sihag2026characterizationclassicalityminimalnoinput}, Thm 1 & A single nonlinear witness $W\ge0$ over 64 relabelings. \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3cm}
+That each condition is necessary is proved in Lean; \texttt{ucbinary} uses them as fast screens. The order of cells is $p_{000},p_{100},p_{010},p_{110},p_{001},p_{101},p_{011},p_{111}$ with subscripts $x,y,z$.
+\end{frame}
+
+
+\begin{frame}{Backup: proved, computed, simulated}
+\small
+\begin{tabular}{p{0.3\textwidth}p{0.62\textwidth}}
+\toprule
+Kind of evidence & Statements \\
+\midrule
+\textbf{Proved in Lean} & Reduction from arbitrary hidden causes to types; the 256 inequalities; the effect set $\{-0.8,0\}$; IV set $[0.44,0.64]$ against UC set $[-0.2,0.8]$; IV $\subset$ UC $\subset$ full confounding. \\[1mm]
+\textbf{Exact arithmetic in R} & Reduction from 256 to 204 inequalities; the two-interval sets at each circled value. \\[1mm]
+\textbf{Floating point in R} & Bounds in the vitamin A example and in the width simulation. \\[1mm]
+\textbf{Not available} & A short formula in $\boldsymbol{p}$ alone; closed-form effect bounds; statistical inference. \\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+
+\begin{frame}{Backup: when does the gap close?}
+\small
+Move probability $w$ into each empty cell of the two-point example and write $u=100w$. The possible effects are
+\[
+\left[-\tfrac{36+u}{45-u},\,-\tfrac{4-u}{5-u}\right]\cup\left[-\tfrac{u}{5-u},\,\tfrac{u}{45-u}\right]\ \text{ for } w<\tfrac1{60},
+\qquad
+\left[-\tfrac{36+u}{45-u},\,\tfrac{u}{45-u}\right]\ \text{ for } \tfrac1{60}\le w\le\tfrac1{50}.
+\]
+\textbf{Why $1/60$?} In the third kind of story both $Y$ and $Z$ respond to treatment.
+\begin{itemize}
+\item Two groups (always/never and never/always) must each fill a cell of size $1/20-w$.
+\item Two others (never/never and always/always) are trapped in cells with $Y=Z$, so each has size at most $2w$.
+\item Group sizes are products, so the products of the two pairs are equal: $(1/20-w)^2\le(2w)^2$, that is $w\ge1/60$.
+\end{itemize}
+The formulas are certified in exact arithmetic at the circled values of $w$ and interpolated between them.
+\end{frame}
+
+
+\begin{frame}{Backup: design of the width simulation}
+\small
+\begin{itemize}
+\item \textbf{Any distribution:} the eight cell probabilities are uniform on the simplex. Of 150 draws, \WAnyN{} fit UC; the other 16 violate Evans's condition.
+\item \textbf{Model-based rows:} type shares for $Y$ and $Z$ are Dirichlet, independent of each other. ``A few types dominate'' uses concentration 0.2; the other rows use 1 (uniform).
+\item \textbf{Treatment:} ``weakly tied'' gives each of the 16 groups its own uniform probability of treatment. ``Decided by types'' treats everyone or no one in a group. A third rule, used only in the IV comparison, is logistic with random effects of the two types.
+\item \textbf{IV comparison:} three concentrations (0.2, 0.5, 1) $\times$ three treatment rules, 150 populations each, \PilotModelN{} in all.
+\item \textbf{Bounds:} floating-point branch-and-bound, outer end points, target precision 0.001. For \PilotUnfinished{} of \PilotUsed{} populations the search stopped early, so their widths may be overstated.
+\item \textbf{Width} is upper minus lower bound. It ignores gaps inside.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}{Backup: how language models were used}
+\begin{itemize}
+\item Set up the problem and asked: ``Exploit the structure of the problem (bilinearity, probabilities) to make a more specific variant of CAD that is feasible. Use Lean for formal verification, and R/cddlib for testing.''
+\item Claude Opus 5.5 did not find a solution. Gemini 4 Hydrogen \emph{did} find a solution.
+\item Several rounds of review and revision by Opus 5.5 and GPT 6.2 Sol.
+\item Reviews found real errors in the numerical code, such as valid distributions being rejected because of rounding. These were fixed and are now regression tests.
+\item A formal proof guarantees the theorem \emph{as stated}. Whether it states what we mean still needs a human reader.
+\end{itemize}
+\end{frame}
+
+
+\begin{frame}[allowframebreaks]{References}
+\begin{footnotesize}
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{footnotesize}
+\end{frame}
+
+\end{document}

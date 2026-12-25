@@ -1,0 +1,97 @@
+\ProvidesPackage{smartbiomed}
+
+\newcommand*{\toplinje}[1]{\def\@toplinje{#1}}
+% Load required packages
+\RequirePackage{xcolor}
+\RequirePackage{graphicx}
+\RequirePackage{etoolbox}
+
+\RequirePackage[ddmmyyyy]{datetime}
+\RequirePackage{fontspec}
+\RequirePackage{etoolbox}
+\RequirePackage[absolute,overlay]{textpos}
+\RequirePackage{hyperref}
+\RequirePackage{microtype}
+
+\definecolor{smartteal}{HTML}{008197}
+
+% Apply colors to Metropolis theme elements
+\setbeamercolor{callout}{fg=black, bg=lightg}
+\setbeamercolor{titlelike}{fg=smartteal}
+\setbeamercolor{section in toc}{fg=smartteal}
+\setbeamercolor{block title}{fg=smartteal}
+\setbeamercolor{block body}{bg=smartteal!10}
+\setbeamercolor{caption name}{fg=smartteal}
+\setbeamersize{text margin left=0.75cm, text margin right=0.75cm} 
+\setbeamertemplate{frametitle}{
+    \vspace{0.3cm}
+    \insertframetitle
+}
+\setbeamertemplate{footline}{}
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor*{item}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamercolor{hvidbox}{fg=white,bg=smartteal}
+\setbeamertemplate{blocks}[shadow=false]
+
+
+\makeatletter
+\define@key{beamerframe}{hoved}[true] {
+    \setbeamercolor{titlelike}{fg=smartteal}
+    \setbeamercolor{normal text}{fg=black}
+    \usebeamercolor[fg]{normal text}
+    \setbeamercolor{background canvas}{bg=white}
+  
+    \setbeamertemplate{headline}{
+        \begin{textblock}{10}(0.6,0.3)
+                \vspace{-0.1cm}
+                \includegraphics[height=9pt]{SMB logo teal.png}
+        \end{textblock}
+        \begin{textblock}{10}(1,0.3)
+                \fontsize{5}{5}\fontfamily{ptm}\selectfont 
+                \textls[200]{SMARTbiomed}
+        \end{textblock}
+        \ifdefined\@toplinje
+        \begin{textblock}{10}(5.6,0.3)
+            \begin{flushright}
+                \vspace{-0.33cm}
+                \tiny\textcolor{black}{\@toplinje\ \ \ \ \ \insertframenumber}
+            \end{flushright}
+        \end{textblock}
+        \fi
+        \includegraphics[width=\paperwidth,height=14pt]{SBM whiteBG logo.png}
+       % \begin{textblock}{10}(13.9,0.3)
+       %     \tiny\textcolor{black}{\ \ \ \ \ \insertframenumber}
+       % \end{textblock}
+    }
+}
+\define@key{beamerframe}{rod}[true]{
+    \setbeamercolor{titlelike}{fg=KUrod}
+    \setbeamercolor{normal text}{fg=black}
+    \usebeamercolor[fg]{normal text}
+    \setbeamercolor{background canvas}{bg=smartteal}
+   
+    \setbeamertemplate{headline}{
+        \begin{textblock}{10}(0.6,0.3)
+                \vspace{-0.1cm}
+                \includegraphics[height=9pt]{SMB logo teal.png}
+        \end{textblock}
+        \begin{textblock}{10}(1,0.3)
+                \fontsize{5}{5}\fontfamily{ptm}\selectfont 
+                \textls[200]{SMARTbiomed}
+        \end{textblock}
+        \ifdefined\@toplinje
+        \begin{textblock}{10}(5.6,0.3)
+            \begin{flushright}
+                \vspace{-0.33cm}
+                \tiny\textcolor{black}{\@toplinje\ \ \ \ \ \insertframenumber}
+            \end{flushright}
+        \end{textblock}
+        \fi
+        \includegraphics[width=\paperwidth,height=14pt]{SBM whiteBG logo.png}
+       % \begin{textblock}{10}(13.9,0.3)
+       %     \tiny\textcolor{black}{\ \ \ \ \ \insertframenumber}
+       % \end{textblock}
+    }
+}
+\makeatother
