@@ -1,6 +1,6 @@
 # Plan: confidence bounds for the average treatment effect
 
-25 December 2026, revised the same day after `ASSESSMENT.md`. Status: **approved, 25 December 2026.** The cards are on the Kanban board `uc-confidence-bounds`. C1 to C6 are released; O1 and O2 stay parked.
+25 December 2026, revised the same day after `ASSESSMENT.md`. Status: **approved, 25 December 2026.** The cards are on the Kanban board `uc-confidence-bounds`. All eight cards are released.
 
 ## Goal
 
@@ -43,13 +43,13 @@ Scripts and output: `review/confidence-bounds/`. Counts are exactly `n * p`, lev
 
 ## Decisions
 
-Settled by the user: the corrected cut-off (15.6 at 95%) is the default, and nothing is pushed to GitHub for now. Decisions 2 to 5 follow option (a), the recommendation the cards were approved with.
+Settled by the user: the corrected cut-off (15.6 at 95%) is the default, and nothing is pushed to GitHub for now. Decisions 2 and 3 follow option (a), the recommendation the cards were approved with. Decisions 4 and 5 were changed as noted.
 
 1. **Default cut-off.** (a) The corrected value (15.6 at 95%): margins 5% wider than chi-square, and 95% coverage of the region in every case searched. (b) The published finite-sample value: proved, but margins 49% wider. (c) Chi-square: familiar, but not guaranteed. All three will be available, and so will the simpler box region.
 2. **What the set should cover.** (a) The whole identified set, which also covers the true effect. (b) Only the true effect. This can be narrower, but needs new theory for this model (card O2).
 3. **Models.** (a) UC, IV and no assumptions, all from the same region, so that users can compare them. (b) UC only. IV costs little: it is UC with two type shares fixed at zero.
-4. **Optional cards.** (a) Leave O1 and O2 parked for now. (b) Include O1 (proofs in exact arithmetic). (c) Include O2 (narrower sets).
-5. **Workers.** (a) Opus 5.6 on the three cards that decide correctness (C1 to C3), as you offered; OpenRouter profiles on the rest. (b) OpenRouter throughout.
+4. **Optional cards.** Settled by the user later the same day: both O1 and O2 are included, on Opus 5.6. The options were: (a) Leave O1 and O2 parked for now. (b) Include O1 (proofs in exact arithmetic). (c) Include O2 (narrower sets).
+5. **Workers.** Changed by the user later the same day: C6, O1 and O2 also run on Opus 5.6. The original options were: (a) Opus 5.6 on the three cards that decide correctness (C1 to C3), as you offered; OpenRouter profiles on the rest. (b) OpenRouter throughout.
 
 **Out of scope:** clustered, weighted or stratified samples. The method assumes a simple random sample. This matters for the vitamin A example, where whole villages were randomized: its interval above is an illustration and is probably too narrow.
 
@@ -62,9 +62,9 @@ Settled by the user: the corrected cut-off (15.6 at 95%) is the default, and not
 | C3 | `uc_ate_confint()`: the user-facing function, with gaps and model check | C2 | `a2coder`, Opus 5.6 |
 | C4 | Independent check against the Python solver and direct optimization | C2 | `dcoder-or` |
 | C5 | Coverage simulation | C3 | `acoder-or` |
-| C6 | Vignette, README and slides | C3, C4, C5 | `acoder-or` |
-| O1 | Optional: exact-arithmetic certificates | C3 | `acoder-or`, GPT-6.1 Terra |
-| O2 | Optional: study of narrower sets, report only | C5 | `acoder-or`, GPT-6.1 Terra |
+| C6 | Vignette, README and slides | C3, C4, C5 | `a2coder`, Opus 5.6 |
+| O1 | Optional: exact-arithmetic certificates | C3 | `a2coder`, Opus 5.6 |
+| O2 | Optional: study of narrower sets, report only | C5 | `a2coder`, Opus 5.6 |
 
 C4 can run alongside C3. The rest is a chain, because the cards edit the same files or need the previous result.
 
