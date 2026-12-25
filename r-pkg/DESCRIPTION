@@ -24,6 +24,7 @@ Encoding: UTF-8
 Depends: R (>= 4.1.0)
 Imports:
     gmp,
+    highs (>= 1.15.1),
     lpSolve,
     rcdd,
     stats,

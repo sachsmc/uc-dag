@@ -1,0 +1,25 @@
+    0%    25%    50%    75%    90%    95%   100% 
+ 0.018  0.074  0.121  0.272  0.852  3.619 12.770 
+  k    sec nodes  lps complete
+ 42 12.770  2214 6842     TRUE
+ 12 11.712  1914 5932     TRUE
+  5  7.084  1187 3685     TRUE
+ 53  2.464   412 1409     TRUE
+ 29  1.462   252  906     TRUE
+  4  1.095   257  849     TRUE
+ 13  0.608   100  428     TRUE
+ 48  0.571    85  393     TRUE
+  1  0.437    13   92     TRUE
+  3  0.378    55  283     TRUE
+ 36  0.364    54  266     TRUE
+ 16  0.356    66  292     TRUE
+unfinished data sets:  
+ [1] k        side     outer    inner    complete nodes    lps      tan     
+ [9] fail     sec      ref      refdone 
+<0 rows> (or 0-length row.names)
+max |outer - R prototype| where both finished: 0.003366088 of 110 
+   k  side     outer     inner complete nodes  lps tan fail   sec      ref
+10 5 upper 0.2382299 0.2332328     TRUE  1174 3621 755    0 7.008 0.256463
+   refdone
+10   FALSE
+us per LP 1724.429  LP failures 0 

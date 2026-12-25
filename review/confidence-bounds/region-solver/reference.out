@@ -1,0 +1,27 @@
+pStar  n=   200 lower outer -0.31848 inner -0.31838 ref -0.3185 diff  0.00002 ok  nodes    3 lps    29 tan  214 fail 0 0.28s TRUE
+pStar  n=   200 upper outer  0.89096 inner  0.89092 ref  0.8910 diff -0.00004 ok  nodes    7 lps    42 tan  234 fail 0 0.14s TRUE
+pStar  n=  1000 lower outer -0.25013 inner -0.25010 ref -0.2501 diff -0.00003 ok  nodes    3 lps    30 tan  212 fail 0 0.03s TRUE
+pStar  n=  1000 upper outer  0.84452 inner  0.84440 ref  0.8445 diff  0.00002 ok  nodes    2 lps    28 tan  236 fail 0 0.03s TRUE
+pStar  n= 10000 lower outer -0.21528 inner -0.21527 ref -0.2153 diff  0.00002 ok  nodes    3 lps    25 tan  199 fail 0 0.03s TRUE
+pStar  n= 10000 upper outer  0.81472 inner  0.81471 ref  0.8147 diff  0.00002 ok  nodes    9 lps    52 tan  254 fail 0 0.06s TRUE
+two    n=   200 lower outer -0.94777 inner -0.94679 ref -0.9477 diff -0.00007 ok  nodes  425 lps  1343 tan  595 fail 0 2.26s TRUE
+two    n=   200 upper outer  0.09282 inner  0.09197 ref  0.0925 diff  0.00032 ok  nodes   48 lps   215 tan  592 fail 0 0.32s TRUE
+two    n=  1000 lower outer -0.89847 inner -0.89747 ref -0.8980 diff -0.00047 ok  nodes  399 lps  1285 tan  695 fail 0 2.24s TRUE
+two    n=  1000 upper outer  0.04786 inner  0.04687 ref  0.0473 diff  0.00056 ok  nodes   30 lps   147 tan  519 fail 0 0.19s TRUE
+uni    n=   200 lower outer -0.41592 inner -0.41492 ref -0.4159 diff -0.00002 ok  nodes  764 lps  2369 tan  358 fail 0 3.18s TRUE
+uni    n=   200 upper outer  0.41593 inner  0.41493 ref  0.4159 diff  0.00003 ok  nodes  772 lps  2370 tan  362 fail 0 3.19s TRUE
+uni    n=  1000 lower outer -0.27970 inner -0.27873 ref -0.2797 diff  0.00000 ok  nodes  693 lps  2157 tan  384 fail 0 2.84s TRUE
+uni    n=  1000 upper outer  0.27967 inner  0.27868 ref  0.2797 diff -0.00003 ok  nodes  713 lps  2195 tan  377 fail 0 2.95s TRUE
+vitA   n= 23682 lower outer -0.59666 inner -0.59605 ref -0.5967 diff  0.00004 ok  nodes   31 lps   133 tan  262 fail 0 0.16s TRUE
+vitA   n= 23682 upper outer  0.42462 inner  0.42462 ref  0.4246 diff  0.00002 ok  nodes    3 lps    29 tan  158 fail 0 0.03s TRUE
+2300 lower allowed TRUE 693 2218 4.23 -0.4005291 
+2300 upper allowed TRUE 75 296 0.41 -0.4 
+2500 lower excluded TRUE 1206 3732 7.01 NA 
+2500 upper excluded TRUE 494 1633 3.03 NA 
+50 0 0 0 0 0 50 0 : no_compatible_law NA NA TRUE 5 0.02 
+36 1 9 4 4 9 1 36 : compatible 0.9238717 0.9226095 TRUE 0 0.07 
+0 0 45 5 5 45 0 0 : compatible 0.08548488 0.08108911 TRUE 10 0.06 
+1e8 lower uc -0.2001501 -0.20015 ref -0.2 -0.2 TRUE 3 0 0.03 
+1e8 lower iv 0.4394929 0.4396633 ref 0.44 TRUE 1 0 0.02 
+1e8 upper uc 0.80015 0.8001499 ref 0.8 0.7999074 TRUE 9 0 0.06 
+1e8 upper iv 0.6404742 0.640288 ref 0.64 TRUE 1 0 0.02 

@@ -1,0 +1,33 @@
+NULL
+cases 600 true law inside 575 
+worst violation -5.790914e-08 
+worst witness error 2.220446e-16 
+worst region excess (lr) -2.097297e-05 (box) 4.060144e-09 
+LP failures 0 
+    
+     compatible
+  iv        150
+  uc        450
+    
+     compatible unresolved
+  iv        150          0
+  uc        449          1
+true_effect
+allowed    <NA> 
+    575      25 
+beyond
+  excluded unresolved       <NA> 
+       479          1        120 
+    k model     n method level inside viol wit       excess         lo
+29 29    uc 5e+06    box   0.8  FALSE   NA   0 4.060144e-09 compatible
+           hi  done gap    q          z fail nodes    sec
+29 unresolved FALSE  NA <NA> unresolved    0  4793 46.583
+  50%   90%   99%  100% 
+ 0.21  1.68 13.71 61.26 
+ [1] k      model  n      method level  inside viol   wit    excess lo    
+[11] hi     done   gap    q      z      fail   nodes  sec   
+<0 rows> (or 0-length row.names)
+
+real	4m12,608s
+user	48m35,453s
+sys	3m36,149s
