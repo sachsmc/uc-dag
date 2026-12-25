@@ -136,6 +136,49 @@ test_that("a tampered proof for the box is rejected", {
   bad(function(p) { p$region$cutoff <- q(-1); p })
 })
 
+test_that("forged proofs with fields of the wrong type are rejected", {
+  # pStar is a UC law, so no proof may exclude every effect for the counts 1000 * pStar.
+  rational <- function(method) .uc_region_rational(uc_confidence_region(1000 * pStar, method = method))
+  R <- rational("lr"); B <- rational("box")
+  leaf <- function(row = 1, weight = 1) {
+    list(type = "dual", row = row, weight = weight, lower = numeric(16), upper = numeric(16), ate = numeric(2))
+  }
+  bad <- function(region, cell, at, tree) {
+    rows <- c(list(cell = cell, at = at), .uc_residual_rows(region, cell, at))
+    expect_false(uc_check_proof(list(version = 2L, region = region, model = "uc", ate_range = q(c(-1, 1)),
+                                     branch = "z", rows = rows, tree = tree))$valid)
+  }
+  # TRUE as an index selects everything.
+  bad(R, rep(TRUE, 8), rep(1, 8), list(leaf()))
+  bad(R, 1:8, rep(1, 8), list(leaf(TRUE)))
+  split <- function(children, ...) list(type = "split", coordinate = TRUE, children = children, ...)
+  lp <- .uc_residual_lp(uc_confidence_region(1000 * pStar), "z", "uc", c(-1, 1))
+  s <- lp$solve(list(L = rep(.2499, 4), U = rep(.2501, 4)), 60L); w <- lp$rows(); empty <- list(type = "empty")
+  bad(R, w$cell, w$at, list(split(2:3, at = .2499), empty, split(4:5, at = .2501), lp$leaf(s$dual), empty))
+  simplex <- list(type = "simplex"); exact_lp <- list(type = "lp")
+  p <- q(c(36, 1, 9, 4, 4, 9, 1, 36)) / 100
+  expect_false(uc_check_proof(list(version = 1L, p = p, mode = "full", cut_ids = NULL, ate_range = NULL,
+    tree = list(split(2:3), split(4:5), simplex, split(6:7), exact_lp, simplex, exact_lp)))$valid)
+  # Negative multipliers in a bigq
+  for (v in c("lower", "upper", "ate")) {
+    l <- leaf(1, 0); l[[v]] <- q(rep(-1000, length(l[[v]])))
+    bad(R, 1, .1, list(l))
+  }
+  # A box that is not recognised as one, with limits that no law meets
+  for (m in list(c(a = "box"), factor("box"))) {
+    F <- R; F$method <- m; F$lower <- q(rep(1000, 8)); F$upper <- q(rep(-1000, 8))
+    bad(F, 1:8, rep(1, 8), list(leaf(1:8, rep(1, 8))))
+  }
+  # The label of `at` is -1, but its code is 2.
+  bad(B, 1:8, factor(rep("-1", 8), levels = c("x", "-1")), list(leaf(1:8, rep(1, 8))))
+
+  # A claim about the UC model must not be reported as one about every law.
+  e <- .uc_region_exclude(uc_confidence_region(1000 * pStar), c(.9, 1))$proof
+  expect_true(uc_check_proof(e)$valid)
+  e$model <- factor("uc", levels = c("a", "b", "uc"))
+  expect_false(uc_check_proof(e)$valid)
+})
+
 test_that("proved sets contain the floating-point ones, up to gap_tol", {
   check <- function(x, ..., gap_tol = 1e-3) {
     b <- uc_ate_confint(x, ..., gap_tol = gap_tol, grid_n = 0, exact = TRUE)

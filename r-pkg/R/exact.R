@@ -103,7 +103,8 @@
     seen[i] <- TRUE
     item <- tree[[i]]
     if (identical(item$type, "split")) {
-      if (length(item$children) != 2L || !item$coordinate %in% coordinates) return(NULL)
+      if (!is.numeric(item$children) || length(item$children) != 2L || !is.numeric(item$coordinate) ||
+          length(item$coordinate) != 1L || !item$coordinate %in% coordinates) return(NULL)
       children <- split(item, box)
       if (is.null(children)) return(NULL)
       ids <- c(ids, item$children)

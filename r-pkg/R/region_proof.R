@@ -81,9 +81,12 @@
 # which leaves a constant plus a linear function of w, whose minimum is its smallest coefficient.
 .uc_leaf_bound <- function(prob, box, leaf) {
   q <- gmp::as.bigq
+  # Each part on its own: c() would turn a bigq into its bytes.
+  if (!is.numeric(leaf$weight) || !is.numeric(leaf$lower) || !is.numeric(leaf$upper) || !is.numeric(leaf$ate) ||
+      !(is.null(leaf$row) || is.numeric(leaf$row))) return(NULL)
   mult <- c(leaf$weight, leaf$lower, leaf$upper, leaf$ate)
   if (length(leaf$weight) != length(leaf$row) || length(leaf$lower) != 16L || length(leaf$upper) != 16L ||
-      length(leaf$ate) != 2L || !is.numeric(mult) || !all(is.finite(mult)) || any(mult < 0) ||
+      length(leaf$ate) != 2L || !all(is.finite(mult)) || any(mult < 0) ||
       !all(leaf$row %in% seq_along(prob$cell))) return(NULL)
   d <- prob$index
   slope <- q(numeric(8)); const <- q(0)
@@ -329,17 +332,20 @@
 }
 
 # Replay a proof of .uc_region_exclude(). Everything except the multipliers and the splits is checked
-# or recomputed here from the counts, the cut-off and the effect range.
+# or recomputed here from the counts, the cut-off and the effect range. Types are checked too: a
+# factor or a logical can pass a comparison and then mean something else as an index or a number.
 .uc_check_region_proof <- function(proof) {
   invalid <- list(valid = FALSE, residual_lb = NA_real_, cutoff = NA_real_, claim = NA_character_)
   tryCatch({
     r <- proof$region; ate <- proof$ate_range; model <- proof$model; rows <- proof$rows
     is_q <- function(v, len) inherits(v, "bigq") && length(v) == len && !anyNA(v)
-    box <- identical(r$method, "box")
-    ok <- r$method %in% c("lr", "lr_chisq", "lr_finite", "box") && model %in% c("uc", "iv", "none") &&
-      proof$branch %in% c("z", "y") && is_q(r$counts, 8L) && all(r$counts >= 0) &&
+    one_of <- function(v, choices) is.character(v) && length(v) == 1L && v %in% choices
+    box <- isTRUE(r$method == "box")
+    ok <- one_of(r$method, c("lr", "lr_chisq", "lr_finite", "box")) && one_of(model, c("uc", "iv", "none")) &&
+      one_of(proof$branch, c("z", "y")) && is_q(r$counts, 8L) && all(r$counts >= 0) &&
       all(gmp::denominator(r$counts) == 1) && sum(r$counts) > 0 && is_q(r$cutoff, 1L) && r$cutoff >= 0 &&
-      is_q(ate, 2L) && ate[1L] <= ate[2L] && all(rows$cell %in% 1:8) && length(rows$at) == length(rows$cell)
+      is_q(ate, 2L) && ate[1L] <= ate[2L] && is.numeric(rows$cell) && all(rows$cell %in% 1:8) &&
+      is.numeric(rows$at) && length(rows$at) == length(rows$cell)
     if (box) ok <- ok && r$cutoff == 0 && is_q(r$lower, 8L) && is_q(r$upper, 8L) && all(rows$at %in% c(1, -1))
     else ok <- ok && all(rows$at[(r$counts > 0)[rows$cell]] > 0)
     if (!isTRUE(ok)) return(invalid)
