@@ -1,0 +1,2 @@
+224 laws; largest KL excess over the cut-off 9.72e-08; largest |sum(law) - 1| 4.4e-16
+largest effect outside an outer bound -0; laws failing the 1e-7 test: 0

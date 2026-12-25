@@ -1,0 +1,6 @@
+A cut-off of 1e-6 at n = 200 is a region of radius about 5e-5; the effect sets
+of the three laws are known independently of both region solvers.
+
+pStar  n=200  NLP [-0.20003, +0.80003]  known [-0.2, 0.8]  kl 1.0e-06 1.0e-06
+p4545  n=200  NLP [-0.80004, +0.00000]  known {-0.8, 0}  kl 1.0e-06 1.0e-06
+uni    n=200  NLP [-0.00010, +0.00051]  known {0}  kl 1.0e-06 1.0e-06
