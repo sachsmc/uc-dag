@@ -1,0 +1,49 @@
+1. Coverage. p in the region implies coverage, so only samples with LR(p) > cut-off need solving.
+   20000 samples per row. miss_p: true p outside the region. miss_set: some end of the identified set outside the interval.
+   n=   50 pStar      set [-0.200, 0.800]  miss_p: chi2 0.0529, 15.4 0.0332   miss_set chi2: 3 of 280 solved (rate 0.00057; 0 rejected the model, 0 unresolved)
+   n=   50 two_int    set [-0.841, 0.023]  miss_p: chi2 0.0319, 15.4 0.0173   miss_set chi2: 2 of 280 solved (rate 0.00023; 0 rejected the model, 0 unresolved)
+   n=   50 uc_not_iv  set [0.000, 0.000]  miss_p: chi2 0.0038, 15.4 0.0022   miss_set chi2: 2 of 76 solved (rate 0.00010; 2 rejected the model, 1 unresolved)
+   n=   50 p4545      set [-0.800, 0.000]  miss_p: chi2 0.0029, 15.4 0.0018   miss_set chi2: 4 of 59 solved (rate 0.00020; 0 rejected the model, 0 unresolved)
+   n=   50 vitA       set [-0.583, 0.413]  miss_p: chi2 0.0046, 15.4 0.0022   miss_set chi2: 4 of 92 solved (rate 0.00020; 0 rejected the model, 0 unresolved)
+   n=   50 random1    set [-0.968, 0.030]  miss_p: chi2 0.0131, 15.4 0.0074   miss_set chi2: 0 of 262 solved (rate 0.00000; 0 rejected the model, 0 unresolved)
+   n=   50 random2    set [-0.091, 0.908]  miss_p: chi2 0.0361, 15.4 0.0204   miss_set chi2: 0 of 280 solved (rate 0.00000; 0 rejected the model, 0 unresolved)
+   n=   50 random3    set [-0.272, 0.715]  miss_p: chi2 0.0678, 15.4 0.0435   miss_set chi2: 0 of 280 solved (rate 0.00000; 0 rejected the model, 0 unresolved)
+   n=   50 random4    set [-0.039, 0.883]  miss_p: chi2 0.0223, 15.4 0.0126   miss_set chi2: 1 of 280 solved (rate 0.00008; 0 rejected the model, 0 unresolved)
+   n=   50 random5    set [-0.329, 0.665]  miss_p: chi2 0.0338, 15.4 0.0193   miss_set chi2: 1 of 280 solved (rate 0.00012; 0 rejected the model, 0 unresolved)
+   n=   50 random6    set [-0.700, 0.300]  miss_p: chi2 0.0664, 15.4 0.0424   miss_set chi2: 4 of 280 solved (rate 0.00095; 0 rejected the model, 0 unresolved)
+   n=  200 pStar      set [-0.200, 0.800]  miss_p: chi2 0.0571, 15.4 0.0367   miss_set chi2: 3 of 280 solved (rate 0.00061; 0 rejected the model, 0 unresolved)
+   n=  200 two_int    set [-0.841, 0.023]  miss_p: chi2 0.0644, 15.4 0.0387   miss_set chi2: 0 of 280 solved (rate 0.00000; 0 rejected the model, 0 unresolved)
+   n=  200 uc_not_iv  set [0.000, 0.000]  miss_p: chi2 0.0020, 15.4 0.0009   miss_set chi2: 2 of 40 solved (rate 0.00010; 2 rejected the model, 0 unresolved)
+   n=  200 p4545      set [-0.800, 0.000]  miss_p: chi2 0.0026, 15.4 0.0015   miss_set chi2: 9 of 52 solved (rate 0.00045; 0 rejected the model, 0 unresolved)
+   n=  200 vitA       set [-0.583, 0.413]  miss_p: chi2 0.0063, 15.4 0.0029   miss_set chi2: 6 of 127 solved (rate 0.00030; 0 rejected the model, 0 unresolved)
+   n=  200 random1    set [-0.968, 0.030]  miss_p: chi2 0.0193, 15.4 0.0115   miss_set chi2: 1 of 280 solved (rate 0.00007; 0 rejected the model, 0 unresolved)
+   n=  200 random2    set [-0.091, 0.908]  miss_p: chi2 0.0458, 15.4 0.0268   miss_set chi2: 2 of 280 solved (rate 0.00033; 0 rejected the model, 0 unresolved)
+   n=  200 random3    set [-0.272, 0.715]  miss_p: chi2 0.0555, 15.4 0.0351   miss_set chi2: 2 of 280 solved (rate 0.00040; 0 rejected the model, 0 unresolved)
+   n=  200 random4    set [-0.039, 0.883]  miss_p: chi2 0.0429, 15.4 0.0248   miss_set chi2: 1 of 280 solved (rate 0.00015; 0 rejected the model, 0 unresolved)
+   n=  200 random5    set [-0.329, 0.665]  miss_p: chi2 0.0328, 15.4 0.0201   miss_set chi2: 2 of 280 solved (rate 0.00023; 0 rejected the model, 0 unresolved)
+   n=  200 random6    set [-0.700, 0.300]  miss_p: chi2 0.0564, 15.4 0.0350   miss_set chi2: 1 of 280 solved (rate 0.00020; 0 rejected the model, 0 unresolved)
+   n= 2000 pStar      set [-0.200, 0.800]  miss_p: chi2 0.0513, 15.4 0.0331   miss_set chi2: 0 of 280 solved (rate 0.00000; 0 rejected the model, 0 unresolved)
+   n= 2000 two_int    set [-0.841, 0.023]  miss_p: chi2 0.0537, 15.4 0.0333   miss_set chi2: 1 of 280 solved (rate 0.00019; 0 rejected the model, 0 unresolved)
+   n= 2000 uc_not_iv  set [0.000, 0.000]  miss_p: chi2 0.0024, 15.4 0.0014   miss_set chi2: 1 of 48 solved (rate 0.00005; 1 rejected the model, 0 unresolved)
+   n= 2000 p4545      set [-0.800, 0.000]  miss_p: chi2 0.0027, 15.4 0.0014   miss_set chi2: 11 of 53 solved (rate 0.00055; 0 rejected the model, 0 unresolved)
+   n= 2000 vitA       set [-0.583, 0.413]  miss_p: chi2 0.0145, 15.4 0.0089   miss_set chi2: 5 of 280 solved (rate 0.00026; 0 rejected the model, 0 unresolved)
+   n= 2000 random1    set [-0.968, 0.030]  miss_p: chi2 0.0159, 15.4 0.0098   miss_set chi2: 2 of 280 solved (rate 0.00011; 0 rejected the model, 0 unresolved)
+   n= 2000 random2    set [-0.091, 0.908]  miss_p: chi2 0.0515, 15.4 0.0326   miss_set chi2: 2 of 280 solved (rate 0.00037; 0 rejected the model, 0 unresolved)
+   n= 2000 random3    set [-0.272, 0.715]  miss_p: chi2 0.0519, 15.4 0.0315   miss_set chi2: 1 of 280 solved (rate 0.00019; 0 rejected the model, 0 unresolved)
+   n= 2000 random4    set [-0.039, 0.883]  miss_p: chi2 0.0539, 15.4 0.0331   miss_set chi2: 1 of 280 solved (rate 0.00019; 0 rejected the model, 0 unresolved)
+   n= 2000 random5    set [-0.329, 0.665]  miss_p: chi2 0.0275, 15.4 0.0169   miss_set chi2: 2 of 280 solved (rate 0.00020; 0 rejected the model, 0 unresolved)
+   n= 2000 random6    set [-0.700, 0.300]  miss_p: chi2 0.0515, 15.4 0.0316   miss_set chi2: 0 of 280 solved (rate 0.00000; 0 rejected the model, 0 unresolved)
+   [79 s]
+3. Cut-offs and margin of a linear end point, in standard errors (one Wald interval: 1.96)
+   8 cells (this model)       df   7  chi2   14.1 ->  3.75   finite-sample   31.1 ->  5.58
+   IV, binary, given Z        df   6  chi2   12.6 ->  3.55   finite-sample   28.2 ->  5.31
+   IV, Song example 3x3x2     df  15  chi2   25.0 ->  5.00   finite-sample   53.1 ->  7.29
+   3-level Z (12 cells)       df  11  chi2   19.7 ->  4.44   finite-sample   42.3 ->  6.51
+   3-level Y and Z (18)       df  17  chi2   27.6 ->  5.25   finite-sample   58.2 ->  7.63
+   8 cells, 5 strata          df  35  chi2   49.8 ->  7.06   finite-sample  103.0 -> 10.15
+   8 cells, 20 strata         df 140  chi2  168.6 -> 12.99   finite-sample  341.8 -> 18.49
+4. Clustered data analysed as independent (design effect D): P(p outside region), P(a given linear end point missed)
+   D=1.5: 0.227, 0.0011
+   D=2: 0.425, 0.0040
+   D=3: 0.698, 0.0152
+   D=5: 0.902, 0.0467

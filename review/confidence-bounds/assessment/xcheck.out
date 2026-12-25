@@ -1,0 +1,14 @@
+56 data sets: max violation of R outer by Python attained effects 0.0 ; max difference of outer ends [0.0032 0.018 ]
+types: Z [(0, 0), (0, 1), (1, 0), (1, 1)]
+n=1e+04 effect 0.1661 radius/effect^2 0.480
+  alpha [0.5935 0.4065 0.     0.    ]
+  beta  [ 0.40508  0.16607 -0.       0.42885]
+  p[x,y,z] [ 0.26323 -0.       0.25452 -0.       0.24042 -0.      -0.       0.24184]
+n=1e+06 effect 0.0578 radius/effect^2 0.307
+  alpha [0.5306 0.4694 0.     0.    ]
+  beta  [ 0.46944  0.05781 -0.       0.47275]
+  p[x,y,z] [ 0.25103 -0.       0.25084 -0.       0.24909 -0.       0.       0.24904]
+n=1e+08 effect 0.0189 radius/effect^2 0.301
+  alpha [0.50962 0.49038 0.      0.     ]
+  beta  [ 0.49036  0.01893 -0.       0.49071]
+  p[x,y,z] [0.25011 0.      0.25008 0.      0.2499  0.      0.      0.24992]

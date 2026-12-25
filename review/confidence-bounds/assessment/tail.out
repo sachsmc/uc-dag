@@ -1,0 +1,27 @@
+A. Guo-Richardson, exact rational check of Prop. 1 and Thm 1, and of MGF <= G
+   90 cases, 0 failures; MGF / bound ranges 0.372 to 1.000
+
+B. Sanity, k = 8: exact tail at c = 14.07 against simulation
+   n=200: exact in [0.0575, 0.0588], simulated 0.0588
+   n=100: exact in [0.0348, 0.0348], simulated 0.0347
+
+C. Large n, some cells rare (expected count lam each): worst P(LR > 14.07) over lam
+   1 rare cells: worst 0.0533 at lam = 3.37
+   2 rare cells: worst 0.0567 at lam = 3.11
+   3 rare cells: worst 0.0604 at lam = 2.87
+   4 rare cells: worst 0.0644 at lam = 2.87
+   5 rare cells: worst 0.0687 at lam = 2.87
+   6 rare cells: worst 0.0732 at lam = 2.87
+   7 rare cells: worst 0.0784 at lam = 2.87
+   unequal rare counts, local search: 0.0785 at expected counts (np.float64(2.87), np.float64(2.87), np.float64(2.87), np.float64(2.87), np.float64(2.87), np.float64(2.87), np.float64(2.87))
+   cut-off with worst case 5% (equal rare counts): 15.34; local search at that cut-off finds 0.0503
+
+   finite n, exact: worst case over [r rare cells with common expected count lam, the rest equal]
+     n    P(LR>chi2 cut-off)  at (r, lam)   cut-off for 5%   GR cut-off  P(LR > GR cut-off)
+     20   0.0844             (0, 1.00)     15.8            22.65      2.9e-03
+     50   0.0765             (7, 2.92)     15.4            27.78      4.0e-04
+    100   0.0751             (7, 2.49)     15.3            29.61      1.8e-04
+    200   0.0739             (7, 3.33)     15.3            30.44      1.3e-04
+    500   0.0740             (7, 3.33)     15.3            30.91      1.0e-04
+
+   GR cut-off: n=1000: 31.06, n=10000: 31.20, n=100000: 31.22 ; limit 31.22

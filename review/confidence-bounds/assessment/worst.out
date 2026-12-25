@@ -1,0 +1,5 @@
+n=20: largest P(LR > cut-off) found 0.0513 at expected counts [2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5, 2.5]
+n=30: largest P(LR > cut-off) found 0.0523 at expected counts [2.63, 2.91, 2.92, 2.93, 2.93, 2.94, 2.97, 9.78]
+n=50: largest P(LR > cut-off) found 0.0526 at expected counts [2.79, 2.8, 2.8, 2.8, 2.8, 2.8, 2.8, 30.4]
+n=100: largest P(LR > cut-off) found 0.0516 at expected counts [2.86, 2.86, 2.86, 2.86, 2.86, 2.86, 2.86, 79.97]
+n=200: largest P(LR > cut-off) found 0.0514 at expected counts [2.89, 2.9, 2.91, 2.91, 2.91, 2.91, 2.91, 179.65]

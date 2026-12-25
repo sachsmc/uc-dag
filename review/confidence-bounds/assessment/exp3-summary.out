@@ -1,0 +1,6 @@
+target 0.005, n=   100: median 0.15 s, 90% 0.6, 99% 6.4, max 17.8; unfinished 0 of 300 (largest remaining gap 0.000); truth outside 0; empty 0; mean width 1.279; mean of (set width - Manski width 1) +0.279
+target 0.005, n=  1000: median 0.19 s, 90% 2.4, 99% 14.7, max 19.3; unfinished 1 of 300 (largest remaining gap 0.017); truth outside 0; empty 0; mean width 1.059; mean of (set width - Manski width 1) +0.059
+target 0.005, n= 10000: median 0.22 s, 90% 4.3, 99% 20.3, max 23.9; unfinished 3 of 300 (largest remaining gap 0.078); truth outside 0; empty 0; mean width 0.976; mean of (set width - Manski width 1) -0.024
+target 0.001, n=   100: median 0.23 s, 90% 1.7, 99% 13.1, max 31.7; unfinished 7 of 300 (largest remaining gap 0.005); truth outside 0; empty 0; mean width 1.276; mean of (set width - Manski width 1) +0.276
+target 0.001, n=  1000: median 0.33 s, 90% 10.0, 99% 19.9, max 35.6; unfinished 22 of 300 (largest remaining gap 0.017); truth outside 0; empty 0; mean width 1.057; mean of (set width - Manski width 1) +0.057
+target 0.001, n= 10000: median 0.41 s, 90% 13.5, 99% 32.2, max 43.2; unfinished 24 of 300 (largest remaining gap 0.078); truth outside 0; empty 0; mean width 0.974; mean of (set width - Manski width 1) -0.026

@@ -1,0 +1,6 @@
+n    100  finite-sample 14.81  chi2/2 7.03  sqrt ratio 1.45 | pStar cover chi2 0.944 fs 1.0000; two_int cover chi2 0.945 fs 0.9999; p4545 cover chi2 0.996 fs 1.0000;
+n    200  finite-sample 15.22  chi2/2 7.03  sqrt ratio 1.47 | pStar cover chi2 0.942 fs 0.9999; two_int cover chi2 0.936 fs 1.0000; p4545 cover chi2 0.998 fs 1.0000;
+n    500  finite-sample 15.45  chi2/2 7.03  sqrt ratio 1.48 | pStar cover chi2 0.944 fs 0.9999; two_int cover chi2 0.939 fs 1.0000; p4545 cover chi2 0.997 fs 1.0000;
+n   1000  finite-sample 15.53  chi2/2 7.03  sqrt ratio 1.49 | pStar cover chi2 0.950 fs 1.0000; two_int cover chi2 0.948 fs 0.9999; p4545 cover chi2 0.997 fs 1.0000;
+n   5000  finite-sample 15.59  chi2/2 7.03  sqrt ratio 1.49 | pStar cover chi2 0.951 fs 1.0000; two_int cover chi2 0.950 fs 1.0000; p4545 cover chi2 0.997 fs 1.0000;
+n  23682  finite-sample 15.61  chi2/2 7.03  sqrt ratio 1.49 | pStar cover chi2 0.950 fs 0.9998; two_int cover chi2 0.949 fs 1.0000; p4545 cover chi2 0.997 fs 1.0000;

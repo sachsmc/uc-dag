@@ -1,0 +1,29 @@
+A. Replication of Song et al., Table 3. GR cut-off (2 LRT scale): 51.932  chi-square, 15 df: 25.0
+   plug-in       (0.019, 0.252)  (0.057, 0.343)  (-0.184, 0.312) 
+     published   (0.019, 0.252)  (0.057, 0.343)  (-0.184, 0.312)
+   95% CI        (-0.374, 0.633)  (-0.346, 0.702)  (-0.583, 0.683)   [0.08 s for all three] 
+     published   (-0.374, 0.633)  (-0.346, 0.702)  (-0.583, 0.683)
+   chi-square    (-0.243, 0.525)  (-0.212, 0.606)  (-0.469, 0.581)
+   Delete Z=Arr  (-0.885, 0.621)  (-0.858, 0.691)  (-0.533, 0.639) 
+     published   (-0.885, 0.621)  (-0.858, 0.691)  (-0.533, 0.639)
+   Delete Z=Adv  (-0.407, 0.981)  (-0.285, 0.660)  (-0.953, 0.721) 
+     published   (-0.407, 0.981)  (-0.285, 0.660)  (-0.953, 0.721)
+   Delete Z=Sep  (-0.314, 0.586)  (-0.394, 0.985)  (-0.628, 0.973) 
+     published   (-0.314, 0.586)  (-0.394, 0.985)  (-0.628, 0.973)
+
+B. UC intervals against the R prototype (chi-square cut-off, counts = n p)
+   pStar      n=   200  [-0.3185, 0.8910]  attained [-0.3175, 0.8909]  R [-0.3185, 0.8910]  nodes   14  LPs    94  0.06 s  complete True
+   pStar      n=  1000  [-0.2501, 0.8445]  attained [-0.2499, 0.8442]  R [-0.2501, 0.8445]  nodes   30  LPs   207  0.17 s  complete True
+   pStar      n= 10000  [-0.2153, 0.8147]  attained [-0.2147, 0.8142]  R [-0.2153, 0.8147]  nodes   44  LPs   278  0.29 s  complete True
+   two_int    n=   200  [-0.9478, 0.0929]  attained [-0.9468, 0.0919]  R [-0.9477, 0.0927]  nodes  425  LPs  1543  2.75 s  complete True
+   two_int    n=  1000  [-0.8981, 0.0478]  attained [-0.8971, 0.0468]  R [-0.8985, 0.0472]  nodes  418  LPs  1550  3.30 s  complete True
+   two_int    n= 10000  [-0.8612, 0.0299]  attained [-0.8602, 0.0290]  R [-0.8611, 0.0295]  nodes  240  LPs   969  2.13 s  complete True
+   vitA       n= 23682  [-0.5962, 0.4246]  attained [-0.5953, 0.4239]  R [-0.5967, 0.4246]  nodes   76  LPs   367  0.34 s  complete True
+   uc_not_iv  n=   200  [-0.4160, 0.4160]  attained [-0.4150, 0.4150]  R [-0.4159, 0.4159]  nodes 1948  LPs  6049  5.53 s  complete True
+   uc_not_iv  n=  1000  [-0.2792, 0.2797]  attained [-0.2782, 0.2787]  R [-0.2797, 0.2797]  nodes  872  LPs  2815  2.64 s  complete True
+
+C. Identified sets at known p
+   pStar      [-0.2000, 0.8000]  nodes 139  0.10 s
+   two_int    [-0.8417, 0.0228]  nodes 119  0.09 s
+   uc_not_iv  [-0.0004, 0.0004]  nodes 21635  15.69 s
+   vitA       [-0.5831, 0.4126]  nodes 87  0.06 s
