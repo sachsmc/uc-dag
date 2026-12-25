@@ -90,6 +90,52 @@
   list(gaps = m[m[, 2L] > m[, 1L], , drop = FALSE], finished = finished, grid = data.frame(ate = grid, status = status))
 }
 
+# Proofs in rational arithmetic for a set found in floating point: list(rejected, interval, set, gaps,
+# excluded, proofs, complete). The part outside `interval` and each gap get one proof each, for a range
+# that is smaller by a margin. If a proof fails, the margin grows. If the model was rejected, one proof
+# covers all effects, or two that meet at `meet`. The reported set is [-1, 1] without what was proved,
+# so it does not rely on the floating-point results.
+.uc_exact_set <- function(region, model, interval, gaps, meet, gap_tol, max_nodes, remaining) {
+  excluded <- .uc_no_gaps; proofs <- list(); complete <- TRUE
+  margins <- c(0.1, 1, 4 * max(1, 1e-3 / gap_tol) * 4^(0:2)) * gap_tol
+  if (gap_tol == 0) margins <- c(0, 4e-3 * 4^(0:2))
+  try_range <- function(lo, hi, share) {
+    e <- if (remaining() > 0) .uc_region_exclude(region, c(lo, hi), model, max_nodes, remaining() / share)
+    if (!isTRUE(e$proved)) return(FALSE)
+    excluded <<- rbind(excluded, c(lo, hi), deparse.level = 0L)
+    proofs <<- c(proofs, list(e$proof))
+    TRUE
+  }
+  if (anyNA(interval)) {
+    if (!try_range(-1, 1, 2)) complete <- all(c(try_range(-1, meet, 2), try_range(meet, 1, 1)))
+  } else {
+    ranges <- rbind(c(-1, interval[1L]), gaps, c(interval[2L], 1), deparse.level = 0L)
+    for (k in seq_len(nrow(ranges))) {
+      done <- FALSE
+      for (m in margins) {
+        lo <- ranges[k, 1L]; hi <- ranges[k, 2L]
+        if (k > 1L) lo <- lo + m
+        if (k < nrow(ranges)) hi <- hi - m
+        if (lo >= hi) { done <- k %in% c(1L, nrow(ranges)); break }   # no effect lies outside [-1, 1]
+        done <- try_range(lo, hi, 2 * (nrow(ranges) - k + 1))
+        if (done) break
+      }
+      complete <- complete && done && m <= gap_tol
+    }
+  }
+  # Take the excluded ranges, which are sorted, out of [-1, 1].
+  set <- .uc_no_gaps; at <- -1
+  for (k in seq_len(nrow(excluded))) {
+    if (excluded[k, 1L] > at) set <- rbind(set, c(at, excluded[k, 1L]), deparse.level = 0L)
+    at <- max(at, excluded[k, 2L])
+  }
+  if (at < 1) set <- rbind(set, c(at, 1), deparse.level = 0L)
+  n <- nrow(set)
+  list(rejected = n == 0L, interval = c(lower = if (n) set[[1L, 1L]] else NA_real_, upper = if (n) set[[n, 2L]] else NA_real_),
+       set = set, gaps = if (n > 1L) cbind(lower = set[-n, 2L], upper = set[-1L, 1L]) else .uc_no_gaps,
+       excluded = excluded, proofs = proofs, complete = complete)
+}
+
 # Bounds for p = phat: list(ends, note). For "uc" the region is a box of half-width 1e-8 around phat.
 .uc_plugin_bounds <- function(region, model, max_nodes, time_limit) {
   misfit <- list(ends = c(NA_real_, NA_real_), note = "The observed proportions themselves do not fit the model.")
@@ -155,10 +201,10 @@
 #' wrong.
 #'
 #' @section Computation:
-#' All results are computed in floating point; they are not proofs. The ends of
-#' `interval` are outer bounds from a branch-and-bound search. A search that
-#' stops early gives a wider interval, never a narrower one, and `complete` is
-#' then `FALSE`.
+#' With `exact = FALSE` all results are computed in floating point; they are not
+#' proofs. The ends of `interval` are outer bounds from a branch-and-bound
+#' search. A search that stops early gives a wider interval, never a narrower
+#' one, and `complete` is then `FALSE`.
 #'
 #' For the `"uc"` model the function looks for gaps on a grid of `grid_n`
 #' effects. Neighbouring grid points that are excluded are then tested as one
@@ -172,6 +218,30 @@
 #' Most data sets take a few seconds. Samples with a gap take about half a
 #' minute to two minutes, and a few hard data sets take longer. Set a
 #' `time_limit`, or use `grid_n = 0` if only the interval is needed.
+#'
+#' @section Proofs:
+#' With `exact = TRUE` the function also tries to prove the result in rational
+#' arithmetic. The floating-point results only say what to prove. Each proof
+#' is about one range of effects outside the set. It shows that **every
+#' distribution of the model with an effect in that range has**
+#' \eqn{2 n\, KL(\hat p \,\|\, p)}{2 n KL(phat || p)} **above the cut-off**, so
+#' that it is not in the region (for `"box"`: that it is outside the box). To do
+#' so the proof replaces the likelihood region by a slightly larger one, bounded by
+#' tangents with rational coefficients. What is excluded for the larger region
+#' is excluded for the region itself.
+#'
+#' This is a statement about the region with the given counts and the given
+#' cut-off (or limits of the box), read as exact binary numbers. It is **not** a
+#' statement about the confidence level. In particular, no proof covers the
+#' numerical search behind the `"lr"` cut-off, the chi-square approximation
+#' behind `"lr_chisq"`, the rounding errors in any computed cut-off or limit, or
+#' the assumption of simple random sampling. Nor is it proved that the effects
+#' in the set are attained.
+#'
+#' The proved set is a little larger than the floating-point one, usually by a
+#' tenth of `gap_tol` at each end. If a proof does not finish, wider margins are
+#' tried. A gap whose proof does not finish is left out. Check the proofs with
+#' [uc_check_proof()].
 #'
 #' @param counts Eight counts in the canonical order, or a `2 x 2 x 2` table, as
 #'   in [uc_confidence_region()]. Proportions are not accepted.
@@ -191,6 +261,10 @@
 #' @param time_limit Time limit in seconds for the whole call. It is checked
 #'   between linear programs. Results can then depend on the speed of the
 #'   computer.
+#' @param exact If `TRUE`, also prove the result in rational arithmetic; see
+#'   Proofs. This usually takes a few seconds more, with a gap up to about half
+#'   a minute, and longer in hard cases. With a `time_limit`, half of the time
+#'   is kept for the proofs. `max_nodes` also limits each attempt at a proof.
 #' @return A list of class `"uc_ate_confint"` with
 #'   * `status`: `"ok"` if some distribution in the region fits the model;
 #'     `"model_rejected"` if the search showed that none does; `"unresolved"` if
@@ -211,7 +285,15 @@
 #'   * `grid`: the effects tested for gaps, each `"allowed"`, `"excluded"` or
 #'     `"unresolved"`;
 #'   * `region`: the confidence region for \eqn{p}, with its cut-off;
-#'   * `model`, `level`, `n`, `gap_tol`, `call`.
+#'   * `model`, `level`, `n`, `gap_tol`, `call`;
+#'   * `exact`, only with `exact = TRUE`: what was proved. A list with
+#'     `rejected` (`TRUE` if the proofs exclude all effects, which rejects the
+#'     model), `interval`, `set` and `gaps` (as above, but resting on the proofs
+#'     alone), `excluded` (a matrix with one range of effects for each proof),
+#'     `proofs` (in the same order, for [uc_check_proof()]) and `complete`
+#'     (`TRUE` if the interval and every gap were proved to within `gap_tol` of
+#'     the floating-point result, or the rejection was proved). The end points
+#'     are exact as binary numbers. An end at -1 or 1 needs no proof.
 #' @references
 #' Song, Y., Guo, F. R., Chan, K. C. G. and Richardson, T. S. (2024). The
 #' categorical instrumental variable model: Characterization, partial
@@ -231,19 +313,24 @@
 #'
 #' \donttest{
 #' # A gap: effects around -0.5 are ruled out
-#' uc_ate_confint(5000 * c(.01, .01, .44, .04, .04, .44, .01, .01))
+#' b <- uc_ate_confint(5000 * c(.01, .01, .44, .04, .04, .44, .01, .01), exact = TRUE)
+#' b
+#' sapply(b$exact$proofs, function(p) uc_check_proof(p)$valid)
 #' }
 #' @export
 uc_ate_confint <- function(counts, level = 0.95, region = c("lr", "lr_chisq", "lr_finite", "box"),
                            model = c("uc", "iv", "none"), grid_n = 21L, gap_tol = 5e-3,
-                           max_nodes = 4000L, time_limit = Inf) {
+                           max_nodes = 4000L, time_limit = Inf, exact = FALSE) {
   cl <- match.call()
   region <- match.arg(region); model <- match.arg(model)
   grid_n <- .uc_nonnegative_scalar(grid_n, "grid_n", whole = TRUE)
   gap_tol <- .uc_nonnegative_scalar(gap_tol, "gap_tol")
   max_nodes <- .uc_nonnegative_scalar(max_nodes, "max_nodes", allow_inf = TRUE, whole = TRUE)
-  remaining <- .uc_deadline(time_limit)
+  if (!isTRUE(exact) && !isFALSE(exact)) stop("exact must be TRUE or FALSE.")
+  all_time <- .uc_deadline(time_limit)
+  remaining <- if (exact) .uc_deadline(all_time() / 2) else all_time
   r <- uc_confidence_region(counts, level, region)
+  meet <- 0
   if (model == "none") {
     e <- list(status = "ok", interval = .uc_region_manski(r), complete = c(lower = TRUE, upper = TRUE))
   } else {
@@ -251,7 +338,9 @@ uc_ate_confint <- function(counts, level = 0.95, region = c("lr", "lr_chisq", "l
       .uc_region_bracket(r, side, model, gap_tol = gap_tol, max_nodes = max_nodes, time_limit = time)
     }
     lower <- search("lower", remaining() / 2)
-    e <- .uc_region_ends(lower, if (lower$status == "no_compatible_law") lower else search("upper", remaining()))
+    e <- .uc_region_ends(lower, if (lower$status == "no_compatible_law") lower else upper <- search("upper", remaining()))
+    # Two unfinished searches can reject the model because their outer bounds cross.
+    if (lower$status != "no_compatible_law" && !anyNA(c(lower$outer, upper$outer))) meet <- (lower$outer + upper$outer) / 2
   }
   rejected <- e$status == "model_rejected"
   plug <- if (rejected) {                                      # phat is in the region
@@ -268,12 +357,13 @@ uc_ate_confint <- function(counts, level = 0.95, region = c("lr", "lr_chisq", "l
   ends <- c("lower", "upper")
   interval <- stats::setNames(e$interval, ends)
   set <- cbind(lower = unname(c(interval[1L], s$gaps[, 2L])), upper = unname(c(s$gaps[, 1L], interval[2L])))
-  structure(list(status = e$status, interval = interval, set = if (rejected) .uc_no_gaps else set, gaps = s$gaps,
-                 estimate = stats::setNames(plug$ends, ends), estimate_note = plug$note,
-                 complete = e$status != "unresolved" && all(e$complete) && s$finished,
-                 finished = c(e$complete, gaps = s$finished), grid = s$grid, region = r,
-                 model = model, level = level, n = r$n, gap_tol = gap_tol, call = cl),
-            class = "uc_ate_confint")
+  res <- list(status = e$status, interval = interval, set = if (rejected) .uc_no_gaps else set, gaps = s$gaps,
+              estimate = stats::setNames(plug$ends, ends), estimate_note = plug$note,
+              complete = e$status != "unresolved" && all(e$complete) && s$finished,
+              finished = c(e$complete, gaps = s$finished), grid = s$grid, region = r,
+              model = model, level = level, n = r$n, gap_tol = gap_tol, call = cl)
+  if (exact) res$exact <- .uc_exact_set(r, model, e$interval, s$gaps, meet, gap_tol, max_nodes, all_time)
+  structure(res, class = "uc_ate_confint")
 }
 
 #' @describeIn uc_ate_confint Prints a summary in words. The ends of the set are
@@ -291,7 +381,8 @@ print.uc_ate_confint <- function(x, digits = 3L, ...) {
   }
   k <- nrow(x$set)
   # More decimals if rounding would close a gap.
-  while (k > 1L && digits < 8L && any(out(x$set, digits)[-k, 2L] >= out(x$set, digits)[-1L, 1L])) digits <- digits + 1L
+  closes <- function(m) nrow(m) > 1L && any(out(m, digits)[-nrow(m), 2L] >= out(m, digits)[-1L, 1L])
+  while (digits < 8L && (closes(x$set) || (!is.null(x$exact) && closes(x$exact$set)))) digits <- digits + 1L
   num <- function(v) formatC(v, format = "f", digits = digits)
   pieces <- function(m) paste0("[", num(m[, 1L]), ", ", num(m[, 2L]), "]")
   say <- function(...) cat(strwrap(paste0(...), exdent = 2L), sep = "\n")
@@ -303,10 +394,24 @@ print.uc_ate_confint <- function(x, digits = 3L, ...) {
   say(pct(x$level), " confidence set for the average treatment effect of X on Y")
   say("Model: ", model, ". Sample size: n = ", format(x$n, big.mark = ",", scientific = FALSE), ".")
   say("Region for p: \"", x$region$method, "\"", if (!is.na(crit)) paste(", cut-off", formatC(crit, format = "f", digits = 2)), ".")
+  proved <- function() {
+    if (is.null(x$exact)) return(invisible())
+    if (x$exact$rejected) {
+      say("Proved in rational arithmetic: no distribution in the region fits ", model, ".")
+    } else if (!length(x$exact$proofs)) {
+      say("Nothing was proved in rational arithmetic.")
+    } else {
+      say("Proved in rational arithmetic: for every distribution in the region that fits ", model, ", the effect is in ",
+          paste(pieces(out(x$exact$set, digits)), collapse = " or "), ".")
+    }
+    if (!x$exact$complete) say("Warning: not everything shown above was proved to within ", format(x$gap_tol), ".")
+  }
+
   cat("\n")
   if (x$status == "model_rejected") {
     say("The set is empty: no distribution in the region fits ", model, ". The data reject it at the ",
         pct(1 - x$level), " level.")
+    proved()
     return(invisible(x))
   }
   s <- out(x$set, digits)
@@ -322,6 +427,7 @@ print.uc_ate_confint <- function(x, digits = 3L, ...) {
     say("Estimated bounds, without sampling error: ", pieces(rbind(x$estimate)),
         if (!is.null(x$estimate_note)) paste0(". ", x$estimate_note))
   }
+  proved()
   cat("\n")
   if (nrow(x$grid)) {
     say(if (k == 1L) "No gap was found. ", "Gaps were looked for on a grid of ", nrow(x$grid),

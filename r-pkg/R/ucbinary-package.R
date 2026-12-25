@@ -42,8 +42,8 @@
 #' * Average treatment effect: [uc_ate_bounds()], [uc_ate_bracket()],
 #'   [uc_ate_feasible()], [uc_ate_gap_certify()], [uc_evans_ate_bounds()].
 #' * Sampling error: [uc_ate_confint()] (confidence set for the average treatment
-#'   effect, from counts) and [uc_confidence_region()] (confidence region for
-#'   \eqn{p}).
+#'   effect, from counts, optionally with proofs in rational arithmetic) and
+#'   [uc_confidence_region()] (confidence region for \eqn{p}).
 #'
 #' See `vignette("getting-started", package = "ucbinary")` for a tutorial,
 #' `vignette("ate-bounds", package = "ucbinary")` for bounds on the average

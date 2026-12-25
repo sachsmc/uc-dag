@@ -1,0 +1,18 @@
+set 3 counts 3 5374 106 2826 0 1691 0 0 uc box model_rejected float NA NA float complete TRUE proved NA NA rejected TRUE complete TRUE 0.6 s
+set 19 counts 8 0 0 0 987 0 9005 0 uc lr model_rejected float NA NA float complete TRUE proved NA NA rejected TRUE complete TRUE 0.2 s
+set 31 counts 40261 52621 41791 192054 1512 0 38 671723 uc box model_rejected float NA NA float complete TRUE proved NA NA rejected TRUE complete TRUE 1.1 s
+set 40 counts 11174 8801 10656 369234 231484 136652 103642 128357 iv lr model_rejected float NA NA float complete TRUE proved NA NA rejected TRUE complete TRUE 0.3 s
+set 47 counts 1769 2 7716 99 396 0 0 18 iv box model_rejected float NA NA float complete TRUE proved NA NA rejected TRUE complete TRUE 0.1 s
+set 51 counts 8 20 0 29 0 40 0 3 iv lr model_rejected float NA NA float complete TRUE proved NA NA rejected TRUE complete TRUE 0.2 s
+set 52 counts 3293 345 4487 49 29 22 950 825 uc lr ok float -0.4705091 0.4349083 float complete FALSE proved -0.4905091 0.4354083 rejected FALSE complete FALSE 27.9 s
+set 67 counts 517942 100 6261 2408 29598 0 286606 157085 uc lr_chisq model_rejected float NA NA float complete TRUE proved NA NA rejected TRUE complete TRUE 0.3 s
+set 71 counts 154 23 437 5 18 0 363 0 iv lr_chisq model_rejected float NA NA float complete TRUE proved NA NA rejected TRUE complete TRUE 0.2 s
+          sets         proofs        invalid     incomplete       rejected 
+            80            145              0              1              8 
+          gaps  not_contained         broken status_differs 
+             0              0              0              0 
+time per set: median 1 s, max 30.4 s
+smallest residual found minus proved bound: 107 attacks; quantiles 0.0225 1.66 5.37 36.8 649000 
+two intervals 5000, [-0.6, -0.4]: proved >= 15.70322 ; smallest found 30.00479 
+two intervals 5000, [-0.7071, -0.3553]: proved >= 15.60202 ; smallest found 16.17524 
+not in UC 12000, [-0.7873, -0.0029]: proved >= 15.61381 ; smallest found 18.59702 

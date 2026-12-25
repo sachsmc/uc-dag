@@ -85,16 +85,72 @@
   TRUE
 }
 
+# Walk a recorded partition from the root. Every node must be reached exactly once and every leaf
+# must have a bound. split() gives the two children of a box and bound() the bound of a leaf; both
+# return NULL to reject the proof. Returns the smallest bound, or NULL if the proof is not valid.
+.uc_replay <- function(tree, root, coordinates, split, bound) {
+  boxes <- list(root)
+  ids <- 1L
+  seen <- rep(FALSE, length(tree))
+  lower <- Inf
+  while (length(ids)) {
+    k <- length(ids)
+    i <- ids[k]
+    box <- boxes[[k]]
+    ids <- ids[-k]
+    boxes <- boxes[-k]
+    if (i < 1L || i > length(tree) || seen[i]) return(NULL)
+    seen[i] <- TRUE
+    item <- tree[[i]]
+    if (identical(item$type, "split")) {
+      if (length(item$children) != 2L || !item$coordinate %in% coordinates) return(NULL)
+      children <- split(item, box)
+      if (is.null(children)) return(NULL)
+      ids <- c(ids, item$children)
+      boxes <- c(boxes, children)
+      next
+    }
+    b <- bound(item, box)
+    if (is.null(b)) return(NULL)
+    if (!identical(b, Inf) && (identical(lower, Inf) || b < lower)) lower <- b
+  }
+  if (all(seen)) lower
+}
+
 #' Replay a rational branch-and-bound refutation
 #'
 #' Checks the recorded partition from the root and recomputes each leaf bound
 #' in exact arithmetic. Leaves may be outside the simplices, bounded by
 #' rational evaluation of proposed duals, or require an exact LP re-solve.
-#' @param proof The `proof` from [uc_certify()] with `exact = TRUE` and `return_proof = TRUE`.
-#' @return A list with `valid` and `distance_lb`. A finite lower bound is a
-#'   `bigq`, in the residual units of [uc_certify()].
+#'
+#' There are two kinds of proof. Version 1, from [uc_certify()], is about one
+#' given distribution. Version 2, from [uc_ate_confint()], is about all
+#' distributions in a region around the observed proportions. Its claim is:
+#' every distribution of the model with an effect in `ate_range` has
+#' \eqn{2 n\, KL(\hat p \,\|\, p)}{2 n KL(phat || p)} above the cut-off, or, for
+#' the box, lies outside the box. The counts, the cut-off (or the box) and the
+#' effect range are part of the proof, in `region` and `ate_range`. Check that
+#' they are the ones you mean. The proof does **not** show that the region has
+#' its nominal coverage.
+#' @param proof The `proof` from [uc_certify()] with `exact = TRUE` and
+#'   `return_proof = TRUE`, or one of the `exact$proofs` from [uc_ate_confint()]
+#'   with `exact = TRUE`.
+#' @return For version 1, a list with `valid` and `distance_lb`. A finite lower
+#'   bound is a `bigq`, in the residual units of [uc_certify()].
+#'
+#'   For version 2, a list with `valid`; `residual_lb`, a proved lower bound
+#'   (`bigq`) on \eqn{2 n\, KL(\hat p \,\|\, p)}{2 n KL(phat || p)}, or for the box on
+#'   `n` times the total excess over its limits, for the distributions in the
+#'   claim; the `cutoff` it exceeds; and the `claim` in words, with rounded
+#'   numbers. `residual_lb` is `Inf` if no distribution has such an effect.
+#' @examples
+#' \donttest{
+#' b <- uc_ate_confint(c(72, 2, 18, 8, 8, 18, 2, 72), grid_n = 0, exact = TRUE)
+#' uc_check_proof(b$exact$proofs[[1]])[c("valid", "claim")]
+#' }
 #' @export
 uc_check_proof <- function(proof) {
+  if (is.list(proof) && identical(proof$version, 2L)) return(.uc_check_region_proof(proof))
   invalid <- list(valid = FALSE, distance_lb = NA_real_)
   if (!is.list(proof) || !identical(proof$version, 1L) || !length(proof$tree)) return(invalid)
   tryCatch({
@@ -103,34 +159,15 @@ uc_check_proof <- function(proof) {
     rows <- if (proof$mode == "relaxation") match(proof$cut_ids, uc_build_cuts()$id) else NULL
     prob <- .uc_bnb_problem(p, proof$mode, rows, proof$ate_range, proof$p)
     prob$ate_range_q <- proof$ate_range
-    tree <- proof$tree
-    boxes <- list(.uc_full_box())
-    ids <- 1L
-    seen <- rep(FALSE, length(tree))
-    lower <- Inf
-    while (length(ids)) {
-      k <- length(ids)
-      i <- ids[k]
-      box <- boxes[[k]]
-      ids <- ids[-k]
-      boxes <- boxes[-k]
-      if (i < 1L || i > length(tree) || seen[i]) return(invalid)
-      seen[i] <- TRUE
-      item <- tree[[i]]
-      if (identical(item$type, "split")) {
-        if (length(item$children) != 2L || !item$coordinate %in% 1:8) return(invalid)
-        ids <- c(ids, item$children)
-        boxes <- c(boxes, .uc_split_box(box, item$coordinate))
-        next
-      }
-      bound <- switch(item$type,
-                      simplex = if (.uc_box_ok_exact(box)) 0 else Inf,
-                      dual = .uc_safe_bound(prob, box, item$duals),
-                      lp = .uc_lpcdd_bound(prob, box),
-                      0)
-      if (!isTRUE(bound > 0)) return(invalid)
-      if (!identical(bound, Inf) && (identical(lower, Inf) || bound < lower)) lower <- bound
+    bound <- function(item, box) {
+      b <- switch(item$type,
+                  simplex = if (.uc_box_ok_exact(box)) 0 else Inf,
+                  dual = .uc_safe_bound(prob, box, item$duals),
+                  lp = .uc_lpcdd_bound(prob, box),
+                  0)
+      if (isTRUE(b > 0)) b
     }
-    if (all(seen)) list(valid = TRUE, distance_lb = lower) else invalid
+    lower <- .uc_replay(proof$tree, .uc_full_box(), 1:8, function(item, box) .uc_split_box(box, item$coordinate), bound)
+    if (is.null(lower)) invalid else list(valid = TRUE, distance_lb = lower)
   }, error = function(e) invalid)
 }

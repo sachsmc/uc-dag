@@ -1,0 +1,12 @@
+version of the old proofs: 1 1 1 1  splits + leaves: 115 103 85 71 
+old proofs replayed by the new code: valid TRUE TRUE TRUE TRUE 
+same replay result as the old code: TRUE 
+replay    identical TRUE
+uc        identical TRUE
+iv        identical TRUE
+none      identical TRUE
+box       identical TRUE
+reject    identical TRUE
+gap       identical TRUE
+print     identical TRUE
+exported  identical TRUE

@@ -13,7 +13,8 @@ uc_ate_confint(
   grid_n = 21L,
   gap_tol = 0.005,
   max_nodes = 4000L,
-  time_limit = Inf
+  time_limit = Inf,
+  exact = FALSE
 )
 
 \method{print}{uc_ate_confint}(x, digits = 3L, ...)
@@ -45,6 +46,11 @@ per end and one per effect or interval tested for gaps.}
 between linear programs. Results can then depend on the speed of the
 computer.}
 
+\item{exact}{If \code{TRUE}, also prove the result in rational arithmetic; see
+Proofs. This usually takes a few seconds more, with a gap up to about half
+a minute, and longer in hard cases. With a \code{time_limit}, half of the time
+is kept for the proofs. \code{max_nodes} also limits each attempt at a proof.}
+
 \item{x}{A result of \code{uc_ate_confint()}.}
 
 \item{digits}{Number of decimals.}
@@ -73,7 +79,15 @@ model;
 \item \code{grid}: the effects tested for gaps, each \code{"allowed"}, \code{"excluded"} or
 \code{"unresolved"};
 \item \code{region}: the confidence region for \eqn{p}, with its cut-off;
-\item \code{model}, \code{level}, \code{n}, \code{gap_tol}, \code{call}.
+\item \code{model}, \code{level}, \code{n}, \code{gap_tol}, \code{call};
+\item \code{exact}, only with \code{exact = TRUE}: what was proved. A list with
+\code{rejected} (\code{TRUE} if the proofs exclude all effects, which rejects the
+model), \code{interval}, \code{set} and \code{gaps} (as above, but resting on the proofs
+alone), \code{excluded} (a matrix with one range of effects for each proof),
+\code{proofs} (in the same order, for \code{\link[=uc_check_proof]{uc_check_proof()}}) and \code{complete}
+(\code{TRUE} if the interval and every gap were proved to within \code{gap_tol} of
+the floating-point result, or the rejection was proved). The end points
+are exact as binary numbers. An end at -1 or 1 needs no proof.
 }
 }
 \description{
@@ -124,10 +138,10 @@ wrong.
 
 \section{Computation}{
 
-All results are computed in floating point; they are not proofs. The ends of
-\code{interval} are outer bounds from a branch-and-bound search. A search that
-stops early gives a wider interval, never a narrower one, and \code{complete} is
-then \code{FALSE}.
+With \code{exact = FALSE} all results are computed in floating point; they are not
+proofs. The ends of \code{interval} are outer bounds from a branch-and-bound
+search. A search that stops early gives a wider interval, never a narrower
+one, and \code{complete} is then \code{FALSE}.
 
 For the \code{"uc"} model the function looks for gaps on a grid of \code{grid_n}
 effects. Neighbouring grid points that are excluded are then tested as one
@@ -143,6 +157,32 @@ minute to two minutes, and a few hard data sets take longer. Set a
 \code{time_limit}, or use \code{grid_n = 0} if only the interval is needed.
 }
 
+\section{Proofs}{
+
+With \code{exact = TRUE} the function also tries to prove the result in rational
+arithmetic. The floating-point results only say what to prove. Each proof
+is about one range of effects outside the set. It shows that \strong{every
+distribution of the model with an effect in that range has}
+\eqn{2 n\, KL(\hat p \,\|\, p)}{2 n KL(phat || p)} \strong{above the cut-off}, so
+that it is not in the region (for \code{"box"}: that it is outside the box). To do
+so the proof replaces the likelihood region by a slightly larger one, bounded by
+tangents with rational coefficients. What is excluded for the larger region
+is excluded for the region itself.
+
+This is a statement about the region with the given counts and the given
+cut-off (or limits of the box), read as exact binary numbers. It is \strong{not} a
+statement about the confidence level. In particular, no proof covers the
+numerical search behind the \code{"lr"} cut-off, the chi-square approximation
+behind \code{"lr_chisq"}, the rounding errors in any computed cut-off or limit, or
+the assumption of simple random sampling. Nor is it proved that the effects
+in the set are attained.
+
+The proved set is a little larger than the floating-point one, usually by a
+tenth of \code{gap_tol} at each end. If a proof does not finish, wider margins are
+tried. A gap whose proof does not finish is left out. Check the proofs with
+\code{\link[=uc_check_proof]{uc_check_proof()}}.
+}
+
 \examples{
 counts <- c(72, 2, 18, 8, 8, 18, 2, 72)
 uc_ate_confint(counts, grid_n = 0)
@@ -153,7 +193,9 @@ uc_ate_confint(c(250, 250, 250, 0, 0, 0, 0, 250), model = "iv")
 
 \donttest{
 # A gap: effects around -0.5 are ruled out
-uc_ate_confint(5000 * c(.01, .01, .44, .04, .04, .44, .01, .01))
+b <- uc_ate_confint(5000 * c(.01, .01, .44, .04, .04, .44, .01, .01), exact = TRUE)
+b
+sapply(b$exact$proofs, function(p) uc_check_proof(p)$valid)
 }
 }
 \references{

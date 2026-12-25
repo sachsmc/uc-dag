@@ -7,14 +7,39 @@
 uc_check_proof(proof)
 }
 \arguments{
-\item{proof}{The \code{proof} from \code{\link[=uc_certify]{uc_certify()}} with \code{exact = TRUE} and \code{return_proof = TRUE}.}
+\item{proof}{The \code{proof} from \code{\link[=uc_certify]{uc_certify()}} with \code{exact = TRUE} and
+\code{return_proof = TRUE}, or one of the \code{exact$proofs} from \code{\link[=uc_ate_confint]{uc_ate_confint()}}
+with \code{exact = TRUE}.}
 }
 \value{
-A list with \code{valid} and \code{distance_lb}. A finite lower bound is a
-\code{bigq}, in the residual units of \code{\link[=uc_certify]{uc_certify()}}.
+For version 1, a list with \code{valid} and \code{distance_lb}. A finite lower
+bound is a \code{bigq}, in the residual units of \code{\link[=uc_certify]{uc_certify()}}.
+
+For version 2, a list with \code{valid}; \code{residual_lb}, a proved lower bound
+(\code{bigq}) on \eqn{2 n\, KL(\hat p \,\|\, p)}{2 n KL(phat || p)}, or for the box on
+\code{n} times the total excess over its limits, for the distributions in the
+claim; the \code{cutoff} it exceeds; and the \code{claim} in words, with rounded
+numbers. \code{residual_lb} is \code{Inf} if no distribution has such an effect.
 }
 \description{
 Checks the recorded partition from the root and recomputes each leaf bound
 in exact arithmetic. Leaves may be outside the simplices, bounded by
 rational evaluation of proposed duals, or require an exact LP re-solve.
+}
+\details{
+There are two kinds of proof. Version 1, from \code{\link[=uc_certify]{uc_certify()}}, is about one
+given distribution. Version 2, from \code{\link[=uc_ate_confint]{uc_ate_confint()}}, is about all
+distributions in a region around the observed proportions. Its claim is:
+every distribution of the model with an effect in \code{ate_range} has
+\eqn{2 n\, KL(\hat p \,\|\, p)}{2 n KL(phat || p)} above the cut-off, or, for
+the box, lies outside the box. The counts, the cut-off (or the box) and the
+effect range are part of the proof, in \code{region} and \code{ate_range}. Check that
+they are the ones you mean. The proof does \strong{not} show that the region has
+its nominal coverage.
+}
+\examples{
+\donttest{
+b <- uc_ate_confint(c(72, 2, 18, 8, 8, 18, 2, 72), grid_n = 0, exact = TRUE)
+uc_check_proof(b$exact$proofs[[1]])[c("valid", "claim")]
+}
 }
