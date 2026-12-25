@@ -51,7 +51,9 @@ underlying solver \code{\link[=uc_certify]{uc_certify()}}.
 \code{\link[=uc_symmetries_full]{uc_symmetries_full()}}, \code{\link[=uc_exact_st_check]{uc_exact_st_check()}}, \code{\link[=uc_verify_witness]{uc_verify_witness()}}.
 \item Average treatment effect: \code{\link[=uc_ate_bounds]{uc_ate_bounds()}}, \code{\link[=uc_ate_bracket]{uc_ate_bracket()}},
 \code{\link[=uc_ate_feasible]{uc_ate_feasible()}}, \code{\link[=uc_ate_gap_certify]{uc_ate_gap_certify()}}, \code{\link[=uc_evans_ate_bounds]{uc_evans_ate_bounds()}}.
-\item Sampling uncertainty in \eqn{p}: \code{\link[=uc_confidence_region]{uc_confidence_region()}}.
+\item Sampling error: \code{\link[=uc_ate_confint]{uc_ate_confint()}} (confidence set for the average treatment
+effect, from counts) and \code{\link[=uc_confidence_region]{uc_confidence_region()}} (confidence region for
+\eqn{p}).
 }
 
 See \code{vignette("getting-started", package = "ucbinary")} for a tutorial,

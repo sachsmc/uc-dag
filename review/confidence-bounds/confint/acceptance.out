@@ -1,0 +1,81 @@
+Reference values (chi-square cut-off, gap_tol 0.001)
+pStar 200                    ok             [-0.3185,  0.8910]  complete TRUE  gaps -                      0.6 s
+   difference 2.2e-05 -3.6e-05 
+pStar 1000                   ok             [-0.2501,  0.8445]  complete TRUE  gaps -                      0.2 s
+   difference -3.5e-05 2e-05 
+pStar 10000                  ok             [-0.2153,  0.8147]  complete TRUE  gaps -                      0.2 s
+   difference 1.7e-05 1.8e-05 
+two intervals 200            ok             [-0.9478,  0.0928]  complete TRUE  gaps -                      2.9 s
+   difference -6.8e-05 0.00032 
+two intervals 1000           ok             [-0.8985,  0.0479]  complete TRUE  gaps -                      2.7 s
+   difference -0.00047 0.00056 
+uc_not_iv 200                ok             [-0.4159,  0.4159]  complete TRUE  gaps -                      9.5 s
+   difference -2.2e-05 3.1e-05 
+uc_not_iv 1000               ok             [-0.2797,  0.2797]  complete TRUE  gaps -                      9.2 s
+   difference 3.5e-06 -3.2e-05 
+vitamin A                    ok             [-0.5967,  0.4246]  complete TRUE  gaps -                      0.3 s
+   difference 3.6e-05 2.4e-05 
+
+Default settings
+two intervals 1000 lr        ok             [-0.9050,  0.0526]  complete TRUE  gaps -                      3.3 s
+two intervals 5000 lr        ok             [-0.8742,  0.0342]  complete TRUE  gaps -0.7076 -0.3548       26.8 s
+two intervals 1000 lr_chisq  ok             [-0.9025,  0.0507]  complete TRUE  gaps -                      5.4 s
+two intervals 5000 lr_chisq  ok             [-0.8730,  0.0336]  complete TRUE  gaps -0.7107 -0.3509       20.4 s
+two intervals 1000 lr_finite ok             [-0.9244,  0.0661]  complete TRUE  gaps -                      2.5 s
+two intervals 5000 lr_finite ok             [-0.8850,  0.0401]  complete FALSE gaps -0.6911 -0.4063       61.5 s
+two intervals 1000 box       ok             [-0.9082,  0.0577]  complete TRUE  gaps -                      1.6 s
+two intervals 5000 box       ok             [-0.8755,  0.0369]  complete TRUE  gaps -0.6706 -0.4447       20.0 s
+pStar 200 none               ok             [-0.3253,  0.8949]  complete TRUE  gaps -                      0.0 s
+pStar 200 uc                 ok             [-0.3253,  0.8949]  complete TRUE  gaps -                      0.4 s
+pStar 200 iv                 ok             [ 0.1666,  0.8242]  complete TRUE  gaps -                      0.3 s
+pStar 1000 none              ok             [-0.2529,  0.8467]  complete TRUE  gaps -                      0.0 s
+pStar 1000 uc                ok             [-0.2529,  0.8467]  complete TRUE  gaps -                      0.5 s
+pStar 1000 iv                ok             [ 0.3203,  0.7315]  complete TRUE  gaps -                      0.3 s
+uc_not_iv 1000 uc            ok             [-0.2904,  0.2905]  complete TRUE  gaps -                      6.7 s
+uc_not_iv 1000 iv            model_rejected [     NA,      NA]  complete TRUE  gaps -                      0.0 s
+not in UC 10000              ok             [-0.8173,  0.0011]  complete TRUE  gaps -0.7837 -0.0049        4.3 s
+not in UC 12000              ok             [-0.8129,  0.0012]  complete TRUE  gaps -0.7878 -0.0024        4.2 s
+not in UC 14000              model_rejected [     NA,      NA]  complete TRUE  gaps -                     14.1 s
+not in UC 20000              model_rejected [     NA,      NA]  complete TRUE  gaps -                      1.1 s
+not in UC 20000, no nodes    unresolved     [-0.9082,  0.1086]  complete FALSE gaps -                      0.0 s
+two intervals 1000, 5 nodes  ok             [-0.9333,  0.0746]  complete FALSE gaps -                      0.7 s
+
+Printed output
+
+95% confidence set for the average treatment effect of X on Y
+Model: the unrelated confounding (UC) graph. Sample size: n = 5,000.
+Region for p: "lr", cut-off 15.60.
+
+Interval: [-0.875, 0.035]
+Gap (effects ruled out): between -0.707 and -0.355
+Confidence set: [-0.875, -0.707] or [-0.355, 0.035]
+Estimated bounds, without sampling error: [-0.842, 0.023]
+
+Gaps were looked for on a grid of 21 effects, which can miss others.
+A set that is not empty is no evidence for the model.
+
+----
+
+95% confidence set for the average treatment effect of X on Y
+Model: the instrumental variable (IV) model. Sample size: n = 1,000.
+Region for p: "lr", cut-off 15.60.
+
+The set is empty: no distribution in the region fits the instrumental variable (IV)
+  model. The data reject it at the 5% level.
+
+----
+
+95% confidence set for the average treatment effect of X on Y
+Model: the unrelated confounding (UC) graph. Sample size: n = 1,000.
+Region for p: "lr", cut-off 15.60.
+
+Interval: [-0.934, 0.075]
+Estimated bounds, without sampling error: [-0.877, 0.075]. The search for the estimated
+  bounds did not finish; they can be too wide.
+
+No gap was found. Gaps were looked for on a grid of 21 effects, which can miss gaps.
+Warning: the search did not finish. The set is valid, but it can be wider than necessary.
+A set that is not empty is no evidence for the model.
+
+----
+
