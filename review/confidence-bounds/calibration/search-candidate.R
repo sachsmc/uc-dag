@@ -8,6 +8,7 @@
 code <- readLines("search.R")
 eval(parse(text = code[seq_len(grep("^t0 <- proc.time", code)[1L] - 1L)]))    # the functions of search.R
 crit <- as.numeric(arg[6L])
+halvings <- 20
 above_share <- function(u, R, seed) mean(T_of(u, R, seed, nr = 3L, stop = crit) > crit)
 
 encode <- function(al, be, q) {

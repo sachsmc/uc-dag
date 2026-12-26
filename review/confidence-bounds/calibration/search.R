@@ -41,12 +41,13 @@ starts_of <- function(l) {
   cbind(par_of(l$al, l$be, l$px0), mix(0.02), mix(0.2))
 }
 # Parameters of laws equal to p (up to about 1e-4) with the effects described above.
+halvings <- 10                                              # 1e-3 is coarse when n = 1000; search-candidate.R uses 20
 members <- function(p, l) {
   big <- 1e6 * p; d0 <- l$be[3L] - l$be[2L]; s0 <- starts_of(l)
   fit <- function(d, s) em_T(big, d, s, nr = 2L, maxit = 2000L, tol = 1e-4, stop = 0.02, par = TRUE)
   end <- function(to) {
     a <- d0; best <- l
-    for (k in 1:10) {
+    for (k in seq_len(halvings)) {
       m <- (a + to) / 2; f <- fit(m, starts_of(best))
       if (f$T <= 0.02) { a <- m; best <- split_par(f$par[, 1L]) } else to <- m
     }
