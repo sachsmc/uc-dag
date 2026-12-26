@@ -1,0 +1,14 @@
+n = 50, own, cut-off 8.00. 64236 starting laws [112 s]
+  400 best with 20,000 new samples: share above the cut-off, by source (number, largest)
+    random: 49, 0.0205
+    search.R: 47, 0.0247
+    cone.R: 250, 0.0249
+    family 2: 54, 0.0248
+92 chains of 400 steps, 4000 samples: best share 0.0330 [323 s]
+Fresh samples, 40,000 per law (se 0.0011): largest share above the cut-off 0.0255; largest 95% quantile 6.55 [337 s]
+    0.0255; q95 6.35; start: family 2; effects -0.1494; n p = 21.2 6.42e-08 3.73    0 21.3 6.31e-08 3.74    0
+    0.0255; q95 6.36; start: cone.R; effects 0.1495; n p = 5.64e-08 20.3    0 3.57 6.4e-08 22.2    0 3.91
+    0.0253; q95 3.97; start: random; effects -0.0778; n p = 2.85 2.73e-08 0.241 0.001 43.2 2.02e-06 3.66 0.00659
+    0.0251; q95 5.63; start: family 2; effects -0.1687; n p = 20.8 1.2e-07 4.22    0 20.8 7.28e-08 4.21    0
+    0.0250; q95 5.92; start: family 2; effects -0.1542; n p =   21 5.41e-08 3.83    0 21.3 5.89e-08 3.88    0
+    0.0250; q95 5.61; start: family 2; effects -0.1684; n p =   21 5.82e-08 4.25    0 20.6 1.19e-07 4.17    0

@@ -1,0 +1,6 @@
+n = 50: true effect at the end missed 0.0250 (lambda = 7.15); part of the identified set 0.0319 (lambda = 7.15)
+n = 200: true effect at the end missed 0.0293 (lambda = 8.00); part of the identified set 0.0359 (lambda = 8.00)
+n = 1000: true effect at the end missed 0.0329 (lambda = 8.15); part of the identified set 0.0395 (lambda = 8.15)
+n = 5000: true effect at the end missed 0.0348 (lambda = 8.10); part of the identified set 0.0412 (lambda = 8.10)
+n = 100000: true effect at the end missed 0.0363 (lambda = 8.05); part of the identified set 0.0430 (lambda = 8.05)
+standard error of one share: 3e-04 ; the largest of 181 is slightly too high
