@@ -1,0 +1,11 @@
+true effect at an end: largest 95% quantile 7.420 at lambda = 7.396, zeta = 0.500
+  largest chance of missing at 2.71: 0.4693 (lambda = 2.65, zeta = 0.50)
+  largest chance of missing at 3.84: 0.2788 (lambda = 3.85, zeta = 0.50)
+  largest chance of missing at 5.99: 0.1008 (lambda = 6.00, zeta = 0.50)
+  largest chance of missing at 7.81: 0.0405 (lambda = 7.85, zeta = 0.50)
+whole set: largest 95% quantile 7.783 at lambda = 7.780, zeta = 0.500
+  largest chance of missing at 2.71: 0.5365 (lambda = 2.65, zeta = 0.50)
+  largest chance of missing at 3.84: 0.3298 (lambda = 3.85, zeta = 0.50)
+  largest chance of missing at 5.99: 0.1186 (lambda = 6.00, zeta = 0.50)
+  largest chance of missing at 7.81: 0.0483 (lambda = 7.85, zeta = 0.50)
+The quantiles for lambda = 120, zeta = 0.5: 5.198108 6.047264 (Gaussian limits 5.14 and 5.99)

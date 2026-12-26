@@ -1,0 +1,43 @@
+Family 1: chance of missing the true effect -q, just above the cut-off c, for every n
+  c = 2.71: exp(-c / 2) = 0.2579
+  c = 3.84: exp(-c / 2) = 0.1466
+  c = 5.14: exp(-c / 2) = 0.0765
+  c = 5.98: exp(-c / 2) = 0.0503
+  a cut-off must be at least -2 log(0.05) = 5.9915
+
+Family 2: closed form against EM and the bisection with the package solver
+        n  theta   zeta formula     em solver_lo solver_hi
+ [1,]  30 0.8075 0.3849  0.3187 0.3187    0.3085    0.3290
+ [2,]  30 0.7064 0.4534  3.0847 3.0847    2.0424    4.0847
+ [3,] 100 0.3140 0.6344  0.0012 0.0012    0.0000        NA
+ [4,] 100 0.4179 0.8959  1.0011 1.0011    0.0000    2.0011
+ [5,]  30 0.7012 0.9263  0.0175 0.0175    0.0000        NA
+ [6,] 300 0.5219 0.0412  1.5930 1.5930    1.5378    1.6182
+ [7,] 300 0.0754 0.9700  0.0075 0.0075    0.0000        NA
+ [8,]  30 0.8403 0.9881  0.2145 0.2145    0.2102    0.2242
+ [9,] 100 0.3018 0.5284  1.1696 1.1696    1.0848    1.2193
+[10,]  30 0.0553 0.3803  2.5868 2.5868    2.5757    2.5916
+[11,] 300 0.9092 0.3408  1.0751 1.0751    1.0693    1.0841
+[12,] 100 0.5656 0.1840  3.1622 3.1622    3.1524    3.1648
+
+Family 2: worst case over (theta, zeta), a local search from a grid of starts
+                  what   n miss_2.71 miss_3.84 miss_5.99 miss_7.81 needed
+ true effect at an end  20    0.3485    0.2061   0.06346   0.02783  6.490
+ true effect at an end  50    0.3835    0.2195   0.06666   0.02892  6.422
+ true effect at an end 100    0.4022    0.2268   0.07681   0.02975  6.832
+ true effect at an end 150    0.4120    0.2315   0.07979   0.03071  6.886
+             whole set  20    0.4136    0.2514   0.08462   0.03601  7.015
+             whole set  50    0.4632    0.2643   0.08006   0.03427  7.014
+             whole set 100    0.4809    0.2727   0.09370   0.03763  7.236
+             whole set 150    0.4926    0.2374   0.09686   0.03787  7.270
+ n_theta n_zeta
+   4.937 10.271
+   3.110 15.198
+   6.682 49.413
+   6.854 74.998
+  16.783  4.831
+  46.613 11.167
+  92.886 50.848
+ 142.968 75.305
+needed: largest 95% quantile found, so any smaller cut-off undercovers at that law
+theta = zeta = 1/2, n = 150: chance of missing the end at 2.71: 0.1807; 95% quantile 5.24 (large n: 0.1788 and 5.14)
