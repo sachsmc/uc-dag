@@ -85,7 +85,7 @@ The cut-off needed in this family is **7.42** for the true effect and **7.78** f
 
 "Whole set" here means the listed effects plus up to nine more in between.
 
-**Large samples at a fixed law (`cone.R`).** Moving the parameters slightly, with the effect held fixed, gives an upper bound on the limit of T(d0). It is the distance from a normal vector to a cone, which is quick to simulate. Over 60,000 random parameter choices with all kinds of empty cells and deterministic types, the largest 95% quantile was 6.08 (simulation error about 0.06). That matches chi-square with 2 degrees of freedom, 5.99. Together with Section 2 this suggests that two dimensions, not seven, is the worst case.
+**Large samples at a fixed law (`cone.R`).** Moving the parameters slightly, with the effect held fixed, gives an upper bound on the limit of T(d0). It is the distance from a normal vector to a cone, which is quick to simulate. Over 60,000 random parameter choices with all kinds of empty cells and deterministic types, the largest 95% quantile was 6.08 (simulation error about 0.06). That matches chi-square with 2 degrees of freedom, 5.99. I compared the bound with T(d0) itself at n = 1,000,000 for 200 laws: none was clearly above it, once two slow EM runs were continued for longer. Together with Section 2 this suggests that two dimensions, not seven, is the worst case.
 
 ## 4. Adversarial searches
 
@@ -99,7 +99,7 @@ A law and one compatible effect are described by 22 free numbers. Each search dr
 | 200 | 42.3% | 48.5% | 6.93 / 7.21 |
 | 1,000 | 45.3% | 46.6% | 7.10 / 7.14 |
 
-So 2.71 undercovers clearly. The package solver was run on 150 samples from each of 15 of these laws. It confirmed 98.9% or more of the misses overall, contradicted none, and left the few others undecided (`search-check.out`).
+So 2.71 undercovers clearly. The package solver was run on 150 samples from each of 15 of these laws. At the cut-offs 2.71 and 6 it confirmed 770 of the 775 misses, contradicted none, and left 5 undecided (`search-check.out`).
 
 **Against 8** (`candidate-*.out`; 64,236 or 19,236 starting laws, then 92 chains of 400 steps; 40,000 fresh samples per winner, standard error 0.11 points). The starts include the winners above, the worst patterns of `cone.R` with some types made rare, and the second family of Section 2. The benchmark is the worst case of that family alone, from its closed form (`benchmark.out`).
 
