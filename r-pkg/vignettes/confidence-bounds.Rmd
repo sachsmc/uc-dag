@@ -56,7 +56,7 @@ The package can compute which effects are possible when the distribution of the 
 
 $X$ is a binary treatment, $Y$ a binary outcome, and $Z$ a third binary variable. The *average treatment effect* is $P(Y(1) = 1) - P(Y(0) = 1)$: the risk if everyone were treated minus the risk if no one were.
 
-The *unrelated confounding (UC) graph* allows unmeasured causes of both $X$ and $Y$, and unmeasured causes of both $X$ and $Z$. It assumes that these two groups of causes are independent of each other. Treatment may affect both $Y$ and $Z$. The tutorial, `vignette("getting-started", package = "ucbinary")`, explains the graph.
+The *unrelated confounding (UC) graph* allows unmeasured causes of both $X$ and $Y$, and unmeasured causes of both $X$ and $Z$. It assumes that these two groups of causes are independent of each other. Treatment may affect both $Y$ and $Z$. $Y$ and $Z$ do not affect each other. The tutorial, `vignette("getting-started", package = "ucbinary")`, explains the graph.
 
 The data are eight counts, one for each combination of $X$, $Y$ and $Z$. The order is `p000, p100, p010, p110, p001, p101, p011, p111`, where the digits are the values of $x$, $y$ and $z$. A table from `table(x, y, z)` works too.
 
@@ -69,7 +69,7 @@ b
 How to read this:
 
 - **Interval.** The smallest and the largest effect in the 95% confidence set.
-- **Estimated bounds.** The possible effects if the observed proportions were exactly the true ones. This range ignores sampling error. It is a range and not a single number, because the graph alone does not determine the effect, however large the sample is.
+- **Estimated bounds.** The possible effects if the observed proportions were exactly the true ones. This range ignores sampling error. It is a range and not a single number, because the graph alone does not determine the effect, however large the sample is. The function computes its ends to about 0.001.
 - **Gap.** The function looks for effects inside the interval that the data rule out. Here it found none.
 
 ## 2. The idea in one picture
@@ -114,7 +114,7 @@ for (k in 1:2) {
   n <- n_pic[k]; r <- r_pic[[k]]
   plot(NA, xlim = c(0, .0238), ylim = c(-.95, .12), xaxs = "i", xaxt = "n", las = 1, bty = "l",
        xlab = "Probability w of each cell with Y = Z", ylab = "Average treatment effect", main = paste("n =", big(n)))
-  axis(1, at = c(0, .01, closes, .02), labels = c("0", "0.01", "1/60", "0.02"))
+  axis(1, at = c(0, .01, closes), labels = c("0", "0.01", "1/60"))
   rect(r[1], -.95, r[2], .12, col = "grey88", border = NA)
   draw(0, .02, light); draw(r[1], r[2], teal)
   segments(.01, -.95, .01, .12, lty = 3)
@@ -151,7 +151,7 @@ names(cut) <- methods
 knitr::kable(data.frame(
   region = sprintf("`\"%s\"`%s", methods, c(" (default)", "", "", "")),
   cutoff = ifelse(is.na(cut), "none", sprintf("%.1f", cut)),
-  basis = c("Smallest value that worked in a numerical search over $p$. Not a proof.",
+  basis = c("Smallest value that worked for every $p$ tried in a numerical search, plus a small margin. Not a proof.",
             "Usual chi-square value. Correct in large samples for a fixed $p$, but too small when most cells are rare.",
             "Guo and Richardson (2021). Proved for every sample size.",
             "A separate exact interval for each cell, with a Bonferroni correction. Proved for every sample size."),
