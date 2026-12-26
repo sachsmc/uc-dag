@@ -5,7 +5,7 @@
 #   sup over UC laws with effect d of L(p; D0) >= 0.05 L(p1; D0), that is T(d; D0) <= 2 log(20) + LR(p1; D0).
 # This is a likelihood region for the other half (D0) with a random cut-off, so the same solver applies.
 source("common.R"); source("laws.R")
-S <- 30; cand <- 8
+S <- as.integer(Sys.getenv("UC_S", "30")); cand <- 8
 keep <- c("pStar", "two_interval", "near_gap", "p4545", "quarter", "vitA", paste0("uc", 1:6), "X=0, half", "X=0, rare Y")
 ends <- function(r) {
   a <- .uc_region_bracket(r, "lower"); if (a$status == "no_compatible_law") return(c(NA, NA, 0, 1))

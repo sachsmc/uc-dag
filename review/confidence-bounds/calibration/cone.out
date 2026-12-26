@@ -1,9 +1,0 @@
-200 random laws, n = 1e6: mean of T(d0) above the mean of the bound by more than 3.5 standard errors: 2 ; within 0.1 of it: 195 
-60000 random support patterns [167 s]; 95% quantile of the bound, quantiles over laws (200 draws):
- 50%  90%  99% 100% 
-0.00 0.00 3.64 7.15 
-300 largest again with 20,000 draws: largest 6.079 6.078 6.055 6.05 6.046 6.041 6.033 6.027 ; chi-square with 2 df: 5.991 
-  d0 = 0.121, p = 0.013   0   0 0.55   0 0.01 0.43   0
-  d0 = -0.017, p =   0 0.12 0.39   0 0.12   0   0 0.38
-  d0 = 0.403, p = 0.34   0   0 0.36   0 0.15 0.15   0
-  d0 = -0.051, p = 0.42   0   0 0.059   0 0.46 0.066   0
