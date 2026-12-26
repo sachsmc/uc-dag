@@ -92,8 +92,12 @@ means below):
   1.184 at n = 200 against 0.693 (excess 0.49), 0.967 at n = 1000
   (excess 0.27), 0.832 at n = 5000 (excess 0.14): the third place
   where the method is relatively wide at small n.
-- **Overall**, mean width exceeds the width at the true p by only
-  0.01–0.49, and shrinks with n as expected.
+- **Overall**, mean width exceeds the width at the true p by
+  0.01–0.87, and shrinks with n as expected. Excluding quarter and
+  two_interval, the range is 0.01–0.49, with uc4 the largest (0.49 at
+  n = 200); the two excluded laws account for every excess above
+  0.49 (quarter 0.87/0.58/0.40, two_interval 0.69/0.59/0.55 at
+  n = 200/1000/5000).
 - **Methods** (mean width over UC laws): `lr_chisq` 1.034, `lr` 1.041,
   `box` 1.065, `lr_finite` 1.100. `lr_finite` buys its 100% region
   coverage with about 6% extra width over `lr`; the box is about 2%
