@@ -87,8 +87,13 @@ means below):
   0.87 / 0.58 / 0.40 at n = 200 / 1000 / 5000, shrinking at rate
   n^(-1/4) as expected (ratios match (25)^(-1/4) = 0.45). This law is
   also the slowest (15–17 s per solve).
-- **Everywhere else**, mean width exceeds the width at the true p by only
-  0.01–0.30, and shrinks with n as expected.
+- **uc4.** The law with the narrowest identified set apart from
+  two_interval and quarter (width 0.693 at the truth). Mean width
+  1.184 at n = 200 against 0.693 (excess 0.49), 0.967 at n = 1000
+  (excess 0.27), 0.832 at n = 5000 (excess 0.14): the third place
+  where the method is relatively wide at small n.
+- **Overall**, mean width exceeds the width at the true p by only
+  0.01–0.49, and shrinks with n as expected.
 - **Methods** (mean width over UC laws): `lr_chisq` 1.034, `lr` 1.041,
   `box` 1.065, `lr_finite` 1.100. `lr_finite` buys its 100% region
   coverage with about 6% extra width over `lr`; the box is about 2%
@@ -106,7 +111,10 @@ Share of solved samples where the midpoint -0.5 is excluded:
 | lr_finite | 0.000 | 0.040 | 0.990 |
 
 Full gap search (30 samples per n, `lr`): gaps found in 0/30 (n = 200),
-7/30 mean 0.23 (n = 1000), 30/30 (n = 5000). Mean set width vs interval
+7/30 mean 0.23 (n = 1000), 30/30 (n = 5000). At n = 1000 the 7/30 count
+includes 4 unfinished searches with a gap found but not fully bracketed,
+and 3 further samples are unfinished with no gap found, so a gap may
+exist there undetected. Mean set width vs interval
 width: 1.048/1.048, 0.905/0.955, 0.554/0.907. Set coverage 100% in all
 90 gap-check samples. The box region, whose outer approximation is
 coarser near the gap, misses the gap until n = 5000.
@@ -115,8 +123,10 @@ coarser near the gap, misses the gap until n = 5000.
 
 The plug-in bounds (returned with each solve) cover the whole identified
 set in at most 60% of solved samples (quarter, one setting) and in
-0–36% elsewhere — usually 0–20%. They cover the true effect in 100% for
-uc1, uc2, uc4–uc6 at every n, but only 89% for uc3 at n = 200 and about
+0–43% elsewhere — reaching 0.43 for uc4 at n = 5000 (`lr_finite`),
+though usually 0–20%. They cover the true effect in 100% for
+uc1, uc4–uc6 at every n, in 0.990–0.995 for uc2 at n = 200 (100% at
+n = 1000 and 5000), but only 89% for uc3 at n = 200 and about
 50% for quarter (where the plug-in bound is NA in 40–50% of samples
 because p-hat does not fit the model). Ignoring sampling error is not
 viable for set coverage.
@@ -131,8 +141,10 @@ viable for set coverage.
   unfinished 0.02 / 0.11 / 0.15. Over all methods 622 rejections, 228
   unresolved, 236 of 2,440 solved unfinished. Unfinished results are
   counted here, never dropped; their intervals remain valid, only wider.
-- **Gap check:** 8 of 90 two_interval samples unfinished (all at
-  n = 1000, complete = FALSE with one gap found but not fully
+- **Gap check:** 8 of 90 two_interval samples unfinished: 7 at
+  n = 1000 (samples 5, 17, 21, 22 with one gap found but not fully
+  bracketed; samples 24, 27, 28 with no gap found and the search
+  unfinished) and 1 at n = 5000 (sample 6, one gap found but not fully
   bracketed); all other gap-check samples complete. In the main
   simulation `complete = FALSE` for 78 (`box`), 59 (`lr`), 80
   (`lr_chisq`), 19 (`lr_finite`) solved samples — all in rare_cells.
