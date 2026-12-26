@@ -2,7 +2,7 @@
 
 Decides whether `p` is in the UC model (full mode) or satisfies a subset
 of the cuts (relaxation mode), by branch-and-bound over the
-response-type distributions \\((\alpha, \beta)\\). Returns either a
+response-type distributions \\(\alpha, \beta)\\. Returns either a
 verified witness or a lower bound on the distance from `p` to the model.
 
 ## Usage
@@ -48,8 +48,8 @@ uc_certify(
 
 - ate_range:
 
-  Optional `c(lo, hi)`: consider only realizations whose ATE \\(P(Y(1)
-  = 1) - P(Y(0) = 1)\\) lies in \\(\[lo, hi\]\\).
+  Optional `c(lo, hi)`: consider only realizations whose ATE \\P(Y(1)
+  = 1) - P(Y(0) = 1)\\ lies in \\\[lo, hi\]\\.
 
 - max_nodes:
 
@@ -142,20 +142,20 @@ A list with
 
 ## Details
 
-Each node of the search is a box \\(\[\alpha_L, \alpha_U\] \times
-\[\beta_L, \beta_U\]\\). On a box, the product \\(M = \alpha
-\beta^\top\\) is replaced by its McCormick envelope and a linear program
-minimizes the residual: in full mode the L1 distance between `p` and the
-distribution of a transport plan for \\(M\\), in relaxation mode the
-total violation of the cuts in `cut_rows`. If the minimum exceeds the
-pruning threshold, the box contains no realization and is discarded;
-otherwise the LP solution is checked as a candidate and the box is split
-along the coordinate with the largest McCormick gap. The search visits
-boxes in order of their bound.
+Each node of the search is a box \\\[\alpha_L, \alpha_U\] \times
+\[\beta_L, \beta_U\]\\. On a box, the product \\M = \alpha \beta^\top\\
+is replaced by its McCormick envelope and a linear program minimizes the
+residual: in full mode the L1 distance between `p` and the distribution
+of a transport plan for \\M\\, in relaxation mode the total violation of
+the cuts in `cut_rows`. If the minimum exceeds the pruning threshold,
+the box contains no realization and is discarded; otherwise the LP
+solution is checked as a candidate and the box is split along the
+coordinate with the largest McCormick gap. The search visits boxes in
+order of their bound.
 
 **What is certified.**
 
-- `status = "member"` (or `"passes"`): an explicit \\((\alpha, \beta)\\)
+- `status = "member"` (or `"passes"`): an explicit \\(\alpha, \beta)\\
   (and transport plan) whose residual, recomputed a posteriori in
   floating point, is at most `tol_member`. In full mode this means `p`
   is within L1 distance `tol_member` of a UC distribution. Inaccuracy of
@@ -196,8 +196,8 @@ are tried first, when
 permits them for the mode. They verify proposed refutations against the
 rational target.
 
-With `ate_range`, only realizations whose ATE \\(\beta_3 - \beta_2\\)
-lies in \\(\[lo, hi\]\\) count: the ATE constraint is relaxed with slack
+With `ate_range`, only realizations whose ATE \\\beta_3 - \beta_2\\ lies
+in \\\[lo, hi\]\\ count: the ATE constraint is relaxed with slack
 variables that are added to the residual, and a witness must satisfy it
 within `tol_member`. A `"non_member"` result then certifies that no
 realization has its ATE in the range.

@@ -567,7 +567,7 @@ In a pilot simulation we drew \PilotModelN{} populations from UC graphs, in whic
 \item The bounds are usually wide. To learn more, collect better proxies or defend stronger assumptions.
 \end{enumerate}
 \vspace{0.2cm}
-\textbf{Next:} confidence statements for sampled data; covariates; more than two levels; several proxies.
+\textbf{For sampled data} the package now gives confidence sets (backup slide). \textbf{Next:} covariates; more than two levels; several proxies.
 
 \vspace{0.3cm}
 \takeaway{\small R package, proofs and vignettes: \url{https://sachsmc.github.io/uc-dag/}}
@@ -643,10 +643,37 @@ Kind of evidence & Statements \\
 \midrule
 \textbf{Proved in Lean} & Reduction from arbitrary hidden causes to types; the 256 inequalities; the effect set $\{-0.8,0\}$; IV set $[0.44,0.64]$ against UC set $[-0.2,0.8]$; IV $\subset$ UC $\subset$ full confounding. \\[1mm]
 \textbf{Exact arithmetic in R} & Reduction from 256 to 204 inequalities; the two-interval sets at each circled value. \\[1mm]
-\textbf{Floating point in R} & Bounds in the vitamin A example and in the width simulation. \\[1mm]
-\textbf{Not available} & A short formula in $\boldsymbol{p}$ alone; closed-form effect bounds; statistical inference. \\
+\textbf{Floating point in R} & Bounds in the vitamin A example and in the width simulation; confidence sets. \\[1mm]
+\textbf{Simulated or searched} & Coverage of the confidence sets; the default cut-off behind them. \\[1mm]
+\textbf{Not available} & A short formula in $\boldsymbol{p}$ alone; closed-form effect bounds; confidence sets for clustered or weighted samples. \\
 \bottomrule
 \end{tabular}
+\end{frame}
+
+
+\begin{frame}{Backup: confidence sets for sampled data}
+\small
+\textbf{Method} \citep[as in][for IV]{song2024categorical}\textbf{:} (1) From the eight counts, find all distributions $\boldsymbol{p}$ that are plausible at the 95\% level (likelihood ratio statistic at most \CiCutoff). (2) Report every effect that is possible for at least one of them.
+
+\vspace{0.1cm}
+\begingroup\footnotesize
+\begin{tabular}{@{}lrll@{}}
+\toprule
+Example & $n$ & 95\% confidence set & Possible effects, $\boldsymbol{p}$ known \\
+\midrule
+Result 3, \UC{UC} & 1{,}000 & \CiStarUC & $[-0.2,\,0.8]$ \\
+Result 3, \IV{IV} & 1{,}000 & \CiStarIV & $[0.44,\,0.64]$ \\
+Two intervals, \UC{UC} & 1{,}000 & \CiTwoSmall & $[-0.841,\,-0.750]\cup[-0.250,\,0.023]$ \\
+ & 5{,}000 & \CiTwoLarge & \\
+\bottomrule
+\end{tabular}\par\endgroup
+\vspace{0.1cm}
+\begin{itemize}
+\item The set can have gaps. If it is empty, the data reject the graph, but this check is weak.
+\item \textbf{Conservative:} all possible effects covered in at least \CiCoverLow{} of simulated samples (\CiSettings{} settings).
+\item Needs a simple random sample. The cut-off comes from a numerical search; a larger one is proved \citep{guo2021chernoff}.
+\end{itemize}
+\source{Counts are $n\boldsymbol{p}$, not sampled. Computed in floating point.}
 \end{frame}
 
 
@@ -693,10 +720,10 @@ The formulas are certified in exact arithmetic at the circled values of $w$ and 
 
 
 \begin{frame}[allowframebreaks]{References}
-\begin{footnotesize}
+\begin{scriptsize}
 \bibliographystyle{plainnat}
 \bibliography{references}
-\end{footnotesize}
+\end{scriptsize}
 \end{frame}
 
 \end{document}

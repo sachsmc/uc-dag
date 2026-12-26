@@ -1,7 +1,7 @@
 Package: ucbinary
 Type: Package
 Title: Certified Membership and Causal Bounds for the Binary Unrelated Confounding Model
-Version: 0.1.0
+Version: 0.2.0
 Authors@R:
     person("Michael C.", "Sachs", email = "sachsmc@gmail.com", role = c("aut", "cre"))
 Description: Decides whether a distribution of three binary variables (X, Y, Z)
@@ -15,7 +15,8 @@ Description: Decides whether a distribution of three binary variables (X, Y, Z)
     bound on the L1 distance to the model for non-members, optionally with every
     pruning bound verified in exact rational arithmetic. The same machinery gives
     certified bounds and certified gaps for the average treatment effect of X on
-    Y.
+    Y, and confidence sets for this effect from the counts of a simple random
+    sample.
 License: GPL (>= 2)
 URL: https://sachsmc.github.io/uc-dag/r/,
     https://github.com/sachsmc/uc-dag

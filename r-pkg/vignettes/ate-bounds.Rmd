@@ -37,7 +37,7 @@ This vignette is about the average treatment effect of $X$ on $Y$,
 $$\text{ATE} = P(Y(1) = 1) - P(Y(0) = 1),$$
 in the unrelated confounding (UC) model. Section 1 describes the identified set, the set of effects compatible with the observed law. Section 2 gives two intervals that contain it, and Section 3 the functions that compute it. Sections 4 to 6 are examples: a law whose identified set is two points, a full-support law whose identified set is two intervals, and a path of laws from the first past the second, along which the two intervals widen and then merge. Section 7 relates the UC set to the Manski and Balke–Pearl bounds.
 
-The tutorial, `vignette("getting-started", package = "ucbinary")`, introduces the response types, piles and bins used below. The correspondence with the Lean theorems and the membership benchmarks are in `vignette("characterization", package = "ucbinary")`. As there, $p$ is the joint population law of $(X, Y, Z)$. With sample proportions in place of $p$, the results describe that table and do not account for sampling uncertainty.
+The tutorial, `vignette("getting-started", package = "ucbinary")`, introduces the response types, piles and bins used below. The correspondence with the Lean theorems and the membership benchmarks are in `vignette("characterization", package = "ucbinary")`. As there, $p$ is the joint population law of $(X, Y, Z)$. With sample proportions in place of $p$, the results describe that table and ignore sampling error. For a confidence set from the counts of a sample, use `uc_ate_confint()`; see `vignette("confidence-bounds", package = "ucbinary")`.
 
 ## 1. The identified set
 

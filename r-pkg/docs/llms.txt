@@ -6,11 +6,17 @@ confounding (UC)** model.
 The UC graph (Evans 2012, arXiv:1209.2978, Figure 3) has binary observed
 variables $`(X, Y, Z)`$, edges $`X \to Y`$ and $`X \to Z`$, and two
 independent latent confounders. $`U_1`$ affects $`X`$ and $`Z`$, and
-$`U_2`$ affects $`X`$ and $`Y`$. `ucbinary` checks compatibility and
-bounds the average treatment effect $`P(Y(1) = 1) - P(Y(0) = 1)`$ for a
-supplied population distribution $`p`$. A calculation on sample
-proportions is conditional on those proportions. Statistical inference
-requires propagating sampling uncertainty in $`p`$.
+$`U_2`$ affects $`X`$ and $`Y`$. `ucbinary` answers two kinds of
+question.
+
+- **The distribution $`p`$ of $`(X, Y, Z)`$ is known.** Does it fit the
+  graph, and which values can the average treatment effect
+  $`P(Y(1) = 1) - P(Y(0) = 1)`$ take? With sample proportions in place
+  of $`p`$, the answer ignores sampling error.
+- **You have a sample.**
+  [`uc_ate_confint()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_confint.md)
+  turns the eight counts into a confidence set for the effect. It
+  assumes a simple random sample.
 
 The membership check reports one of three statuses.
 
@@ -37,45 +43,63 @@ product structure, is computed in R via exact rational facet enumeration
 
 From a clone of the repository:
 
-\
-`# install.packages(c("rcdd", "lpSolve", "gmp"))     # dependencies (CRAN)`\
-[`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(``"r-pkg"``, repos ``=`` ``NULL``, type ``=`` ``"source"``)`\
-`# or, with the vignettes built:`\
-`# devtools::install("r-pkg", build_vignettes = TRUE)`
+``` r
+
+# install.packages(c("rcdd", "lpSolve", "gmp", "highs"))   # dependencies (CRAN)
+install.packages("r-pkg", repos = NULL, type = "source")
+# or, with the vignettes built:
+# devtools::install("r-pkg", build_vignettes = TRUE)
+```
 
 `rcdd` needs the GMP library (`libgmp-dev` on Debian/Ubuntu, `gmp` on
-Homebrew).
+Homebrew). `highs` needs CMake when it is built from source.
 
 ## Usage
 
-\
-[`library`](https://rdrr.io/r/base/library.html)`(`[`ucbinary`](https://sachsmc.github.io/uc-dag/r/)`)`\
-\
-`# A distribution, in the order p000, p100, p010, p110, p001, p101, p011, p111 (pxyz = P(X=x, Y=y, Z=z))`\
-`p`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)`(``0``, ``0``, ``0.45``, ``0.05``, ``0.05``, ``0.45``, ``0``, ``0``)`\
-\
-`r`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``p``)`\
-`r``$``status``          ``# "member"`\
-`r``$``alpha``; ``r``$``beta``   ``# the witness: response-type distributions of Z and Y`\
-\
-`# Passes Evans's Theorem 4.2 but is not in the UC model`\
-[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(`[`uc_dist`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)`(``0``, ``0``, ``0.40``, ``0.05``, ``0.05``, ``0.50``, ``0``, ``0``)``)``$``status``   ``# "non_member"`\
-\
-`# An exact rational proof of non-membership`\
-`q`` ``<-`` ``gmp``::`[`as.bigq`](https://rdrr.io/pkg/gmp/man/bigrational.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``"0"``, ``"0"``, ``"2/5"``, ``"1/20"``, ``"1/20"``, ``"1/2"``, ``"0"``, ``"0"``)``)`\
-`check`` ``<-`` `[`uc_certify`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md)`(``q``, exact ``=`` ``TRUE``, return_proof ``=`` ``TRUE``)`\
-`check``[`[`c`](https://rdrr.io/r/base/c.html)`(``"status"``, ``"certificate"``, ``"distance_lb"``)``]`\
-[`uc_check_proof`](https://sachsmc.github.io/uc-dag/r/reference/uc_check_proof.md)`(``check``$``proof``)`\
-\
-`# Numerical ATE calculations for the example with exact Lean identified set {-0.8, 0}`\
-`b`` ``<-`` `[`uc_ate_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bounds.md)`(``p``)`\
-`b``$``inner``; ``b``$``certified_gaps``; ``b``$``disconnected`
+``` r
+
+library(ucbinary)
+
+# A distribution, in the order p000, p100, p010, p110, p001, p101, p011, p111 (pxyz = P(X=x, Y=y, Z=z))
+p <- uc_dist(0, 0, 0.45, 0.05, 0.05, 0.45, 0, 0)
+
+r <- uc_membership_check(p)
+r$status          # "member"
+r$alpha; r$beta   # the witness: response-type distributions of Z and Y
+
+# Passes Evans's Theorem 4.2 but is not in the UC model
+uc_membership_check(uc_dist(0, 0, 0.40, 0.05, 0.05, 0.50, 0, 0))$status   # "non_member"
+
+# An exact rational proof of non-membership
+q <- gmp::as.bigq(c("0", "0", "2/5", "1/20", "1/20", "1/2", "0", "0"))
+check <- uc_certify(q, exact = TRUE, return_proof = TRUE)
+check[c("status", "certificate", "distance_lb")]
+uc_check_proof(check$proof)
+
+# Numerical ATE calculations for the example with exact Lean identified set {-0.8, 0}
+b <- uc_ate_bounds(p)
+b$inner; b$certified_gaps; b$disconnected
+
+# From a sample: a 95% confidence set for the effect, from the eight counts
+counts <- c(360, 10, 90, 40, 40, 90, 10, 360)
+uc_ate_confint(counts)
+uc_ate_confint(counts, model = "iv")     # if X does not affect Z
+uc_ate_confint(counts, model = "none")   # no assumptions
+```
+
+The confidence set contains every effect that the graph allows for some
+distribution in a confidence region for $`p`$. It can have gaps. It is
+empty if the data reject the graph. A set that is not empty is no
+evidence for the graph.
 
 Start with the tutorial,
 [`vignette("getting-started", package = "ucbinary")`](https://sachsmc.github.io/uc-dag/r/articles/getting-started.md).
 Bounds on the average treatment effect, including a full-support law
 whose identified set is two intervals, are in
 [`vignette("ate-bounds", package = "ucbinary")`](https://sachsmc.github.io/uc-dag/r/articles/ate-bounds.md).
+Confidence sets, with their coverage in simulations and their limits,
+are in
+[`vignette("confidence-bounds", package = "ucbinary")`](https://sachsmc.github.io/uc-dag/r/articles/confidence-bounds.md).
 The mathematical background, the correspondence with the Lean theorems,
 and the certified benchmark results are in
 [`vignette("characterization", package = "ucbinary")`](https://sachsmc.github.io/uc-dag/r/articles/characterization.md).
@@ -84,15 +108,21 @@ and the certified benchmark results are in
 
 | path | contents |
 |----|----|
-| `R/` | package code: distributions and symmetries, the 204 cuts, closed-form certificates, $`(s, t)`$ elimination, witness verification, branch-and-bound ([`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md)), membership, ATE, and Manski / Balke–Pearl comparisons |
+| `R/` | package code: distributions and symmetries, the 204 cuts, closed-form certificates, $`(s, t)`$ elimination, witness verification, branch-and-bound ([`uc_certify()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md)), membership, ATE, Manski / Balke–Pearl comparisons, and confidence regions and sets |
 | `man/` | generated by roxygen2 ([`roxygen2::roxygenise()`](https://roxygen2.r-lib.org/reference/roxygenize.html)) |
-| `tests/testthat/` | fast suite (about 5 to 10 minutes on a laptop; a measured [`devtools::test()`](https://devtools.r-lib.org/reference/test.html) run took 6.5 minutes); `test-certified-slow.R` runs only with `UC_SLOW_TESTS=1` |
-| `vignettes/` | `getting-started.Rmd` (tutorial), `ate-bounds.Rmd` (bounds on the average treatment effect), `characterization.Rmd` (technical) |
+| `tests/testthat/` | fast suite (about 10 minutes on a laptop; a measured [`devtools::test()`](https://devtools.r-lib.org/reference/test.html) run took 11 minutes, with other jobs running); `test-certified-slow.R` runs only with `UC_SLOW_TESTS=1` |
+| `vignettes/` | `getting-started.Rmd` (tutorial), `ate-bounds.Rmd` (bounds on the average treatment effect), `confidence-bounds.Rmd` (confidence sets from counts), `characterization.Rmd` (technical) |
 | `inst/extdata/uc_benchmarks.rds` | certified benchmark results read by the technical vignette, the ATE vignette and the slow tests |
 | `inst/extdata/uc_ate_family.rds` | certified identified sets along the path of laws $`p_w`$, read by the ATE vignette and the slow tests |
 | `inst/extdata/reference/` | copies of the independent reference results from `../review/independent/reference/` used by the slow tests |
 | `inst/scripts/certify_benchmarks.R` | recomputes `uc_benchmarks.rds` (about an hour) |
 | `inst/scripts/ate_family.R` | recomputes `uc_ate_family.rds` (a few minutes with `UC_BENCH_JOBS` workers, about fifteen on one core) |
+| `inst/extdata/uc_lr_cutoffs.csv` | cut-offs for `uc_confidence_region(method = "lr")`, with the largest tail found at each (a numerical search, not a proof) |
+| `inst/scripts/lr_cutoffs.R`, `lr_tail.cpp` | recompute `uc_lr_cutoffs.csv` (needs `Rcpp`; about 45 minutes with 15 `UC_BENCH_JOBS` workers) |
+| `inst/extdata/uc_confint_examples.rds` | results of [`uc_ate_confint()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_confint.md) read by the confidence vignette and the slides |
+| `inst/scripts/confint_examples.R` | recomputes `uc_confint_examples.rds` (about 5 minutes with 12 `UC_BENCH_JOBS` workers) |
+| `inst/extdata/uc_confint_simulation.rds` | coverage and width of the confidence sets in simulated samples, read by the confidence vignette |
+| `inst/scripts/confint_simulation.R` | recomputes `uc_confint_simulation.rds` (about 4.5 hours with 16 `UC_BENCH_JOBS` workers) |
 | `tools/check_site_links.R` | checks the built pkgdown site in `docs/` for broken internal links (base R only) |
 | `exploratory/` | the historical exploratory scripts; not part of the package (see `exploratory/EXPLORATORY.md`) |
 
@@ -100,10 +130,12 @@ and the certified benchmark results are in
 
 From `r-pkg/`:
 
-\
-`devtools``::`[`document`](https://devtools.r-lib.org/reference/document.html)`(``)``   ``# regenerate NAMESPACE and man/`\
-`devtools``::`[`test`](https://devtools.r-lib.org/reference/test.html)`(``)``       ``# fast tests`\
-`devtools``::`[`check`](https://devtools.r-lib.org/reference/check.html)`(``)``      ``# R CMD check`
+``` r
+
+devtools::document()   # regenerate NAMESPACE and man/
+devtools::test()       # fast tests
+devtools::check()      # R CMD check
+```
 
 ``` bash
 UC_SLOW_TESTS=1 UC_SLOW_FROM_CACHE=1 Rscript -e 'devtools::test(filter = "certified-slow")'  # slow suite on the cached results
@@ -127,9 +159,11 @@ by `node ../site/sync-theme.mjs` (do not edit those two files by hand).
 Rebuild the site after changing this README, the vignettes, the `R/`
 roxygen comments, `man/`, or the theme:
 
-\
-`# from r-pkg/`\
-`pkgdown``::`[`build_site`](https://pkgdown.r-lib.org/reference/build_site.html)`(``)``   ``# renders the whole site into docs/`
+``` r
+
+# from r-pkg/
+pkgdown::build_site()   # renders the whole site into docs/
+```
 
 Then check it for broken internal links (base R, no dependencies):
 
@@ -177,6 +211,9 @@ GPL (\>= 2).
   : Certified bounds on the ATE, with certified gaps
 - [`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md)
   : Certified bracket for the largest or smallest ATE
+- [`uc_ate_confint()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_confint.md)
+  [`print(`*`<uc_ate_confint>`*`)`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_confint.md)
+  : Confidence set for the average treatment effect
 - [`uc_ate_feasible()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_feasible.md)
   : Is a given ATE value compatible with the model?
 - [`uc_ate_from_beta()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_from_beta.md)
@@ -193,6 +230,8 @@ GPL (\>= 2).
   : Certified membership by spatial branch-and-bound
 - [`uc_check_proof()`](https://sachsmc.github.io/uc-dag/r/reference/uc_check_proof.md)
   : Replay a rational branch-and-bound refutation
+- [`uc_confidence_region()`](https://sachsmc.github.io/uc-dag/r/reference/uc_confidence_region.md)
+  : Confidence region for the eight cell probabilities
 - [`uc_dist()`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)
   : Construct a distribution on the binary cube
 - [`uc_dist_from_array()`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist_from_array.md)
@@ -216,7 +255,7 @@ GPL (\>= 2).
 - [`uc_sample_true()`](https://sachsmc.github.io/uc-dag/r/reference/uc_sample_true.md)
   : Sample distributions from the UC model
 - [`uc_spp_witness_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_spp_witness_check.md)
-  : Sihag–Patra–Pan (2026) nonlinear witness \\(W \ge 0\\)
+  : Sihag–Patra–Pan (2026) nonlinear witness \\W \ge 0\\
 - [`uc_symmetries()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries.md)
   : Symmetries of the binary UC model
 - [`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries_full.md)
@@ -232,5 +271,7 @@ GPL (\>= 2).
   ucbinary](https://sachsmc.github.io/uc-dag/r/articles/getting-started.md):
 - [Bounds on the average treatment
   effect](https://sachsmc.github.io/uc-dag/r/articles/ate-bounds.md):
+- [Confidence sets for the average treatment
+  effect](https://sachsmc.github.io/uc-dag/r/articles/confidence-bounds.md):
 - [Characterization of the Binary Unrelated Confounding (UC) Marginal
   Model](https://sachsmc.github.io/uc-dag/r/articles/characterization.md):

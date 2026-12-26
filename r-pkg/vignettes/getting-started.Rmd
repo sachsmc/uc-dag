@@ -17,7 +17,7 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.align = "center")
 library(ucbinary)
 ```
 
-This vignette explains what the package computes and how to read its output. Bounds on the average treatment effect are in `vignette("ate-bounds", package = "ucbinary")`. The mathematical background, the formal (Lean 4) proofs, and the certified benchmark results are in `vignette("characterization", package = "ucbinary")`.
+This vignette explains what the package computes and how to read its output. Bounds on the average treatment effect are in `vignette("ate-bounds", package = "ucbinary")`. Confidence sets for the effect, from the counts of a sample, are in `vignette("confidence-bounds", package = "ucbinary")`. The mathematical background, the formal (Lean 4) proofs, and the certified benchmark results are in `vignette("characterization", package = "ucbinary")`.
 
 ## 1. The unrelated confounding model
 
@@ -43,7 +43,7 @@ for (v in names(pos)) {
 par(op)
 ```
 
-The graph restricts the joint population law $p$ of $(X,Y,Z)$. The calculations below take that law as input. Substituting sample proportions gives a result conditional on the supplied table. Statistical inference also requires propagating sampling uncertainty in $p$, for example by projecting a confidence region through the model. See [Duarte et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC11566246/).
+The graph restricts the joint population law $p$ of $(X,Y,Z)$. The calculations in this vignette take that law as known. With sample proportions in its place, the results describe that table and ignore sampling error. To allow for sampling error, use `uc_ate_confint()`. It takes the eight counts of a simple random sample and returns a confidence set for the average treatment effect. See `vignette("confidence-bounds", package = "ucbinary")`.
 
 The package addresses two questions about $p$.
 
@@ -150,7 +150,7 @@ p_hat <- uc_dist_from_array(tab / n)
 round(rbind(truth = truth$p, estimate = p_hat), 3)
 ```
 
-The package treats $p$ as known. The empirical distribution of a sample can fall outside the model even when the data come from it, so a `"non_member"` verdict for an estimate is not by itself a hypothesis test.
+The functions in this vignette treat $p$ as known. The empirical distribution of a sample can fall outside the model even when the data come from it, so a `"non_member"` verdict for an estimate is not by itself a hypothesis test. `uc_ate_confint()` gives a test that allows for sampling error: it rejects the graph if no distribution in the confidence region fits it.
 
 ## 4. Checking membership
 
@@ -263,7 +263,7 @@ c(orbits_1_24 = uc_membership_check(pK159, mode = "custom", cut_rows = which(o %
 
 For a distribution in the model, the ATE is generally not identified. `uc_ate_bounds()` computes the UC identified set: it checks membership, brackets the smallest and largest effects, and certifies gaps in between. Evans's condition and Manski's no-assumption interval give simpler outer bounds (`uc_evans_ate_bounds()`, `uc_manski_ate_bounds()`). The identified set need not be an interval. For the law `p` of Section 2 it is the two points $-0.8$ and $0$, and a full-support law near `p` has an identified set made of two intervals.
 
-These functions, the examples, and the relation to the binary IV model are in `vignette("ate-bounds", package = "ucbinary")`.
+These functions, the examples, and the relation to the binary IV model are in `vignette("ate-bounds", package = "ucbinary")`. For a sample, `uc_ate_confint()` gives a confidence set; see `vignette("confidence-bounds", package = "ucbinary")`.
 
 ## 7. Runtime expectations
 

@@ -30,4 +30,5 @@ articles:
   contents:
   - getting-started
   - ate-bounds
+  - confidence-bounds
   - characterization

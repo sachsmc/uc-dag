@@ -58,8 +58,10 @@ effect, from counts, optionally with proofs in rational arithmetic) and
 
 See \code{vignette("getting-started", package = "ucbinary")} for a tutorial,
 \code{vignette("ate-bounds", package = "ucbinary")} for bounds on the average
-treatment effect, and \code{vignette("characterization", package = "ucbinary")}
-for the mathematical background and the certified benchmark results.
+treatment effect, \code{vignette("confidence-bounds", package = "ucbinary")} for
+confidence sets from the counts of a sample, and
+\code{vignette("characterization", package = "ucbinary")} for the mathematical
+background and the certified benchmark results.
 }
 
 \section{Conventions}{

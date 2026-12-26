@@ -2,14 +2,17 @@
 <url><loc>https://sachsmc.github.io/uc-dag/r/404.html</loc></url>
 <url><loc>https://sachsmc.github.io/uc-dag/r/articles/ate-bounds.html</loc></url>
 <url><loc>https://sachsmc.github.io/uc-dag/r/articles/characterization.html</loc></url>
+<url><loc>https://sachsmc.github.io/uc-dag/r/articles/confidence-bounds.html</loc></url>
 <url><loc>https://sachsmc.github.io/uc-dag/r/articles/getting-started.html</loc></url>
 <url><loc>https://sachsmc.github.io/uc-dag/r/articles/index.html</loc></url>
 <url><loc>https://sachsmc.github.io/uc-dag/r/authors.html</loc></url>
 <url><loc>https://sachsmc.github.io/uc-dag/r/index.html</loc></url>
+<url><loc>https://sachsmc.github.io/uc-dag/r/news/index.html</loc></url>
 <url><loc>https://sachsmc.github.io/uc-dag/r/reference/index.html</loc></url>
 <url><loc>https://sachsmc.github.io/uc-dag/r/reference/uc_antidiag_cross_ratio_check.html</loc></url>
 <url><loc>https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bounds.html</loc></url>
 <url><loc>https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.html</loc></url>
+<url><loc>https://sachsmc.github.io/uc-dag/r/reference/uc_ate_confint.html</loc></url>
 <url><loc>https://sachsmc.github.io/uc-dag/r/reference/uc_ate_feasible.html</loc></url>
 <url><loc>https://sachsmc.github.io/uc-dag/r/reference/uc_ate_from_beta.html</loc></url>
 <url><loc>https://sachsmc.github.io/uc-dag/r/reference/uc_ate_gap_certify.html</loc></url>
@@ -18,6 +21,7 @@
 <url><loc>https://sachsmc.github.io/uc-dag/r/reference/uc_certificate_allowed.html</loc></url>
 <url><loc>https://sachsmc.github.io/uc-dag/r/reference/uc_certify.html</loc></url>
 <url><loc>https://sachsmc.github.io/uc-dag/r/reference/uc_check_proof.html</loc></url>
+<url><loc>https://sachsmc.github.io/uc-dag/r/reference/uc_confidence_region.html</loc></url>
 <url><loc>https://sachsmc.github.io/uc-dag/r/reference/uc_dist.html</loc></url>
 <url><loc>https://sachsmc.github.io/uc-dag/r/reference/uc_dist_from_array.html</loc></url>
 <url><loc>https://sachsmc.github.io/uc-dag/r/reference/uc_evans_ate_bounds.html</loc></url>

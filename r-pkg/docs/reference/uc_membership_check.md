@@ -190,7 +190,7 @@ question:
     permits it for the mode. Skipped when `exact = TRUE`.
 
 2.  **Heuristic witness search**: Nelder-Mead over the interventional
-    marginals in the Evans box, with \\((s, t)\\) eliminated by
+    marginals in the Evans box, with \\(s, t)\\ eliminated by
     [`uc_exact_st_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_exact_st_check.md),
     followed by alternating LPs. A candidate is accepted only if its
     residual, recomputed from an explicit transport plan (or from the

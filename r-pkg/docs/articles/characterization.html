@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ucbinary</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,9 +36,11 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/getting-started.html">Getting started with ucbinary</a></li>
     <li><a class="dropdown-item" href="../articles/ate-bounds.html">Bounds on the average treatment effect</a></li>
+    <li><a class="dropdown-item" href="../articles/confidence-bounds.html">Confidence sets for the average treatment effect</a></li>
     <li><a class="dropdown-item" href="../articles/characterization.html">Characterization of the Binary Unrelated Confounding (UC) Marginal Model</a></li>
   </ul>
 </li>
+<li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -61,7 +63,7 @@
                         <h4 data-toc-skip class="author">Michael C.
 Sachs</h4>
             
-            <h4 data-toc-skip class="date">2026-12-13</h4>
+            <h4 data-toc-skip class="date">2026-12-26</h4>
       
       <small class="dont-index">Source: <a href="https://github.com/sachsmc/uc-dag/blob/HEAD/vignettes/characterization.Rmd" class="external-link"><code>vignettes/characterization.Rmd</code></a></small>
       <div class="d-none name"><code>characterization.Rmd</code></div>
@@ -95,14 +97,16 @@ from <code>ucbinary</code> for the binary model
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo>,</mo><mi>Z</mi><mo stretchy="false" form="postfix">)</mo><mo>∈</mo><mo stretchy="false" form="prefix">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><msup><mo stretchy="false" form="postfix">}</mo><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">(X,Y,Z)\in\{0,1\}^3</annotation></semantics></math>.
 The input
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
-is the joint population law. Using sample proportions as
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
-gives a plug-in compatibility or ATE calculation conditional on that
-table. Statistical inference requires accounting for sampling
-uncertainty, for example by projecting a confidence region for
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
-through the model. See <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11566246/" class="external-link">Duarte et
-al.</a>.</p>
+is the joint population law. With sample proportions as
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>,
+the results describe that table and ignore sampling error.
+<code><a href="../reference/uc_ate_confint.html">uc_ate_confint()</a></code> allows for sampling error: it finds every
+effect that is compatible with some law in a confidence region for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>.
+See <code><a href="../articles/confidence-bounds.html">vignette("confidence-bounds", package = "ucbinary")</a></code>. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11566246/" class="external-link">Duarte et
+al.</a> also use a confidence region for
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>,
+for general discrete models.</p>
 <p>Two exact examples motivate the calculations. The law
 <code>p4545</code> has just two ATE values,
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>0.8</mn></mrow><annotation encoding="application/x-tex">-0.8</annotation></semantics></math>
@@ -361,7 +365,7 @@ facets, and the other three
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mn>30</mn><mi>n</mi></mrow><annotation encoding="application/x-tex">C30n</annotation></semantics></math>)
 are the redundant ones.</p>
 <p>The relabeling group is larger than the
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi mathvariant="double-struck">ℤ</mi><mn>2</mn><mn>3</mn></msubsup><mo>⋊</mo><msub><mi mathvariant="double-struck">ℤ</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\mathbb{Z}_2^3 \rtimes \mathbb{Z}_2</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>ℤ</mi><mn>2</mn><mn>3</mn></msubsup><mo>⋊</mo><msub><mi>ℤ</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">\mathbb{Z}_2^3 \rtimes \mathbb{Z}_2</annotation></semantics></math>
 used above. Flipping
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
 in a single arm,
@@ -781,6 +785,8 @@ after exact renormalization.</p>
 <div class="section level3">
 <h3 id="d-observable-slices-non-convexity-and-the-evans-4-2-gap">4.1 2D Observable Slices: Non-Convexity and the Evans 4.2 Gap<a class="anchor" aria-label="anchor" href="#d-observable-slices-non-convexity-and-the-evans-4-2-gap"></a>
 </h3>
+<p>For an interactive view of the model from many directions, next to
+the IV and full confounding models, see the <a href="https://sachsmc.github.io/uc-dag/tour/" class="external-link">grand tour</a>.</p>
 <p>Consider the 2D family indexed by
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>p</mi><mn>010</mn></msub><mo>,</mo><msub><mi>p</mi><mn>101</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y) = (p_{010}, p_{101})</annotation></semantics></math>
 with
@@ -1380,7 +1386,7 @@ run.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">sp</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Set"</span>, <span class="st">"Tables"</span>, <span class="st">"Reported non_member"</span>, <span class="st">"Unknown"</span>, <span class="st">"Witness within tolerance"</span>,</span>
 <span>               <span class="st">"heuristic miss (6)"</span>, <span class="st">"heuristic miss (25)"</span>, <span class="st">"heuristic miss (200)"</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">sp</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<table style="width:99%;" class="table">
+<table style="width:100%;" class="table">
 <colgroup>
 <col width="3%">
 <col width="5%">

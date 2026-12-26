@@ -31,12 +31,12 @@ or `NULL`).
 
 ## Details
 
-Let \\(U\_{141} = p\_{000} + p\_{010} + p\_{100} + p\_{111}\\) and
-\\(U\_{143} = p\_{000} + p\_{001} + p\_{100} + p\_{111}\\). In the
-regime \\(p\_{101} \> 1/2\\), \\(p\_{110} \> 0\\), \\(U\_{141}(1 -
-p\_{101}) \< p\_{101} p\_{110}\\) and \\(U\_{143}(1 - p\_{101}) \<
-p\_{101} p\_{110}\\), membership requires \\(p\_{000} p\_{110} \le
-U\_{141} U\_{143}\\). The check is applied to all 64 images of `p` under
+Let \\U\_{141} = p\_{000} + p\_{010} + p\_{100} + p\_{111}\\ and
+\\U\_{143} = p\_{000} + p\_{001} + p\_{100} + p\_{111}\\. In the regime
+\\p\_{101} \> 1/2\\, \\p\_{110} \> 0\\, \\U\_{141}(1 - p\_{101}) \<
+p\_{101} p\_{110}\\ and \\U\_{143}(1 - p\_{101}) \< p\_{101} p\_{110}\\,
+membership requires \\p\_{000} p\_{110} \le U\_{141} U\_{143}\\. The
+check is applied to all 64 images of `p` under
 [`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries_full.md).
 A proposed violation is confirmed with rational comparisons using `tol`.
 

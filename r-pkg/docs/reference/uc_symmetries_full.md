@@ -1,9 +1,9 @@
 # Full order-64 relabeling group of the binary UC model
 
-The 64 relabelings of \\((X, Y, Z)\\) that map the binary UC model to
-itself: a global flip of \\(X\\), arm-specific flips of \\(Y\\) (when
-\\(X = 0\\) and/or when \\(X = 1\\)) and of \\(Z\\) (when \\(X = 0\\)
-and/or when \\(X = 1\\)), and the swap \\(Y \leftrightarrow Z\\).
+The 64 relabelings of \\(X, Y, Z)\\ that map the binary UC model to
+itself: a global flip of \\X\\, arm-specific flips of \\Y\\ (when \\X =
+0\\ and/or when \\X = 1\\) and of \\Z\\ (when \\X = 0\\ and/or when \\X
+= 1\\), and the swap \\Y \leftrightarrow Z\\.
 
 ## Usage
 
@@ -15,22 +15,22 @@ uc_symmetries_full()
 
 A list of 64 elements, each a list with
 
-- `pp`: integer permutation of the 8 cells of \\(p\\);
+- `pp`: integer permutation of the 8 cells of \\p\\;
 
-- `pm`: integer permutation of the 16 cells of \\(M\\) (index \\(i +
-  4(j - 1)\\) for \\(Z\\)-type \\(i\\) and \\(Y\\)-type \\(j\\));
+- `pm`: integer permutation of the 16 cells of \\M\\ (index \\i + 4(j -
+  1)\\ for \\Z\\-type \\i\\ and \\Y\\-type \\j\\);
 
 - `label`: a string `"fx=.,fy0=.,fy1=.,fz0=.,fz1=.,sw=."` naming the
-  \\(X\\)-flip, per-arm \\(Y\\)- and \\(Z\\)-flips, and \\(Y
-  \leftrightarrow Z\\) swap.
+  \\X\\-flip, per-arm \\Y\\- and \\Z\\-flips, and \\Y \leftrightarrow
+  Z\\ swap.
 
 ## Details
 
-On response functions \\(r = (r(0), r(1))\\), flipping \\(Y\\) in arm
-\\(X = 0\\) acts as \\((r(0), r(1)) \mapsto (1 - r(0), r(1))\\) (and
-analogously for \\(X = 1\\) and for \\(Z\\)), followed by swapping the
-two arms when \\(X\\) is flipped and swapping \\(Y \leftrightarrow Z\\)
-when `sw = 1`. This order-64 group contains
+On response functions \\r = (r(0), r(1))\\, flipping \\Y\\ in arm \\X =
+0\\ acts as \\(r(0), r(1)) \mapsto (1 - r(0), r(1))\\ (and analogously
+for \\X = 1\\ and for \\Z\\), followed by swapping the two arms when
+\\X\\ is flipped and swapping \\Y \leftrightarrow Z\\ when `sw = 1`.
+This order-64 group contains
 [`uc_symmetries()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries.md)
 as the index-4 global-relabeling subgroup (`fy0 = fy1`, `fz0 = fz1`),
 preserves the 256 Hall cuts and the 204 facets of
