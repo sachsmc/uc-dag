@@ -1,8 +1,8 @@
 # The 204 cut inequalities of the binary UC model
 
 Enumerates, in exact rational arithmetic, the facets of the transport
-polytope that involve both \\(p\\) and the response-type table \\(M\\),
-and groups them into symmetry orbits.
+polytope that involve both \\p\\ and the response-type table \\M\\, and
+groups them into symmetry orbits.
 
 ## Usage
 
@@ -14,10 +14,10 @@ uc_build_cuts()
 
 A list with
 
-- `P`: `204 x 8` 0/1 matrix of right-hand-side coefficients on \\(p\\);
+- `P`: `204 x 8` 0/1 matrix of right-hand-side coefficients on \\p\\;
 
 - `M`: `204 x 16` 0/1 matrix of left-hand-side coefficients on
-  \\(\mathrm{vec}(\alpha \beta^\top)\\);
+  \\\mathrm{vec}(\alpha \beta^\top)\\;
 
 - `id`: stable cut identifier `1 + 16 * mask(E0) + mask(E1)`. In each
   mask the bit index is `y + 2 * z`. Row numbers keep their original
@@ -32,7 +32,7 @@ A list with
 - `class12`: class label (1 to 12) of each cut under
   [`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries_full.md);
 
-- `D0`: coefficient of \\(s t\\) in each cut;
+- `D0`: coefficient of \\s t\\ in each cut;
 
 - `decoupled_orbits`, `relaxation_126_orbits`: orbit labels of the two
   standard relaxations;
@@ -43,19 +43,18 @@ A list with
 
 ## Details
 
-A distribution \\(p\\) is in the UC model if and only if there are
-response-type distributions \\(\alpha\\) (for \\(Z\\)) and \\(\beta\\)
-(for \\(Y\\)) such that, for every cut \\(k\\), \$\$\sum\_{i,j}
-M\_{k,\\,i + 4(j-1)}\\, \alpha_i \beta_j \le \sum_c P\_{k,c}\\, p_c
-.\$\$ The cuts are the Hall (max-flow/min-cut) conditions for
-transporting \\(\alpha \beta^\top\\) onto \\(p\\): of the 256
-conditions, one per pair of subsets \\((E_0, E_1)\\) of
-\\(\\{0,1\\}^2\\) (the sets of observed \\((y, z)\\) cells tested at
-\\(x = 0\\) and \\(x = 1\\); unrelated to the latent \\(U_1, U_2\\)), 32
-are trivial, 204 are facets and 20 are redundant. In each redundant cut
-one side is an entire arm (\\(x = 0\\) or \\(x = 1\\)); in complement
-form the cut is a sum of Evans single-cell bounds. The 204 facets fall
-into 24 orbits (`orbit`) under the global relabeling group
+A distribution \\p\\ is in the UC model if and only if there are
+response-type distributions \\\alpha\\ (for \\Z\\) and \\\beta\\ (for
+\\Y\\) such that, for every cut \\k\\, \$\$\sum\_{i,j} M\_{k,\\i +
+4(j-1)}\\ \alpha_i \beta_j \le \sum_c P\_{k,c}\\ p_c .\$\$ The cuts are
+the Hall (max-flow/min-cut) conditions for transporting \\\alpha
+\beta^\top\\ onto \\p\\: of the 256 conditions, one per pair of subsets
+\\(E_0, E_1)\\ of \\\\0,1\\^2\\ (the sets of observed \\(y, z)\\ cells
+tested at \\x = 0\\ and \\x = 1\\; unrelated to the latent \\U_1,
+U_2\\), 32 are trivial, 204 are facets and 20 are redundant. In each
+redundant cut one side is an entire arm (\\x = 0\\ or \\x = 1\\); in
+complement form the cut is a sum of Evans single-cell bounds. The 204
+facets fall into 24 orbits (`orbit`) under the global relabeling group
 [`uc_symmetries()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries.md)
 and 12 classes (`class12`) under the order-64 variable-relabeling group
 [`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries_full.md),
@@ -64,7 +63,7 @@ each class a union of orbits.
 Orbit 1 (8 cuts) is exactly Evans's Theorem 4.2
 ([`uc_evans_bounds()`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_bounds.md)).
 The 104 cuts of the nine "decoupled" orbits {1, 5, 7, 9, 10, 11, 15, 16,
-23} have no \\(s t\\) term in the parameterization of
+23} have no \\s t\\ term in the parameterization of
 [`uc_exact_st_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_exact_st_check.md);
 they form six of the twelve classes, so being decoupled is a property of
 the class. The 126-cut relaxation adds orbits {24, 17, 14, 21}; it is

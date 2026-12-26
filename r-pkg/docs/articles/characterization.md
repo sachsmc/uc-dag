@@ -17,12 +17,14 @@ is not even convex (`ucModel_not_convex`, §3).
 
 This vignette pairs exact Lean 4 results with numerical calculations
 from `ucbinary` for the binary model $`(X,Y,Z)\in\{0,1\}^3`$. The input
-$`p`$ is the joint population law. Using sample proportions as $`p`$
-gives a plug-in compatibility or ATE calculation conditional on that
-table. Statistical inference requires accounting for sampling
-uncertainty, for example by projecting a confidence region for $`p`$
-through the model. See [Duarte et
-al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC11566246/).
+$`p`$ is the joint population law. With sample proportions as $`p`$, the
+results describe that table and ignore sampling error.
+[`uc_ate_confint()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_confint.md)
+allows for sampling error: it finds every effect that is compatible with
+some law in a confidence region for $`p`$. See
+[`vignette("confidence-bounds", package = "ucbinary")`](https://sachsmc.github.io/uc-dag/r/articles/confidence-bounds.md).
+[Duarte et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC11566246/) also
+use a confidence region for $`p`$, for general discrete models.
 
 Two exact examples motivate the calculations. The law `p4545` has just
 two ATE values, $`-0.8`$ and $`0`$. The full-support law `pStar` fits
@@ -139,29 +141,39 @@ computed in R.
     with a threshold of $`10^{-11}`$. Failure to find a witness only
     advances the search or returns `unknown`.
 
-\
-`cuts`` ``<-`` `[`uc_build_cuts`](https://sachsmc.github.io/uc-dag/r/reference/uc_build_cuts.md)`(``)`\
-[`cat`](https://rdrr.io/r/base/cat.html)`(``"Canonical mixed facets:"``, `[`nrow`](https://rdrr.io/r/base/nrow.html)`(``cuts``$``P``)``, ``"\n"``)`
+``` r
+
+cuts <- uc_build_cuts()
+cat("Canonical mixed facets:", nrow(cuts$P), "\n")
+```
 
     ## Canonical mixed facets: 204
 
-\
-[`cat`](https://rdrr.io/r/base/cat.html)`(``"Orbits (order 16)     :"``, `[`length`](https://rdrr.io/r/base/length.html)`(`[`unique`](https://rdrr.io/r/base/unique.html)`(``cuts``$``orbit``)``)``, ``"\n"``)`
+``` r
+
+cat("Orbits (order 16)     :", length(unique(cuts$orbit)), "\n")
+```
 
     ## Orbits (order 16)     : 24
 
-\
-[`cat`](https://rdrr.io/r/base/cat.html)`(``"Classes (order 64)    :"``, `[`length`](https://rdrr.io/r/base/length.html)`(`[`unique`](https://rdrr.io/r/base/unique.html)`(``cuts``$``class12``)``)``, ``"\n"``)`
+``` r
+
+cat("Classes (order 64)    :", length(unique(cuts$class12)), "\n")
+```
 
     ## Classes (order 64)    : 12
 
-\
-[`cat`](https://rdrr.io/r/base/cat.html)`(``"Decoupled cuts (D0=0) :"``, `[`length`](https://rdrr.io/r/base/length.html)`(``cuts``$``rows_decoupled_104``)``, ``"\n"``)`
+``` r
+
+cat("Decoupled cuts (D0=0) :", length(cuts$rows_decoupled_104), "\n")
+```
 
     ## Decoupled cuts (D0=0) : 104
 
-\
-[`cat`](https://rdrr.io/r/base/cat.html)`(``"Orbit sizes:\n"``)``; `[`print`](https://rdrr.io/r/base/print.html)`(`[`table`](https://rdrr.io/r/base/table.html)`(``cuts``$``orbit``)``)`
+``` r
+
+cat("Orbit sizes:\n"); print(table(cuts$orbit))
+```
 
     ## Orbit sizes:
 
@@ -169,13 +181,17 @@ computed in R.
     ##  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 
     ##  8  8  8  4 16  2 16  8 16  8  4  8  8  8 16 16  8 16  4  8  4  4  4  2
 
-\
-[`cat`](https://rdrr.io/r/base/cat.html)`(``"Table of D0 (s*t coefficients) across all 204 facets:\n"``)`
+``` r
+
+cat("Table of D0 (s*t coefficients) across all 204 facets:\n")
+```
 
     ## Table of D0 (s*t coefficients) across all 204 facets:
 
-\
-[`print`](https://rdrr.io/r/base/print.html)`(`[`table`](https://rdrr.io/r/base/table.html)`(``cuts``$``D0``)``)`
+``` r
+
+print(table(cuts$D0))
+```
 
     ## 
     ##  -4  -2  -1   0   1   2   4 
@@ -219,26 +235,28 @@ letters $`C30a, \dots, C30o`$ are the class names used by Sihag, Patra
 and Pan (2026); the correspondence is verified in
 `review/sihag-patra-pan-2026/s1_structure.R`.
 
-\
-`cls`` ``<-`` `[`do.call`](https://rdrr.io/r/base/do.call.html)`(``rbind``, `[`lapply`](https://rdrr.io/r/base/lapply.html)`(`[`sort`](https://rdrr.io/r/base/sort.html)`(`[`unique`](https://rdrr.io/r/base/unique.html)`(``cuts``$``class12``)``)``, ``function``(``k``)`` ``{`\
-`  ``rows`` ``<-`` `[`which`](https://rdrr.io/r/base/which.html)`(``cuts``$``class12`` ``==`` ``k``)`\
-`  `[`data.frame`](https://rdrr.io/r/base/data.frame.html)`(``class ``=`` `[`as.integer`](https://rdrr.io/r/base/integer.html)`(``k``)``,`\
-`             orbits ``=`` `[`paste`](https://rdrr.io/r/base/paste.html)`(`[`sort`](https://rdrr.io/r/base/sort.html)`(`[`unique`](https://rdrr.io/r/base/unique.html)`(``cuts``$``orbit``[``rows``]``)``)``, collapse ``=`` ``", "``)``,`\
-`             size ``=`` `[`length`](https://rdrr.io/r/base/length.html)`(``rows``)``,`\
-`             decoupled ``=`` `[`all`](https://rdrr.io/r/base/all.html)`(``cuts``$``D0``[``rows``]`` ``==`` ``0``)``)`\
-`}``)``)`\
-`# Sihag--Patra--Pan letter labels, keyed by the set of order-16 orbits`\
-`# (correspondence verified in review/sihag-patra-pan-2026/s1_structure.R).`\
-`spp`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``"1"`` ``=`` ``"C30o"``, ``"2, 4, 22"`` ``=`` ``"C30l"``, ``"3, 8"`` ``=`` ``"C30j"``, ``"5, 9"`` ``=`` ``"C30i"``,`\
-`         ``"6, 24"`` ``=`` ``"C30h"``, ``"7"`` ``=`` ``"C30e"``, ``"10"`` ``=`` ``"C30g"``, ``"11, 23"`` ``=`` ``"C30f"``,`\
-`         ``"12, 20"`` ``=`` ``"C30c"``, ``"13, 17, 18"`` ``=`` ``"C30d"``, ``"14, 19, 21"`` ``=`` ``"C30a"``,`\
-`         ``"15, 16"`` ``=`` ``"C30b"``)`\
-`cls``$``label`` ``<-`` ``spp``[``cls``$``orbits``]`\
-[`stopifnot`](https://rdrr.io/r/base/stopifnot.html)`(``!`[`anyNA`](https://rdrr.io/r/base/NA.html)`(``cls``$``label``)``, `[`sum`](https://rdrr.io/r/base/sum.html)`(``cls``$``size``)`` ``==`` `[`nrow`](https://rdrr.io/r/base/nrow.html)`(``cuts``$``P``)``)`\
-`knitr``::`[`kable`](https://rdrr.io/pkg/knitr/man/kable.html)`(``cls``[``, `[`c`](https://rdrr.io/r/base/c.html)`(``"label"``, ``"class"``, ``"size"``, ``"orbits"``, ``"decoupled"``)``]``,`\
-`             col.names ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"SPP"``, ``"class"``, ``"size"``, ``"orbits"``, ``"decoupled"``)``,`\
-`             row.names ``=`` ``FALSE``,`\
-`             caption ``=`` ``"The 12 classes of the 204 facets under the order-64 relabeling group."``)`
+``` r
+
+cls <- do.call(rbind, lapply(sort(unique(cuts$class12)), function(k) {
+  rows <- which(cuts$class12 == k)
+  data.frame(class = as.integer(k),
+             orbits = paste(sort(unique(cuts$orbit[rows])), collapse = ", "),
+             size = length(rows),
+             decoupled = all(cuts$D0[rows] == 0))
+}))
+# Sihag--Patra--Pan letter labels, keyed by the set of order-16 orbits
+# (correspondence verified in review/sihag-patra-pan-2026/s1_structure.R).
+spp <- c("1" = "C30o", "2, 4, 22" = "C30l", "3, 8" = "C30j", "5, 9" = "C30i",
+         "6, 24" = "C30h", "7" = "C30e", "10" = "C30g", "11, 23" = "C30f",
+         "12, 20" = "C30c", "13, 17, 18" = "C30d", "14, 19, 21" = "C30a",
+         "15, 16" = "C30b")
+cls$label <- spp[cls$orbits]
+stopifnot(!anyNA(cls$label), sum(cls$size) == nrow(cuts$P))
+knitr::kable(cls[, c("label", "class", "size", "orbits", "decoupled")],
+             col.names = c("SPP", "class", "size", "orbits", "decoupled"),
+             row.names = FALSE,
+             caption = "The 12 classes of the 204 facets under the order-64 relabeling group.")
+```
 
 | SPP  | class | size | orbits     | decoupled |
 |:-----|------:|-----:|:-----------|:----------|
@@ -351,6 +369,10 @@ rational law supplied to the exact solver after exact renormalization.
 
 ### 4.1 2D Observable Slices: Non-Convexity and the Evans 4.2 Gap
 
+For an interactive view of the model from many directions, next to the
+IV and full confounding models, see the [grand
+tour](https://sachsmc.github.io/uc-dag/tour/).
+
 Consider the 2D family indexed by $`(x, y) = (p_{010}, p_{101})`$ with
 $`p_{001} = 0.05`$, $`p_{110} = (1 - \varepsilon - 0.05) - x - y`$, and
 symmetric diagonal mass $`p_{000} = p_{111} = \varepsilon / 2`$
@@ -415,107 +437,109 @@ $`s \le -0.05 < 0`$ and `cut 143` forces $`t \ge 0.26 > 0.20`$. That
 `pK159` fails for *every* $`(a_0, a_1, b_0, b_1)`$ is the content of the
 Lean theorem `uc_k159_poly`.
 
-\
-`plot_st_slice`` ``<-`` ``function``(``p``, ``a0``, ``a1``, ``b0``, ``b1``, ``title_txt``, ``s_lim``, ``t_lim``)`` ``{`\
-`  ``cuts`` ``<-`` `[`uc_build_cuts`](https://sachsmc.github.io/uc-dag/r/reference/uc_build_cuts.md)`(``)`\
-`  ``v_st`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``-``1``, ``-``1``, ``1``)`\
-`  ``al0`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``0``, ``a1``, ``a0``, ``1`` ``-`` ``a0`` ``-`` ``a1``)``; ``be0`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``0``, ``b1``, ``b0``, ``1`` ``-`` ``b0`` ``-`` ``b1``)`\
-`  ``A0`` ``<-`` `[`as.numeric`](https://rdrr.io/r/base/numeric.html)`(``cuts``$``M`` `[`%*%`](https://rdrr.io/r/base/matmult.html)` `[`as.numeric`](https://rdrr.io/r/base/numeric.html)`(`[`outer`](https://rdrr.io/r/base/outer.html)`(``al0``, ``be0``)``)``)`\
-`  ``B0`` ``<-`` `[`as.numeric`](https://rdrr.io/r/base/numeric.html)`(``cuts``$``M`` `[`%*%`](https://rdrr.io/r/base/matmult.html)` `[`as.numeric`](https://rdrr.io/r/base/numeric.html)`(`[`outer`](https://rdrr.io/r/base/outer.html)`(``v_st``, ``be0``)``)``)`\
-`  ``C0`` ``<-`` `[`as.numeric`](https://rdrr.io/r/base/numeric.html)`(``cuts``$``M`` `[`%*%`](https://rdrr.io/r/base/matmult.html)` `[`as.numeric`](https://rdrr.io/r/base/numeric.html)`(`[`outer`](https://rdrr.io/r/base/outer.html)`(``al0``, ``v_st``)``)``)`\
-`  ``D0`` ``<-`` `[`as.numeric`](https://rdrr.io/r/base/numeric.html)`(``cuts``$``M`` `[`%*%`](https://rdrr.io/r/base/matmult.html)` `[`as.numeric`](https://rdrr.io/r/base/numeric.html)`(`[`outer`](https://rdrr.io/r/base/outer.html)`(``v_st``, ``v_st``)``)``)`\
-`  ``rhs`` ``<-`` `[`as.numeric`](https://rdrr.io/r/base/numeric.html)`(``cuts``$``P`` `[`%*%`](https://rdrr.io/r/base/matmult.html)` ``p``)`\
-\
-`  ``s_lo`` ``<-`` `[`max`](https://rdrr.io/r/base/Extremes.html)`(``0``, ``a0`` ``+`` ``a1`` ``-`` ``1``)``; ``s_hi`` ``<-`` `[`min`](https://rdrr.io/r/base/Extremes.html)`(``a0``, ``a1``)`\
-`  ``t_lo`` ``<-`` `[`max`](https://rdrr.io/r/base/Extremes.html)`(``0``, ``b0`` ``+`` ``b1`` ``-`` ``1``)``; ``t_hi`` ``<-`` `[`min`](https://rdrr.io/r/base/Extremes.html)`(``b0``, ``b1``)`\
-\
-`  ``# Evaluate feasibility on a fine (s, t) grid for crisp shading of all 204 cuts + Orbit 24`\
-`  ``sg`` ``<-`` `[`seq`](https://rdrr.io/r/base/seq.html)`(``s_lim``[``1``]``, ``s_lim``[``2``]``, length.out ``=`` ``160``)`\
-`  ``tg`` ``<-`` `[`seq`](https://rdrr.io/r/base/seq.html)`(``t_lim``[``1``]``, ``t_lim``[``2``]``, length.out ``=`` ``160``)`\
-`  ``ok_all`` ``<-`` ``ok_24`` ``<-`` `[`matrix`](https://rdrr.io/r/base/matrix.html)`(``FALSE``, `[`length`](https://rdrr.io/r/base/length.html)`(``sg``)``, `[`length`](https://rdrr.io/r/base/length.html)`(``tg``)``)`\
-`  ``rows24`` ``<-`` ``cuts``$``rows_orbit24`\
-`  ``for`` ``(``i`` ``in`` `[`seq_along`](https://rdrr.io/r/base/seq.html)`(``sg``)``)`` ``{`\
-`    ``s`` ``<-`` ``sg``[``i``]`\
-`    ``in_box_s`` ``<-`` ``(``s`` ``>=`` ``s_lo`` ``-`` ``1e-12`` ``&&`` ``s`` ``<=`` ``s_hi`` ``+`` ``1e-12``)`\
-`    ``vals_all`` ``<-`` ``A0`` ``+`` ``B0`` ``*`` ``s`\
-`    ``sl_all`` ``<-`` ``C0`` ``+`` ``D0`` ``*`` ``s`\
-`    ``for`` ``(``j`` ``in`` `[`seq_along`](https://rdrr.io/r/base/seq.html)`(``tg``)``)`` ``{`\
-`      ``t`` ``<-`` ``tg``[``j``]`\
-`      ``in_box`` ``<-`` ``in_box_s`` ``&&`` ``(``t`` ``>=`` ``t_lo`` ``-`` ``1e-12`` ``&&`` ``t`` ``<=`` ``t_hi`` ``+`` ``1e-12``)`\
-`      ``if`` ``(``!``in_box``)`` ``next`\
-`      ``lhs`` ``<-`` ``vals_all`` ``+`` ``sl_all`` ``*`` ``t`\
-`      ``if`` ``(`[`all`](https://rdrr.io/r/base/all.html)`(``lhs``[``rows24``]`` ``<=`` ``rhs``[``rows24``]`` ``+`` ``1e-12``)``)`` ``ok_24``[``i``, ``j``]`` ``<-`` ``TRUE`\
-`      ``if`` ``(`[`all`](https://rdrr.io/r/base/all.html)`(``lhs`` ``<=`` ``rhs`` ``+`` ``1e-12``)``)`` ``ok_all``[``i``, ``j``]`` ``<-`` ``TRUE`\
-`    ``}`\
-`  ``}`\
-\
-`  `[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``NA``, xlim ``=`` ``s_lim``, ylim ``=`` ``t_lim``, xlab ``=`` ``"s = P(Z(0)=0, Z(1)=0)"``,`\
-`       ylab ``=`` ``"t = P(Y(0)=0, Y(1)=0)"``, main ``=`` ``title_txt``)`\
-`  `[`image`](https://rdrr.io/r/graphics/image.html)`(``sg``, ``tg``, `[`ifelse`](https://rdrr.io/r/base/ifelse.html)`(``ok_all``, ``2L``, `[`ifelse`](https://rdrr.io/r/base/ifelse.html)`(``ok_24``, ``1L``, ``0L``)``)``,`\
-`        col ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"#FFFFFF"``, ``"#EAEDED"``, ``"#52BE80"``)``,`\
-`        breaks ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``-``0.5``, ``0.5``, ``1.5``, ``2.5``)``, add ``=`` ``TRUE``)`\
-\
-`  ``# Draw simplex box`\
-`  `[`rect`](https://rdrr.io/r/graphics/rect.html)`(``s_lo``, ``t_lo``, ``s_hi``, ``t_hi``, border ``=`` ``"#2C3E50"``, lwd ``=`` ``2``, lty ``=`` ``1``)`\
-`  ``box_lbl_y`` ``<-`` ``if`` ``(``t_hi`` ``<`` ``t_lim``[``2``]`` ``-`` ``0.04``)`` ``t_hi`` ``-`` ``0.015`` ``else`` ``t_lo`` ``+`` ``0.015`\
-`  `[`text`](https://rdrr.io/r/graphics/text.html)`(``s_hi``, ``box_lbl_y``, ``"Simplex box"``, pos ``=`` ``2``, cex ``=`` ``0.75``, col ``=`` ``"#2C3E50"``, font ``=`` ``2``)`\
-\
-`  ``# Plot Orbit 7 vertical & horizontal lines (label only primary cuts 141, 143 cleanly)`\
-`  ``for`` ``(``k`` ``in`` `[`which`](https://rdrr.io/r/base/which.html)`(``cuts``$``orbit`` ``==`` ``7L``)``)`` ``{`\
-`    ``if`` ``(`[`abs`](https://rdrr.io/r/base/MathFun.html)`(``B0``[``k``]``)`` ``>`` ``1e-9`` ``&&`` `[`abs`](https://rdrr.io/r/base/MathFun.html)`(``C0``[``k``]``)`` ``<`` ``1e-9``)`` ``{`\
-`      ``sv`` ``<-`` ``(``rhs``[``k``]`` ``-`` ``A0``[``k``]``)`` ``/`` ``B0``[``k``]`\
-`      ``if`` ``(``sv`` ``>=`` ``s_lim``[``1``]`` ``-`` ``0.02`` ``&&`` ``sv`` ``<=`` ``s_lim``[``2``]`` ``+`` ``0.02``)`` ``{`\
-`        `[`abline`](https://rdrr.io/r/graphics/abline.html)`(``v ``=`` ``sv``, col ``=`` ``"#C0392B"``, lwd ``=`` `[`ifelse`](https://rdrr.io/r/base/ifelse.html)`(``k`` ``==`` ``141``, ``2.4``, ``1.2``)``, lty ``=`` `[`ifelse`](https://rdrr.io/r/base/ifelse.html)`(``k`` ``==`` ``141``, ``1``, ``2``)``)`\
-`        ``if`` ``(``k`` ``==`` ``141``)`` `[`text`](https://rdrr.io/r/graphics/text.html)`(``sv``, ``t_lim``[``1``]`` ``+`` ``0.015``, ``"O7 c141"``, pos ``=`` ``4``, cex ``=`` ``0.75``, col ``=`` ``"#C0392B"``, font ``=`` ``2``)`\
-`      ``}`\
-`    ``}`\
-`    ``if`` ``(`[`abs`](https://rdrr.io/r/base/MathFun.html)`(``C0``[``k``]``)`` ``>`` ``1e-9`` ``&&`` `[`abs`](https://rdrr.io/r/base/MathFun.html)`(``B0``[``k``]``)`` ``<`` ``1e-9``)`` ``{`\
-`      ``tv`` ``<-`` ``(``rhs``[``k``]`` ``-`` ``A0``[``k``]``)`` ``/`` ``C0``[``k``]`\
-`      ``if`` ``(``tv`` ``>=`` ``t_lim``[``1``]`` ``-`` ``0.02`` ``&&`` ``tv`` ``<=`` ``t_lim``[``2``]`` ``+`` ``0.02``)`` ``{`\
-`        `[`abline`](https://rdrr.io/r/graphics/abline.html)`(``h ``=`` ``tv``, col ``=`` ``"#D35400"``, lwd ``=`` `[`ifelse`](https://rdrr.io/r/base/ifelse.html)`(``k`` ``==`` ``143``, ``2.4``, ``1.2``)``, lty ``=`` `[`ifelse`](https://rdrr.io/r/base/ifelse.html)`(``k`` ``==`` ``143``, ``1``, ``2``)``)`\
-`        ``if`` ``(``k`` ``==`` ``143``)`` `[`text`](https://rdrr.io/r/graphics/text.html)`(``s_lim``[``1``]`` ``+`` ``0.005``, ``tv`` ``+`` ``0.01``, ``"O7 c143"``, pos ``=`` ``4``, cex ``=`` ``0.75``, col ``=`` ``"#D35400"``, font ``=`` ``2``)`\
-`      ``}`\
-`    ``}`\
-`  ``}`\
-\
-`  ``# Plot Orbit 24 boundary contours`\
-`  ``for`` ``(``k`` ``in`` ``rows24``)`` ``{`\
-`    ``zz`` ``<-`` `[`outer`](https://rdrr.io/r/base/outer.html)`(``sg``, ``tg``, ``function``(``s``, ``t``)`` ``A0``[``k``]`` ``+`` ``B0``[``k``]``*``s`` ``+`` ``(``C0``[``k``]`` ``+`` ``D0``[``k``]``*``s``)``*``t`` ``-`` ``rhs``[``k``]``)`\
-`    `[`contour`](https://rdrr.io/r/graphics/contour.html)`(``sg``, ``tg``, ``zz``, levels ``=`` ``0``, add ``=`` ``TRUE``, col ``=`` ``"#2980B9"``, lwd ``=`` ``1.8``, lty ``=`` ``3``, drawlabels ``=`` ``FALSE``)`\
-`  ``}`\
-\
-`  ``# Plot representative Orbit 14 contour (cut 22 or 44)`\
-`  ``for`` ``(``k`` ``in`` ``cuts``$``rows_orbit14``[``1``:``2``]``)`` ``{`\
-`    ``zz`` ``<-`` `[`outer`](https://rdrr.io/r/base/outer.html)`(``sg``, ``tg``, ``function``(``s``, ``t``)`` ``A0``[``k``]`` ``+`` ``B0``[``k``]``*``s`` ``+`` ``(``C0``[``k``]`` ``+`` ``D0``[``k``]``*``s``)``*``t`` ``-`` ``rhs``[``k``]``)`\
-`    `[`contour`](https://rdrr.io/r/graphics/contour.html)`(``sg``, ``tg``, ``zz``, levels ``=`` ``0``, add ``=`` ``TRUE``, col ``=`` ``"#8E44AD"``, lwd ``=`` ``1.4``, lty ``=`` ``4``, drawlabels ``=`` ``FALSE``)`\
-`  ``}`\
-\
-`  ``res`` ``<-`` `[`uc_exact_st_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_exact_st_check.md)`(``p``, ``a0``, ``a1``, ``b0``, ``b1``)`\
-`  ``if`` ``(``res``$``ok``)`` ``{`\
-`    `[`points`](https://rdrr.io/r/graphics/points.html)`(``res``$``s``, ``res``$``t``, pch ``=`` ``19``, col ``=`` ``"#145A32"``, cex ``=`` ``1.3``)`\
-`    `[`text`](https://rdrr.io/r/graphics/text.html)`(``res``$``s``, ``res``$``t``, `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``" (s*=%.2f, t*=%.2f)"``, ``res``$``s``, ``res``$``t``)``, pos ``=`` ``4``, cex ``=`` ``0.78``, col ``=`` ``"#145A32"``, font ``=`` ``2``)`\
-`  ``}`\
-`}`\
-\
-`op`` ``<-`` `[`par`](https://rdrr.io/r/graphics/par.html)`(``mfrow ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``, mar ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``4.3``, ``4.3``, ``3.2``, ``1.0``)``, bg ``=`` ``"white"``)`\
-`p_ok``   ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)`(``0.02``, ``0``, ``0.04``, ``0.025``, ``0.04``, ``0.60``, ``0.275``, ``0``)`\
-`p_k159`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)`(``1``/``50``, ``0``, ``0``, ``1``/``40``, ``0``, ``3``/``5``, ``71``/``200``, ``0``)`\
-\
-`plot_st_slice``(``p_ok``, ``0.15``, ``0.20``, ``0.15``, ``0.80``,`\
-`              ``"UC-Realizable p_ok at (0.15, 0.20, 0.15, 0.80)"``,`\
-`              s_lim ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``-``0.04``, ``0.18``)``, t_lim ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``-``0.04``, ``0.24``)``)`\
-[`legend`](https://rdrr.io/r/graphics/legend.html)`(``"topright"``,`\
-`       legend ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"Feasible (s,t) polygon"``, ``"Orbit 24 feasible"``, ``"O7 s-cut"``, ``"O7 t-cut"``, ``"O24 / O14"``)``,`\
-`       fill ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"#52BE80"``, ``"#EAEDED"``, ``NA``, ``NA``, ``NA``)``,`\
-`       border ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"#145A32"``, ``"#999999"``, ``NA``, ``NA``, ``NA``)``,`\
-`       col ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``NA``, ``NA``, ``"#C0392B"``, ``"#D35400"``, ``"#2980B9"``)``,`\
-`       lty ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``NA``, ``NA``, ``1``, ``1``, ``3``)``, lwd ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``NA``, ``NA``, ``2``, ``2``, ``1.8``)``, bty ``=`` ``"n"``, cex ``=`` ``0.72``)`\
-\
-`plot_st_slice``(``p_k159``, ``0.25``, ``0.25``, ``0.20``, ``0.80``,`\
-`              ``"Non-UC pK159 at (0.25, 0.25, 0.20, 0.80)"``,`\
-`              s_lim ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``-``0.08``, ``0.28``)``, t_lim ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``-``0.04``, ``0.30``)``)`\
-[`points`](https://rdrr.io/r/graphics/points.html)`(``0.20``, ``0.00``, pch ``=`` ``1``, col ``=`` ``"#2980B9"``, cex ``=`` ``1.4``, lwd ``=`` ``2``)`\
-[`text`](https://rdrr.io/r/graphics/text.html)`(``0.20``, ``0.015``, ``"Passes O24\n(violates O7)"``, pos ``=`` ``2``, cex ``=`` ``0.75``, col ``=`` ``"#2980B9"``, font ``=`` ``2``)`
+``` r
+
+plot_st_slice <- function(p, a0, a1, b0, b1, title_txt, s_lim, t_lim) {
+  cuts <- uc_build_cuts()
+  v_st <- c(1, -1, -1, 1)
+  al0 <- c(0, a1, a0, 1 - a0 - a1); be0 <- c(0, b1, b0, 1 - b0 - b1)
+  A0 <- as.numeric(cuts$M %*% as.numeric(outer(al0, be0)))
+  B0 <- as.numeric(cuts$M %*% as.numeric(outer(v_st, be0)))
+  C0 <- as.numeric(cuts$M %*% as.numeric(outer(al0, v_st)))
+  D0 <- as.numeric(cuts$M %*% as.numeric(outer(v_st, v_st)))
+  rhs <- as.numeric(cuts$P %*% p)
+
+  s_lo <- max(0, a0 + a1 - 1); s_hi <- min(a0, a1)
+  t_lo <- max(0, b0 + b1 - 1); t_hi <- min(b0, b1)
+
+  # Evaluate feasibility on a fine (s, t) grid for crisp shading of all 204 cuts + Orbit 24
+  sg <- seq(s_lim[1], s_lim[2], length.out = 160)
+  tg <- seq(t_lim[1], t_lim[2], length.out = 160)
+  ok_all <- ok_24 <- matrix(FALSE, length(sg), length(tg))
+  rows24 <- cuts$rows_orbit24
+  for (i in seq_along(sg)) {
+    s <- sg[i]
+    in_box_s <- (s >= s_lo - 1e-12 && s <= s_hi + 1e-12)
+    vals_all <- A0 + B0 * s
+    sl_all <- C0 + D0 * s
+    for (j in seq_along(tg)) {
+      t <- tg[j]
+      in_box <- in_box_s && (t >= t_lo - 1e-12 && t <= t_hi + 1e-12)
+      if (!in_box) next
+      lhs <- vals_all + sl_all * t
+      if (all(lhs[rows24] <= rhs[rows24] + 1e-12)) ok_24[i, j] <- TRUE
+      if (all(lhs <= rhs + 1e-12)) ok_all[i, j] <- TRUE
+    }
+  }
+
+  plot(NA, xlim = s_lim, ylim = t_lim, xlab = "s = P(Z(0)=0, Z(1)=0)",
+       ylab = "t = P(Y(0)=0, Y(1)=0)", main = title_txt)
+  image(sg, tg, ifelse(ok_all, 2L, ifelse(ok_24, 1L, 0L)),
+        col = c("#FFFFFF", "#EAEDED", "#52BE80"),
+        breaks = c(-0.5, 0.5, 1.5, 2.5), add = TRUE)
+
+  # Draw simplex box
+  rect(s_lo, t_lo, s_hi, t_hi, border = "#2C3E50", lwd = 2, lty = 1)
+  box_lbl_y <- if (t_hi < t_lim[2] - 0.04) t_hi - 0.015 else t_lo + 0.015
+  text(s_hi, box_lbl_y, "Simplex box", pos = 2, cex = 0.75, col = "#2C3E50", font = 2)
+
+  # Plot Orbit 7 vertical & horizontal lines (label only primary cuts 141, 143 cleanly)
+  for (k in which(cuts$orbit == 7L)) {
+    if (abs(B0[k]) > 1e-9 && abs(C0[k]) < 1e-9) {
+      sv <- (rhs[k] - A0[k]) / B0[k]
+      if (sv >= s_lim[1] - 0.02 && sv <= s_lim[2] + 0.02) {
+        abline(v = sv, col = "#C0392B", lwd = ifelse(k == 141, 2.4, 1.2), lty = ifelse(k == 141, 1, 2))
+        if (k == 141) text(sv, t_lim[1] + 0.015, "O7 c141", pos = 4, cex = 0.75, col = "#C0392B", font = 2)
+      }
+    }
+    if (abs(C0[k]) > 1e-9 && abs(B0[k]) < 1e-9) {
+      tv <- (rhs[k] - A0[k]) / C0[k]
+      if (tv >= t_lim[1] - 0.02 && tv <= t_lim[2] + 0.02) {
+        abline(h = tv, col = "#D35400", lwd = ifelse(k == 143, 2.4, 1.2), lty = ifelse(k == 143, 1, 2))
+        if (k == 143) text(s_lim[1] + 0.005, tv + 0.01, "O7 c143", pos = 4, cex = 0.75, col = "#D35400", font = 2)
+      }
+    }
+  }
+
+  # Plot Orbit 24 boundary contours
+  for (k in rows24) {
+    zz <- outer(sg, tg, function(s, t) A0[k] + B0[k]*s + (C0[k] + D0[k]*s)*t - rhs[k])
+    contour(sg, tg, zz, levels = 0, add = TRUE, col = "#2980B9", lwd = 1.8, lty = 3, drawlabels = FALSE)
+  }
+
+  # Plot representative Orbit 14 contour (cut 22 or 44)
+  for (k in cuts$rows_orbit14[1:2]) {
+    zz <- outer(sg, tg, function(s, t) A0[k] + B0[k]*s + (C0[k] + D0[k]*s)*t - rhs[k])
+    contour(sg, tg, zz, levels = 0, add = TRUE, col = "#8E44AD", lwd = 1.4, lty = 4, drawlabels = FALSE)
+  }
+
+  res <- uc_exact_st_check(p, a0, a1, b0, b1)
+  if (res$ok) {
+    points(res$s, res$t, pch = 19, col = "#145A32", cex = 1.3)
+    text(res$s, res$t, sprintf(" (s*=%.2f, t*=%.2f)", res$s, res$t), pos = 4, cex = 0.78, col = "#145A32", font = 2)
+  }
+}
+
+op <- par(mfrow = c(1, 2), mar = c(4.3, 4.3, 3.2, 1.0), bg = "white")
+p_ok   <- uc_dist(0.02, 0, 0.04, 0.025, 0.04, 0.60, 0.275, 0)
+p_k159 <- uc_dist(1/50, 0, 0, 1/40, 0, 3/5, 71/200, 0)
+
+plot_st_slice(p_ok, 0.15, 0.20, 0.15, 0.80,
+              "UC-Realizable p_ok at (0.15, 0.20, 0.15, 0.80)",
+              s_lim = c(-0.04, 0.18), t_lim = c(-0.04, 0.24))
+legend("topright",
+       legend = c("Feasible (s,t) polygon", "Orbit 24 feasible", "O7 s-cut", "O7 t-cut", "O24 / O14"),
+       fill = c("#52BE80", "#EAEDED", NA, NA, NA),
+       border = c("#145A32", "#999999", NA, NA, NA),
+       col = c(NA, NA, "#C0392B", "#D35400", "#2980B9"),
+       lty = c(NA, NA, 1, 1, 3), lwd = c(NA, NA, 2, 2, 1.8), bty = "n", cex = 0.72)
+
+plot_st_slice(p_k159, 0.25, 0.25, 0.20, 0.80,
+              "Non-UC pK159 at (0.25, 0.25, 0.20, 0.80)",
+              s_lim = c(-0.08, 0.28), t_lim = c(-0.04, 0.30))
+points(0.20, 0.00, pch = 1, col = "#2980B9", cex = 1.4, lwd = 2)
+text(0.20, 0.015, "Passes O24\n(violates O7)", pos = 2, cex = 0.75, col = "#2980B9", font = 2)
+```
 
 ![Feasible coupling region in (s, t) with active cut boundaries colored
 and labeled by symmetry
@@ -524,8 +548,10 @@ orbit.](characterization_files/figure-html/fig-st-polytope-1.png)
 Feasible coupling region in (s, t) with active cut boundaries colored
 and labeled by symmetry orbit.
 
-\
-[`par`](https://rdrr.io/r/graphics/par.html)`(``op``)`
+``` r
+
+par(op)
+```
 
 ### 4.3 `uc_k159_poly` Hyperbola Beyond Evans 4.2 and Orbit 24
 
@@ -590,21 +616,23 @@ distributions.
     rejections, unknown results, and witnesses separately for five sets
     with different selection rules.
 
-\
-`fmt_lb`` ``<-`` ``function``(``x``)`` ``{`\
-`  `[`vapply`](https://rdrr.io/r/base/lapply.html)`(``x``, ``function``(``v``)`` ``{`\
-`    ``if`` ``(`[`is.na`](https://rdrr.io/r/base/NA.html)`(``v``)``)`` `[`return`](https://rdrr.io/r/base/function.html)`(``"—"``)`\
-`    ``s`` ``<-`` ``10``^``(``2`` ``-`` `[`floor`](https://rdrr.io/r/base/Round.html)`(`[`log10`](https://rdrr.io/r/base/Log.html)`(``v``)``)``)`\
-`    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"%.2e"``, `[`floor`](https://rdrr.io/r/base/Round.html)`(``v`` ``*`` ``s``)`` ``/`` ``s``)`\
-`  ``}``, `[`character`](https://rdrr.io/r/base/character.html)`(``1``)``)`\
-`}`\
-`gaps_tab`` ``<-`` `[`head`](https://rdrr.io/r/utils/head.html)`(``gaps``[`[`order`](https://rdrr.io/r/base/order.html)`(``gaps``$``distance_lb``)``, `[`c`](https://rdrr.io/r/base/c.html)`(``"name"``, ``"certificate"``, ``"distance_lb"``, ``"nodes"``)``]``, ``8``)`\
-`gaps_tab``$``distance_lb`` ``<-`` ``fmt_lb``(``gaps_tab``$``distance_lb``)`\
-`gaps_tab``$``certificate`` ``<-`` `[`ifelse`](https://rdrr.io/r/base/ifelse.html)`(``gaps_tab``$``certificate`` ``==`` ``"bnb_exact"``, ``"Rationally verified"``,`\
-`                               ``"Floating-point refutation"``)`\
-[`names`](https://rdrr.io/r/base/names.html)`(``gaps_tab``)`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``"Case"``, ``"Refutation in original run"``, ``"L1 lower bound"``, ``"Nodes"``)`\
-`knitr``::`[`kable`](https://rdrr.io/pkg/knitr/man/kable.html)`(``gaps_tab``, row.names ``=`` ``FALSE``, align ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"l"``, ``"l"``, ``"r"``, ``"r"``)``,`\
-`             caption ``=`` ``"Eight gap cases with the smallest reported L1 lower bounds. The table shows the original run, with bounds rounded downward for display. The separate exact rerun verified their refutations."``)`
+``` r
+
+fmt_lb <- function(x) {
+  vapply(x, function(v) {
+    if (is.na(v)) return("—")
+    s <- 10^(2 - floor(log10(v)))
+    sprintf("%.2e", floor(v * s) / s)
+  }, character(1))
+}
+gaps_tab <- head(gaps[order(gaps$distance_lb), c("name", "certificate", "distance_lb", "nodes")], 8)
+gaps_tab$distance_lb <- fmt_lb(gaps_tab$distance_lb)
+gaps_tab$certificate <- ifelse(gaps_tab$certificate == "bnb_exact", "Rationally verified",
+                               "Floating-point refutation")
+names(gaps_tab) <- c("Case", "Refutation in original run", "L1 lower bound", "Nodes")
+knitr::kable(gaps_tab, row.names = FALSE, align = c("l", "l", "r", "r"),
+             caption = "Eight gap cases with the smallest reported L1 lower bounds. The table shows the original run, with bounds rounded downward for display. The separate exact rerun verified their refutations.")
+```
 
 | Case | Refutation in original run | L1 lower bound | Nodes |
 |:-----|:---------------------------|---------------:|------:|
@@ -631,47 +659,49 @@ which the pipeline found a witness after the original heuristic had
 missed it. The columns include individual checks, cut-subset searches,
 and the full membership pipeline used as the reference classification.
 
-\
-`P_mat`` ``<-`` ``bench``$``anatomy``$``P`\
-`cell_names`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``"000"``, ``"100"``, ``"010"``, ``"110"``, ``"001"``, ``"101"``, ``"011"``, ``"111"``)`\
-[`colnames`](https://rdrr.io/r/base/colnames.html)`(``P_mat``)`` ``<-`` ``cell_names`\
-`status_mat`` ``<-`` ``bench``$``anatomy``$``status`\
-`test_names`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``"Evans\n4.2"``, ``"uc_k159\npoly"``, ``"Decoupled\n104"``, ``"Relaxation\n126"``, ``"Full UC\npipeline"``)`\
-`ok_mat`` ``<-`` `[`matrix`](https://rdrr.io/r/base/matrix.html)`(`[`match`](https://rdrr.io/r/base/match.html)`(``status_mat``, `[`c`](https://rdrr.io/r/base/c.html)`(``"fails"``, ``"non_member"``, ``"unknown"``, ``"passes"``, ``"member"``)``)``, `[`nrow`](https://rdrr.io/r/base/nrow.html)`(``status_mat``)``)`\
-`S_num`` ``<-`` `[`ifelse`](https://rdrr.io/r/base/ifelse.html)`(``ok_mat`` ``<=`` ``2``, ``0L``, `[`ifelse`](https://rdrr.io/r/base/ifelse.html)`(``ok_mat`` ``==`` ``3``, ``1L``, ``2L``)``)`\
-`L_txt`` ``<-`` `[`matrix`](https://rdrr.io/r/base/matrix.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``fails ``=`` ``"Refuted"``, non_member ``=`` ``"Refuted"``, unknown ``=`` ``"Unknown"``, passes ``=`` ``"Pass"``, member ``=`` ``"Witness"``)``[``status_mat``]``,`\
-`                `[`nrow`](https://rdrr.io/r/base/nrow.html)`(``status_mat``)``)`\
-\
-`op`` ``<-`` `[`par`](https://rdrr.io/r/graphics/par.html)`(``mfrow ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``, bg ``=`` ``"white"``)`\
-[`par`](https://rdrr.io/r/graphics/par.html)`(``mar ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``4.3``, ``6.2``, ``3.2``, ``1.5``)``)`\
-`P_plot`` ``<-`` `[`t`](https://rdrr.io/r/base/t.html)`(``P_mat``[`[`nrow`](https://rdrr.io/r/base/nrow.html)`(``P_mat``)``:``1``, ``]``)`\
-`pal_p`` ``<-`` `[`colorRampPalette`](https://rdrr.io/r/grDevices/colorRamp.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``"#F8F9F9"``, ``"#AED6F1"``, ``"#2E86C1"``, ``"#1B4F72"``)``)``(``50``)`\
-[`image`](https://rdrr.io/r/graphics/image.html)`(``1``:``8``, ``1``:`[`nrow`](https://rdrr.io/r/base/nrow.html)`(``P_mat``)``, ``P_plot``, col ``=`` ``pal_p``, zlim ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``0``, `[`max`](https://rdrr.io/r/base/Extremes.html)`(``P_plot``)``)``,`\
-`      axes ``=`` ``FALSE``, xlab ``=`` ``"Cell (x, y, z)"``, ylab ``=`` ``""``,`\
-`      main ``=`` ``"Cell Mass Profiles of Benchmark Examples"``)`\
-[`axis`](https://rdrr.io/r/graphics/axis.html)`(``1``, at ``=`` ``1``:``8``, labels ``=`` ``cell_names``, cex.axis ``=`` ``0.85``)`\
-[`axis`](https://rdrr.io/r/graphics/axis.html)`(``2``, at ``=`` ``1``:`[`nrow`](https://rdrr.io/r/base/nrow.html)`(``P_mat``)``, labels ``=`` `[`rev`](https://rdrr.io/r/base/rev.html)`(`[`rownames`](https://rdrr.io/r/base/colnames.html)`(``P_mat``)``)``, las ``=`` ``1``, cex.axis ``=`` ``0.85``)`\
-`for`` ``(``r`` ``in`` ``1``:`[`nrow`](https://rdrr.io/r/base/nrow.html)`(``P_mat``)``)`` ``for`` ``(``c`` ``in`` ``1``:``8``)`` ``{`\
-`  ``val`` ``<-`` ``P_plot``[``c``, ``r``]`\
-`  ``if`` ``(``val`` ``>=`` ``0.01``)`` `[`text`](https://rdrr.io/r/graphics/text.html)`(``c``, ``r``, `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"%.2f"``, ``val``)``, cex ``=`` ``0.72``, col ``=`` `[`ifelse`](https://rdrr.io/r/base/ifelse.html)`(``val`` ``>`` ``0.35``, ``"white"``, ``"#1C2833"``)``, font ``=`` ``2``)`\
-`}`\
-[`box`](https://rdrr.io/r/graphics/box.html)`(``)`\
-\
-[`par`](https://rdrr.io/r/graphics/par.html)`(``mar ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``4.3``, ``5.5``, ``3.2``, ``1.2``)``)`\
-`S_plot`` ``<-`` `[`t`](https://rdrr.io/r/base/t.html)`(``S_num``[`[`nrow`](https://rdrr.io/r/base/nrow.html)`(``S_num``)``:``1``, ``]``)`\
-`L_plot`` ``<-`` `[`t`](https://rdrr.io/r/base/t.html)`(``L_txt``[`[`nrow`](https://rdrr.io/r/base/nrow.html)`(``L_txt``)``:``1``, ``]``)`\
-[`image`](https://rdrr.io/r/graphics/image.html)`(``1``:`[`ncol`](https://rdrr.io/r/base/nrow.html)`(``S_num``)``, ``1``:`[`nrow`](https://rdrr.io/r/base/nrow.html)`(``S_num``)``, ``S_plot``,`\
-`      col ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"#F5B7B1"``, ``"#FAD7A0"``, ``"#ABEBC6"``)``, breaks ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``-``0.5``, ``0.5``, ``1.5``, ``2.5``)``,`\
-`      axes ``=`` ``FALSE``, xlab ``=`` ``"Constraint Family"``, ylab ``=`` ``""``,`\
-`      main ``=`` ``"Archived Check Results"``)`\
-[`axis`](https://rdrr.io/r/graphics/axis.html)`(``1``, at ``=`` ``1``:`[`ncol`](https://rdrr.io/r/base/nrow.html)`(``S_num``)``, labels ``=`` ``test_names``, cex.axis ``=`` ``0.76``, padj ``=`` ``0.4``, tick ``=`` ``FALSE``)`\
-[`axis`](https://rdrr.io/r/graphics/axis.html)`(``2``, at ``=`` ``1``:`[`nrow`](https://rdrr.io/r/base/nrow.html)`(``S_num``)``, labels ``=`` `[`rev`](https://rdrr.io/r/base/rev.html)`(`[`rownames`](https://rdrr.io/r/base/colnames.html)`(``status_mat``)``)``, las ``=`` ``1``, cex.axis ``=`` ``0.85``)`\
-[`abline`](https://rdrr.io/r/graphics/abline.html)`(``h ``=`` `[`seq`](https://rdrr.io/r/base/seq.html)`(``0.5``, `[`nrow`](https://rdrr.io/r/base/nrow.html)`(``S_num``)`` ``+`` ``0.5``, by ``=`` ``1``)``, col ``=`` ``"white"``, lwd ``=`` ``2``)`\
-[`abline`](https://rdrr.io/r/graphics/abline.html)`(``v ``=`` `[`seq`](https://rdrr.io/r/base/seq.html)`(``0.5``, `[`ncol`](https://rdrr.io/r/base/nrow.html)`(``S_num``)`` ``+`` ``0.5``, by ``=`` ``1``)``, col ``=`` ``"white"``, lwd ``=`` ``2``)`\
-`for`` ``(``r`` ``in`` ``1``:`[`nrow`](https://rdrr.io/r/base/nrow.html)`(``S_num``)``)`` ``for`` ``(``c`` ``in`` ``1``:`[`ncol`](https://rdrr.io/r/base/nrow.html)`(``S_num``)``)`` ``{`\
-`  `[`text`](https://rdrr.io/r/graphics/text.html)`(``c``, ``r``, ``L_plot``[``c``, ``r``]``, cex ``=`` ``0.74``, font ``=`` ``2``, col ``=`` `[`ifelse`](https://rdrr.io/r/base/ifelse.html)`(``S_plot``[``c``, ``r``]`` ``==`` ``2L``, ``"#145A32"``, ``"#78281F"``)``)`\
-`}`\
-[`box`](https://rdrr.io/r/graphics/box.html)`(``)`
+``` r
+
+P_mat <- bench$anatomy$P
+cell_names <- c("000", "100", "010", "110", "001", "101", "011", "111")
+colnames(P_mat) <- cell_names
+status_mat <- bench$anatomy$status
+test_names <- c("Evans\n4.2", "uc_k159\npoly", "Decoupled\n104", "Relaxation\n126", "Full UC\npipeline")
+ok_mat <- matrix(match(status_mat, c("fails", "non_member", "unknown", "passes", "member")), nrow(status_mat))
+S_num <- ifelse(ok_mat <= 2, 0L, ifelse(ok_mat == 3, 1L, 2L))
+L_txt <- matrix(c(fails = "Refuted", non_member = "Refuted", unknown = "Unknown", passes = "Pass", member = "Witness")[status_mat],
+                nrow(status_mat))
+
+op <- par(mfrow = c(1, 2), bg = "white")
+par(mar = c(4.3, 6.2, 3.2, 1.5))
+P_plot <- t(P_mat[nrow(P_mat):1, ])
+pal_p <- colorRampPalette(c("#F8F9F9", "#AED6F1", "#2E86C1", "#1B4F72"))(50)
+image(1:8, 1:nrow(P_mat), P_plot, col = pal_p, zlim = c(0, max(P_plot)),
+      axes = FALSE, xlab = "Cell (x, y, z)", ylab = "",
+      main = "Cell Mass Profiles of Benchmark Examples")
+axis(1, at = 1:8, labels = cell_names, cex.axis = 0.85)
+axis(2, at = 1:nrow(P_mat), labels = rev(rownames(P_mat)), las = 1, cex.axis = 0.85)
+for (r in 1:nrow(P_mat)) for (c in 1:8) {
+  val <- P_plot[c, r]
+  if (val >= 0.01) text(c, r, sprintf("%.2f", val), cex = 0.72, col = ifelse(val > 0.35, "white", "#1C2833"), font = 2)
+}
+box()
+
+par(mar = c(4.3, 5.5, 3.2, 1.2))
+S_plot <- t(S_num[nrow(S_num):1, ])
+L_plot <- t(L_txt[nrow(L_txt):1, ])
+image(1:ncol(S_num), 1:nrow(S_num), S_plot,
+      col = c("#F5B7B1", "#FAD7A0", "#ABEBC6"), breaks = c(-0.5, 0.5, 1.5, 2.5),
+      axes = FALSE, xlab = "Constraint Family", ylab = "",
+      main = "Archived Check Results")
+axis(1, at = 1:ncol(S_num), labels = test_names, cex.axis = 0.76, padj = 0.4, tick = FALSE)
+axis(2, at = 1:nrow(S_num), labels = rev(rownames(status_mat)), las = 1, cex.axis = 0.85)
+abline(h = seq(0.5, nrow(S_num) + 0.5, by = 1), col = "white", lwd = 2)
+abline(v = seq(0.5, ncol(S_num) + 0.5, by = 1), col = "white", lwd = 2)
+for (r in 1:nrow(S_num)) for (c in 1:ncol(S_num)) {
+  text(c, r, L_plot[c, r], cex = 0.74, font = 2, col = ifelse(S_plot[c, r] == 2L, "#145A32", "#78281F"))
+}
+box()
+```
 
 ![Cell probabilities and archived outcomes for seven benchmark tables.
 The last column uses the full membership pipeline, including the fast
@@ -681,8 +711,10 @@ Cell probabilities and archived outcomes for seven benchmark tables. The
 last column uses the full membership pipeline, including the fast
 checks.
 
-\
-[`par`](https://rdrr.io/r/graphics/par.html)`(``op``)`
+``` r
+
+par(op)
+```
 
 ### 4.5 Latent Dimension Reduction and Gap Detection by Orbit Family
 
@@ -708,50 +740,62 @@ checks.
 
 ### 5.1 Checking Distributions and Recovering Witnesses
 
-\
-`# 1. UC-realizable anti-diagonal distribution: p010 * p001 = 0.45 * 0.05 = p110 * p101 = 0.05 * 0.45`\
-`p_4545`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)`(``0``, ``0``, ``0.45``, ``0.05``, ``0.05``, ``0.45``, ``0``, ``0``)`\
-`res_4545`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``p_4545``)`\
-[`cat`](https://rdrr.io/r/base/cat.html)`(``"anti_45_45:"``, ``res_4545``$``status``, ``"| witness LP realization error:"``,`\
-`    `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"%.2e"``, ``res_4545``$``verification``$``lp_l_inf_error``)``, ``"\n"``)`
+``` r
+
+# 1. UC-realizable anti-diagonal distribution: p010 * p001 = 0.45 * 0.05 = p110 * p101 = 0.05 * 0.45
+p_4545 <- uc_dist(0, 0, 0.45, 0.05, 0.05, 0.45, 0, 0)
+res_4545 <- uc_membership_check(p_4545)
+cat("anti_45_45:", res_4545$status, "| witness LP realization error:",
+    sprintf("%.2e", res_4545$verification$lp_l_inf_error), "\n")
+```
 
     ## anti_45_45: member | witness LP realization error: 3.33e-16
 
-\
-[`print`](https://rdrr.io/r/base/print.html)`(`[`round`](https://rdrr.io/r/base/Round.html)`(``res_4545``$``alpha``, ``4``)``)`
+``` r
+
+print(round(res_4545$alpha, 4))
+```
 
     ## [1] 0.5 0.0 0.0 0.5
 
-\
-[`print`](https://rdrr.io/r/base/print.html)`(`[`round`](https://rdrr.io/r/base/Round.html)`(``res_4545``$``beta``, ``4``)``)`
+``` r
+
+print(round(res_4545$beta, 4))
+```
 
     ## [1] 0.0 0.9 0.1 0.0
 
-\
-`# 2. Refuted by the anti-diagonal cross-ratio law (passes Evans 4.2!)`\
-`p_4050`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)`(``0``, ``0``, ``0.40``, ``0.05``, ``0.05``, ``0.50``, ``0``, ``0``)`\
-`r_4050`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``p_4050``)`\
-[`cat`](https://rdrr.io/r/base/cat.html)`(``"\nanti_40_50 Evans 4.2 ok:"``, `[`uc_evans_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_bounds.md)`(``p_4050``)``$``ok``, ``"| status:"``, ``r_4050``$``status``,`\
-`    ``"| certificate:"``, ``r_4050``$``certificate``, ``"\n"``)`
+``` r
+
+# 2. Refuted by the anti-diagonal cross-ratio law (passes Evans 4.2!)
+p_4050 <- uc_dist(0, 0, 0.40, 0.05, 0.05, 0.50, 0, 0)
+r_4050 <- uc_membership_check(p_4050)
+cat("\nanti_40_50 Evans 4.2 ok:", uc_evans_bounds(p_4050)$ok, "| status:", r_4050$status,
+    "| certificate:", r_4050$certificate, "\n")
+```
 
     ## 
     ## anti_40_50 Evans 4.2 ok: TRUE | status: non_member | certificate: cross_ratio
 
-\
-`# 3. Lean witness pK159: passes Evans 4.2 AND Orbit 24, refuted by uc_k159_poly`\
-`p_k159`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)`(``1``/``50``, ``0``, ``0``, ``1``/``40``, ``0``, ``3``/``5``, ``71``/``200``, ``0``)`\
-`res_k159`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``p_k159``)`\
-[`cat`](https://rdrr.io/r/base/cat.html)`(``"\npK159 Evans 4.2 ok:"``, `[`uc_evans_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_bounds.md)`(``p_k159``)``$``ok``, ``"| status:"``, ``res_k159``$``status``,`\
-`    ``"| certificate:"``, ``res_k159``$``certificate``, ``"\n"``)`
+``` r
+
+# 3. Lean witness pK159: passes Evans 4.2 AND Orbit 24, refuted by uc_k159_poly
+p_k159 <- uc_dist(1/50, 0, 0, 1/40, 0, 3/5, 71/200, 0)
+res_k159 <- uc_membership_check(p_k159)
+cat("\npK159 Evans 4.2 ok:", uc_evans_bounds(p_k159)$ok, "| status:", res_k159$status,
+    "| certificate:", res_k159$certificate, "\n")
+```
 
     ## 
     ## pK159 Evans 4.2 ok: TRUE | status: non_member | certificate: k159
 
-\
-`# 4. The same, certified by branch-and-bound alone in exact rational arithmetic`\
-`r_exact`` ``<-`` `[`uc_certify`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md)`(``gmp``::`[`as.bigq`](https://rdrr.io/pkg/gmp/man/bigrational.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``"1/50"``, ``"0"``, ``"0"``, ``"1/40"``, ``"0"``, ``"3/5"``, ``"71/200"``, ``"0"``)``)``, exact ``=`` ``TRUE``)`\
-[`cat`](https://rdrr.io/r/base/cat.html)`(``"pK159 exact branch-and-bound:"``, ``r_exact``$``status``, ``"| certified L1 distance >="``,`\
-`    `[`signif`](https://rdrr.io/r/base/Round.html)`(``r_exact``$``distance_lb``, ``3``)``, ``"\n"``)`
+``` r
+
+# 4. The same, certified by branch-and-bound alone in exact rational arithmetic
+r_exact <- uc_certify(gmp::as.bigq(c("1/50", "0", "0", "1/40", "0", "3/5", "71/200", "0")), exact = TRUE)
+cat("pK159 exact branch-and-bound:", r_exact$status, "| certified L1 distance >=",
+    signif(r_exact$distance_lb, 3), "\n")
+```
 
     ## pK159 exact branch-and-bound: non_member | certified L1 distance >= 0.00333
 
@@ -780,20 +824,24 @@ outcomes. 1 verdict is unknown within the search budget (g74 under
 Orbits 1 + 24). The following example compares the 126-cut witness for
 `g300` with the full-model result.
 
-\
-[`set.seed`](https://rdrr.io/r/base/Random.html)`(``999``)`\
-`draws`` ``<-`` `[`lapply`](https://rdrr.io/r/base/lapply.html)`(``1``:``1000``, ``function``(``k``)`` ``{`` ``p`` ``<-`` `[`rgamma`](https://rdrr.io/r/stats/GammaDist.html)`(``8``, ``0.12``)``; ``p`` ``/`` `[`sum`](https://rdrr.io/r/base/sum.html)`(``p``)`` ``}``)`\
-`g300`` ``<-`` ``draws``[[``300``]``]`\
-`r_rel`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``g300``, mode ``=`` ``"relaxation_126"``)`\
-`r_full`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``g300``)`\
-[`cat`](https://rdrr.io/r/base/cat.html)`(``"g300 relaxation_126:"``, ``r_rel``$``status``,`\
-`    ``"| transport LP error of its witness ="``, `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"%.6f"``, ``r_rel``$``verification``$``lp_l_inf_error``)``, ``"\n"``)`
+``` r
+
+set.seed(999)
+draws <- lapply(1:1000, function(k) { p <- rgamma(8, 0.12); p / sum(p) })
+g300 <- draws[[300]]
+r_rel <- uc_membership_check(g300, mode = "relaxation_126")
+r_full <- uc_membership_check(g300)
+cat("g300 relaxation_126:", r_rel$status,
+    "| transport LP error of its witness =", sprintf("%.6f", r_rel$verification$lp_l_inf_error), "\n")
+```
 
     ## g300 relaxation_126: passes | transport LP error of its witness = 0.001198
 
-\
-[`cat`](https://rdrr.io/r/base/cat.html)`(``"g300 UC model      :"``, ``r_full``$``status``, ``"| certificate:"``, ``r_full``$``certificate``,`\
-`    ``"| L1 distance to UC >="``, `[`signif`](https://rdrr.io/r/base/Round.html)`(``r_full``$``distance_lb``, ``3``)``, ``"\n"``)`
+``` r
+
+cat("g300 UC model      :", r_full$status, "| certificate:", r_full$certificate,
+    "| L1 distance to UC >=", signif(r_full$distance_lb, 3), "\n")
+```
 
     ## g300 UC model      : non_member | certificate: bnb | L1 distance to UC >= 0.000193
 
@@ -813,11 +861,13 @@ tolerance-witness counts separately. The heuristic-miss columns count
 all outcomes without a witness at the specified restart budget. Each
 count applies to its stated set and run.
 
-\
-`sp`` ``<-`` ``bench``$``specificity`\
-[`names`](https://rdrr.io/r/base/names.html)`(``sp``)`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``"Set"``, ``"Tables"``, ``"Reported non_member"``, ``"Unknown"``, ``"Witness within tolerance"``,`\
-`               ``"heuristic miss (6)"``, ``"heuristic miss (25)"``, ``"heuristic miss (200)"``)`\
-`knitr``::`[`kable`](https://rdrr.io/pkg/knitr/man/kable.html)`(``sp``, row.names ``=`` ``FALSE``)`
+``` r
+
+sp <- bench$specificity
+names(sp) <- c("Set", "Tables", "Reported non_member", "Unknown", "Witness within tolerance",
+               "heuristic miss (6)", "heuristic miss (25)", "heuristic miss (200)")
+knitr::kable(sp, row.names = FALSE)
+```
 
 | Set | Tables | Reported non_member | Unknown | Witness within tolerance | heuristic miss (6) | heuristic miss (25) | heuristic miss (200) |
 |:---|---:|---:|---:|---:|---:|---:|---:|
@@ -829,10 +879,12 @@ count applies to its stated set and run.
 
 A separate live check uses 30 generatively constructed tables.
 
-\
-`true_draws`` ``<-`` `[`uc_sample_true`](https://sachsmc.github.io/uc-dag/r/reference/uc_sample_true.md)`(``30L``, alpha_shape ``=`` ``0.2``, seed ``=`` ``321``)`\
-`st`` ``<-`` `[`vapply`](https://rdrr.io/r/base/lapply.html)`(``true_draws``, ``function``(``d``)`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``d``$``p``)``$``status``, `[`character`](https://rdrr.io/r/base/character.html)`(``1``)``)`\
-[`print`](https://rdrr.io/r/base/print.html)`(`[`table`](https://rdrr.io/r/base/table.html)`(``st``)``)`
+``` r
+
+true_draws <- uc_sample_true(30L, alpha_shape = 0.2, seed = 321)
+st <- vapply(true_draws, function(d) uc_membership_check(d$p)$status, character(1))
+print(table(st))
+```
 
     ## st
     ## member 

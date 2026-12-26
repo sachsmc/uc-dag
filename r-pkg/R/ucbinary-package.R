@@ -47,8 +47,10 @@
 #'
 #' See `vignette("getting-started", package = "ucbinary")` for a tutorial,
 #' `vignette("ate-bounds", package = "ucbinary")` for bounds on the average
-#' treatment effect, and `vignette("characterization", package = "ucbinary")`
-#' for the mathematical background and the certified benchmark results.
+#' treatment effect, `vignette("confidence-bounds", package = "ucbinary")` for
+#' confidence sets from the counts of a sample, and
+#' `vignette("characterization", package = "ucbinary")` for the mathematical
+#' background and the certified benchmark results.
 #'
 #' @section Conventions:
 #' A distribution is a length-8 vector in the order

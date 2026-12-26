@@ -2,8 +2,8 @@
 
 The closed-form checks are consequences of particular cuts or of the
 full model. When deciding a relaxation (a subset of the 204 cuts), a
-closed-form check may only be used to refute \\(p\\) if the cuts it
-relies on are present.
+closed-form check may only be used to refute \\p\\ if the cuts it relies
+on are present.
 
 ## Usage
 

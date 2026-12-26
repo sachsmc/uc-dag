@@ -8,6 +8,9 @@
   : Certified bounds on the ATE, with certified gaps
 - [`uc_ate_bracket()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_bracket.md)
   : Certified bracket for the largest or smallest ATE
+- [`uc_ate_confint()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_confint.md)
+  [`print(`*`<uc_ate_confint>`*`)`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_confint.md)
+  : Confidence set for the average treatment effect
 - [`uc_ate_feasible()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_feasible.md)
   : Is a given ATE value compatible with the model?
 - [`uc_ate_from_beta()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_from_beta.md)
@@ -24,6 +27,8 @@
   : Certified membership by spatial branch-and-bound
 - [`uc_check_proof()`](https://sachsmc.github.io/uc-dag/r/reference/uc_check_proof.md)
   : Replay a rational branch-and-bound refutation
+- [`uc_confidence_region()`](https://sachsmc.github.io/uc-dag/r/reference/uc_confidence_region.md)
+  : Confidence region for the eight cell probabilities
 - [`uc_dist()`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)
   : Construct a distribution on the binary cube
 - [`uc_dist_from_array()`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist_from_array.md)
@@ -47,7 +52,7 @@
 - [`uc_sample_true()`](https://sachsmc.github.io/uc-dag/r/reference/uc_sample_true.md)
   : Sample distributions from the UC model
 - [`uc_spp_witness_check()`](https://sachsmc.github.io/uc-dag/r/reference/uc_spp_witness_check.md)
-  : Sihag–Patra–Pan (2026) nonlinear witness \\(W \ge 0\\)
+  : Sihag–Patra–Pan (2026) nonlinear witness \\W \ge 0\\
 - [`uc_symmetries()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries.md)
   : Symmetries of the binary UC model
 - [`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries_full.md)

@@ -1,11 +1,11 @@
 # Cross-ratio law on the anti-diagonal faces
 
-On a face of the simplex where the four "diagonal" cells \\(p\_{000},
-p\_{100}, p\_{011}, p\_{111}\\) are zero and the four anti-diagonal
-cells \\(a = p\_{010}\\), \\(b = p\_{001}\\), \\(c = p\_{110}\\), \\(d =
-p\_{101}\\) are positive, every UC distribution satisfies \\(ab = cd\\)
-(Lean: `antidiag_face_cross_ratio`). The check is applied to all 64
-images of `p` under
+On a face of the simplex where the four "diagonal" cells \\p\_{000},
+p\_{100}, p\_{011}, p\_{111}\\ are zero and the four anti-diagonal cells
+\\a = p\_{010}\\, \\b = p\_{001}\\, \\c = p\_{110}\\, \\d = p\_{101}\\
+are positive, every UC distribution satisfies \\ab = cd\\ (Lean:
+`antidiag_face_cross_ratio`). The check is applied to all 64 images of
+`p` under
 [`uc_symmetries_full()`](https://sachsmc.github.io/uc-dag/r/reference/uc_symmetries_full.md).
 
 ## Usage
@@ -36,8 +36,8 @@ The law is derived from the full bilinear model, not from a subset of
 the cuts, so it is used as a certificate only in full mode
 ([`uc_certificate_allowed()`](https://sachsmc.github.io/uc-dag/r/reference/uc_certificate_allowed.md)).
 A distribution is treated as lying on the face when all four diagonal
-masses are exactly zero, and as violating the law when \\(\|ab - cd\|
-\>\\) `tol`.
+masses are exactly zero, and as violating the law when \\\|ab - cd\|
+\>\\ `tol`.
 
 ## See also
 

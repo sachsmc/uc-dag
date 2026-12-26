@@ -1,11 +1,15 @@
 # Getting started with ucbinary
 
-\
-[`library`](https://rdrr.io/r/base/library.html)`(`[`ucbinary`](https://sachsmc.github.io/uc-dag/r/)`)`
+``` r
+
+library(ucbinary)
+```
 
 This vignette explains what the package computes and how to read its
 output. Bounds on the average treatment effect are in
 [`vignette("ate-bounds", package = "ucbinary")`](https://sachsmc.github.io/uc-dag/r/articles/ate-bounds.md).
+Confidence sets for the effect, from the counts of a sample, are in
+[`vignette("confidence-bounds", package = "ucbinary")`](https://sachsmc.github.io/uc-dag/r/articles/confidence-bounds.md).
 The mathematical background, the formal (Lean 4) proofs, and the
 certified benchmark results are in
 [`vignette("characterization", package = "ucbinary")`](https://sachsmc.github.io/uc-dag/r/articles/characterization.md).
@@ -23,11 +27,13 @@ confounding (UC) graph of Evans (2012, Figure 3):
 Y and Z.](getting-started_files/figure-html/dag-1.png)
 
 The graph restricts the joint population law $`p`$ of $`(X,Y,Z)`$. The
-calculations below take that law as input. Substituting sample
-proportions gives a result conditional on the supplied table.
-Statistical inference also requires propagating sampling uncertainty in
-$`p`$, for example by projecting a confidence region through the model.
-See [Duarte et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC11566246/).
+calculations in this vignette take that law as known. With sample
+proportions in its place, the results describe that table and ignore
+sampling error. To allow for sampling error, use
+[`uc_ate_confint()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_confint.md).
+It takes the eight counts of a simple random sample and returns a
+confidence set for the average treatment effect. See
+[`vignette("confidence-bounds", package = "ucbinary")`](https://sachsmc.github.io/uc-dag/r/articles/confidence-bounds.md).
 
 The package addresses two questions about $`p`$.
 
@@ -39,10 +45,11 @@ The package addresses two questions about $`p`$.
     take?
 
 Both questions are harder than they look. The model is not convex:
-mixing two compatible distributions can give an incompatible one. The
-well-known necessary condition of Evans (2012, Theorem 4.2) is not
-sufficient. The set of possible ATE values need not even be an interval
-(Section 6).
+mixing two compatible distributions can give an incompatible one (the
+[grand tour](https://sachsmc.github.io/uc-dag/tour/) shows this in
+pictures). The well-known necessary condition of Evans (2012, Theorem
+4.2) is not sufficient. The set of possible ATE values need not even be
+an interval (Section 6).
 
 ## 2. Response types: piles and bins
 
@@ -85,29 +92,31 @@ Here is a realization of the distribution `anti_45_45`, found by
 (Section 4). The table lists the non-empty piles, the two bins each can
 go to, and the share sent to $`X = 0`$:
 
-\
-`p`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)`(``p000 ``=`` ``0``, p100 ``=`` ``0``, p010 ``=`` ``0.45``, p110 ``=`` ``0.05``,`\
-`             p001 ``=`` ``0.05``, p101 ``=`` ``0.45``, p011 ``=`` ``0``, p111 ``=`` ``0``)`\
-`r`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``p``)`\
-`alpha`` ``<-`` ``r``$``alpha``; ``beta`` ``<-`` ``r``$``beta`\
-`q_x0`` ``<-`` ``r``$``verification``$``q_x0``            ``# P(X = 0 | Z-type i, Y-type j), at index i + 4 (j - 1)`\
-\
-`type_name`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``"never"``, ``"1 - x"``, ``"x"``, ``"always"``)`\
-`r0`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``0``, ``1``, ``0``, ``1``)``; ``r1`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``0``, ``0``, ``1``, ``1``)``   ``# r(0) and r(1) for the four types`\
-`piles`` ``<-`` `[`expand.grid`](https://rdrr.io/r/base/expand.grid.html)`(``i ``=`` ``1``:``4``, j ``=`` ``1``:``4``)`\
-`piles``$``Z_type`` ``<-`` ``type_name``[``piles``$``i``]`\
-`piles``$``Y_type`` ``<-`` ``type_name``[``piles``$``j``]`\
-`piles``$``mass`` ``<-`` ``alpha``[``piles``$``i``]`` ``*`` ``beta``[``piles``$``j``]`\
-`piles``$``bin_if_X0`` ``<-`` `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"p0%d%d"``, ``r0``[``piles``$``j``]``, ``r0``[``piles``$``i``]``)`\
-`piles``$``bin_if_X1`` ``<-`` `[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"p1%d%d"``, ``r1``[``piles``$``j``]``, ``r1``[``piles``$``i``]``)`\
-`piles``$``share_X0`` ``<-`` ``q_x0``[``piles``$``i`` ``+`` ``4`` ``*`` ``(``piles``$``j`` ``-`` ``1``)``]`\
-`piles`` ``<-`` ``piles``[``piles``$``mass`` ``>`` ``1e-12``, ``-``(``1``:``2``)``]`\
-`piles`\
-`#>    Z_type Y_type mass bin_if_X0 bin_if_X1 share_X0`\
-`#> 5   never  1 - x 0.45      p010      p100        1`\
-`#> 8  always  1 - x 0.45      p011      p101        0`\
-`#> 9   never      x 0.05      p000      p110        0`\
-`#> 12 always      x 0.05      p001      p111        1`
+``` r
+
+p <- uc_dist(p000 = 0, p100 = 0, p010 = 0.45, p110 = 0.05,
+             p001 = 0.05, p101 = 0.45, p011 = 0, p111 = 0)
+r <- uc_membership_check(p)
+alpha <- r$alpha; beta <- r$beta
+q_x0 <- r$verification$q_x0            # P(X = 0 | Z-type i, Y-type j), at index i + 4 (j - 1)
+
+type_name <- c("never", "1 - x", "x", "always")
+r0 <- c(0, 1, 0, 1); r1 <- c(0, 0, 1, 1)   # r(0) and r(1) for the four types
+piles <- expand.grid(i = 1:4, j = 1:4)
+piles$Z_type <- type_name[piles$i]
+piles$Y_type <- type_name[piles$j]
+piles$mass <- alpha[piles$i] * beta[piles$j]
+piles$bin_if_X0 <- sprintf("p0%d%d", r0[piles$j], r0[piles$i])
+piles$bin_if_X1 <- sprintf("p1%d%d", r1[piles$j], r1[piles$i])
+piles$share_X0 <- q_x0[piles$i + 4 * (piles$j - 1)]
+piles <- piles[piles$mass > 1e-12, -(1:2)]
+piles
+#>    Z_type Y_type mass bin_if_X0 bin_if_X1 share_X0
+#> 5   never  1 - x 0.45      p010      p100        1
+#> 8  always  1 - x 0.45      p011      p101        0
+#> 9   never      x 0.05      p000      p110        0
+#> 12 always      x 0.05      p001      p111        1
+```
 
 In this realization $`Z`$ is a fair coin that ignores $`X`$, the
 treatment hurts 90% of units ($`Y = 1 - X`$) and helps the other 10%,
@@ -140,36 +149,40 @@ facets fall into 12 classes (`cuts$class12`), and under the order-16
 subgroup of global flips of $`X, Y, Z`$ and the swap
 $`Y \leftrightarrow Z`$, into 24 orbits (`cuts$orbit`):
 
-\
-`cuts`` ``<-`` `[`uc_build_cuts`](https://sachsmc.github.io/uc-dag/r/reference/uc_build_cuts.md)`(``)`\
-[`dim`](https://rdrr.io/r/base/dim.html)`(``cuts``$``P``)``          ``# right-hand sides: which bins (cells of p)`\
-`#> [1] 204   8`\
-[`dim`](https://rdrr.io/r/base/dim.html)`(``cuts``$``M``)``          ``# left-hand sides: which piles (cells of alpha %o% beta)`\
-`#> [1] 204  16`\
-[`table`](https://rdrr.io/r/base/table.html)`(``cuts``$``orbit``)`\
-`#> `\
-`#>  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 `\
-`#>  8  8  8  4 16  2 16  8 16  8  4  8  8  8 16 16  8 16  4  8  4  4  4  2`\
-[`table`](https://rdrr.io/r/base/table.html)`(``cuts``$``class12``)`\
-`#> `\
-`#>  1  2  3  4  5  6  7  8  9 10 11 12 `\
-`#>  8 16 16 32  4 16  8  8 16 32 16 32`
+``` r
+
+cuts <- uc_build_cuts()
+dim(cuts$P)          # right-hand sides: which bins (cells of p)
+#> [1] 204   8
+dim(cuts$M)          # left-hand sides: which piles (cells of alpha %o% beta)
+#> [1] 204  16
+table(cuts$orbit)
+#> 
+#>  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 
+#>  8  8  8  4 16  2 16  8 16  8  4  8  8  8 16 16  8 16  4  8  4  4  4  2
+table(cuts$class12)
+#> 
+#>  1  2  3  4  5  6  7  8  9 10 11 12 
+#>  8 16 16 32  4 16  8  8 16 32 16 32
+```
 
 Each row $`k`$ reads
 $`\sum_{i,j} M_{k,\,i+4(j-1)}\, \alpha_i \beta_j \le \sum_c P_{k,c}\, p_c`$.
 For example, the two cuts of orbit 24:
 
-\
-`show_cut`` ``<-`` ``function``(``k``)`` ``{`\
-`  ``piles_k`` ``<-`` `[`which`](https://rdrr.io/r/base/which.html)`(``cuts``$``M``[``k``, ``]`` ``==`` ``1``)`\
-`  ``lhs`` ``<-`` `[`paste`](https://rdrr.io/r/base/paste.html)`(`[`sprintf`](https://rdrr.io/r/base/sprintf.html)`(``"a%d*b%d"``, ``(``piles_k`` ``-`` ``1``)`` `[`%%`](https://rdrr.io/r/base/Arithmetic.html)` ``4`` ``+`` ``1``, ``(``piles_k`` ``-`` ``1``)`` `[`%/%`](https://rdrr.io/r/base/Arithmetic.html)` ``4`` ``+`` ``1``)``, collapse ``=`` ``" + "``)`\
-`  ``cells`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``"p000"``, ``"p100"``, ``"p010"``, ``"p110"``, ``"p001"``, ``"p101"``, ``"p011"``, ``"p111"``)`\
-`  ``rhs`` ``<-`` `[`paste`](https://rdrr.io/r/base/paste.html)`(``cells``[``cuts``$``P``[``k``, ``]`` ``==`` ``1``]``, collapse ``=`` ``" + "``)`\
-`  `[`cat`](https://rdrr.io/r/base/cat.html)`(``lhs``, ``"<="``, ``rhs``, ``"\n"``)`\
-`}`\
-`for`` ``(``k`` ``in`` ``cuts``$``rows_orbit24``)`` ``show_cut``(``k``)`\
-`#> a1*b1 + a2*b2 + a3*b3 + a4*b4 <= p000 + p100 + p011 + p111 `\
-`#> a4*b1 + a3*b2 + a2*b3 + a1*b4 <= p010 + p110 + p001 + p101`
+``` r
+
+show_cut <- function(k) {
+  piles_k <- which(cuts$M[k, ] == 1)
+  lhs <- paste(sprintf("a%d*b%d", (piles_k - 1) %% 4 + 1, (piles_k - 1) %/% 4 + 1), collapse = " + ")
+  cells <- c("p000", "p100", "p010", "p110", "p001", "p101", "p011", "p111")
+  rhs <- paste(cells[cuts$P[k, ] == 1], collapse = " + ")
+  cat(lhs, "<=", rhs, "\n")
+}
+for (k in cuts$rows_orbit24) show_cut(k)
+#> a1*b1 + a2*b2 + a3*b3 + a4*b4 <= p000 + p100 + p011 + p111 
+#> a4*b1 + a3*b2 + a2*b3 + a1*b4 <= p010 + p110 + p001 + p101
+```
 
 The first takes $`E_0`$ and $`E_1`$ to be the bins with $`y = z`$: the
 piles that are forced into those bins are those where $`Y`$ and $`Z`$
@@ -194,33 +207,40 @@ $`= P(X = x, Y = y, Z = z)`$. Build one with
 and look up cells with
 [`uc_idx()`](https://sachsmc.github.io/uc-dag/r/reference/uc_idx.md):
 
-\
-`p``[`[`uc_idx`](https://sachsmc.github.io/uc-dag/r/reference/uc_idx.md)`(``x ``=`` ``0``, y ``=`` ``1``, z ``=`` ``0``)``]`\
-`#> [1] 0.45`\
-\
-`arr`` ``<-`` `[`array`](https://rdrr.io/r/base/array.html)`(``0``, dim ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``2``, ``2``, ``2``)``)``      ``# arr[x + 1, y + 1, z + 1]`\
-`arr``[``1``, ``2``, ``1``]`` ``<-`` ``0.45``; ``arr``[``2``, ``2``, ``1``]`` ``<-`` ``0.05``; ``arr``[``1``, ``1``, ``2``]`` ``<-`` ``0.05``; ``arr``[``2``, ``1``, ``2``]`` ``<-`` ``0.45`\
-[`all.equal`](https://rdrr.io/r/base/all.equal.html)`(`[`uc_dist_from_array`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist_from_array.md)`(``arr``)``, ``p``)`\
-`#> [1] TRUE`
+``` r
+
+p[uc_idx(x = 0, y = 1, z = 0)]
+#> [1] 0.45
+
+arr <- array(0, dim = c(2, 2, 2))      # arr[x + 1, y + 1, z + 1]
+arr[1, 2, 1] <- 0.45; arr[2, 2, 1] <- 0.05; arr[1, 1, 2] <- 0.05; arr[2, 1, 2] <- 0.45
+all.equal(uc_dist_from_array(arr), p)
+#> [1] TRUE
+```
 
 From data, tabulate the three variables:
 
-\
-`truth`` ``<-`` `[`uc_sample_true`](https://sachsmc.github.io/uc-dag/r/reference/uc_sample_true.md)`(``3``, alpha_shape ``=`` ``0.3``, seed ``=`` ``7``)``[[``3``]``]``   ``# a model with the UC graph`\
-`n`` ``<-`` ``5000`\
-`cells`` ``<-`` `[`sample`](https://rdrr.io/r/base/sample.html)`(``8``, ``n``, replace ``=`` ``TRUE``, prob ``=`` ``truth``$``p``)`\
-`d`` ``<-`` `[`data.frame`](https://rdrr.io/r/base/data.frame.html)`(``x ``=`` ``(``cells`` ``-`` ``1``)`` `[`%%`](https://rdrr.io/r/base/Arithmetic.html)` ``2``, y ``=`` ``(``(``cells`` ``-`` ``1``)`` `[`%/%`](https://rdrr.io/r/base/Arithmetic.html)` ``2``)`` `[`%%`](https://rdrr.io/r/base/Arithmetic.html)` ``2``, z ``=`` ``(``cells`` ``-`` ``1``)`` `[`%/%`](https://rdrr.io/r/base/Arithmetic.html)` ``4``)`\
-`tab`` ``<-`` `[`table`](https://rdrr.io/r/base/table.html)`(`[`factor`](https://rdrr.io/r/base/factor.html)`(``d``$``x``, ``0``:``1``)``, `[`factor`](https://rdrr.io/r/base/factor.html)`(``d``$``y``, ``0``:``1``)``, `[`factor`](https://rdrr.io/r/base/factor.html)`(``d``$``z``, ``0``:``1``)``)`\
-`p_hat`` ``<-`` `[`uc_dist_from_array`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist_from_array.md)`(``tab`` ``/`` ``n``)`\
-[`round`](https://rdrr.io/r/base/Round.html)`(`[`rbind`](https://rdrr.io/r/base/cbind.html)`(``truth ``=`` ``truth``$``p``, estimate ``=`` ``p_hat``)``, ``3``)`\
-`#>          p000  p100  p010  p110  p001  p101  p011  p111`\
-`#> truth    0.11 0.018 0.133 0.599 0.088 0.001 0.016 0.034`\
-`#> estimate 0.11 0.019 0.137 0.600 0.082 0.001 0.017 0.035`
+``` r
 
-The package treats $`p`$ as known. The empirical distribution of a
-sample can fall outside the model even when the data come from it, so a
-`"non_member"` verdict for an estimate is not by itself a hypothesis
-test.
+truth <- uc_sample_true(3, alpha_shape = 0.3, seed = 7)[[3]]   # a model with the UC graph
+n <- 5000
+cells <- sample(8, n, replace = TRUE, prob = truth$p)
+d <- data.frame(x = (cells - 1) %% 2, y = ((cells - 1) %/% 2) %% 2, z = (cells - 1) %/% 4)
+tab <- table(factor(d$x, 0:1), factor(d$y, 0:1), factor(d$z, 0:1))
+p_hat <- uc_dist_from_array(tab / n)
+round(rbind(truth = truth$p, estimate = p_hat), 3)
+#>          p000  p100  p010  p110  p001  p101  p011  p111
+#> truth    0.11 0.018 0.133 0.599 0.088 0.001 0.016 0.034
+#> estimate 0.11 0.019 0.137 0.600 0.082 0.001 0.017 0.035
+```
+
+The functions in this vignette treat $`p`$ as known. The empirical
+distribution of a sample can fall outside the model even when the data
+come from it, so a `"non_member"` verdict for an estimate is not by
+itself a hypothesis test.
+[`uc_ate_confint()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_confint.md)
+gives a test that allows for sampling error: it rejects the graph if no
+distribution in the confidence region fits it.
 
 ## 4. Checking membership
 
@@ -229,36 +249,40 @@ is the main entry point. It returns a list; the most important fields
 are `status`, `certificate` and, depending on the answer, a witness or a
 distance bound.
 
-\
-`r`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``p``)`\
-`r``$``status`\
-`#> [1] "member"`\
-`r``$``certificate`\
-`#> [1] "witness"`\
-`r``$``verification``[`[`c`](https://rdrr.io/r/base/c.html)`(``"cut_violation"``, ``"lp_l_inf_error"``)``]`\
-`#> $cut_violation`\
-`#> [1] 3.330669e-16`\
-`#> `\
-`#> $lp_l_inf_error`\
-`#> [1] 3.330669e-16`
+``` r
+
+r <- uc_membership_check(p)
+r$status
+#> [1] "member"
+r$certificate
+#> [1] "witness"
+r$verification[c("cut_violation", "lp_l_inf_error")]
+#> $cut_violation
+#> [1] 3.330669e-16
+#> 
+#> $lp_l_inf_error
+#> [1] 3.330669e-16
+```
 
 `anti_40_50` differs only slightly, passes Evans’s condition, and is not
 in the model:
 
-\
-`p4050`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)`(``0``, ``0``, ``0.40``, ``0.05``, ``0.05``, ``0.50``, ``0``, ``0``)`\
-[`uc_evans_bounds`](https://sachsmc.github.io/uc-dag/r/reference/uc_evans_bounds.md)`(``p4050``)``$``ok`\
-`#> [1] TRUE`\
-`r`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``p4050``)`\
-`r``[`[`c`](https://rdrr.io/r/base/c.html)`(``"status"``, ``"certificate"``, ``"stage"``)``]`\
-`#> $status`\
-`#> [1] "non_member"`\
-`#> `\
-`#> $certificate`\
-`#> [1] "cross_ratio"`\
-`#> `\
-`#> $stage`\
-`#> [1] "antidiag_cross_ratio:fx=0,fy0=0,fy1=0,fz0=0,fz1=0,sw=0"`
+``` r
+
+p4050 <- uc_dist(0, 0, 0.40, 0.05, 0.05, 0.50, 0, 0)
+uc_evans_bounds(p4050)$ok
+#> [1] TRUE
+r <- uc_membership_check(p4050)
+r[c("status", "certificate", "stage")]
+#> $status
+#> [1] "non_member"
+#> 
+#> $certificate
+#> [1] "cross_ratio"
+#> 
+#> $stage
+#> [1] "antidiag_cross_ratio:fx=0,fy0=0,fy1=0,fz0=0,fz1=0,sw=0"
+```
 
 Here a closed-form certificate settled it: on this face of the simplex,
 every UC distribution satisfies the cross-ratio law
@@ -268,31 +292,33 @@ $`0.40 \times 0.05 \ne 0.05 \times 0.50`$.
 Most non-members need the branch-and-bound. A distribution from the
 benchmark of the characterization vignette:
 
-\
-[`set.seed`](https://rdrr.io/r/base/Random.html)`(``999``)`\
-`draws`` ``<-`` `[`lapply`](https://rdrr.io/r/base/lapply.html)`(``1``:``1000``, ``function``(``k``)`` ``{`` ``g`` ``<-`` `[`rgamma`](https://rdrr.io/r/stats/GammaDist.html)`(``8``, ``0.12``)``; ``g`` ``/`` `[`sum`](https://rdrr.io/r/base/sum.html)`(``g``)`` ``}``)`\
-`g300`` ``<-`` ``draws``[[``300``]``]`\
-[`signif`](https://rdrr.io/r/base/Round.html)`(``g300``, ``3``)`\
-`#> [1] 1.26e-05 1.10e-01 4.67e-02 5.92e-03 5.54e-01 4.11e-03 7.42e-04 2.79e-01`\
-`r`` ``<-`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``g300``)`\
-`r``[`[`c`](https://rdrr.io/r/base/c.html)`(``"status"``, ``"certificate"``, ``"distance_lb"``)``]`\
-`#> $status`\
-`#> [1] "non_member"`\
-`#> `\
-`#> $certificate`\
-`#> [1] "bnb"`\
-`#> `\
-`#> $distance_lb`\
-`#> [1] 0.0001929684`\
-`r``$``budget``[`[`c`](https://rdrr.io/r/base/c.html)`(``"nodes"``, ``"lps"``, ``"seconds"``)``]`\
-`#> $nodes`\
-`#> [1] 65`\
-`#> `\
-`#> $lps`\
-`#> [1] 245`\
-`#> `\
-`#> $seconds`\
-`#> [1] 0.329`
+``` r
+
+set.seed(999)
+draws <- lapply(1:1000, function(k) { g <- rgamma(8, 0.12); g / sum(g) })
+g300 <- draws[[300]]
+signif(g300, 3)
+#> [1] 1.26e-05 1.10e-01 4.67e-02 5.92e-03 5.54e-01 4.11e-03 7.42e-04 2.79e-01
+r <- uc_membership_check(g300)
+r[c("status", "certificate", "distance_lb")]
+#> $status
+#> [1] "non_member"
+#> 
+#> $certificate
+#> [1] "bnb"
+#> 
+#> $distance_lb
+#> [1] 0.0001929684
+r$budget[c("nodes", "lps", "seconds")]
+#> $nodes
+#> [1] 65
+#> 
+#> $lps
+#> [1] 245
+#> 
+#> $seconds
+#> [1] 0.549
+```
 
 ### How the check works
 
@@ -351,25 +377,27 @@ runs three stages and stops at the first that settles the question:
   the branch-and-bound proof and replay it with
   [`uc_check_proof()`](https://sachsmc.github.io/uc-dag/r/reference/uc_check_proof.md).
 
-\
-`q4050`` ``<-`` ``gmp``::`[`as.bigq`](https://rdrr.io/pkg/gmp/man/bigrational.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``"0"``, ``"0"``, ``"2/5"``, ``"1/20"``, ``"1/20"``, ``"1/2"``, ``"0"``, ``"0"``)``)`\
-`r`` ``<-`` `[`uc_certify`](https://sachsmc.github.io/uc-dag/r/reference/uc_certify.md)`(``q4050``, exact ``=`` ``TRUE``, return_proof ``=`` ``TRUE``)`\
-`r``[`[`c`](https://rdrr.io/r/base/c.html)`(``"status"``, ``"certificate"``, ``"distance_lb"``)``]`\
-`#> $status`\
-`#> [1] "non_member"`\
-`#> `\
-`#> $certificate`\
-`#> [1] "bnb_exact"`\
-`#> `\
-`#> $distance_lb`\
-`#> [1] 0.0015625`\
-[`uc_check_proof`](https://sachsmc.github.io/uc-dag/r/reference/uc_check_proof.md)`(``r``$``proof``)`\
-`#> $valid`\
-`#> [1] TRUE`\
-`#> `\
-`#> $distance_lb`\
-`#> Big Rational ('bigq') :`\
-`#> [1] 9007199254705039/5764607523034234880`
+``` r
+
+q4050 <- gmp::as.bigq(c("0", "0", "2/5", "1/20", "1/20", "1/2", "0", "0"))
+r <- uc_certify(q4050, exact = TRUE, return_proof = TRUE)
+r[c("status", "certificate", "distance_lb")]
+#> $status
+#> [1] "non_member"
+#> 
+#> $certificate
+#> [1] "bnb_exact"
+#> 
+#> $distance_lb
+#> [1] 0.0015625
+uc_check_proof(r$proof)
+#> $valid
+#> [1] TRUE
+#> 
+#> $distance_lb
+#> Big Rational ('bigq') :
+#> [1] 9007199254705039/5764607523034234880
+```
 
 - **Escalation.** A distribution whose distance to the model lies
   between $`10^{-10}`$ and $`10^{-7}`$ can be neither accepted nor
@@ -381,15 +409,19 @@ runs three stages and stops at the first that settles the question:
   such a case; it takes about 10 seconds, so here we only show its
   stored result:
 
-\
-`bench`` ``<-`` `[`readRDS`](https://rdrr.io/r/base/readRDS.html)`(`[`system.file`](https://rdrr.io/r/base/system.file.html)`(``"extdata"``, ``"uc_benchmarks.rds"``, package ``=`` ``"ucbinary"``)``)`\
-`bench``$``gaps``[``bench``$``gaps``$``name`` ``==`` ``"g74"``, `[`c`](https://rdrr.io/r/base/c.html)`(``"name"``, ``"status"``, ``"certificate"``, ``"distance_lb"``)``]`\
-`#>    name     status certificate distance_lb`\
-`#> 49  g74 non_member   bnb_exact 2.88079e-10`
+``` r
 
-\
-[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``draws``[[``74``]``]``, max_nodes ``=`` ``500L``)``                   ``# non_member, bnb_exact`\
-[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``draws``[[``74``]``]``, max_nodes ``=`` ``500L``, escalate ``=`` ``FALSE``)`` ``# unknown`
+bench <- readRDS(system.file("extdata", "uc_benchmarks.rds", package = "ucbinary"))
+bench$gaps[bench$gaps$name == "g74", c("name", "status", "certificate", "distance_lb")]
+#>    name     status certificate distance_lb
+#> 49  g74 non_member   bnb_exact 2.88079e-10
+```
+
+``` r
+
+uc_membership_check(draws[[74]], max_nodes = 500L)                   # non_member, bnb_exact
+uc_membership_check(draws[[74]], max_nodes = 500L, escalate = FALSE) # unknown
+```
 
 ## 5. Relaxations
 
@@ -409,24 +441,28 @@ Because every relaxation is implied by the model, `"fails"` implies
 non-membership, but `"passes"` does not imply membership. `g300` passes
 the 126-cut relaxation and Evans 4.2 yet is not in the model:
 
-\
-[`sapply`](https://rdrr.io/r/base/lapply.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``"evans_only"``, ``"decoupled_104"``, ``"relaxation_126"``, ``"full"``)``,`\
-`       ``function``(``m``)`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``g300``, mode ``=`` ``m``)``$``status``)`\
-`#>     evans_only  decoupled_104 relaxation_126           full `\
-`#>       "passes"       "passes"       "passes"   "non_member"`
+``` r
+
+sapply(c("evans_only", "decoupled_104", "relaxation_126", "full"),
+       function(m) uc_membership_check(g300, mode = m)$status)
+#>     evans_only  decoupled_104 relaxation_126           full 
+#>       "passes"       "passes"       "passes"   "non_member"
+```
 
 With `pure = TRUE` only the cuts themselves are used (no cross-ratio or
 polynomial side certificates), so the verdicts are monotone in the cut
 set. For instance `pK159` passes orbits 1 and 24 together but fails once
 orbit 7 is added:
 
-\
-`pK159`` ``<-`` `[`uc_dist`](https://sachsmc.github.io/uc-dag/r/reference/uc_dist.md)`(``1``/``50``, ``0``, ``0``, ``1``/``40``, ``0``, ``3``/``5``, ``71``/``200``, ``0``)`\
-`o`` ``<-`` ``cuts``$``orbit`\
-[`c`](https://rdrr.io/r/base/c.html)`(``orbits_1_24 ``=`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``pK159``, mode ``=`` ``"custom"``, cut_rows ``=`` `[`which`](https://rdrr.io/r/base/which.html)`(``o`` `[`%in%`](https://rdrr.io/r/base/match.html)` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``24``)``)``, pure ``=`` ``TRUE``)``$``status``,`\
-`  orbits_1_7 ``=`` `[`uc_membership_check`](https://sachsmc.github.io/uc-dag/r/reference/uc_membership_check.md)`(``pK159``, mode ``=`` ``"custom"``, cut_rows ``=`` `[`which`](https://rdrr.io/r/base/which.html)`(``o`` `[`%in%`](https://rdrr.io/r/base/match.html)` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``7``)``)``, pure ``=`` ``TRUE``)``$``status``)`\
-`#> orbits_1_24  orbits_1_7 `\
-`#>    "passes"     "fails"`
+``` r
+
+pK159 <- uc_dist(1/50, 0, 0, 1/40, 0, 3/5, 71/200, 0)
+o <- cuts$orbit
+c(orbits_1_24 = uc_membership_check(pK159, mode = "custom", cut_rows = which(o %in% c(1, 24)), pure = TRUE)$status,
+  orbits_1_7 = uc_membership_check(pK159, mode = "custom", cut_rows = which(o %in% c(1, 7)), pure = TRUE)$status)
+#> orbits_1_24  orbits_1_7 
+#>    "passes"     "fails"
+```
 
 ## 6. Bounds on the average treatment effect
 
@@ -444,6 +480,10 @@ has an identified set made of two intervals.
 These functions, the examples, and the relation to the binary IV model
 are in
 [`vignette("ate-bounds", package = "ucbinary")`](https://sachsmc.github.io/uc-dag/r/articles/ate-bounds.md).
+For a sample,
+[`uc_ate_confint()`](https://sachsmc.github.io/uc-dag/r/reference/uc_ate_confint.md)
+gives a confidence set; see
+[`vignette("confidence-bounds", package = "ucbinary")`](https://sachsmc.github.io/uc-dag/r/articles/confidence-bounds.md).
 
 ## 7. Runtime expectations
 

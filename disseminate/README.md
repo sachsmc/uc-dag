@@ -21,6 +21,7 @@ Lead the paper or talk with two Lean results. The law `p4545` has exactly two AT
   - Some cuts yield symbolic constraints: e.g. Evans' relaxation, the anti-diagonal cross-ratio law, and `uc_k159_poly`. 
   - Bounds on the ATE. 
   - Relation to the Manski and Balke-Pearl bounds: strict nesting $\mathrm{IV} \subsetneq \mathrm{UC} \subsetneq \mathrm{Merged\ (Manski)}$ and the full-support counterexample $p^*$ (interior to the IV model with Pearl inequalities $9/10 < 1$, Balke–Pearl interval $[11/25, 16/25]$, yet UC identified set $[-1/5, 4/5]$ containing the true ATE $= 0$), proved end-to-end in Lean 4 (`lean/UCConstraints/ManskiIVComparison.lean`: `inMergedModelATE_iff_manskiBounds`, `inIVModelATE_implies_balkePearl`, `pStar_inIVModelATE_iff`, `pStar_inUCModelATE_iff`, `balkePearl_invalid_under_UC`) and implemented in `ucbinary` (`uc_manski_ate_bounds()`, `uc_pearl_iv_check()`, `uc_balke_pearl_bounds()`, vignette §6.3). 
+  - Confidence sets for the ATE from sampled data: every effect compatible with some distribution in a confidence region for $p$ (`uc_ate_confint()`, vignette `confidence-bounds`). The sets can have gaps, assume a simple random sample, and are conservative. The method follows Song, Guo, Chan and Richardson (arXiv:2405.09510), who treat the IV model.
   - Applications in epidemiology: proxy of an IV easier to find than an IV or complete mediator. Covariate averaging bounds. 
   - Future directions: beyond binary, additional proxies, other nonlinear scenarios. 
   

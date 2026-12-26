@@ -1,0 +1,391 @@
+---
+title: "Confidence sets for the average treatment effect"
+author: "Michael C. Sachs"
+date: "`r Sys.Date()`"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Confidence sets for the average treatment effect}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.align = "center", dpi = 150)
+```
+
+```{r load}
+library(ucbinary)
+```
+
+```{r data, include = FALSE}
+# Stored results: uc_confint_examples.rds is written by inst/scripts/confint_examples.R (a few
+# minutes; set UC_RECOMPUTE=1 to run it here) and uc_confint_simulation.rds by
+# inst/scripts/confint_simulation.R (hours, never run here).
+if (Sys.getenv("UC_RECOMPUTE") == "1") {
+  source(system.file("scripts", "confint_examples.R", package = "ucbinary"))
+  ex <- uc_example_all(cache = file.path(tempdir(), "uc_confint_examples.rds"))
+} else {
+  ex <- readRDS(system.file("extdata", "uc_confint_examples.rds", package = "ucbinary"))
+}
+sim <- readRDS(system.file("extdata", "uc_confint_simulation.rds", package = "ucbinary"))
+
+# Pieces of a set, with the ends rounded outwards as in print().
+pieces <- function(m, digits = 3) {
+  u <- 10^digits
+  lo <- floor(round(m[, 1] * u, 4)) / u + 0
+  hi <- ceiling(round(m[, 2] * u, 4)) / u + 0
+  paste(sprintf("[%.*f, %.*f]", digits, lo, digits, hi), collapse = " or ")
+}
+show_set <- function(b) if (b$status == "model_rejected") "empty" else pieces(b$set)
+show_est <- function(b) if (anyNA(b$estimate)) "none" else sprintf("[%.3f, %.3f]", b$estimate[1], b$estimate[2])
+big <- function(n) format(n, big.mark = ",", scientific = FALSE, trim = TRUE)
+pct <- function(x, digits = 0) sprintf("%.*f%%", digits, 100 * x)
+```
+
+The package can compute which effects are possible when the distribution of the data is known (`vignette("ate-bounds", package = "ucbinary")`). In practice you have a sample. This vignette shows how to go from the counts in a sample to a set of effects that allows for sampling error.
+
+**In short**
+
+- `uc_ate_confint()` takes the eight counts and returns a *confidence set* for the average treatment effect.
+- The set can have a gap: effects in the middle that the data rule out.
+- The set can be empty. Then the data reject the model.
+- The sets are conservative. They are wider than they need to be.
+- The method assumes a simple random sample. Do not use it for clustered or weighted data.
+
+## 1. From counts to a confidence set
+
+$X$ is a binary treatment, $Y$ a binary outcome, and $Z$ a third binary variable. The *average treatment effect* is $P(Y(1) = 1) - P(Y(0) = 1)$: the risk if everyone were treated minus the risk if no one were.
+
+The *unrelated confounding (UC) graph* allows unmeasured causes of both $X$ and $Y$, and unmeasured causes of both $X$ and $Z$. It assumes that these two groups of causes are independent of each other. Treatment may affect both $Y$ and $Z$. The tutorial, `vignette("getting-started", package = "ucbinary")`, explains the graph.
+
+The data are eight counts, one for each combination of $X$, $Y$ and $Z$. The order is `p000, p100, p010, p110, p001, p101, p011, p111`, where the digits are the values of $x$, $y$ and $z$. A table from `table(x, y, z)` works too.
+
+```{r first}
+counts <- c(360, 10, 90, 40, 40, 90, 10, 360)
+b <- uc_ate_confint(counts)
+b
+```
+
+How to read this:
+
+- **Interval.** The smallest and the largest effect in the 95% confidence set.
+- **Estimated bounds.** The possible effects if the observed proportions were exactly the true ones. This range ignores sampling error. It is a range and not a single number, because the graph alone does not determine the effect, however large the sample is.
+- **Gap.** The function looks for effects inside the interval that the data rule out. Here it found none.
+
+## 2. The idea in one picture
+
+The method has two steps.
+
+1. **A confidence region for the distribution.** Let $p$ be the eight true probabilities. The counts do not tell us $p$, but they tell us which values of $p$ are plausible. The plausible ones form a *confidence region*: a collection of distributions that is built to contain the true $p$ in at least 95% of samples.
+2. **All effects that go with it.** For each $p$ in the region, find the effects that the graph allows. This is the *identified set* of $p$. The confidence set is all of these effects together.
+
+If the region contains the true $p$, then the confidence set contains every effect that is possible for the true $p$. One of them is the true effect. So the confidence set is right at least as often as the region is. This also holds when the identified set has a gap.
+
+The method is not new. Song, Guo, Chan and Richardson (2024, Section 6) use it for the instrumental variable model, which Section 3 describes. Here the graph is different, and the set can have gaps.
+
+```{r picture-data, include = FALSE}
+# The path p_w of the ate-bounds vignette: the four cells with y = z have probability w each.
+law <- function(w) c(w, w, .45 - w, .05 - w, .05 - w, .45 - w, w, w)
+stopifnot(all.equal(law(.01), ex$laws$two))
+ends <- function(w) { u <- 100 * w
+  cbind(l1 = -(36 + u) / (45 - u), h1 = -(4 - u) / (5 - u), l2 = -u / (5 - u), h2 = u / (45 - u)) }
+closes <- 1 / 60
+# Range of w for which p_w is in the confidence region, for counts n * p_0.01.
+w_range <- function(n) {
+  crit <- uc_confidence_region(n * law(.01))$critical_value
+  f <- function(w) 2 * n * sum(law(.01) * log(law(.01) / law(w))) - crit
+  c(uniroot(f, c(1e-9, .01), tol = 1e-10)$root, uniroot(f, c(.01, .02), tol = 1e-10)$root)
+}
+n_pic <- c(800, 5000)
+r_pic <- lapply(n_pic, w_range)
+stopifnot(r_pic[[1]][2] > closes, r_pic[[1]][2] <= .02, r_pic[[2]][2] < closes)
+```
+
+```{r picture, echo = FALSE, fig.width = 8.6, fig.height = 4.3, out.width = "100%", fig.cap = "From a confidence region to a confidence set. Each vertical line through a panel is one distribution, and the bands show the effects that are possible for it. The grey strip holds the distributions that are plausible given the data. The bar on the right collects all effects found inside the strip.", fig.alt = "Two panels with the same two teal bands, which merge at w = 1/60. Left, the smaller sample: the grey strip is wide and reaches past the point where the bands merge, so the bar on the right has no gap. Right, the larger sample: the strip is narrower and stops before that point, so the bar has two pieces."}
+op <- par(mfrow = c(1, 2), mar = c(4.2, 4.2, 2.2, .6), mgp = c(2.5, .7, 0), bg = "white")
+teal <- "#12656C"; light <- "#A9CCCE"; orange <- "#C56619"   # possible effects; confidence sets
+band <- function(x, lo, hi, col) polygon(c(x, rev(x)), c(lo, rev(hi)), col = col, border = NA)
+draw <- function(from, to, col) {
+  a <- seq(from, min(to, closes), length.out = 200); e <- ends(a)
+  band(a, e[, "l1"], e[, "h1"], col); band(a, e[, "l2"], e[, "h2"], col)
+  if (to > closes) { a <- seq(closes, to, length.out = 50); e <- ends(a); band(a, e[, "l1"], e[, "h2"], col) }
+}
+for (k in 1:2) {
+  n <- n_pic[k]; r <- r_pic[[k]]
+  plot(NA, xlim = c(0, .0238), ylim = c(-.95, .12), xaxs = "i", xaxt = "n", las = 1, bty = "l",
+       xlab = "Probability w of each cell with Y = Z", ylab = "Average treatment effect", main = paste("n =", big(n)))
+  axis(1, at = c(0, .01, closes, .02), labels = c("0", "0.01", "1/60", "0.02"))
+  rect(r[1], -.95, r[2], .12, col = "grey88", border = NA)
+  draw(0, .02, light); draw(r[1], r[2], teal)
+  segments(.01, -.95, .01, .12, lty = 3)
+  lo <- ends(r[1]); hi <- ends(min(r[2], closes)); top <- ends(r[2])
+  set <- if (r[2] < closes) rbind(c(top[, "l1"], hi[, "h1"]), c(hi[, "l2"], top[, "h2"])) else rbind(c(top[, "l1"], top[, "h2"]))
+  ys <- range(set)
+  segments(r[2], ys, .0222, ys, lty = 2, col = "grey45")
+  if (nrow(set) == 2) segments(r[2], set[1:2 + c(2, 0)], .0222, set[1:2 + c(2, 0)], lty = 2, col = "grey45")
+  rect(.0218, set[, 1], .0230, set[, 2], col = orange, border = NA)
+  mtext("plausible w", 3, -.4, at = mean(r), cex = .8, col = "grey30")
+  mtext("set", 3, -.4, at = .0224, cex = .8, col = orange)
+}
+par(op)
+```
+
+The picture uses an example from the vignette on bounds. The four cells with $Y = Z$ have the same probability $w$. For small $w$ the possible effects form two separate intervals. At $w = 1/60$ the intervals merge. In the data, 1% of the observations fall in each of these cells (dotted line).
+
+- **Left, n = `r big(n_pic[1])`.** The plausible values of $w$ run from `r sprintf("%.4f", r_pic[[1]][1])` to `r sprintf("%.4f", r_pic[[1]][2])`. This includes values above $1/60 \approx `r sprintf("%.4f", closes)`$, where the effects in the middle are possible. So the confidence set has no gap.
+- **Right, n = `r big(n_pic[2])`.** The plausible values stop at `r sprintf("%.4f", r_pic[[2]][2])`. None of them allows the effects in the middle, so the confidence set keeps the gap.
+
+The picture is simplified. It varies one number, $w$. The real region allows all eight probabilities to vary, so the real confidence sets are wider than the bars shown here. The bands are drawn from formulas that were certified at a grid of values of $w$ and interpolated between them.
+
+### Which distributions are plausible?
+
+The function compares the observed proportions $\hat p$ with a candidate $p$ by the likelihood ratio statistic
+$$\mathrm{LR}(p) = 2 \sum_{\text{cells}} \text{count} \times \log(\hat p / p).$$
+Cells with a count of zero add nothing. The statistic is zero for $p = \hat p$ and grows as $p$ moves away. The region contains every $p$ with $\mathrm{LR}(p)$ at or below a cut-off. Three cut-offs are available, and one simpler region. This table is for the counts above and a level of 95%:
+
+```{r regions, echo = FALSE}
+methods <- c("lr", "lr_chisq", "lr_finite", "box")
+rg <- lapply(methods, function(m) uc_ate_confint(counts, region = m, grid_n = 0))
+cut <- vapply(rg, function(b) b$region$critical_value, 0)
+names(cut) <- methods
+knitr::kable(data.frame(
+  region = sprintf("`\"%s\"`%s", methods, c(" (default)", "", "", "")),
+  cutoff = ifelse(is.na(cut), "none", sprintf("%.1f", cut)),
+  basis = c("Smallest value that worked in a numerical search over $p$. Not a proof.",
+            "Usual chi-square value. Correct in large samples for a fixed $p$, but too small when most cells are rare.",
+            "Guo and Richardson (2021). Proved for every sample size.",
+            "A separate exact interval for each cell, with a Bonferroni correction. Proved for every sample size."),
+  interval = vapply(rg, show_set, "")),
+  col.names = c("`region`", "cut-off", "where it comes from", "interval for the effect"), row.names = FALSE)
+```
+
+The choice matters little here, because most of the width comes from confounding and not from sampling error. Use `region = "lr_finite"` if you need a guarantee that rests on a proof.
+
+## 3. The same data under three models
+
+How much we learn depends on what we assume. `uc_ate_confint()` offers three models:
+
+- `model = "uc"`: the UC graph. Treatment may affect $Z$.
+- `model = "iv"`: the *instrumental variable* model. It is the UC graph with one more assumption: treatment does **not** affect $Z$.
+- `model = "none"`: no assumptions about confounding.
+
+All three start from the same region, so the results can be compared.
+
+```{r three, echo = FALSE}
+three <- lapply(c(none = "none", uc = "uc", iv = "iv"), function(m) uc_ate_confint(counts, model = m))
+stopifnot(isTRUE(all.equal(three$uc$interval, three$none$interval, tolerance = 1e-3)),
+          three$iv$interval[["lower"]] > 0, three$uc$interval[["lower"]] < 0)
+knitr::kable(data.frame(
+  model = c("No assumptions", "UC", "Instrumental variable"),
+  estimate = vapply(three, show_est, ""), set = vapply(three, show_set, "")),
+  col.names = c("model", "estimated bounds", "95% confidence set"), row.names = FALSE)
+```
+
+- **UC and no assumptions give the same set here.** For these data the UC graph does not narrow the bounds. For other data it does, as in Section 4.
+- **The instrumental variable model gives a much narrower set, and it excludes 0.** You would conclude that treatment raises the risk.
+
+That conclusion can be wrong. The counts are `r stopifnot(isTRUE(all.equal(counts / sum(counts), ex$laws$pstar))); big(sum(counts))` times the distribution `pStar` from the vignette on bounds. `pStar` arises in a population where treatment has **no effect** on $Y$ but does affect $Z$. The same distribution also arises from an instrumental variable model. So no sample, however large, can tell the two apart. The narrow set comes from the assumption that $X$ does not affect $Z$, and the data cannot check it here.
+
+A confidence set allows for sampling error. It does not allow for a wrong model.
+
+## 4. How many observations does it take to see a gap?
+
+```{r gap-data, include = FALSE}
+two <- ex$two
+ns <- as.numeric(names(two))
+n_gaps <- vapply(two, function(b) nrow(b$gaps), 0L)
+done <- vapply(two, function(b) b$complete, NA)
+first <- min(ns[n_gaps > 0]); last_without <- max(ns[n_gaps == 0])
+stopifnot(all(n_gaps[ns >= first] == 1), last_without < first, sum(ns < first) == 2)
+truth <- ends(.01)
+gap5 <- two[["5000"]]$gaps
+g <- sim$gapcheck[sim$gapcheck$law == "two_interval", ]
+found <- function(n) sum(g$n_gaps[g$n == n] > 0)
+open_with <- function(n) sum(g$n == n & !g$complete & g$n_gaps > 0)
+open_without <- function(n) sum(g$n == n & !g$complete & g$n_gaps == 0)
+reps <- sim$settings$two_gap_reps
+secs <- vapply(two[n_gaps > 0], function(b) b$seconds, 0)
+```
+
+In the example of Section 2, with $w = 0.01$, the possible effects are `r sprintf("[%.3f, %.3f]", truth[1], truth[2])` and `r sprintf("[%.3f, %.3f]", truth[3], truth[4])`. If we knew the distribution, we would know that an effect of, say, $-0.5$ is impossible. How large must a sample be to show this?
+
+The figure uses counts equal to $n$ times the true probabilities, so it shows a typical sample without random noise.
+
+```{r gap-figure, echo = FALSE, fig.width = 7.6, fig.height = 4.2, out.width = "90%", fig.cap = "95% confidence sets for the two-interval example at several sample sizes. The bottom row shows the possible effects if the distribution is known. An asterisk marks a search that did not finish: that set is valid but can be wider than necessary.", fig.alt = "Horizontal bars for increasing sample size. The two smallest samples give one unbroken bar. From the third on, each bar has a gap, which grows slowly towards the true gap in the bottom row."}
+op <- par(mar = c(4.2, 7.2, .6, 1), mgp = c(2.6, .7, 0), bg = "white")
+k <- length(two)
+plot(NA, xlim = c(-1, .2), ylim = c(.5, k + 1.5), axes = FALSE, xlab = "Average treatment effect", ylab = "")
+axis(1, at = seq(-1, .2, .2)); abline(v = 0, col = "grey75")
+for (i in seq_len(k)) {
+  y <- k + 2 - i; s <- two[[i]]$set
+  rect(s[, 1], y - .22, s[, 2], y + .22, col = orange, border = NA)
+  mtext(paste0("n = ", big(ns[i]), if (!done[i]) " *"), 2, .5, at = y, las = 1)
+}
+rect(truth[c(1, 3)], .78, truth[c(2, 4)], 1.22, col = teal, border = NA)
+mtext("p known", 2, .5, at = 1, las = 1)
+par(op)
+```
+
+There is no gap at n = `r big(last_without)`. There is one at n = `r big(first)`. At n = `r big(5000)` the set is `r show_set(two[["5000"]])`. Even at n = `r big(max(ns))` the gap is narrower than the true one.
+
+Real samples vary. In the simulation of Section 6, the function found a gap in `r found(200)` of `r reps` samples of `r big(200)`, in `r found(1000)` of `r reps` samples of `r big(1000)`, and in `r found(5000)` of `r reps` samples of `r big(5000)`.
+
+### Searches that did not finish
+
+The function finds the set with a search that has a limit on its number of steps. If a search reaches the limit, the result has `complete = FALSE`, and `print()` shows a warning. The set is still valid, because everything that was not ruled out stays in it. It can be wider than necessary, or miss a gap. The status can be `"ok"` at the same time: `"ok"` only says that the set is not empty.
+
+This happened for `r sum(!done)` of the `r k` sets in the figure. In the simulation it happened in `r open_with(1000) + open_without(1000)` of the `r reps` samples of `r big(1000)`: `r open_with(1000)` in which a gap was found and `r open_without(1000)` in which none was found. It also happened in `r open_with(5000) + open_without(5000)` of the `r reps` samples of `r big(5000)`.
+
+The function tests `r nrow(two[["5000"]]$grid)` effects for a gap by default, so it can also miss narrow gaps when the search does finish. Data with a gap take longer: the sets with a gap in the figure took between `r floor(min(secs))` and `r ceiling(max(secs))` seconds each, with other jobs running on the same computer. If you only need the interval, use `grid_n = 0`.
+
+## 5. What does an empty set mean?
+
+Sometimes no distribution in the region fits the model. Then the set is empty, and the status is `"model_rejected"`. The data reject the model at the 5% level.
+
+```{r empty}
+uc_ate_confint(c(250, 250, 250, 0, 0, 0, 0, 250), model = "iv")
+```
+
+These counts fit the UC graph, but not the instrumental variable model. An empty set does not mean "no effect". It means that at least one assumption is wrong: the graph, or the simple random sample. Or this is one of the up to 5% of samples in which the region misses the true $p$.
+
+The reverse does not hold. **A set that is not empty is no evidence for the model.** The check is weak, for two reasons.
+
+**First, it rejects only if every plausible distribution fails to fit.** One that fits is enough to keep the model. Take the distribution with probabilities `r paste(sprintf("%.2f", ex$laws$not_uc[3:6]), collapse = ", ")` in the cells `p010`, `p110`, `p001`, `p101`, and 0 in the others. It does not fit the UC graph. The table shows how often samples from it reject the graph.
+
+```{r power, echo = FALSE}
+pw <- ex$power
+n_pw <- sort(unique(pw$n)); reps_pw <- sum(pw$n == n_pw[1])
+rej <- vapply(n_pw, function(n) mean(pw$status[pw$n == n] == "model_rejected"), 0)
+names(rej) <- n_pw
+stopifnot(all(pw$complete), all(table(pw$n) == reps_pw))
+knitr::kable(data.frame(big(n_pw), pct(rej)), col.names = c("n", "samples that reject the UC graph"), align = "r")
+```
+
+Each row is based on `r reps_pw` simulated samples, so a percentage can be off by up to about `r ceiling(100 * 1.96 * sqrt(.25 / reps_pw))` points. All searches finished. With `r big(1000)` observations the check has almost no chance of finding the problem, and with `r big(10000)` it still misses it in most samples.
+
+What does the set look like when the model is wrong but not rejected?
+
+```{r wrong, echo = FALSE}
+nu <- ex$not_uc
+stopifnot(all(vapply(nu, function(b) b$complete, NA)))
+knitr::kable(data.frame(big(as.numeric(names(nu))), vapply(nu, show_set, "")),
+             col.names = c("n", "95% confidence set (counts = n times the probabilities)"), row.names = FALSE, align = c("r", "l"))
+```
+
+As n grows, the set shrinks to two short pieces and then vanishes. Just before that it looks very precise. A short set can be a sign of a model that is about to fail.
+
+**Second, some wrong models fit perfectly.** The instrumental variable model in Section 3 is an example. No amount of data can reject it there.
+
+## 6. How often do the sets contain the truth?
+
+```{r sim-data, include = FALSE}
+s <- sim$summary
+uc <- s[s$law != "rare_cells", ]                 # the rare-cell distribution does not fit the graph
+lr <- uc[uc$method == "lr", ]
+low <- function(method, col) min(uc[[col]][uc$method == method])
+main <- sim$solved[sim$solved$law != "rare_cells", ]
+stopifnot(all(main$complete), all(uc$error_count == 0), all(main$status == "ok"))
+law_names <- c(pStar = "`pStar` (Section 3)", two_interval = "Two intervals (Section 4)", vitA = "Vitamin A proportions (Section 8)",
+               quarter = "Only one possible effect", setNames(paste("Random UC model", 1:6), paste0("uc", 1:6)))
+cfg <- sim$settings
+```
+
+The package comes with a stored simulation. It draws samples of `r knitr::combine_words(big(sim$settings$ns), oxford_comma = FALSE)` from `r length(law_names)` distributions that fit the UC graph. For each sample we ask: does the confidence set contain the *whole* identified set of the true distribution? This is more than containing the true effect.
+
+There were `r big(cfg$reps_full)` samples per setting, or `r cfg$reps_full_finite` for `"lr_finite"`. If the region contains the true $p$, the set contains the identified set by the argument in Section 2. So the set was computed for all samples in which the region missed $p$, and for the first `r cfg$reps_solve` samples (`r cfg$reps_solve_finite` for `"lr_finite"`), which also give the widths. These runs did not look for gaps.
+
+```{r coverage, echo = FALSE}
+f3 <- function(v) sprintf("%.3f", v)
+f1 <- function(v) sprintf("%.1f%%", 100 * v)
+wide <- function(l, n) f3(lr$mean_width[lr$law == l & lr$n == n])
+knitr::kable(data.frame(
+  law = unname(law_names),
+  region = vapply(names(law_names), function(l) f1(min(lr$region_cover[lr$law == l])), ""),
+  set = vapply(names(law_names), function(l) f1(min(lr$cov_pieces[lr$law == l])), ""),
+  w1 = vapply(names(law_names), wide, "", n = 200), w2 = vapply(names(law_names), wide, "", n = 1000),
+  w3 = vapply(names(law_names), wide, "", n = 5000),
+  true = vapply(names(law_names), function(l) f3(lr$width_true[lr$law == l][1]), "")),
+  col.names = c("distribution", "region contains p", "set contains all possible effects", "width, n = 200", "width, n = 1,000", "width, n = 5,000", "width, p known"),
+  align = c("l", rep("r", 6)), row.names = FALSE,
+  caption = "Default region. The two percentages are the lowest over the three sample sizes. Widths are averages of the interval (largest minus smallest effect). For the two-interval example the last column is the total length of the two pieces.")
+```
+
+- **The sets are right far more often than 95%.** With the default region the set contained all possible effects in at least `r f1(low("lr", "cov_pieces"))` of the samples in every setting. All searches in this part of the simulation finished.
+- **The region itself is closer to its level.** It contained the true $p$ in `r f1(low("lr", "region_cover"))` to `r f1(max(lr$region_cover))` of the samples.
+- **Ignoring sampling error does not work.** The estimated bounds contained all possible effects in at most `r pct(max(uc$plugin_cov_pieces))` of the samples in any setting. Samples whose proportions do not fit the graph have no estimated bounds and count as misses.
+
+This is a simulation of `r length(law_names)` distributions. It is not a proof for all others. All simulated samples were simple random samples. So the vitamin A row says nothing about the real trial, where villages were randomized (Section 8).
+
+The four types of region compare as follows, over the same distributions and sample sizes:
+
+```{r methods, echo = FALSE}
+knitr::kable(data.frame(
+  sprintf("`\"%s\"`", methods), vapply(methods, function(m) f1(low(m, "region_cover")), ""),
+  vapply(methods, function(m) f1(low(m, "cov_pieces")), ""),
+  vapply(methods, function(m) f3(mean(uc$mean_width[uc$method == m])), "")),
+  col.names = c("region", "region contains p, lowest", "set contains all possible effects, lowest", "average width"), align = c("l", "r", "r", "r"), row.names = FALSE)
+rare <- s[s$law == "rare_cells", ]
+rare_low <- function(m) f1(min(rare$region_cover[rare$method == m]))
+```
+
+The simulation also has a distribution chosen to be hard for the region: seven of the eight cells are rare. It does not fit the UC graph, so there is no true effect to cover. There the chi-square region contained $p$ in only `r rare_low("lr_chisq")` of the samples in the worst setting. The default region contained it in `r rare_low("lr")`, which is within the random error of a simulation with `r big(cfg$reps_full)` samples. This is why the chi-square cut-off is not the default.
+
+## 7. Why are the sets conservative?
+
+The region has to be right about eight probabilities at once. They sum to one, so seven are free. An end of the interval depends on one or two directions only. The protection in the other directions is paid for but not used.
+
+A rough calculation shows the price. In large samples, a region with cut-off $c$ moves an ordinary end point out by about $\sqrt{c}$ standard errors. That is `r sprintf("%.2f", sqrt(cut[["lr"]]))` for the default, against `r sprintf("%.2f", qnorm(.975))` for a usual 95% interval for one number. For `"lr_finite"` it is `r sprintf("%.2f", sqrt(cut[["lr_finite"]]))`.
+
+```{r quarter, include = FALSE}
+qw <- lr$mean_width[lr$law == "quarter"]; names(qw) <- lr$n[lr$law == "quarter"]
+```
+
+For some distributions the sets also shrink slowly. In the row "Only one possible effect", the only effect that fits the true distribution is 0. The average width falls from `r f3(qw[["200"]])` at n = `r big(200)` to `r f3(qw[["5000"]])` at n = `r big(5000)`. With `r 5000 / 200` times as many observations, the width of a usual confidence interval falls by a factor of `r sqrt(5000 / 200)`. Here it falls by a factor of `r sprintf("%.1f", qw[["200"]] / qw[["5000"]])`.
+
+So do not read the 95% as exact. A wide set may be wide because of the method. Narrower valid sets would need new theory.
+
+The model check is weak for the same reason. The region is large in every direction, so it often still contains a distribution that fits.
+
+## 8. A real example, as an illustration only
+
+In a trial in Sumatra, villages were randomized to vitamin A supplements for children. $Z$ is the assignment, $X$ is whether the child took the supplement, and $Y$ is survival for 12 months. The counts are from Balke and Pearl (1997, Table 1).
+
+**The confidence sets below are probably too narrow.** Whole villages were randomized, not single children. Children in one village resemble each other, so the data carry less information than the same number of independent children. The method ignores this. The 95% level does not hold here. The numbers only illustrate the output.
+
+```{r vita, echo = FALSE}
+v <- ex$vita
+stopifnot(all(vapply(v, function(b) b$complete, NA)))
+knitr::kable(data.frame(
+  model = c("No assumptions", "UC", "Instrumental variable"),
+  estimate = vapply(v[c("none", "uc", "iv")], show_est, ""), set = vapply(v[c("none", "uc", "iv")], show_set, "")),
+  col.names = c("model", "estimated bounds", "95% set, ignoring villages (probably too narrow)"), row.names = FALSE,
+  caption = sprintf("Vitamin A trial, %s children. Illustration only.", big(v$uc$n)))
+```
+
+Assignment came before treatment, so treatment cannot affect it. The instrumental variable model is therefore the natural choice for this trial. The other two rows show how much depends on that one assumption. With so many children, the sets are only a little wider than the estimated bounds. A correct analysis would have to take the villages into account, and this package cannot do that.
+
+## 9. Limits
+
+- **Simple random samples only.** The observations must be independent draws from one population. The level does not hold for clustered, weighted or stratified data. With clustering the sets are too small.
+- **Conservative.** See Section 7.
+- **The model is taken as given.** If the graph is wrong, the set can be short and wrong. The model check finds only some of the problems.
+- **Binary variables only.** There is no adjustment for covariates.
+- **The default cut-off is not proved.** It comes from a numerical search for the worst distribution. `region = "lr_finite"` and `region = "box"` have a proof.
+- **Floating-point arithmetic.** The search uses ordinary computer arithmetic, which rounds. So its results are numerical results and not proofs.
+
+You can remove part of the last limit. With `exact = TRUE` the function also tries to prove, in exact fractions, that no distribution in the region has an effect outside the reported set. Here is the stored result for the two-interval example with n = `r big(ex$exact$n)`:
+
+```{r exact, echo = FALSE}
+stopifnot(all(ex$exact$exact$replayed), ex$exact$exact$complete)
+ex$exact
+```
+
+The proved set is slightly larger than the computed one, because each proof leaves a small margin. `uc_check_proof()` checks such proofs again. All `r length(ex$exact$exact$proofs)` proofs of this example passed. A proof is about the region that was computed from these counts and this cut-off. It says nothing about the 95% level, the graph, or how the sample was drawn.
+
+## References
+
+Balke, A. and Pearl, J. (1997). Bounds on treatment effects from studies with imperfect compliance. *Journal of the American Statistical Association*, 92, 1171–1176.
+
+Guo, F. R. and Richardson, T. S. (2021). Chernoff-type concentration of empirical probabilities in relative entropy. *IEEE Transactions on Information Theory*, 67(1), 549–558. [doi:10.1109/TIT.2020.3034539](https://doi.org/10.1109/TIT.2020.3034539). arXiv:2003.08614.
+
+Song, Y., Guo, F. R., Chan, K. C. G. and Richardson, T. S. (2024). The categorical instrumental variable model: Characterization, partial identification, and statistical inference. [arXiv:2405.09510](https://arxiv.org/abs/2405.09510).

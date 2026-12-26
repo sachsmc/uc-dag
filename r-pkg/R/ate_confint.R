@@ -301,8 +301,9 @@
 #'
 #' Manski, C. F. (1990). Nonparametric bounds on treatment effects. *American
 #' Economic Review*, 80, 319--323.
-#' @seealso [uc_confidence_region()] for the regions; [uc_ate_bounds()] for the
-#'   bounds when \eqn{p} is known
+#' @seealso `vignette("confidence-bounds", package = "ucbinary")` for an
+#'   introduction with examples; [uc_confidence_region()] for the regions;
+#'   [uc_ate_bounds()] for the bounds when \eqn{p} is known
 #' @examples
 #' counts <- c(72, 2, 18, 8, 8, 18, 2, 72)
 #' uc_ate_confint(counts, grid_n = 0)
