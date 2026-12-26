@@ -1,0 +1,7 @@
+n = 1000, set, cut-off 8.00. 19236 starting laws [64 s]
+  400 best with 20,000 new samples: share above the cut-off, by source (number, largest)
+    random: 76, 0.0295
+    search.R: 122, 0.0304
+    cone.R: 160, 0.0295
+    family 2: 42, 0.0357
+92 chains of 400 steps, 4000 samples: best share 0.0425 [298 s]
