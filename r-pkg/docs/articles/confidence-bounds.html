@@ -115,7 +115,10 @@ other. Treatment may affect both
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
 and
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>.
-The tutorial,
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>
+do not affect each other. The tutorial,
 <code><a href="../articles/getting-started.html">vignette("getting-started", package = "ucbinary")</a></code>, explains
 the graph.</p>
 <p>The data are eight counts, one for each combination of
@@ -154,7 +157,8 @@ the 95% confidence set.</li>
 <strong>Estimated bounds.</strong> The possible effects if the
 observed proportions were exactly the true ones. This range ignores
 sampling error. It is a range and not a single number, because the graph
-alone does not determine the effect, however large the sample is.</li>
+alone does not determine the effect, however large the sample is. The
+function computes its ends to about 0.001.</li>
 <li>
 <strong>Gap.</strong> The function looks for effects inside the
 interval that the data rule out. Here it found none.</li>
@@ -272,9 +276,9 @@ region. This table is for the counts above and a level of 95%:</p>
 <td align="left">
 <code>"lr"</code> (default)</td>
 <td align="left">15.6</td>
-<td align="left">Smallest value that worked in a numerical search over
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>.
-Not a proof.</td>
+<td align="left">Smallest value that worked for every
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+tried in a numerical search, plus a small margin. Not a proof.</td>
 <td align="left">[-0.253, 0.847]</td>
 </tr>
 <tr class="even">

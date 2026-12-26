@@ -52,8 +52,10 @@
 <div class="section level3">
 <h3 id="other-changes-0-2-0">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-0-2-0"></a></h3>
 <ul><li>The package needs <code>highs</code> (&gt;= 1.15.1).</li>
+<li>
+<code><a href="../reference/uc_check_proof.html">uc_check_proof()</a></code> is stricter. It rejects a proof if a number in it has the wrong type, extra attributes or missing values. Proofs written by the package are not affected.</li>
 <li>The README and the other articles point to the confidence sets where they said that sampling error was not covered.</li>
-</ul><p>The results of the functions from version 0.1.0 have not changed.</p>
+</ul><p>Apart from this stricter check, the results of the functions from version 0.1.0 have not changed.</p>
 </div>
 </div>
     <div class="section level2">

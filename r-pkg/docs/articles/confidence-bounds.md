@@ -32,7 +32,8 @@ the risk if no one were.
 The *unrelated confounding (UC) graph* allows unmeasured causes of both
 $`X`$ and $`Y`$, and unmeasured causes of both $`X`$ and $`Z`$. It
 assumes that these two groups of causes are independent of each other.
-Treatment may affect both $`Y`$ and $`Z`$. The tutorial,
+Treatment may affect both $`Y`$ and $`Z`$. $`Y`$ and $`Z`$ do not affect
+each other. The tutorial,
 [`vignette("getting-started", package = "ucbinary")`](https://sachsmc.github.io/uc-dag/r/articles/getting-started.md),
 explains the graph.
 
@@ -65,7 +66,8 @@ How to read this:
 - **Estimated bounds.** The possible effects if the observed proportions
   were exactly the true ones. This range ignores sampling error. It is a
   range and not a single number, because the graph alone does not
-  determine the effect, however large the sample is.
+  determine the effect, however large the sample is. The function
+  computes its ends to about 0.001.
 - **Gap.** The function looks for effects inside the interval that the
   data rule out. Here it found none.
 
@@ -138,7 +140,7 @@ and a level of 95%:
 
 | `region` | cut-off | where it comes from | interval for the effect |
 |:---|:---|:---|:---|
-| `"lr"` (default) | 15.6 | Smallest value that worked in a numerical search over $`p`$. Not a proof. | \[-0.253, 0.847\] |
+| `"lr"` (default) | 15.6 | Smallest value that worked for every $`p`$ tried in a numerical search, plus a small margin. Not a proof. | \[-0.253, 0.847\] |
 | `"lr_chisq"` | 14.1 | Usual chi-square value. Correct in large samples for a fixed $`p`$, but too small when most cells are rare. | \[-0.251, 0.845\] |
 | `"lr_finite"` | 31.1 | Guo and Richardson (2021). Proved for every sample size. | \[-0.277, 0.864\] |
 | `"box"` | none | A separate exact interval for each cell, with a Bonferroni correction. Proved for every sample size. | \[-0.280, 0.860\] |
