@@ -17,7 +17,7 @@ for (side in c("end", "set")) {
   o <- optim(c(g$lam[i], g$ze[i]), function(z) if (z[1L] <= 0 || z[2L] <= 0 || z[2L] >= 1) 0 else -q95(z[1L], z[2L], side))
   cat(sprintf("%s: largest 95%% quantile %.3f at lambda = %.3f, zeta = %.3f\n",
               if (side == "end") "true effect at an end" else "whole set", -o$value, o$par[1L], o$par[2L]))
-  for (cc in c(2.71, 3.84, 5.99, 7.81)) {
+  for (cc in c(2.71, 3.84, 5.99, 7.81, 8, 8.5, 15.6)) {
     m <- mapply(miss, g$lam, g$ze, side, cc); j <- which.max(m)
     cat(sprintf("  largest chance of missing at %.2f: %.4f (lambda = %.2f, zeta = %.2f)\n", cc, m[j], g$lam[j], g$ze[j]))
   }
