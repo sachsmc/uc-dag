@@ -4,6 +4,7 @@
 # Part 2 screens the bootstrap at many laws: random ones and the winners of search.R.
 source("common.R"); source("laws.R")
 n <- 1000; B <- 200
+tie <- 1e-3                                                # EM values are not exact: a smaller excess is a tie
 sub <- function(x, b) {                                    # B subsamples of the table x, as columns
   i <- rep(1:8, x); vapply(1:B, function(k) tabulate(i[sample.int(n, b)], 8L) + 0, numeric(8))
 }
@@ -11,11 +12,11 @@ rej <- function(x, d, s0, boot = TRUE, subs = c(100, 250), B = 200) {
   f <- em_T(x, d, s0, nr = 6L, par = TRUE); t <- f$T
   q <- function(v) sort(v)[ceiling(0.95 * (length(v) + 1))]
   out <- c(plain = t > 2.71)
-  for (b in subs) out <- c(out, t > q(em_T(sub(x, b), d, s0, nr = 2L, tol = 1e-5)) + 1e-9)
+  for (b in subs) out <- c(out, t > q(em_T(sub(x, b), d, s0, nr = 2L, tol = 1e-5)) + tie)
   if (boot) {
     if (t < 1e-3) out <- c(out, FALSE) else {              # T = 0 is never above the cut-off
       l <- split_par(f$par[, 1L]); p <- law_of(l$al, l$be, l$px0)
-      out <- c(out, t > q(em_T(rmultinom(B, sum(x), p), d, cbind(f$par, s0), nr = 2L, tol = 1e-5)) + 1e-9)
+      out <- c(out, t > q(em_T(rmultinom(B, sum(x), p), d, cbind(f$par, s0), nr = 2L, tol = 1e-5)) + tie)
     }
   }
   out

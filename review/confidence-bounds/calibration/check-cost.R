@@ -26,3 +26,10 @@ cat("\nSeconds, one core, n = 1000, at one effect per law: EM (6 starts), median
 grid <- 100; B <- 200
 cat(sprintf("A cut-off by resampling at each of %d effects with %d resamples: %.0f s with EM; with the solver, if one T(d) takes 8 decisions, %.1f core-hours\n",
             grid, B, grid * B * median(em), grid * B * 8 * median(sv) / 3600))
+
+# 3. Vitamin A proportions with n = 23,682 (an illustration: the trial randomized villages, see ASSESSMENT.md)
+x <- round(23682 * .sim$law_p$vitA)
+cat("\nVitamin A proportions, n =", sum(x), "\n")
+for (cc in c(uc_confidence_region(x)$critical_value, 8)) {
+  r <- region_at(x, cc); cat(sprintf("  cut-off %.2f: [%.3f, %.3f]\n", cc, .uc_region_bracket(r, "lower")$outer, .uc_region_bracket(r, "upper")$outer))
+}
