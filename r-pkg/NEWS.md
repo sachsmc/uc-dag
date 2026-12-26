@@ -10,9 +10,10 @@
 ## Other changes
 
 * The package needs `highs` (>= 1.15.1).
+* `uc_check_proof()` is stricter. It rejects a proof if a number in it has the wrong type, extra attributes or missing values. Proofs written by the package are not affected.
 * The README and the other articles point to the confidence sets where they said that sampling error was not covered.
 
-The results of the functions from version 0.1.0 have not changed.
+Apart from this stricter check, the results of the functions from version 0.1.0 have not changed.
 
 # ucbinary 0.1.0
 
