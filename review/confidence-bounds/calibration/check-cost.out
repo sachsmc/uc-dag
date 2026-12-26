@@ -1,0 +1,25 @@
+Share of samples in which the model is rejected (EM, 10000 samples); the first law is not in UC
+         law     n  cut_8 cut_14.07 cut_15.6
+         bad   200 0.0115    0.0005   0.0002
+       pStar   200 0.0000    0.0000   0.0000
+       p4545   200 0.0052    0.0000   0.0000
+         bad  1000 0.0402    0.0031   0.0022
+       pStar  1000 0.0000    0.0000   0.0000
+       p4545  1000 0.0057    0.0002   0.0001
+         bad  3000 0.1599    0.0278   0.0165
+       pStar  3000 0.0000    0.0000   0.0000
+       p4545  3000 0.0036    0.0002   0.0000
+         bad 10000 0.6962    0.3430   0.2745
+       pStar 10000 0.0000    0.0000   0.0000
+       p4545 10000 0.0054    0.0002   0.0002
+ X=0, rare Y   200 0.0082    0.0003   0.0002
+ X=0, rare Y  1000 0.0080    0.0002   0.0002
+ X=0, rare Y  3000 0.0075    0.0001   0.0001
+ X=0, rare Y 10000 0.0093    0.0001   0.0000
+
+Seconds, one core, n = 1000, at one effect per law: EM (6 starts), median 3e-04 , largest 9e-04 ; one yes/no decision by the solver, median 0.031 , largest 0.15 
+A cut-off by resampling at each of 100 effects with 200 resamples: 6 s with EM; with the solver, if one T(d) takes 8 decisions, 1.4 core-hours
+
+Vitamin A proportions, n = 23682 
+  cut-off 15.60: [-0.600, 0.425]
+  cut-off 8.00: [-0.596, 0.422]
